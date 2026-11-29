@@ -834,10 +834,12 @@ Controls.
   Element. Der Pinsel steht nur in der Canvas-Toolbar.
 - **⚙ des Paints:** Stopps eines Verlaufs, Enden eines Fades oder Range
   der Farbskala stehen hinter dem ⚙ in der Icon-Spalte der Farbzeile
-  (`ControlRow` mit `action`, Größe `xs`). Pro Zeile steht dort höchstens
+  (`Row` mit `details`, Größe `xs`). Pro Zeile steht dort höchstens
   ein Icon.
-- Einzelne An/Aus-Optionen in einer Zeile (Italic) sind Icon-Toggles
-  (`IconButton` mit `isActive`). Einen `Toggle` gibt es nicht mehr.
+- Die Icon-Spalte trägt nur Aktionen (−, ⚙), keine Werte (O7). Eine
+  An/Aus-Option, die zu einem Wert gehört, ist eine Option seines
+  Controls, z. B. Kursiv im Schnitt „Bold Italic“. Einen `Toggle` gibt
+  es nicht mehr.
 
 **Regel 2: Zeilen-Muster der Bausteine**
 
@@ -894,9 +896,8 @@ ANIMATION                      ＋
   Design-Slice: fast jede Zeile ein Paar; wo das zweite Control fehlt,
   bekommt die Spec ein passendes Feld.
 
-- **Icon der Zeile** (`action`): höchstens ein Icon pro Zeile in der
-  Icon-Spalte, Größe `xs`, z. B. −, ⚙ oder Italic. Icon-Gruppen bis drei
-  Icons passen in eine Feldspalte, ab vier über beide; Werte links,
+- **Icon der Zeile** (`remove` oder `details`): höchstens ein Icon pro
+  Zeile in der Icon-Spalte, Größe `xs`, nur − oder ⚙. Werte links,
   Icons rechts.
 - **Mindestbreiten:** Selects zeigen ihren Text ganz, Zahlenfelder mit
   Einheit ab etwa 56 px; passt eine Zeile nicht, wird sie geteilt oder
@@ -920,11 +921,11 @@ ANIMATION                      ＋
   dem ⚙ in der Überschrift (Regel 1). Mehrere Farben einer Fläche
   (Hintergründe von Canvas und Container) sind mehrere Farbzeilen mit
   ＋ in der Überschrift und − am Zeilenende (`FillListControls`, 9n).
-- **Text:** Zeile 1 Größe (Icon Aa, Einheit px) | Gewicht als
-  Icon-Gruppe (Light · Medium · Bold; ein Select erst bei mehr
-  Schnitten) | Italic (Icon-Toggle); Zeile 2 Farbfeld (`ColorField`,
-  `TextStyle` hat keine Deckkraft) | Text-Ausrichtung als Icon-Gruppe,
-  wo das Element sie hat (Titel), sonst bleibt die rechte Spalte leer.
+- **Text:** Zeile 1 Schnitt (Select mit Gewicht und Kursiv, z. B.
+  „Bold Italic“) | Größe (Icon Aa, Einheit px); Zeile 2 Farbe
+  (`ColorControl`, `TextStyle` hat keine Deckkraft) | Text-Ausrichtung
+  als Icon-Gruppe, wo das Element sie hat (Titel), sonst ist die Farbe
+  breit.
   Zur Trennung von Position, Anordnung und Text-Ausrichtung siehe
   `ARCHITECTURE.md`, „Kasten-Modell“.
 - **Stroke:** zuerst die Farbzeile, darunter Breite (Icon ═, Einheit
@@ -1038,7 +1039,7 @@ kontinuierlich  [● ▬▬▬▬▬▬▬▬▬▬▬▬ ●]  [◐ 90 %]      
   dasselbe Icon, z. B. ⤓ ⤒ für Min und Max bei Size range und
   Aggregationen, ⌜ für den Radius von Balken und Container.
 - Jedes Icon ohne Text bekommt `title` und `aria-label` (z. B. „Stroke
-  width“, „Italic“, „Advanced number format“); ohne Text-Label sind
+  width“, „Advanced number format“); ohne Text-Label sind
   Tooltips die einzige Erklärung.
 - Icon-Check vor jedem Slice-Ende: Würde ein neuer Nutzer das Icon ohne
   Tooltip erraten? Wenn nicht, bekommt es ein Wort.
@@ -1086,8 +1087,8 @@ Verwenden:
   Zeile (Effect, Animation)
 - mehrere unabhängige Wege eines Verhaltens: Toggles mit Icon und Wort
   (`Button` mit `isActive`), alle aus heißt aus (Zoom: Scroll | Slider)
-- eine einzelne An/Aus-Option in einer Zeile: Icon-Toggle (`IconButton`
-  mit `isActive`, z. B. Italic)
+- eine An/Aus-Option, die zu einem Wert gehört: Option des Controls
+  dieses Werts, kein Icon-Toggle (Kursiv im Schnitt „Bold Italic“)
 
 Einen `Toggle` (Schalter) gibt es nicht mehr; er wurde in 3.4 entfernt.
 
@@ -1221,25 +1222,25 @@ folgenden Patterns passt.
 
 Status: `implementiert`, `teilweise`, `geplant`.
 
-| Pattern                      | Beispiel in Cevyn               | Nutzen                                           | Status                                                      |
-| ---------------------------- | ------------------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
-| Scrubbable Number            | Font Size, Radius, Opacity      | Wert direkt ziehen statt eintippen               | implementiert (`ScrubbableNumber`)                          |
-| Modifier Scrubbing           | Shift = grob, Alt = fein        | präzise Einstellung                              | teilweise (Shift ×10 bei den Pfeiltasten)                   |
-| Visual Position Picker       | Legend, Label Position          | 3×3-Feld bzw. Icons statt Dropdown               | implementiert (Positionsraster, Label-Positionen mit Icons) |
-| XY Pad                       | Offset X/Y                      | Punkt in kleiner Fläche verschieben              | geplant                                                     |
-| Rotation Dial                | Axis Label Rotation, Verlauf    | Winkel als Pfeil sehen und ziehen                | implementiert (`NumberControl` mit `unit="degree"`)         |
-| Gradient Editor              | Continuous Color Scale          | Stops direkt auf dem Verlauf bewegen             | teilweise (`GradientControl` mit Start- und Endfarbe)       |
-| Field Wells / Drop Zones     | X, Y, Color, Size               | Field direkt auf ein Encoding ziehen             | implementiert (`EncodingDropSlots`)                         |
-| Chips / Tokens               | Filter, Series, Dimensions      | kompakt, sortierbar, entfernbar                  | teilweise (Field Chips, Filter-Chips der Table)             |
-| Searchable Combobox          | Field Picker                    | tippen statt lange Listen durchsuchen            | geplant                                                     |
-| Visual Select                | Symbol, Line Style, Font Weight | echte Vorschau statt Text                        | implementiert (Icon-Gruppen, Paletten mit Farbstreifen)     |
-| Inline Text Editing          | Titel, Achsen, Dashboard-Name   | Text direkt am Objekt bearbeiten                 | teilweise (`EditableText`, `TextInput` inline)              |
-| Context Toolbar              | selektierter Chart              | wichtigste Aktionen direkt am Objekt             | geplant                                                     |
-| Command Palette              | ⌘K → „Add reference line“       | schnelle Bedienung ohne UI-Suche                 | geplant                                                     |
-| Inline Popover               | Farbe, Tooltip, Axis            | Details dort bearbeiten, wo sie gebraucht werden | teilweise (`ColorSwatch`, `DetailsPopover`)                 |
-| Mini Preview Control         | Line Width, Line Style, Area    | Einstellung direkt als Vorschau sehen            | geplant                                                     |
-| Direct Manipulation im Chart | Reference Line                  | Element im Chart direkt ziehen                   | geplant                                                     |
-| Smart Defaults + Auto        | Axis Min/Max, Tick Count        | Werte nur bei Bedarf setzen                      | teilweise (Achsentitel, `onAuto` für Ticks und Decimals)    |
+| Pattern                      | Beispiel in Cevyn             | Nutzen                                           | Status                                                                             |
+| ---------------------------- | ----------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Scrubbable Number            | Font Size, Radius, Opacity    | Wert direkt ziehen statt eintippen               | implementiert (`ScrubbableNumber`)                                                 |
+| Modifier Scrubbing           | Shift = grob, Alt = fein      | präzise Einstellung                              | teilweise (Shift ×10 bei den Pfeiltasten)                                          |
+| Visual Position Picker       | Legend, Label Position        | 3×3-Feld bzw. Icons statt Dropdown               | implementiert (Positionsraster, Label-Positionen mit Icons)                        |
+| XY Pad                       | Offset X/Y                    | Punkt in kleiner Fläche verschieben              | geplant                                                                            |
+| Rotation Dial                | Axis Label Rotation, Verlauf  | Winkel als Pfeil sehen und ziehen                | implementiert (`NumberControl` mit `unit="degree"`)                                |
+| Gradient Editor              | Continuous Color Scale        | Stops direkt auf dem Verlauf bewegen             | teilweise (`GradientControl` mit Start- und Endfarbe)                              |
+| Field Wells / Drop Zones     | X, Y, Color, Size             | Field direkt auf ein Encoding ziehen             | implementiert (`EncodingDropSlots`)                                                |
+| Chips / Tokens               | Filter, Series, Dimensions    | kompakt, sortierbar, entfernbar                  | teilweise (Field Chips, Filter-Chips der Table)                                    |
+| Searchable Combobox          | Field Picker                  | tippen statt lange Listen durchsuchen            | geplant                                                                            |
+| Visual Select                | Symbol, Line Style, Schnitt   | echte Vorschau statt Text                        | implementiert (Icon-Gruppen, Paletten mit Farbstreifen, Schnitte in ihrer Schrift) |
+| Inline Text Editing          | Titel, Achsen, Dashboard-Name | Text direkt am Objekt bearbeiten                 | teilweise (`EditableText`, `TextInput` inline)                                     |
+| Context Toolbar              | selektierter Chart            | wichtigste Aktionen direkt am Objekt             | geplant                                                                            |
+| Command Palette              | ⌘K → „Add reference line“     | schnelle Bedienung ohne UI-Suche                 | geplant                                                                            |
+| Inline Popover               | Farbe, Tooltip, Axis          | Details dort bearbeiten, wo sie gebraucht werden | teilweise (`ColorSwatch`, `DetailsPopover`)                                        |
+| Mini Preview Control         | Line Width, Line Style, Area  | Einstellung direkt als Vorschau sehen            | geplant                                                                            |
+| Direct Manipulation im Chart | Reference Line                | Element im Chart direkt ziehen                   | geplant                                                                            |
+| Smart Defaults + Auto        | Axis Min/Max, Tick Count      | Werte nur bei Bedarf setzen                      | teilweise (Achsentitel, `onAuto` für Ticks und Decimals)                           |
 
 Regeln:
 
@@ -1564,16 +1565,20 @@ Props, nicht über Sonderkomponenten:
   ECharts-Canvas ist dann per `visibility` ausgeblendet, damit leere
   Achsen oder der Pie-Ring den Hinweis nicht überdecken.
 
-## 9j. TextStyleControls
+## 9j. TextGroup
 
-`TextStyleControls` ist der eine Baustein für das Aussehen eines
-Textes (`TextStyle`). Er gibt Zeilen zurück, keinen Rahmen; das Widget
-setzt seine eigenen Zeilen davor oder dahinter:
+`TextGroup` ist die eine Group für das Aussehen eines Textes
+(`TextStyle`). Eigene Zeilen davor gehen als `children` hinein, z. B.
+der Text eines Achsentitels:
 
-- Zeile 1: Size (`ScrubbableNumber`, Icon Aa, px) | Weight
-  (`FontWeightControl`, Icon-Gruppe) | Italic (Icon-Toggle)
-- Zeile 2: Color (`ColorField`) | Ausrichtung (`SegmentedControl`, `iconOnly`),
-  wenn das Element sie über `alignment` anbietet (Titel)
+- Zeile 1: Schnitt (`SelectControl`, sechs Schnitte von Inter: Light,
+  Medium, Bold, je aufrecht und kursiv; jede Option in ihrer eigenen
+  Schrift) | Size (`NumberControl`, Icon Aa, px). Gewicht und Kursiv
+  bleiben im Modell getrennt (`fontWeight`, `fontStyle`), die Zuordnung
+  steht in `fontFaceOptions.ts`.
+- Zeile 2: Color (`ColorControl`) | Ausrichtung (`SegmentedControl`,
+  `iconOnly`), wenn das Element sie über `alignment` anbietet (Titel),
+  sonst ist die Farbe breit
 - `label` benennt die Controls für Screenreader, z. B. „Legend text“
   → „Legend text color“
 - `minFontSize`/`maxFontSize` begrenzen die Größe (Standard 9–28), z. B.

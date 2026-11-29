@@ -1,12 +1,17 @@
-import { ALargeSmall, Italic } from 'lucide-react'
+import { ALargeSmall } from 'lucide-react'
 
+import { getTextFaceCss } from '@/shared/textStyle'
 import ColorControl from '../controls/ColorControl'
-import FontWeightControl from '../controls/FontWeightControl'
 import NumberControl from '../controls/NumberControl'
 import SegmentedControl from '../controls/SegmentedControl'
-import IconButton from '../primitives/IconButton'
+import SelectControl from '../controls/SelectControl'
 import Row from '../rows/Row'
 import { ALIGNMENT_OPTIONS } from './alignmentOptions'
+import {
+  FONT_FACE_OPTIONS,
+  fromFontFaceKey,
+  toFontFaceKey,
+} from './fontFaceOptions'
 import Group from './Group'
 
 import type { ReactNode } from 'react'
@@ -34,10 +39,11 @@ type TextGroupProps = GroupHeadProps & {
 
 // ===== COMPONENT =============================================================
 /**
- * Text group: size, weight and italic, then color and, if the element has
- * one, its alignment. Rows of its own come first as `children`, e.g. the
- * text of an axis title; `title` names a text other than the element's
- * own, e.g. "Selection" below a card value.
+ * Text group: face and size, then color and, if the element has one, its
+ * alignment. The face sets weight and slant in one select, each option in
+ * its own face, e.g. "Bold Italic". Rows of its own come first as
+ * `children`, e.g. the text of an axis title; `title` names a text other
+ * than the element's own, e.g. "Selection" below a card value.
  * @param props Heading, rows before, text style, its bounds and optional
  *   alignment.
  */
@@ -53,24 +59,21 @@ function TextGroup({
   visibility,
   onChange,
 }: TextGroupProps) {
-  const isItalic = value.fontStyle === 'italic'
   return (
     <Group group={group} title={title} visibility={visibility}>
       {children}
-      <Row
-        action={
-          <IconButton
-            pressed={isItalic}
-            label={`${label} italic`}
-            size="xs"
-            onClick={() => {
-              onChange({ ...value, fontStyle: isItalic ? 'normal' : 'italic' })
-            }}
-          >
-            <Italic size={14} />
-          </IconButton>
-        }
-      >
+      <Row>
+        <SelectControl
+          label={`${label} font face`}
+          options={FONT_FACE_OPTIONS}
+          value={toFontFaceKey(value)}
+          renderOption={(option) => (
+            <span style={getTextFaceCss(fromFontFaceKey(option.value))}>
+              {option.label}
+            </span>
+          )}
+          onChange={(face) => onChange({ ...value, ...fromFontFaceKey(face) })}
+        />
         <NumberControl
           icon={<ALargeSmall size={14} />}
           label={`${label} font size`}
@@ -79,11 +82,6 @@ function TextGroup({
           unit="px"
           value={value.fontSize}
           onValueChange={(fontSize) => onChange({ ...value, fontSize })}
-        />
-        <FontWeightControl
-          label={`${label} font weight`}
-          value={value.fontWeight}
-          onValueChange={(fontWeight) => onChange({ ...value, fontWeight })}
         />
       </Row>
       <Row>

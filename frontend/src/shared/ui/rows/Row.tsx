@@ -24,7 +24,6 @@ export type RowRemove = {
 }
 
 type RowProps = {
-  action?: ReactNode
   children: ReactNode
   details?: RowDetails
   label?: string
@@ -41,13 +40,12 @@ type RowProps = {
  * across both field columns, so no row is half empty; a condition that
  * yields `null` does not count, a control that renders nothing does.
  * The action column holds one icon: the minus of `remove`, else the gear
- * of `details`, else `action`, e.g. the italic toggle.
+ * of `details` that opens rare settings.
  * @param props Controls, optional label and icon.
  */
-function Row({ action, children, details, label, remove }: RowProps) {
+function Row({ children, details, label, remove }: RowProps) {
   /**
-   * The one icon of the row: a minus, a gear that opens the details, or
-   * the given action.
+   * The one icon of the row: a minus or a gear that opens the details.
    * @returns The icon, or nothing.
    */
   function getIcon(): ReactNode {
@@ -84,7 +82,7 @@ function Row({ action, children, details, label, remove }: RowProps) {
         </Popover>
       )
     }
-    return action
+    return null
   }
   if (!label) {
     const icon = getIcon()
