@@ -806,6 +806,19 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
   davor gehen als `children` hinein, z. B. der Text eines Achsentitels
   (`GroupHeadProps` in `Group.tsx`). Ein Element liest sich so als Liste
   seiner Groups, eine pro Zeile, in der Reihenfolge des Panels.
+- **Teile mit `createParts`:** Ein Element holt seine Teile einmal oben
+  mit `createParts({ label, value, onChange })` und gibt jeder Group
+  ihren Teil mit `{...part('position')}`: Label, Wert und ein
+  `onChange`, das das ganze Objekt mit dem geänderten Teil speichert. Ein
+  Unterobjekt teilt sich wieder auf (`createParts(part('surface'))`), ein
+  falscher Schlüssel ist ein Typfehler. Am Aufruf stehen zuerst feste
+  Props (`maxGap`, `renderer`, `group`), dann der Teil, danach, was
+  abweicht (`label="Legend text"`), und das Auge
+  (`visibility={getVisibility(part('title'))}`). Ein `createParts` je
+  Objekt der Spec mit eigenem Speicherweg, z. B. beim Tooltip Optik und
+  Verhalten. Was umgerechnet wird, bekommt seine Props ausdrücklich, z. B.
+  `box` der Farbskala aus `createSizeBox`. Controls in einer Group
+  verdrahten ihren Wert weiter direkt (`onValueChange`).
 - **Hülle nur mit Fachwissen:** Eine Hülle um eine gemeinsame Group in
   ihrer Domäne bleibt, wenn sie Fachwissen trägt: welches Feld der Spec
   sie liest (z. B. ein Objekt mit `visible` und `textStyle` → Auge und

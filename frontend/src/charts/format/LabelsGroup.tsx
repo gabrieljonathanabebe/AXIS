@@ -1,3 +1,4 @@
+import { createParts } from '@/shared/ui/groups/createParts'
 import { getVisibility } from '@/shared/ui/groups/getVisibility'
 import Group from '@/shared/ui/groups/Group'
 import NumberFormatGroup from '@/shared/ui/groups/NumberFormatGroup'
@@ -29,30 +30,17 @@ function LabelsGroup({
   positions,
   value,
 }: LabelsGroupProps) {
+  const part = createParts({ label: 'Label', value, onChange })
+
   return (
     <Group
       group="labels"
       title="Labels"
-      visibility={getVisibility(value, onChange)}
+      visibility={getVisibility({ value, onChange })}
     >
-      <PositionGroup
-        label="Label"
-        sides={positions}
-        value={value.position}
-        onChange={(position) => onChange({ ...value, position })}
-      />
-      <TextGroup
-        label="Label"
-        value={value.textStyle}
-        onChange={(textStyle) => onChange({ ...value, textStyle })}
-      />
-      {!isRadial ? (
-        <NumberFormatGroup
-          label="Label"
-          value={value.numberFormat}
-          onChange={(numberFormat) => onChange({ ...value, numberFormat })}
-        />
-      ) : null}
+      <PositionGroup sides={positions} {...part('position')} />
+      <TextGroup {...part('textStyle')} />
+      {!isRadial ? <NumberFormatGroup {...part('numberFormat')} /> : null}
     </Group>
   )
 }

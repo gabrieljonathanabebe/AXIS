@@ -34,7 +34,7 @@ function BorderGroup({
       paintTypes={borderGradient ? undefined : ['solid']}
       title="Border"
       value={value.stroke}
-      visibility={getVisibility(value, onChange)}
+      visibility={getVisibility({ value, onChange })}
       onChange={(stroke) => onChange({ ...value, stroke })}
     />
   )

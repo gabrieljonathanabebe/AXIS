@@ -22,7 +22,7 @@ function CardSelectionGroup({ value, onChange }: CardSelectionGroupProps) {
       label="Selection"
       title="Selection"
       value={value.textStyle}
-      visibility={getVisibility(value, onChange)}
+      visibility={getVisibility({ value, onChange })}
       onChange={(textStyle) => onChange({ ...value, textStyle })}
     />
   )

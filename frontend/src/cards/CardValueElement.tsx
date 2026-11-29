@@ -1,5 +1,6 @@
 import { getAggregationOptions } from '@/charts/aggregations'
 import SelectControl from '@/shared/ui/controls/SelectControl'
+import { createParts } from '@/shared/ui/groups/createParts'
 import Group from '@/shared/ui/groups/Group'
 import NumberFormatGroup from '@/shared/ui/groups/NumberFormatGroup'
 import TextGroup from '@/shared/ui/groups/TextGroup'
@@ -29,6 +30,8 @@ function CardValueElement({
   onAggregationChange,
   onChange,
 }: CardValueElementProps) {
+  const part = createParts({ label: 'Value', value, onChange })
+
   return (
     <>
       <Group title="Function">
@@ -42,18 +45,8 @@ function CardValueElement({
           />
         </Row>
       </Group>
-      <TextGroup
-        label="Value"
-        maxFontSize={96}
-        minFontSize={16}
-        value={value.textStyle}
-        onChange={(textStyle) => onChange({ ...value, textStyle })}
-      />
-      <NumberFormatGroup
-        label="Value"
-        value={value.numberFormat}
-        onChange={(numberFormat) => onChange({ ...value, numberFormat })}
-      />
+      <TextGroup maxFontSize={96} minFontSize={16} {...part('textStyle')} />
+      <NumberFormatGroup {...part('numberFormat')} />
     </>
   )
 }

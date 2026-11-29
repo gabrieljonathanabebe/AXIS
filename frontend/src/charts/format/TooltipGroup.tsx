@@ -3,6 +3,7 @@ import { SeparatorVertical, SquareMousePointer } from 'lucide-react'
 import SegmentedControl from '@/shared/ui/controls/SegmentedControl'
 import BackgroundGroup from '@/shared/ui/groups/BackgroundGroup'
 import BorderGroup from '@/shared/ui/groups/BorderGroup'
+import { createParts } from '@/shared/ui/groups/createParts'
 import EffectsGroup from '@/shared/ui/groups/EffectsGroup'
 import Group from '@/shared/ui/groups/Group'
 import LayoutGroup from '@/shared/ui/groups/LayoutGroup'
@@ -17,7 +18,6 @@ import type {
   TooltipTrigger,
 } from '@/charts/types'
 import type { OptionItem } from '@/shared/optionItem'
-import type { Surface } from '@/shared/surface'
 
 type TooltipGroupProps = {
   appearance: TooltipAppearance
@@ -47,12 +47,13 @@ function TooltipGroup({
   showTrigger = true,
   value,
 }: TooltipGroupProps) {
-  const { surface } = appearance
-
-  /** Saves changed parts of the surface, e.g. its border. */
-  function setSurface(patch: Partial<Surface>): void {
-    onAppearanceChange({ ...appearance, surface: { ...surface, ...patch } })
-  }
+  const part = createParts({
+    label: 'Tooltip',
+    value: appearance,
+    onChange: onAppearanceChange,
+  })
+  const surface = createParts(part('surface'))
+  const interaction = createParts({ label: 'Tooltip', value, onChange })
 
   return (
     <Group
@@ -63,46 +64,13 @@ function TooltipGroup({
         onChange: (enabled) => onChange({ ...value, enabled }),
       }}
     >
-      <LayoutGroup
-        label="Tooltip"
-        maxGap={24}
-        value={appearance.layout}
-        onChange={(layout) => onAppearanceChange({ ...appearance, layout })}
-      />
-      <ShapeGroup
-        label="Tooltip"
-        value={surface.borderRadius}
-        onChange={(borderRadius) => setSurface({ borderRadius })}
-      />
-      <TextGroup
-        label="Tooltip text"
-        value={appearance.textStyle}
-        onChange={(textStyle) =>
-          onAppearanceChange({ ...appearance, textStyle })
-        }
-      />
-      <BackgroundGroup
-        label="Tooltip"
-        value={surface.background}
-        onChange={(background) => setSurface({ background })}
-      />
-      <BorderGroup
-        label="Tooltip"
-        renderer="css"
-        value={surface.border}
-        onChange={(border) => setSurface({ border })}
-      />
-      <EffectsGroup
-        label="Tooltip"
-        renderer="css"
-        value={surface.effects}
-        onChange={(effects) => setSurface({ effects })}
-      />
-      <NumberFormatGroup
-        label="Tooltip"
-        value={value.numberFormat}
-        onChange={(numberFormat) => onChange({ ...value, numberFormat })}
-      />
+      <LayoutGroup maxGap={24} {...part('layout')} />
+      <ShapeGroup {...surface('borderRadius')} />
+      <TextGroup {...part('textStyle')} label="Tooltip text" />
+      <BackgroundGroup {...surface('background')} />
+      <BorderGroup renderer="css" {...surface('border')} />
+      <EffectsGroup renderer="css" {...surface('effects')} />
+      <NumberFormatGroup {...interaction('numberFormat')} />
       {showTrigger ? (
         <Group title="Behavior">
           <Row layout="wide">

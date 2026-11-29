@@ -1602,7 +1602,8 @@ für ihre Bedeutung (Border, Line, Gridlines, Ticks).
   zurück
 - das Auge kommt nur über `visibility`: Ein Strich mit Auge ist in der
   Spec ein `StrokeAppearance` (`visible`, `stroke`), der Aufrufer gibt
-  `value={x.stroke}` und `visibility={getVisibility(x, setX)}`
+  den Strich und das Auge des Teils, z. B. `{...line('stroke')}` und
+  `visibility={getVisibility(part('line'))}`
 - `paintTypes` schränkt die Typen ein, z. B. nur Solid unter einer
   kontinuierlichen Farbskala
 - genutzt von Achsenlinie, Gridlines und Ticks der Farbskala (bis 4 px)

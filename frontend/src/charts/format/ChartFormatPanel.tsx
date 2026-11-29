@@ -14,6 +14,7 @@ import ContainerElement from '@/objects/ContainerElement'
 import { getObjectDefinition } from '@/objects/objectDefinitions'
 import TitleElement from '@/objects/TitleElement'
 import FormatPanel from '@/shared/ui/containers/FormatPanel'
+import { createParts } from '@/shared/ui/groups/createParts'
 import { getVisibility } from '@/shared/ui/groups/getVisibility'
 import StrokeGroup from '@/shared/ui/groups/StrokeGroup'
 import TitleGroup from '@/shared/ui/groups/TitleGroup'
@@ -122,38 +123,22 @@ function getFormatGroups(
     case 'xAxis':
     case 'yAxis': {
       const axis = element === 'xAxis' ? 'x' : 'y'
-      const axisElement = element
-      const axisAppearance = appearance[axisElement]
-      const { gridLines, line, title } = axisAppearance
-
-      /** Saves the changed axis, e.g. its title or its labels. */
-      function setAxis(value: typeof axisAppearance): void {
-        actions.setAppearance(axisElement, value)
-      }
-
-      /** Saves the changed axis title, e.g. its text. */
-      function setTitle(value: typeof title): void {
-        setAxis({ ...axisAppearance, title: value })
-      }
-
-      /** Saves the changed axis line, e.g. hidden by its eye. */
-      function setLine(value: typeof line): void {
-        setAxis({ ...axisAppearance, line: value })
-      }
-
-      /** Saves the changed gridlines, e.g. dashed. */
-      function setGridLines(value: typeof gridLines): void {
-        setAxis({ ...axisAppearance, gridLines: value })
-      }
+      const label = elementTitles[element]
+      const part = createParts({
+        label,
+        value: appearance[element],
+        onChange: (value) => actions.setAppearance(element, value),
+      })
+      const line = createParts(part('line'))
+      const gridLines = createParts(part('gridLines'))
 
       return (
         <>
           <TitleGroup
             defaultTitle={getDefaultAxisTitle(chart, fields, axis)}
-            label={`${elementTitles[element]} title`}
-            value={title}
-            visibility={getVisibility(title, setTitle)}
-            onChange={setTitle}
+            {...part('title')}
+            label={`${label} title`}
+            visibility={getVisibility(part('title'))}
           />
           <AxisLabelsGroup
             dateAxis={
@@ -169,25 +154,21 @@ function getFormatGroups(
                 : undefined
             }
             group={`${axis}AxisLabels`}
-            label={elementTitles[element]}
-            value={axisAppearance.labels}
-            onChange={(labels) => setAxis({ ...axisAppearance, labels })}
+            {...part('labels')}
           />
           <StrokeGroup
-            label="Axis line"
             maxWidth={4}
             title="Line"
-            value={line.stroke}
-            visibility={getVisibility(line, setLine)}
-            onChange={(stroke) => setLine({ ...line, stroke })}
+            {...line('stroke')}
+            label="Axis line"
+            visibility={getVisibility(part('line'))}
           />
           <StrokeGroup
-            label="Grid"
             maxWidth={4}
             title="Gridlines"
-            value={gridLines.stroke}
-            visibility={getVisibility(gridLines, setGridLines)}
-            onChange={(stroke) => setGridLines({ ...gridLines, stroke })}
+            {...gridLines('stroke')}
+            label="Grid"
+            visibility={getVisibility(part('gridLines'))}
           />
           {axis === 'x' ? (
             <ZoomGroup
@@ -215,22 +196,27 @@ function getElementVisibility(
   const { colorScale, legend, title } = chart.spec.appearance
   switch (element) {
     case 'colorScale':
-      return getVisibility(colorScale.continuous, (continuous) =>
-        actions.setAppearance('colorScale', { ...colorScale, continuous }),
-      )
+      return getVisibility({
+        value: colorScale.continuous,
+        onChange: (continuous) =>
+          actions.setAppearance('colorScale', { ...colorScale, continuous }),
+      })
     case 'legend':
-      return getVisibility(legend, (value) =>
-        actions.setAppearance('legend', value),
-      )
+      return getVisibility({
+        value: legend,
+        onChange: (value) => actions.setAppearance('legend', value),
+      })
     case 'title':
-      return getVisibility(title, (value) =>
-        actions.setAppearance('title', value),
-      )
+      return getVisibility({
+        value: title,
+        onChange: (value) => actions.setAppearance('title', value),
+      })
     case 'xAxis':
     case 'yAxis':
-      return getVisibility(chart.spec.appearance[element], (value) =>
-        actions.setAppearance(element, value),
-      )
+      return getVisibility({
+        value: chart.spec.appearance[element],
+        onChange: (value) => actions.setAppearance(element, value),
+      })
     default:
       return undefined
   }

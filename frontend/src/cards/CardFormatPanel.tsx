@@ -112,9 +112,11 @@ function getElementVisibility(
   const { title } = card.spec.appearance
   switch (element) {
     case 'title':
-      return getVisibility(title, (value) =>
-        actions.updateCardAppearance(card.id, 'title', value),
-      )
+      return getVisibility({
+        value: title,
+        onChange: (value) =>
+          actions.updateCardAppearance(card.id, 'title', value),
+      })
     default:
       return undefined
   }
