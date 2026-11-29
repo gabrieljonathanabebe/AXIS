@@ -16,7 +16,7 @@ import type { GroupHeadProps } from './Group'
 
 // ===== TYPES =================================================================
 /** Alignment of the text an element offers, e.g. of a title. */
-type TextAlignment = {
+export type TextAlignment = {
   value: HorizontalAlignment
   onChange: (value: HorizontalAlignment) => void
 }

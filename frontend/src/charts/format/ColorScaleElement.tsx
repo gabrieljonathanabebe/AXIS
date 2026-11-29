@@ -5,8 +5,8 @@ import LayoutGroup from '@/shared/ui/groups/LayoutGroup'
 import PositionGroup from '@/shared/ui/groups/PositionGroup'
 import ShapeGroup from '@/shared/ui/groups/ShapeGroup'
 import StrokeGroup from '@/shared/ui/groups/StrokeGroup'
+import TitleGroup from '@/shared/ui/groups/TitleGroup'
 import AxisLabelsGroup from './AxisLabelsGroup'
-import AxisTitleGroup from './AxisTitleGroup'
 
 import type { ColorScaleAppearance } from '@/charts/types'
 import type { LayoutBox } from '@/shared/ui/rows/BoxRow'
@@ -79,6 +79,10 @@ function ColorScaleElement({
   function setTicks(ticks: ContinuousColorScale['ticks']): void {
     onChange({ ...value, ticks })
   }
+  /** Saves the changed title of the scale, e.g. its text. */
+  function setTitle(title: ContinuousColorScale['title']): void {
+    onChange({ ...value, title })
+  }
   /** Saves changed parts of the bar, e.g. its corners. */
   function setBar(patch: Partial<ContinuousColorScale['bar']>): void {
     onChange({ ...value, bar: { ...value.bar, ...patch } })
@@ -102,12 +106,13 @@ function ColorScaleElement({
         value={value.bar.border}
         onChange={(border) => setBar({ border })}
       />
-      <AxisTitleGroup
+      <TitleGroup
         defaultTitle={defaultTitle}
         group="colorScaleTitle"
-        label="Color scale"
+        label="Color scale title"
         value={value.title}
-        onChange={(title) => onChange({ ...value, title })}
+        visibility={getVisibility(value.title, setTitle)}
+        onChange={setTitle}
       />
       <AxisLabelsGroup
         group="colorScaleLabels"

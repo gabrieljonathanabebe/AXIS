@@ -16,8 +16,8 @@ import TitleElement from '@/objects/TitleElement'
 import FormatPanel from '@/shared/ui/containers/FormatPanel'
 import { getVisibility } from '@/shared/ui/groups/getVisibility'
 import StrokeGroup from '@/shared/ui/groups/StrokeGroup'
+import TitleGroup from '@/shared/ui/groups/TitleGroup'
 import AxisLabelsGroup from './AxisLabelsGroup'
-import AxisTitleGroup from './AxisTitleGroup'
 import ColorScaleElement from './ColorScaleElement'
 import LegendElement from './LegendElement'
 import LegendInteractionGroup from './LegendInteractionGroup'
@@ -124,11 +124,16 @@ function getFormatGroups(
       const axis = element === 'xAxis' ? 'x' : 'y'
       const axisElement = element
       const axisAppearance = appearance[axisElement]
-      const { gridLines, line } = axisAppearance
+      const { gridLines, line, title } = axisAppearance
 
       /** Saves the changed axis, e.g. its title or its labels. */
       function setAxis(value: typeof axisAppearance): void {
         actions.setAppearance(axisElement, value)
+      }
+
+      /** Saves the changed axis title, e.g. its text. */
+      function setTitle(value: typeof title): void {
+        setAxis({ ...axisAppearance, title: value })
       }
 
       /** Saves the changed axis line, e.g. hidden by its eye. */
@@ -143,11 +148,12 @@ function getFormatGroups(
 
       return (
         <>
-          <AxisTitleGroup
+          <TitleGroup
             defaultTitle={getDefaultAxisTitle(chart, fields, axis)}
-            label={elementTitles[element]}
-            value={axisAppearance.title}
-            onChange={(title) => setAxis({ ...axisAppearance, title })}
+            label={`${elementTitles[element]} title`}
+            value={title}
+            visibility={getVisibility(title, setTitle)}
+            onChange={setTitle}
           />
           <AxisLabelsGroup
             dateAxis={

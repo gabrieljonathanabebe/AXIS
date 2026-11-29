@@ -810,7 +810,7 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
   ihrer Domäne bleibt, wenn sie Fachwissen trägt: welches Feld der Spec
   sie liest (z. B. ein Objekt mit `visible` und `textStyle` → Auge und
   Text), ein Klickziel (`group`), feste Zeilen davor oder Standards, z. B.
-  `AxisTitleGroup` und `CardSelectionGroup`. Setzt sie nur Props, die das
+  `TitleGroup` und `CardSelectionGroup`. Setzt sie nur Props, die das
   Element genauso direkt übergeben könnte (z. B. nur `title`), entfällt
   sie, und das Element ruft die gemeinsame Group selbst auf.
 - **Group-Variante:** Eine Variante rendert genau eine ganze Group,
@@ -818,7 +818,7 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
   kein eigenes Markup und ist keine eigene Ebene, wie `IconButton` →
   `Button`. Beispiele: `BorderGroup` → `StrokeGroup` (Titel „Border“,
   Auge aus `visible`, Verlauf aus dem Renderer), `CardSelectionGroup` und
-  `AxisTitleGroup` → `TextGroup`. Ändert eine Variante die Art des Werts,
+  `TitleGroup` → `TextGroup`. Ändert eine Variante die Art des Werts,
   wird sie eine eigene Komponente statt einer Prop `kind` der Basis.
 - **Was jede Ebene enthält:**
 

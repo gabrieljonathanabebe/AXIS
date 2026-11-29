@@ -1,7 +1,4 @@
-import Group from '@/shared/ui/groups/Group'
-import TextGroup from '@/shared/ui/groups/TextGroup'
-import TextInput from '@/shared/ui/primitives/TextInput'
-import Row from '@/shared/ui/rows/Row'
+import TitleGroup from '@/shared/ui/groups/TitleGroup'
 
 import type { ObjectTitleAppearance } from './types'
 
@@ -12,34 +9,23 @@ type TitleElementProps = {
 }
 
 /**
- * Groups of an object title: its text and its text style with the
- * alignment. Whether the title shows is the eye in the popover header.
+ * Group of an object title: its text, how it looks and its alignment.
+ * Whether the title shows is the eye in the popover header.
  */
 function TitleElement({ defaultTitle, value, onChange }: TitleElementProps) {
   return (
-    <>
-      <Group title="Content">
-        <Row layout="wide">
-          <TextInput
-            label="Title"
-            value={value.text}
-            placeholder={defaultTitle || 'Automatic'}
-            onValueChange={(text) => onChange({ ...value, text })}
-          />
-        </Row>
-      </Group>
-      <TextGroup
-        alignment={{
-          value: value.alignment,
-          onChange: (alignment) => onChange({ ...value, alignment }),
-        }}
-        label="Title"
-        maxFontSize={20}
-        minFontSize={11}
-        value={value.textStyle}
-        onChange={(textStyle) => onChange({ ...value, textStyle })}
-      />
-    </>
+    <TitleGroup
+      alignment={{
+        value: value.alignment,
+        onChange: (alignment) => onChange({ ...value, alignment }),
+      }}
+      defaultTitle={defaultTitle}
+      label="Title"
+      maxFontSize={20}
+      minFontSize={11}
+      value={value}
+      onChange={onChange}
+    />
   )
 }
 
