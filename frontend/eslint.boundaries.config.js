@@ -4,12 +4,34 @@ import tseslint from 'typescript-eslint'
 
 // Layer check (DEVELOPMENT.md, S3 and S4): imports only point down the
 // layers from ARCHITECTURE.md, object kinds never import each other.
-// Reports warnings only; part 8 of the refactoring moves these rules into
+// Inside shared/ui the folders follow the layers of DEVELOPMENT.md,
+// section 21: each layer imports only layers below it, display from
+// anywhere, and every layer may open the empty Editor frame in a popover.
+// Reports warnings only; part 10 of the refactoring moves these rules into
 // eslint.config.js as errors.
 
 // ===== LAYERS ================================================================
+/**
+ * Layers of shared/ui from bottom to top; each may import the layers
+ * before it. Display and the Editor frame sit outside the chain.
+ */
+const UI_LAYERS = ['primitives', 'controls', 'rows', 'groups', 'containers']
+
+/** What every layer of shared/ui may import besides the layers below. */
+const UI_BASE = ['shared', 'display', 'editorFrame']
+
+/** All of shared, the UI layers included. */
+const SHARED = [
+  'shared',
+  'display',
+  'editorFrame',
+  ...UI_LAYERS,
+  'tiles',
+  'uiViews',
+]
+
 /** Layers every object kind and the orchestration may import. */
-const BASE_LAYERS = ['shared', 'data', 'objects', 'kindRegistry']
+const BASE_LAYERS = [...SHARED, 'data', 'objects', 'kindRegistry']
 
 /** Object kinds; each may only import itself and the base layers. */
 const OBJECT_KINDS = ['chart', 'card', 'table']
@@ -39,7 +61,14 @@ export default defineConfig([
           default: 'disallow',
           policies: [
             allow('shared', ['shared']),
-            allow('data', ['shared', 'data']),
+            allow('display', ['shared', 'display']),
+            ...UI_LAYERS.map((layer, index) =>
+              allow(layer, [...UI_BASE, ...UI_LAYERS.slice(0, index + 1)]),
+            ),
+            allow('editorFrame', [...UI_BASE, 'primitives', 'groups']),
+            allow('tiles', [...UI_BASE, 'tiles']),
+            allow('uiViews', [...UI_BASE, ...UI_LAYERS, 'uiViews']),
+            allow('data', [...SHARED, 'data']),
             allow('objects', BASE_LAYERS),
             allow('kindRegistry', [...BASE_LAYERS, ...OBJECT_KINDS]),
             ...OBJECT_KINDS.map((kind) => allow(kind, [...BASE_LAYERS, kind])),
@@ -56,6 +85,19 @@ export default defineConfig([
     settings: {
       'boundaries/elements': [
         { mode: 'full', pattern: 'src/main.tsx', type: 'entry' },
+        {
+          mode: 'full',
+          pattern: 'src/shared/ui/containers/Editor.tsx',
+          type: 'editorFrame',
+        },
+        { pattern: 'src/shared/ui/display', type: 'display' },
+        { pattern: 'src/shared/ui/primitives', type: 'primitives' },
+        { pattern: 'src/shared/ui/controls', type: 'controls' },
+        { pattern: 'src/shared/ui/rows', type: 'rows' },
+        { pattern: 'src/shared/ui/groups', type: 'groups' },
+        { pattern: 'src/shared/ui/containers', type: 'containers' },
+        { pattern: 'src/shared/ui/tiles', type: 'tiles' },
+        { mode: 'full', pattern: 'src/shared/ui/*.tsx', type: 'uiViews' },
         { pattern: 'src/shared', type: 'shared' },
         { pattern: 'src/(datasets|queries)', type: 'data' },
         {
