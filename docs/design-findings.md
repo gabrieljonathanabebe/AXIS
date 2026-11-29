@@ -167,33 +167,40 @@ Aktionsspalte bleibt auch leer reserviert, wie in Figma. Arten vorerst:
 Paar, Einzeln (Spalte 1), Breit (Spalte 1 und 2, nie über die
 Aktionsspalte). Untergruppen ändern das Raster nicht. Provisorium bis
 zum Design-Slice. · Aufwand: S · Wo lösen: `Row.css` · Stand: erledigt
-(Teil 4)
+(Teil 4); „Einzeln“ entfällt in Teil 5 (O7)
 
 ### O7 In der Aktionsspalte nur Aktionen
 
-Ort: Aktionsspalte jeder Row, heute der Kursiv-Schalter in jeder Gruppe
-„Text“ (`TextStyleControls`)
+Ort: Aktionsspalte jeder Row, vorher der Kursiv-Schalter in jeder Group
+„Text“ (`TextGroup`)
 
 Vorher:
 
 ```text
 TEXT
 [ 13 px    ] [ A A A    ]  I     ← I ist ein Wert, keine Aktion
-[ ● EEF4FF ]               ·
+[ ● EEF4FF ]               ·     ← halbe Zeile
 ```
 
 Nachher:
 
 ```text
-TEXT
-[ 13 px    ] [ Inter     ▾ ]  ·
-[ Bold Italic ▾ ][ ● EEF4FF ]  ·
+mit Ausrichtung (Titel)            ohne Ausrichtung
+[ Schnitt  ▾ ][ 13 px   ]  ·       [ Schnitt  ▾ ][ 13 px   ]  ·
+[ ● Farbe    ][ ≡  ≡  ≡ ]  ·       [ ● Farbe               ]  ·
 ```
 
 Vorschlag: In der Aktionsspalte stehen nur Aktionen (Auge, ＋, −,
 Zahnrad), nie Werte; der Kursiv-Schalter geht mit dem Schriftgewicht in
-einem Auswahlfeld „Schnitt“ auf (Teil 5). · Aufwand: M · Wo lösen:
-`TextStyleControls`, Regel in `DESIGN_SYSTEM.md` · Stand: offen (Teil 5)
+einem Auswahlfeld „Schnitt“ auf (sechs Schnitte von Inter, z. B. „Bold
+Italic“, jede Option in ihrer eigenen Schrift). Kein Feld „Schrift“,
+solange es nur Inter gibt. Dazu die Regel der Basis `Row`: keine halben
+Zeilen, ein Control allein geht über beide Feldspalten, die Art
+„Einzeln“ und das Prop `layout` entfallen. Lange Schnitte wie „Medium
+Italic“ werden im Feld gekürzt, der Tooltip zeigt den ganzen Namen (wie
+in Figma). · Aufwand: M · Wo lösen: `Row`, `TextGroup`, Regel in
+`DESIGN_SYSTEM.md` · Stand: erledigt (Teil 5, Schritt 13); Endaufbau mit
+Schriftauswahl und Deckkraft im Design-Slice
 
 ### O8 Controls füllen ihre Zelle in gleicher Höhe und mit gleichem Rahmen
 

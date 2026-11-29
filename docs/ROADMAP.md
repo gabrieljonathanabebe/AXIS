@@ -238,11 +238,12 @@ Teile:
    Objektart (Teil 7 und 8), 11 aus `objects/` (Teil 8), 1 aus `DataPanel`
    (Teil 10), dazu 3 neue in `shared/ui`, Fundliste). Verhalten, das
    kein Screenshot sieht (Runden, Escape, Pfeiltasten, Auto), sichern
-   Vitest-Tests über reine Funktionen. Als eigener Optik-Commit:
-   `FontWeightControl` und der Kursiv-Schalter gehen in zwei
-   Auswahlfeldern „Schrift“ und „Schnitt“ auf (z. B. „Bold Italic“,
-   kursive Inter aus `@fontsource-variable/inter`, Zeilen nach O7); das
-   Modell bleibt. Vor der Abschluss-Doku ein Vereinfachungs-Scan über
+   Vitest-Tests über reine Funktionen. Als Optik-Commits (Schritt 13,
+   erledigt, O7): Eine `Row` mit einem Control geht über beide
+   Feldspalten (keine halben Zeilen, `layout` entfällt), und
+   `FontWeightControl` und der Kursiv-Schalter gehen in einem
+   Auswahlfeld „Schnitt“ auf (z. B. „Bold Italic“, kursive Inter aus
+   `@fontsource-variable/inter`); das Modell bleibt. Vor der Abschluss-Doku ein Vereinfachungs-Scan über
    `shared/ui` und die Format-Elemente: Er sucht nur, was Aufrufe und
    Dateien leichter macht (weniger Props am Aufruf, weniger Dateien,
    kürzere Elemente, gleiche Form gleicher Teile), nicht neue
@@ -422,7 +423,15 @@ Eigener Slice ohne Nummer zwischen Refactoring und Table-Objekt:
   und Context in `Group`)
 - Scrollen zur Gruppe beim Klick entfällt; der Klick wählt weiter das
   Element aus
-- Zeilen nur noch als Paar oder Breit, kein „Einzeln“ mehr
+- Zeilen möglichst als Paar: Seit Teil 5 ist ein Control allein von
+  selbst breit (keine halben Zeilen); Zielbild ist ein Paar in fast
+  jeder Zeile, wo das zweite Control fehlt, bekommt die Spec ein
+  passendes Feld
+- Schriftauswahl (`fontFamily`) und Deckkraft für Text zusammen, damit
+  die `TextGroup` in einem Schritt ihren Endaufbau bekommt:
+  [Schrift][Ausrichtung], [Schnitt][Größe], [Farbe][Deckkraft]. Einzeln
+  eingeführt hätte die Ausrichtung bei Titeln keinen Partner. Die
+  Textfarbe nutzt dann die `PaintRow` aus Teil 6 (nur Solid)
 - Aktionsspalte einheitlich für ein oder zwei Icons festlegen
 
 ### 3.15 Table-Objekt (geplant)
