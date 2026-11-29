@@ -1665,7 +1665,8 @@ Vorhandene Bausteine:
   Ausrichtung des Titels (`title.alignment`) steht beim Text
   (`TextGroup`)
 
-Schatten von Marks und Container teilen `Shadow` und `ShadowControls`.
+Schatten von Marks und Container teilen `Shadow` und seine Gruppen im
+`EffectEditor`.
 
 Jedes Farbfeld dieser Bausteine ist ein `ColorValue`; die Farbauswahl
 nutzt `ColorPicker` mit der Reihe ihres Einsatzorts (siehe 9).
@@ -1865,7 +1866,8 @@ Fläche (`SurfaceEffect[]`), am Container im Element „Chart“ bzw.
 - jede Zeile Art | Hauptwert | ⚙ | −: Art Shadow, Inner shadow, Blur
   (Background Blur) oder Noise; Hauptwert Blur (Icon ◌, 0–64), beim
   Korn die Intensität (Icon ◐, %); ⚙ bei Schatten und Innenschatten
-  `ShadowControls`, beim Korn die Größe (Icon ⤡, px); Blur ohne ⚙
+  Offset, Blur und Farbe (`EffectEditor`), beim Korn die Größe (Icon ⤡,
+  px); Blur ohne ⚙
 - die Zeilen stehen nach Ebenen sortiert, ohne Drag; ein Wechsel der Art
   legt Standardwerte an und sortiert neu
 - Blur und Noise sind gesperrt (`disabled` im Menü), wenn eine andere
@@ -1888,10 +1890,10 @@ seine Füllung die Datenfarbe ist.
   „Effects“ und die Blur-Grenze einer Fläche; Marks geben `kinds`,
   `max={1}`, ihre Blur-Grenze und den Titel „Effect“
 
-`ShadowControls` ist der Inhalt hinter dem ⚙ eines Schattens, für Marks
-und Container gleich: Section Offset mit X | Y (Buchstaben als Icon,
-−40 bis 40 px) und Section Color mit `ColorField` | Deckkraft. Generisch
-über den Wert, damit `kind` beim Ändern erhalten bleibt.
+Hinter dem ⚙ eines Schattens zeigt der `EffectEditor` für Marks und
+Container dieselben Groups: Offset mit X | Y (Buchstaben als Icon, −40
+bis 40 px), Blur und Color mit `ColorControl` | Deckkraft. Die Werte
+ändern nur ihre Felder, `kind` bleibt beim Ändern erhalten.
 
 ## 9p. PositionControls, LayoutControls und BoxFieldsRow
 
@@ -1934,7 +1936,7 @@ editierbar) oder der Name eines benannten Presets.
   den Editor öffnet; Hex-Feld und Preset-Name bleiben
 - generisch über benannte Presets (`ColorPreset<TPreset>`), derzeit ohne
   Nutzer
-- genutzt von `TextStyleControls`, `ShadowControls`, `PaintField` und
+- genutzt von `TextGroup`, dem `EffectEditor`, `PaintField` und
   der Datenfarbe (`getDataColorField`)
 
 `PaintField` ist das Feld eines Paints mit eigener Farbe. Sein Swatch

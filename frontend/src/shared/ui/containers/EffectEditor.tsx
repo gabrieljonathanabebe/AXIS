@@ -1,10 +1,10 @@
 import { Blend, CircleDashed, Scaling } from 'lucide-react'
 
 import { createEffect } from '@/shared/effect'
+import ColorControl from '../controls/ColorControl'
 import NumberControl from '../controls/NumberControl'
 import SelectControl from '../controls/SelectControl'
 import Group from '../groups/Group'
-import ShadowControls from '../groups/ShadowControls'
 import Row from '../rows/Row'
 
 import type { ReactNode } from 'react'
@@ -25,6 +25,9 @@ type EffectEditorProps = {
 const MIN_NOISE_SIZE = 20
 const MAX_NOISE_SIZE = 400
 
+/** Widest offset of a shadow in either direction, in px. */
+const MAX_SHADOW_OFFSET = 40
+
 // ===== COMPONENT =============================================================
 /**
  * Editor of one effect: the kind select as its title, then the values of
@@ -43,7 +46,7 @@ function EffectEditor({
   /**
    * Values of the effect below its kind: the intensity of a glow, the blur
    * of a background blur, intensity and size of the grain, or offset, blur
-   * and color of a shadow.
+   * and color of a shadow, the same for marks and surfaces.
    * @returns The groups of the effect.
    */
   function getValues(): ReactNode {
@@ -107,12 +110,56 @@ function EffectEditor({
         )
       default:
         return (
-          <ShadowControls
-            label={label}
-            maxBlur={maxBlur}
-            value={value}
-            onChange={onChange}
-          />
+          <>
+            <Group title="Offset">
+              <Row>
+                <NumberControl
+                  icon="X"
+                  label={`${label} x offset`}
+                  max={MAX_SHADOW_OFFSET}
+                  min={-MAX_SHADOW_OFFSET}
+                  value={value.offsetX}
+                  onValueChange={(offsetX) => onChange({ ...value, offsetX })}
+                />
+                <NumberControl
+                  icon="Y"
+                  label={`${label} y offset`}
+                  max={MAX_SHADOW_OFFSET}
+                  min={-MAX_SHADOW_OFFSET}
+                  value={value.offsetY}
+                  onValueChange={(offsetY) => onChange({ ...value, offsetY })}
+                />
+              </Row>
+            </Group>
+            <Group title="Blur">
+              <Row>
+                <NumberControl
+                  icon={<CircleDashed size={14} />}
+                  label={`${label} blur`}
+                  max={maxBlur}
+                  min={0}
+                  value={value.blur}
+                  onValueChange={(blur) => onChange({ ...value, blur })}
+                />
+              </Row>
+            </Group>
+            <Group title="Color">
+              <Row>
+                <ColorControl
+                  label={label}
+                  value={value.color}
+                  onChange={(color) => onChange({ ...value, color })}
+                />
+                <NumberControl
+                  icon={<Blend size={14} />}
+                  label={`${label} opacity`}
+                  unit="fraction"
+                  value={value.opacity}
+                  onValueChange={(opacity) => onChange({ ...value, opacity })}
+                />
+              </Row>
+            </Group>
+          </>
         )
     }
   }

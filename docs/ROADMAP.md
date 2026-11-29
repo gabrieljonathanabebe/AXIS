@@ -235,7 +235,14 @@ Teile:
    `FontWeightControl` und der Kursiv-Schalter gehen in zwei
    Auswahlfeldern „Schrift“ und „Schnitt“ auf (z. B. „Bold Italic“,
    kursive Inter aus `@fontsource-variable/inter`, Zeilen nach O7); das
-   Modell bleibt
+   Modell bleibt. Vor der Abschluss-Doku ein Vereinfachungs-Scan über
+   `shared/ui` und die Format-Elemente: Er sucht nur, was Aufrufe und
+   Dateien leichter macht (weniger Props am Aufruf, weniger Dateien,
+   kürzere Elemente, gleiche Form gleicher Teile), nicht neue
+   Abstraktionen. Zusammengelegt wird nur bei gleichem Wissen und ab dem
+   zweiten echten Gebrauch (C7); eine Abstraktion, die einen Aufruf länger
+   oder einen Typ schwerer macht, fällt durch. Ergebnisse als Liste mit
+   vorher/nachher, umgesetzt je Fund ein Commit nach Freigabe
 6. Paint vereinfachen, Verhaltensänderung mit neuen Referenzbildern;
    vor der Persistenz, weil sich das gespeicherte Modell ändert:
    - „Datenfarbe“ als Art einer Farbe (`ColorValue` mit
