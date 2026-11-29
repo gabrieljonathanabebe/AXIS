@@ -35,7 +35,7 @@ function LegendInteractionGroup({
 }: LegendInteractionGroupProps) {
   return (
     <Group title="Interaction">
-      <Row layout="wide">
+      <Row>
         <SegmentedControl
           label="Legend click selection"
           options={selectionChoiceOptions}

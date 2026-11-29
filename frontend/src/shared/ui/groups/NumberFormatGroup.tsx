@@ -140,7 +140,7 @@ function NumberFormatGroup({
   const hasDetails = !isDate && value.style !== 'auto'
   return (
     <Group group={group} title={title} visibility={visibility}>
-      <Row layout="wide">
+      <Row>
         <SelectControl
           label={`${label} format`}
           options={date ? formatOrDateOptions : formatChoiceOptions}
@@ -183,7 +183,7 @@ function NumberFormatGroup({
               }}
             />
           </Row>
-          <Row layout="wide">
+          <Row>
             <DetailsControl
               icon={<TextCursorInput size={14} />}
               label={`${label} prefix and suffix`}

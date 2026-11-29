@@ -65,7 +65,7 @@ function DateFormatRow({ grain, label, value, onChange }: DateFormatRowProps) {
       : 'auto'
 
   return (
-    <Row layout="wide">
+    <Row>
       <SelectControl
         label={`${label} date format`}
         options={options}

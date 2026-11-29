@@ -88,7 +88,7 @@ function PaintEditor({
       return null
     }
     return (
-      <Row layout="wide">
+      <Row>
         <SegmentedControl
           label={`${label} paint type`}
           options={typeOptions}

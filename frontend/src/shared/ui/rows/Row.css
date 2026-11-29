@@ -21,8 +21,8 @@
   min-height: var(--control-height-sm);
 }
 
-/* One field across both field columns, never across the action column,
-   e.g. a text input, a segmented control or a select with a long name. */
+/* A row with one field: it goes across both field columns, never across
+   the action column, so no row is half empty. */
 .row-compact.is-wide > :first-child {
   grid-column: span 2;
 }

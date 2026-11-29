@@ -74,14 +74,14 @@ alphabetisch. Pfade relativ zu `frontend/src/`.
 
 ## Row
 
-| Komponente (heute) | Datei                                | Ebene | Zweck (ein Satz)                                                 | Ziel            | Status | Teil | Grund                                        |
-| ------------------ | ------------------------------------ | ----- | ---------------------------------------------------------------- | --------------- | ------ | ---- | -------------------------------------------- |
-| BoxRow             | `shared/ui/rows/BoxRow.tsx`          | Row   | eine Zeile mit Koordinaten oder Maßen eines Kastens              | BoxRow          | bleibt | –    | umbenannt in Teil 4                          |
-| DateFormatRow      | `shared/ui/rows/DateFormatRow.tsx`   | Row   | breite Zeile mit dem Datumsformat                                | DateFormatRow   | bleibt | –    | umbenannt in Teil 4                          |
-| EffectRow          | `shared/ui/rows/EffectRow.tsx`       | Row   | ein Effekt als Control mit Art, das den Editor öffnet, und Minus | EffectRow       | bleibt | –    | Name passt zur Grammatik                     |
-| GradientStopRow    | `shared/ui/rows/GradientStopRow.tsx` | Row   | ein Verlaufsstopp mit Farbe, Position, Deckkraft und Minus       | GradientStopRow | bleibt | 6    | eigenes Raster, O2 bringt es auf die Row     |
-| PaintRow           | `shared/ui/rows/PaintRow.tsx`        | Row   | Paint und Deckkraft einer Fläche oder Kontur                     | PaintRow        | bleibt | 6    | wird in Teil 6 überall die Zeile einer Paint |
-| Row                | `shared/ui/rows/Row.tsx`             | Row   | Basis: festes Raster `1fr 1fr 24px` mit Aktionsspalte            | Row             | bleibt | –    | Basis                                        |
+| Komponente (heute) | Datei                                | Ebene | Zweck (ein Satz)                                                                | Ziel            | Status | Teil | Grund                                        |
+| ------------------ | ------------------------------------ | ----- | ------------------------------------------------------------------------------- | --------------- | ------ | ---- | -------------------------------------------- |
+| BoxRow             | `shared/ui/rows/BoxRow.tsx`          | Row   | eine Zeile mit Koordinaten oder Maßen eines Kastens                             | BoxRow          | bleibt | –    | umbenannt in Teil 4                          |
+| DateFormatRow      | `shared/ui/rows/DateFormatRow.tsx`   | Row   | breite Zeile mit dem Datumsformat                                               | DateFormatRow   | bleibt | –    | umbenannt in Teil 4                          |
+| EffectRow          | `shared/ui/rows/EffectRow.tsx`       | Row   | ein Effekt als Control mit Art, das den Editor öffnet, und Minus                | EffectRow       | bleibt | –    | Name passt zur Grammatik                     |
+| GradientStopRow    | `shared/ui/rows/GradientStopRow.tsx` | Row   | ein Verlaufsstopp mit Farbe, Position, Deckkraft und Minus                      | GradientStopRow | bleibt | 6    | eigenes Raster, O2 bringt es auf die Row     |
+| PaintRow           | `shared/ui/rows/PaintRow.tsx`        | Row   | Paint und Deckkraft einer Fläche oder Kontur                                    | PaintRow        | bleibt | 6    | wird in Teil 6 überall die Zeile einer Paint |
+| Row                | `shared/ui/rows/Row.tsx`             | Row   | Basis: festes Raster `1fr 1fr 24px` mit Aktionsspalte, ein Control allein breit | Row             | bleibt | –    | Basis                                        |
 
 ## Control
 

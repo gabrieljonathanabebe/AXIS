@@ -754,7 +754,7 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
 | Container | `…Editor`                      | `Editor`                               | Inhalt eines Popovers: Abstand, Kopf; setzt die Gruppenebene zurück, Gruppen darin beginnen oben                                                                                                   | `PaintEditor`, `ColorEditor`                                                                                 | `containers/`          |
 | Element   | `…Element`                     | –                                      | kein Markup: listet die Groups eines Eintrags der Auswahl im Format-Panel                                                                                                                          | `LegendElement`, `ContainerElement`                                                                          | – (in der Domäne)      |
 | Group     | `…Group`                       | `Group`                                | Titel, Auge, ＋, Einklappen, Icon in der Icon-Spalte, ausgeblendet nur die Überschrift, Ziel für Fokus und Scrollen                                                                                | `ZoomGroup`, `StrokeGroup`                                                                                   | `groups/`              |
-| Row       | `…Row`                         | `Row`                                  | Raster `1fr 1fr 24px`, Zeilentypen (Paar, Einzeln, Breit), optional Label, Aktion bzw. Minus in der Icon-Spalte                                                                                    | `PaintRow`, `BoxRow`                                                                                         | `rows/`                |
+| Row       | `…Row`                         | `Row`                                  | Raster `1fr 1fr 24px`, Paar oder breit nach Zahl der Controls, optional Label, Aktion bzw. Minus in der Icon-Spalte                                                                                | `PaintRow`, `BoxRow`                                                                                         | `rows/`                |
 | Control   | `…Control`                     | keine Komponente, nur `.control-frame` | verknüpft Primitives zu einem bearbeiteten Wert                                                                                                                                                    | `PaintControl`, `SelectControl`, `SegmentedControl`, `NumberControl`                                         | `controls/`            |
 | Primitive | Basis oder `…Button`, `…Input` | `Button`, `Input`, `Popover`           | `Button`: Optik, Arten (Text, Icon, Kachel, Swatch, Chip), Fläche (auch ohne, `ghost`) und `pressed`; `Input`: natives Eingabefeld, Modus live oder übernehmen; `Popover`: Auslöser und Aufklappen | `IconButton`, `SwatchButton`, `SelectButton`, `Chip`, `TextInput` (auch inline), `NumberInput`, `SelectMenu` | `primitives/`          |
 | außerhalb | `…Tile`                        | `Tile`                                 | Kachel außerhalb der Panels, z. B. im Profil                                                                                                                                                       | `StatTile`, `DatasetTile`                                                                                    | `tiles/`               |
@@ -819,6 +819,12 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
   Verhalten. Was umgerechnet wird, bekommt seine Props ausdrücklich, z. B.
   `box` der Farbskala aus `createSizeBox`. Controls in einer Group
   verdrahten ihren Wert weiter direkt (`onValueChange`).
+- **Keine halben Zeilen:** Eine `Row` ohne Label ist ein Paar (zwei
+  Controls nebeneinander) oder breit (ein Control über beide
+  Feldspalten). Die Breite folgt aus der Zahl der Controls, die `Row`
+  zählt sie selbst; ein Control, das fehlt (`{cond ? … : null}`), macht
+  das andere breit. Ein Control, das selbst nichts rendert, zählt
+  trotzdem, darum entscheidet der Aufrufer per Bedingung.
 - **Hülle nur mit Fachwissen:** Eine Hülle um eine gemeinsame Group in
   ihrer Domäne bleibt, wenn sie Fachwissen trägt: welches Feld der Spec
   sie liest (z. B. ein Objekt mit `visible` und `textStyle` → Auge und

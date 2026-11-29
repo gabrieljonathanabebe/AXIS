@@ -429,7 +429,7 @@ function getChartTypeGroups(
               },
             }}
           >
-            <Row layout="wide">
+            <Row>
               <SegmentedControl
                 label="Line points"
                 options={linePointsOptions}
@@ -443,7 +443,7 @@ function getChartTypeGroups(
         ),
         shape: (
           <Group title="Shape">
-            <Row layout="wide">
+            <Row>
               <SegmentedControl
                 label="Line curve"
                 options={lineCurveOptions}

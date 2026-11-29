@@ -1,4 +1,5 @@
 import { Minus, Settings2 } from 'lucide-react'
+import { Children } from 'react'
 
 import Editor from '../containers/Editor'
 import IconButton from '../primitives/IconButton'
@@ -7,9 +8,6 @@ import Popover from '../primitives/Popover'
 import type { ReactNode } from 'react'
 
 // ===== TYPES =================================================================
-/** Where the controls of a row sit on the grid of the format panel. */
-export type RowLayout = 'pair' | 'single' | 'wide'
-
 /**
  * Gear of a row that opens rare settings in an editor with a header, e.g.
  * the color range of a scale.
@@ -30,7 +28,6 @@ type RowProps = {
   children: ReactNode
   details?: RowDetails
   label?: string
-  layout?: RowLayout
   remove?: RowRemove
 }
 
@@ -40,20 +37,14 @@ type RowProps = {
  * controls. Without one, the row sits on the fixed grid of the format
  * panel: two field columns and an action column that stays reserved when
  * empty, so fields and actions of all rows line up with the actions of
- * the group headings. `pair` puts two fields side by side, `single` one
- * field into the first column, `wide` one field across both. The action
- * column holds one icon: the minus of `remove`, else the gear of
- * `details`, else `action`, e.g. the italic toggle.
- * @param props Controls, optional label, layout and icon.
+ * the group headings. Two controls sit side by side, one alone goes
+ * across both field columns, so no row is half empty; a condition that
+ * yields `null` does not count, a control that renders nothing does.
+ * The action column holds one icon: the minus of `remove`, else the gear
+ * of `details`, else `action`, e.g. the italic toggle.
+ * @param props Controls, optional label and icon.
  */
-function Row({
-  action,
-  children,
-  details,
-  label,
-  layout = 'pair',
-  remove,
-}: RowProps) {
+function Row({ action, children, details, label, remove }: RowProps) {
   /**
    * The one icon of the row: a minus, a gear that opens the details, or
    * the given action.
@@ -97,8 +88,9 @@ function Row({
   }
   if (!label) {
     const icon = getIcon()
+    const isWide = Children.toArray(children).length === 1
     return (
-      <div className={`row row-compact is-${layout}`}>
+      <div className={`row row-compact ${isWide ? 'is-wide' : ''}`}>
         {children}
         {icon ? <div className="row-icon">{icon}</div> : null}
       </div>

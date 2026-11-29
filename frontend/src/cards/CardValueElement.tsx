@@ -35,7 +35,7 @@ function CardValueElement({
   return (
     <>
       <Group title="Function">
-        <Row layout="wide">
+        <Row>
           <SelectControl
             disabled={aggregations.length < 2}
             label="Value aggregation"

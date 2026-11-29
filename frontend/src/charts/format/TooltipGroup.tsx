@@ -73,7 +73,7 @@ function TooltipGroup({
       <NumberFormatGroup {...interaction('numberFormat')} />
       {showTrigger ? (
         <Group title="Behavior">
-          <Row layout="wide">
+          <Row>
             <SegmentedControl
               label="Tooltip trigger"
               options={triggerOptions}

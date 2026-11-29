@@ -49,9 +49,6 @@ const sideIcons = {
   top: PanelTop,
 } satisfies Record<Side, LucideIcon>
 
-/** Icons that still fit one field column; more take both. */
-const MAX_ICONS_PER_COLUMN = 3
-
 // ===== FUNCTIONS =============================================================
 /**
  * Mark of one place in the grid: a dot, for the chosen place a bar; left
@@ -101,8 +98,6 @@ function PositionGroup<TPosition extends PartialPosition>({
     sides.every((option) => isSide(option.value))
   const SideIcon = showsGrid ? sideIcons[side] : null
   const showsIcons = !showsGrid && side !== undefined && sides.length > 1
-  const isWide =
-    sides.length > MAX_ICONS_PER_COLUMN || sides.some((option) => option.icon)
 
   /**
    * Saves a changed part of the position, e.g. its side.
@@ -117,7 +112,7 @@ function PositionGroup<TPosition extends PartialPosition>({
     <Group group={group} title={title} visibility={visibility}>
       {box ? <BoxRow box={box} fields={['x', 'y']} label={label} /> : null}
       {showsGrid && SideIcon ? (
-        <Row layout="wide">
+        <Row>
           <DetailsControl
             fitsContent
             icon={<SideIcon size={14} />}
@@ -139,7 +134,7 @@ function PositionGroup<TPosition extends PartialPosition>({
         </Row>
       ) : null}
       {showsIcons ? (
-        <Row layout={isWide ? 'wide' : 'single'}>
+        <Row>
           <SegmentedControl
             label={`${label} position`}
             options={sides}

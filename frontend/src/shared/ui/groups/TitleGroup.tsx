@@ -60,7 +60,7 @@ function TitleGroup<TTitle extends TitleParts>({
       visibility={visibility}
       onChange={(textStyle) => onChange({ ...value, textStyle })}
     >
-      <Row layout="wide">
+      <Row>
         <TextInput
           label={label}
           placeholder={defaultTitle || 'Automatic'}

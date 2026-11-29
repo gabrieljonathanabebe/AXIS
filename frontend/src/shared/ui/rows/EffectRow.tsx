@@ -35,10 +35,7 @@ function EffectRow({
     return option.value === value.kind
   })
   return (
-    <Row
-      layout="wide"
-      remove={{ label: `Remove ${label.toLowerCase()}`, onRemove }}
-    >
+    <Row remove={{ label: `Remove ${label.toLowerCase()}`, onRemove }}>
       <DetailsControl
         icon={kind ? <kind.icon size={14} /> : null}
         label={label}

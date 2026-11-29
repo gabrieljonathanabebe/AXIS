@@ -875,23 +875,24 @@ ANIMATION                      ＋
 [ Ease out ▾   ]  [⏱ 500 ms    ]   −
 ```
 
-- **Raster der Zeile** (`ControlRow` ohne `label`,
-  `.control-row-compact`): zwei gleich breite Feldspalten und eine
-  Icon-Spalte (`1fr 1fr 24px`, Abstand `--control-row-gap`, Breite
-  `--control-row-icon-width`). Alle Zeilen und die Icons der
-  Überschriften stehen auf diesem Raster, Felder und Icons fluchten.
-- **Zeilentypen** über `layout`:
+- **Raster der Zeile** (`Row` ohne `label`, `.row-compact`): zwei
+  gleich breite Feldspalten und eine Icon-Spalte (`1fr 1fr 24px`,
+  Abstand `--row-gap`, Breite `--row-icon-width`). Alle Zeilen und die
+  Icons der Überschriften stehen auf diesem Raster, Felder und Icons
+  fluchten.
+- **Keine halben Zeilen:** Die `Row` zählt ihre Controls, es gibt kein
+  Prop dafür:
 
-  | `layout`         | Aufbau                  | Beispiele                                            |
-  | ---------------- | ----------------------- | ---------------------------------------------------- |
-  | `pair` (Default) | Feld \| Feld \| Icon    | Farbzeile, Größe \| Gewicht, Animation               |
-  | `single`         | Feld \| leer \| Icon    | Inner radius des Donut                               |
-  | `wide`           | Feld über beide \| Icon | Texteingabe, Effekt, Format, Points, Kurve, Position |
+  | Controls | Aufbau                  | Beispiele                                     |
+  | -------- | ----------------------- | --------------------------------------------- |
+  | zwei     | Feld \| Feld \| Icon    | Farbe \| Deckkraft, Breite \| Stil der Linie  |
+  | eins     | Feld über beide \| Icon | Texteingabe, Effekt, Format, Radius, Position |
 
-  Eine breite Zeile ohne Icon nimmt auch die Icon-Spalte; ein Paar
-  behält sie, damit seine Felder bündig bleiben, außer mit `isFull`
-  (Paare in Gruppen ohne Icons, z. B. Dezimalstellen \| Notation oder
-  Symbol \| Punktgröße des Scatter, damit vier Symbole Platz haben).
+  Fehlt ein optionales Control, wird das andere von selbst breit, z. B.
+  die Textfarbe ohne Ausrichtung. Die Icon-Spalte bleibt immer frei,
+  damit Felder und Icons aller Zeilen fluchten. Zielbild im
+  Design-Slice: fast jede Zeile ein Paar; wo das zweite Control fehlt,
+  bekommt die Spec ein passendes Feld.
 
 - **Icon der Zeile** (`action`): höchstens ein Icon pro Zeile in der
   Icon-Spalte, Größe `xs`, z. B. −, ⚙ oder Italic. Icon-Gruppen bis drei
