@@ -354,5 +354,11 @@ Vorschlag: Der Abstand rechts bleibt gleich, ob der Inhalt scrollt oder
 nicht. `scrollbar-gutter: stable` und der eigene `::-webkit-scrollbar`
 halten die Rinne in Chrome frei; Safari rechnet sie anders (überlagernde
 Balken in macOS). Dort die Rinne nicht vom Balken abhängig machen, z. B.
-mit vollem Innenabstand wie im Firefox-Zweig. · Aufwand: S · Wo lösen:
-`Panel.css` (Basis, gilt für alle Panels) · Stand: offen
+mit vollem Innenabstand wie im Firefox-Zweig. Umgesetzt: Safari kennt
+`scrollbar-gutter` nicht, darum scrollt der Inhalt mit `overflow-y:
+scroll`; mit dem eigenen Balken bleibt die Rinne so auch ohne Überlauf,
+dann leer. `scrollbar-gutter: stable` bleibt für Chrome, das ohne
+sichtbare Balken (Smoke, headless) sonst keine Rinne hält; Firefox
+behält `auto` und den vollen Innenabstand. · Aufwand: S · Wo lösen:
+`Panel.css` (Basis, gilt für alle Panels) · Stand: erledigt (Teil 5,
+Schritt 14.2)

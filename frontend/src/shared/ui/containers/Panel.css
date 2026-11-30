@@ -64,7 +64,9 @@
 /* The content of a scrolling panel reaches its outer edge, so the
    scrollbar lies in the panel's padding instead of over the content, as
    in Figma. The inner padding on the right is reduced by the scrollbar,
-   which always keeps its gutter: content sits 12px from both edges. */
+   whose gutter always stays, also without overflow: Chrome keeps it with
+   `scrollbar-gutter`, Safari knows no gutter and keeps it with
+   `overflow-y: scroll`. Content sits 12px from both edges. */
 .panel.is-scrollable:not(.is-collapsed) {
   padding-inline: 0;
   padding-bottom: 0;
@@ -80,16 +82,18 @@
   padding: 0 calc(var(--space-3) - var(--scrollbar-size)) var(--space-3)
     var(--space-3);
   overflow-x: hidden;
-  overflow-y: auto;
+  overflow-y: scroll;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
 
 /* Firefox draws its own thin scrollbar, which overlays the content on
-   macOS and takes no gutter: the full padding keeps content clear of it. */
+   macOS and takes no gutter: the full padding keeps content clear of it,
+   and `auto` shows no empty track where scrollbars are classic. */
 @supports (-moz-appearance: none) {
   .panel.is-scrollable .panel-content {
     padding-right: var(--space-3);
+    overflow-y: auto;
   }
 }
 
