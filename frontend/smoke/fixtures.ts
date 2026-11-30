@@ -83,7 +83,8 @@ export async function dragFieldOver(
 
 /**
  * Drops a field from the Build panel on a drop target and waits for the
- * query it starts.
+ * query it starts and for the drop to end: the preview flies back for a
+ * moment, and until then the chip still looks dragged.
  * @param page Page of the test.
  * @param field Name of the field.
  * @param target Label of the encoding the target sets, e.g. "Value".
@@ -99,6 +100,10 @@ export async function dropField(
   )
   await page.mouse.up()
   await response
+  await expect(page.locator('.drag-overlay-chip')).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { exact: true, name: field }),
+  ).not.toHaveClass(/is-dragging/)
 }
 
 /**

@@ -5,7 +5,8 @@ import type { SmokeOptions } from './smoke/fixtures.ts'
 /**
  * Smoke test with screenshot comparison: proves that a refactoring
  * changes neither look nor behavior. Reference images are platform
- * specific and only regenerated on purpose (`--update-snapshots`).
+ * specific and only regenerated on purpose (`--update-snapshots`). A red
+ * test runs once more, so a single restless capture shows as flaky.
  */
 export default defineConfig<SmokeOptions>({
   expect: {
@@ -26,6 +27,7 @@ export default defineConfig<SmokeOptions>({
     },
   ],
   reporter: [['list'], ['html', { open: 'never' }]],
+  retries: 1,
   snapshotPathTemplate:
     '{testDir}/__screenshots__/{platform}/{testFilePath}/{arg}-{projectName}{ext}',
   testDir: './smoke',

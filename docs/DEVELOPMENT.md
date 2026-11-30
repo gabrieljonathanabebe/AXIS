@@ -271,6 +271,15 @@ für macOS (`darwin`), Linux für die CI kommt später als eigener Satz
 dazu. Bei einem roten Vergleich zeigt `npx playwright show-report`
 Referenz, neues Bild und Unterschied.
 
+Ein Test, der rot ist, läuft einmal neu (`retries: 1`). Ist er danach
+grün, meldet Playwright ihn als „flaky“: eine einzelne unruhige
+Aufnahme, keine Änderung, denn eine echte Abweichung ist bei jedem Lauf
+da. Ein Update übernimmt dagegen jede Aufnahme ungeprüft. Darum nach
+`--update-snapshots` einmal normal laufen lassen; ist dann ein Test rot
+oder flaky, war seine neue Referenz unruhig und wird neu aufgenommen,
+am besten aus der geprüften Aufnahme des zweiten Laufs
+(`test-results/…-actual.png`).
+
 Strukturberichte prüfen die Regeln aus Abschnitt 21 und melden vorerst
 nur, ohne den Lauf scheitern zu lassen; scharf werden sie im
 Refactoring-Slice (`ROADMAP.md`, 3.14, Teil 10). Im Ordner `frontend/`:
