@@ -69,7 +69,7 @@ export function createAggregatedChartContent(
   const hasColorValue =
     hasAggregatedColor(chartType, encoding) &&
     colorEncodingMode === 'continuous'
-  const palette = resolvePalette(appearance.colorScale.categorical.palette)
+  const palette = resolvePalette(appearance.dataColor.palette.colors)
   const seriesNames = encoding.series
     ? Array.from(new Set(points.map((point) => point.series)))
     : [null]
@@ -82,7 +82,7 @@ export function createAggregatedChartContent(
    */
   function getSeriesColor(index: number): string | undefined {
     if (colorEncodingMode === 'constant') {
-      return resolveColor(appearance.color)
+      return resolveColor(appearance.dataColor.color)
     }
     if (colorEncodingMode === 'categorical') {
       return getPaletteColor(palette, index)
@@ -128,9 +128,9 @@ export function createAggregatedChartContent(
   const colorRange = getColorScaleRange(context)
   const colorVisualMap = colorRange
     ? createContinuousColorVisualMap({
-        appearance: appearance.colorScale.continuous,
         dimension: 2,
         range: colorRange,
+        scale: appearance.dataColor.scale,
       })
     : null
 

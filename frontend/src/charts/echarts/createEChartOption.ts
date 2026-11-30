@@ -69,8 +69,8 @@ export function createEChartOption(context: EChartOptionContext): EChartRender {
 
     color:
       colorEncodingMode === 'categorical'
-        ? resolvePalette(appearance.colorScale.categorical.palette)
-        : [resolveColor(appearance.color)],
+        ? resolvePalette(appearance.dataColor.palette.colors)
+        : [resolveColor(appearance.dataColor.color)],
     dataZoom: isRadialChart
       ? undefined
       : createDataZoomOption(interaction.zoom),

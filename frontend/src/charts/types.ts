@@ -17,6 +17,7 @@ import type {
   TimeGrain,
 } from '@/shared/format/valueFormats'
 import type { Layout, Position } from '@/shared/layout'
+import type { GradientStop } from '@/shared/paint'
 import type { StrokeAppearance, StrokeStyle } from '@/shared/strokeStyle'
 import type { Surface } from '@/shared/surface'
 import type { TextStyle } from '@/shared/textStyle'
@@ -131,7 +132,7 @@ export type ChartAggregationKey = keyof Pick<
 >
 
 export type ChartAppearanceSpec = {
-  color: ColorValue
+  dataColor: DataColor
   colorScale: ColorScaleAppearance
   title: ObjectTitleAppearance
   xAxis: AxisAppearance
@@ -233,25 +234,51 @@ export type ChartSpec = {
 export type ChartType = 'scatter' | 'line' | 'bar' | 'pie' | 'donut'
 
 // ===== COLOR =================================================================
+/**
+ * Look of the continuous color scale next to the chart, built like an
+ * axis; its colors and range belong to the data color (`DataColor`).
+ */
 export type ColorScaleAppearance = {
-  categorical: {
-    palette: ColorValue[]
-  }
-  continuous: {
-    startColor: ColorValue
-    endColor: ColorValue
-    visible: boolean
-    position: Position
-    /** Size of the bar along its side and across it, in pixels. */
-    size: { length: number; thickness: number }
-    /** Corners and border of the bar; its fill is the data color. */
-    bar: Pick<Surface, 'border' | 'borderRadius'>
-    min: number | null
-    max: number | null
-    title: AxisTitleAppearance
-    labels: ColorScaleLabelsAppearance
-    ticks: StrokeAppearance
-  }
+  visible: boolean
+  position: Position
+  /** Size of the bar along its side and across it, in pixels. */
+  size: { length: number; thickness: number }
+  /** Corners and border of the bar; its fill is the data color. */
+  bar: Pick<Surface, 'border' | 'borderRadius'>
+  title: AxisTitleAppearance
+  labels: ColorScaleLabelsAppearance
+  ticks: StrokeAppearance
+}
+
+/**
+ * Data color of the marks, one place per way the encoding colors them:
+ * one color without a color field, a palette for categories and a scale
+ * for a measure. Which one counts follows from the encoding
+ * (`getColorEncodingMode`); the others keep their values.
+ */
+export type DataColor = {
+  color: ColorValue
+  palette: DataPalette
+  scale: DataColorScale
+}
+
+/**
+ * Gradient of a measure from its minimum to its maximum; a bound of
+ * `null` comes from the data.
+ */
+export type DataColorScale = {
+  max: number | null
+  min: number | null
+  stops: GradientStop[]
+}
+
+/**
+ * Colors of the categories in order. An object, so that a color per
+ * category can join it later (#46).
+ */
+export type DataPalette = {
+  colors: ColorValue[]
+  kind: 'palette'
 }
 
 /**

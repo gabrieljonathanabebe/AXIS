@@ -131,7 +131,7 @@ function EChartCanvas({
   const ChartIcon = getChartDefinition(chart.type).icon
   const { legend } = chart.spec.appearance
   const legendInteraction = chart.spec.interaction.legend
-  const colorScale = chart.spec.appearance.colorScale.continuous
+  const { colorScale, dataColor } = chart.spec.appearance
   const colorScaleTitle =
     colorScale.title.text.trim() || getDefaultColorScaleTitle(chart)
   const colorRange = getColorScaleRange({
@@ -383,6 +383,7 @@ function EChartCanvas({
           plotInsets={plotInsets}
           range={colorRange}
           scale={colorScale}
+          stops={dataColor.scale.stops}
           title={colorScaleTitle}
           onHover={onHoverElement}
         />

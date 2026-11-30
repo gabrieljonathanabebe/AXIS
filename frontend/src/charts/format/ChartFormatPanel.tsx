@@ -66,13 +66,8 @@ function getFormatGroups(
       return (
         <ColorScaleElement
           defaultTitle={getDefaultColorScaleTitle(chart)}
-          value={appearance.colorScale.continuous}
-          onChange={(continuous) =>
-            actions.setAppearance('colorScale', {
-              ...appearance.colorScale,
-              continuous,
-            })
-          }
+          value={appearance.colorScale}
+          onChange={(value) => actions.setAppearance('colorScale', value)}
         />
       )
     case 'container':
@@ -148,14 +143,8 @@ function getElementVisibility(
   element: ChartFormatElement,
   { actions, chart }: ChartFormatProps,
 ): FormatVisibility | undefined {
-  const { colorScale } = chart.spec.appearance
   switch (element) {
     case 'colorScale':
-      return getVisibility({
-        value: colorScale.continuous,
-        onChange: (continuous) =>
-          actions.setAppearance('colorScale', { ...colorScale, continuous }),
-      })
     case 'legend':
     case 'title':
     case 'xAxis':

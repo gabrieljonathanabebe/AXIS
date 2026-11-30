@@ -127,29 +127,34 @@ export function createDefaultChartSpec(
       limit: null,
     },
     appearance: {
-      color: createColorValue(style.palette[0]),
-      colorScale: {
-        categorical: {
-          palette: style.palette.map(createColorValue),
+      dataColor: {
+        color: createColorValue(style.palette[0]),
+        palette: {
+          colors: style.palette.map(createColorValue),
+          kind: 'palette',
         },
-        continuous: {
-          startColor: { kind: 'custom', color: '#fe0314' },
-          endColor: { kind: 'custom', color: '#00fa2e' },
-          visible: true,
-          position: { alignment: 'center', side: 'right' },
-          size: { length: 200, thickness: 20 },
-          bar: { border: createBorder(style), borderRadius: 0 },
-          min: null,
+        scale: {
           max: null,
-          title: { text: '', textStyle: axisTextStyle, visible: true },
-          labels: {
-            numberFormat: { ...DEFAULT_NUMBER_FORMAT, compact: true },
-            textStyle: axisTextStyle,
-            tickCount: null,
-            visible: true,
-          },
-          ticks: { ...axisLine, visible: false },
+          min: null,
+          stops: [
+            { color: createColorValue('#FE0314'), opacity: 1, position: 0 },
+            { color: createColorValue('#00FA2E'), opacity: 1, position: 1 },
+          ],
         },
+      },
+      colorScale: {
+        visible: true,
+        position: { alignment: 'center', side: 'right' },
+        size: { length: 200, thickness: 20 },
+        bar: { border: createBorder(style), borderRadius: 0 },
+        title: { text: '', textStyle: axisTextStyle, visible: true },
+        labels: {
+          numberFormat: { ...DEFAULT_NUMBER_FORMAT, compact: true },
+          textStyle: axisTextStyle,
+          tickCount: null,
+          visible: true,
+        },
+        ticks: { ...axisLine, visible: false },
       },
       title: createDefaultTitle(style),
       xAxis: {

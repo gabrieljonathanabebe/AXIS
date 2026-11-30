@@ -6,8 +6,6 @@ import type { Part } from '@/shared/ui/groups/createParts'
 import type { LayoutBox } from '@/shared/ui/rows/BoxRow'
 
 // ===== TYPES =================================================================
-type ContinuousColorScale = ColorScaleAppearance['continuous']
-
 /** Width and height of the bar, as the Layout group shows them. */
 type BoxSize<T> = { height: T; width: T }
 
@@ -63,7 +61,7 @@ export function toSideSize<T>(
 export function createSizeBox({
   value,
   onChange,
-}: Pick<Part<ContinuousColorScale>, 'value' | 'onChange'>): LayoutBox {
+}: Pick<Part<ColorScaleAppearance>, 'value' | 'onChange'>): LayoutBox {
   const { side } = value.position
   const { length, thickness } = value.size
   return {

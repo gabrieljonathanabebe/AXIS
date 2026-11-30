@@ -45,7 +45,7 @@ import TooltipGroup from './TooltipGroup'
 import type { ReactNode } from 'react'
 import type {
   ChartFormatProps,
-  ColorScaleAppearance,
+  DataColorScale,
   LinePoints,
   ScatterSymbol,
 } from '@/charts/types'
@@ -135,7 +135,7 @@ function getDataColorControls({
   fields,
   style,
 }: ChartFormatProps): DataColorControls {
-  const { appearance } = chart.spec
+  const { dataColor } = chart.spec.appearance
   const colorEncodingMode = getColorEncodingMode(
     chart.type,
     chart.spec.data.encoding,
@@ -146,15 +146,17 @@ function getDataColorControls({
       field: (
         <ColorControl
           label="Chart"
-          value={appearance.color}
-          onChange={(color) => actions.setAppearance('color', color)}
+          value={dataColor.color}
+          onChange={(color) => {
+            actions.setAppearance('dataColor', { ...dataColor, color })
+          }}
         />
       ),
     }
   }
   if (colorEncodingMode === 'categorical') {
     const palettes = getCategoricalPalettes(style)
-    const { categorical } = appearance.colorScale
+    const { palette } = dataColor
     return {
       field: (
         <SelectControl
@@ -162,13 +164,13 @@ function getDataColorControls({
           options={getPaletteOptions(palettes)}
           placeholder="Custom"
           renderOption={(option) => renderPaletteOption(option, palettes)}
-          value={toPaletteName(categorical.palette, palettes)}
+          value={toPaletteName(palette.colors, palettes)}
           onChange={(name) => {
-            const palette = toPaletteColors(name, palettes)
-            if (palette) {
-              actions.setAppearance('colorScale', {
-                ...appearance.colorScale,
-                categorical: { ...categorical, palette },
+            const colors = toPaletteColors(name, palettes)
+            if (colors) {
+              actions.setAppearance('dataColor', {
+                ...dataColor,
+                palette: { ...palette, colors },
               })
             }
           }}
@@ -176,15 +178,13 @@ function getDataColorControls({
       ),
     }
   }
-  const { continuous } = appearance.colorScale
+  const { scale } = dataColor
 
-  /** Saves changed fields of the continuous scale, e.g. its minimum. */
-  function setContinuous(
-    changes: Partial<ColorScaleAppearance['continuous']>,
-  ): void {
-    actions.setAppearance('colorScale', {
-      ...appearance.colorScale,
-      continuous: { ...continuous, ...changes },
+  /** Saves changed fields of the color scale, e.g. its minimum. */
+  function setScale(changes: Partial<DataColorScale>): void {
+    actions.setAppearance('dataColor', {
+      ...dataColor,
+      scale: { ...scale, ...changes },
     })
   }
 
@@ -196,16 +196,16 @@ function getDataColorControls({
           <NumberControl
             icon={<ArrowDownToLine size={14} />}
             label="Color scale minimum"
-            value={continuous.min}
-            onAuto={() => setContinuous({ min: null })}
-            onValueChange={(min) => setContinuous({ min })}
+            value={scale.min}
+            onAuto={() => setScale({ min: null })}
+            onValueChange={(min) => setScale({ min })}
           />
           <NumberControl
             icon={<ArrowUpToLine size={14} />}
             label="Color scale maximum"
-            value={continuous.max}
-            onAuto={() => setContinuous({ max: null })}
-            onValueChange={(max) => setContinuous({ max })}
+            value={scale.max}
+            onAuto={() => setScale({ max: null })}
+            onValueChange={(max) => setScale({ max })}
           />
         </Row>
       ),
@@ -213,13 +213,8 @@ function getDataColorControls({
     field: (
       <GradientControl
         label="Chart"
-        stops={[
-          { color: continuous.startColor, opacity: 1, position: 0 },
-          { color: continuous.endColor, opacity: 1, position: 1 },
-        ]}
-        onChange={([start, end]) => {
-          setContinuous({ endColor: end.color, startColor: start.color })
-        }}
+        stops={scale.stops}
+        onChange={(stops) => setScale({ stops })}
       />
     ),
     paintTypes: ['solid'],

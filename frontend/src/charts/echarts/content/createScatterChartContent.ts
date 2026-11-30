@@ -177,7 +177,7 @@ export function createScatterChartContent(
         ),
       )
     : []
-  const palette = resolvePalette(appearance.colorScale.categorical.palette)
+  const palette = resolvePalette(appearance.dataColor.palette.colors)
 
   let series: ScatterSeriesOption[]
 
@@ -202,7 +202,9 @@ export function createScatterChartContent(
         appearance,
         canGlow,
         data,
-        itemColor: colorFieldName ? undefined : resolveColor(appearance.color),
+        itemColor: colorFieldName
+          ? undefined
+          : resolveColor(appearance.dataColor.color),
         symbolSize,
       }),
     ]
@@ -225,9 +227,9 @@ export function createScatterChartContent(
     series,
     visualMap: colorRange
       ? createContinuousColorVisualMap({
-          appearance: appearance.colorScale.continuous,
           dimension: 3,
           range: colorRange,
+          scale: appearance.dataColor.scale,
         })
       : undefined,
     xAxis,

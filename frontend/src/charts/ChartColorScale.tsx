@@ -2,7 +2,7 @@ import { getRectInFrame } from '@/objects/elementRect'
 import { getColorCss } from '@/shared/colorValue'
 import { createNumberFormatter } from '@/shared/format/formatNumber'
 import { getSideOrientation } from '@/shared/layout'
-import { getPaintColor } from '@/shared/paint'
+import { getGradientStopsCss, getPaintColor } from '@/shared/paint'
 import { getTextStyleCss } from '@/shared/textStyle'
 import SurfaceBorder from '@/shared/ui/display/SurfaceBorder'
 import { getColorScaleTicks } from './getColorScaleTicks'
@@ -10,6 +10,7 @@ import { getColorScaleTicks } from './getColorScaleTicks'
 import type { CSSProperties, PointerEvent } from 'react'
 import type { ShowFormatHint } from '@/objects/ObjectFrame'
 import type { Side } from '@/shared/layout'
+import type { GradientStop } from '@/shared/paint'
 import type { NumericDomain } from './getNumericDomain'
 import type { ChartFormatElement, ColorScaleAppearance } from './types'
 
@@ -23,7 +24,8 @@ type ScaleStyle = CSSProperties & {
 type ChartColorScaleProps = {
   plotInsets: Record<Side, number>
   range: NumericDomain
-  scale: ColorScaleAppearance['continuous']
+  scale: ColorScaleAppearance
+  stops: GradientStop[]
   title: string
   onHover: ShowFormatHint
 }
@@ -63,13 +65,14 @@ function getTickClassName(share: number): string {
  * from the plot like at an axis. At the left or right the bar stands
  * upright with the maximum on top, at the top or bottom it lies with the
  * minimum on the left. It centers on the plot and is a format region.
- * @param props Room around the plot, range, appearance and title of the
- *   scale, and the format hint on hover.
+ * @param props Room around the plot, range, appearance, gradient stops
+ *   and title of the scale, and the format hint on hover.
  */
 function ChartColorScale({
   plotInsets,
   range,
   scale,
+  stops,
   title,
   onHover,
 }: ChartColorScaleProps) {
@@ -98,9 +101,7 @@ function ChartColorScale({
         paddingRight: plotInsets.right,
       }
   const barStyle: CSSProperties = {
-    background: `linear-gradient(${isVertical ? 'to top' : 'to right'}, ${getColorCss(
-      scale.startColor,
-    )}, ${getColorCss(scale.endColor)})`,
+    background: `linear-gradient(${isVertical ? 'to top' : 'to right'}, ${getGradientStopsCss(stops)})`,
     borderRadius: scale.bar.borderRadius,
   }
   const { stroke } = scale.ticks

@@ -11,12 +11,10 @@ import { createSizeBox } from './colorScaleBox'
 
 import type { ColorScaleAppearance } from '@/charts/types'
 
-type ContinuousColorScale = ColorScaleAppearance['continuous']
-
 type ColorScaleElementProps = {
   defaultTitle: string
-  value: ContinuousColorScale
-  onChange: (value: ContinuousColorScale) => void
+  value: ColorScaleAppearance
+  onChange: (value: ColorScaleAppearance) => void
 }
 
 /**

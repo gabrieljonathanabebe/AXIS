@@ -61,7 +61,7 @@ export function getColorScaleRange(
   if (!domain) {
     return null
   }
-  const { max, min } = params.spec.appearance.colorScale.continuous
+  const { max, min } = params.spec.appearance.dataColor.scale
   const start = min ?? domain.min
   const end = max ?? domain.max
   return { max: end <= start ? start + 1 : end, min: start }

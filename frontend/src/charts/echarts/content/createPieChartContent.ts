@@ -30,7 +30,7 @@ export function createPieChartContent(
     context
   const label = createSeriesLabelOption(spec.appearance.labels)
   const { pie } = spec.appearance
-  const palette = resolvePalette(spec.appearance.colorScale.categorical.palette)
+  const palette = resolvePalette(spec.appearance.dataColor.palette.colors)
   const basePoints = queryResult?.points ?? []
   const points = selection ? (highlightResult?.points ?? []) : basePoints
   const categories = basePoints.map((point) => point.x ?? 'No category')
