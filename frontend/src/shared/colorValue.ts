@@ -1,9 +1,14 @@
 // ===== TYPES =================================================================
 /**
- * Color of a formatted element: a fixed hex color. Conditional colors
- * become a further kind without changing this one.
+ * Color of a formatted element: a fixed hex color, or the data color of
+ * a mark, e.g. its series or palette color ("Data" in the picker).
+ * Conditional colors become a further kind without changing these.
  */
-export type ColorValue = { color: string; kind: 'custom' }
+export type ColorValue = { color: string; kind: 'custom' } | { kind: 'series' }
+
+// ===== CONSTANTS =============================================================
+/** The data color: each mark takes the color of its series. */
+export const SERIES_COLOR: ColorValue = { kind: 'series' }
 
 // ===== FUNCTIONS =============================================================
 /**
@@ -22,10 +27,13 @@ export function createColorValue(color: string): ColorValue {
  * @returns True for a color value.
  */
 export function isColorValue(value: unknown): value is ColorValue {
+  if (typeof value !== 'object' || value === null || !('kind' in value)) {
+    return false
+  }
+  if (value.kind === 'series') {
+    return true
+  }
   return (
-    typeof value === 'object' &&
-    value !== null &&
-    'kind' in value &&
     value.kind === 'custom' &&
     'color' in value &&
     typeof value.color === 'string'
@@ -37,12 +45,19 @@ export function isColorValue(value: unknown): value is ColorValue {
  * opacity the color is mixed with transparent, e.g. a shadow at 25 %.
  * @param value Color value, e.g. of a title.
  * @param opacity Opacity of the color, from 0 to 1.
+ * @param seriesColor CSS color the data color stands for, e.g. in the
+ *   swatch of a fade; without, the text color.
  * @returns The color, mixed with transparent below full opacity.
  */
-export function getColorCss(value: ColorValue, opacity = 1): string {
+export function getColorCss(
+  value: ColorValue,
+  opacity = 1,
+  seriesColor = 'currentColor',
+): string {
+  const color = value.kind === 'series' ? seriesColor : value.color
   return opacity < 1
-    ? `color-mix(in srgb, ${value.color} ${opacity * 100}%, transparent)`
-    : value.color
+    ? `color-mix(in srgb, ${color} ${opacity * 100}%, transparent)`
+    : color
 }
 
 /**
@@ -60,10 +75,10 @@ export function normalizeHex(value: string): string {
 }
 
 /**
- * Key that two equal color values share, e.g. `#1E90FF`.
+ * Key that two equal color values share, e.g. `#1E90FF` or `series`.
  * @param value Color value, e.g. of a palette entry.
- * @returns Normalized hex color.
+ * @returns Normalized hex color, or the kind of the data color.
  */
 export function getColorValueKey(value: ColorValue): string {
-  return normalizeHex(value.color)
+  return value.kind === 'series' ? value.kind : normalizeHex(value.color)
 }

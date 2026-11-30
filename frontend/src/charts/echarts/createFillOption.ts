@@ -1,7 +1,6 @@
-import { hasOwnColor } from '@/shared/paint'
-import { createPaintColor, createSeriesPaintColor } from './createPaintColor'
+import { createPaintColor } from './createPaintColor'
 
-import type { Fill, SeriesFill } from '@/shared/fill'
+import type { Fill } from '@/shared/fill'
 import type { PaintColor } from './createPaintColor'
 
 /** Fill fields of ECharts, e.g. an area style or the item style of points. */
@@ -12,20 +11,15 @@ type FillOption = {
 
 // ===== FUNCTION ==============================================================
 /**
- * Translates a fill of the spec into ECharts fields; a series fill takes
- * the color of its series, solid or as a fade.
+ * Translates a fill of the spec into ECharts fields; the data color takes
+ * the color of its series, solid or in a gradient.
  * @param fill Fill of one chart element, e.g. the area below a line.
- * @param seriesColor Resolved color of the series, for a series fill.
+ * @param seriesColor Resolved color of the series, for the data color.
  * @returns Color or gradient and opacity for ECharts.
  */
-export function createFillOption(
-  fill: SeriesFill | Fill,
-  seriesColor?: string,
-): FillOption {
+export function createFillOption(fill: Fill, seriesColor?: string): FillOption {
   return {
-    color: hasOwnColor(fill.paint)
-      ? createPaintColor(fill.paint)
-      : createSeriesPaintColor(fill.paint, seriesColor),
+    color: createPaintColor(fill.paint, 1, seriesColor),
     opacity: fill.opacity,
   }
 }

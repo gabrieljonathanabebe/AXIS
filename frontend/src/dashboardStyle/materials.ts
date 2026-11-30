@@ -1,6 +1,10 @@
 import { createColorValue } from '@/shared/colorValue'
 import { DEFAULT_INNER_SHADOW, DEFAULT_NOISE_SIZE } from '@/shared/effect'
-import { createColorStops, DEFAULT_RADIAL_SHAPE } from '@/shared/paint'
+import {
+  createColorStops,
+  createSolidPaint,
+  DEFAULT_RADIAL_SHAPE,
+} from '@/shared/paint'
 
 import type { ColorValue } from '@/shared/colorValue'
 import type { SurfaceEffect } from '@/shared/effect'
@@ -32,11 +36,6 @@ const SOFT_SHADOW: SurfaceEffect = {
 }
 
 // ===== HELPERS ===============================================================
-/** Creates a solid paint of one color. */
-function createSolidPaint(color: ColorValue): Paint {
-  return { color, kind: 'solid' }
-}
-
 /**
  * Creates a linear gradient of one color along the material angle.
  * @param color Color of every stop.

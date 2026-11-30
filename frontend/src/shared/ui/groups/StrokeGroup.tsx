@@ -7,25 +7,24 @@ import Row from '../rows/Row'
 import Group from './Group'
 
 import type { ReactNode } from 'react'
-import type { Paint, PaintType, SeriesPaint } from '@/shared/paint'
+import type { PaintType } from '@/shared/paint'
 import type { LineStyle, StrokeStyle } from '@/shared/strokeStyle'
 import type { RowDetails } from '../rows/Row'
 import type { GroupHeadProps } from './Group'
 
 // ===== TYPES =================================================================
-type StrokeGroupProps<TStroke extends StrokeStyle<Paint | SeriesPaint>> =
-  GroupHeadProps & {
-    details?: RowDetails
-    label: string
-    maxWidth?: number
-    minWidth?: number
-    paintTypes?: PaintType[]
-    seriesColor?: ReactNode
-    /** What the stroke is, e.g. "Border" or "Gridlines". */
-    title: string
-    value: TStroke
-    onChange: (value: TStroke) => void
-  }
+type StrokeGroupProps<TStroke extends StrokeStyle> = GroupHeadProps & {
+  details?: RowDetails
+  label: string
+  maxWidth?: number
+  minWidth?: number
+  paintTypes?: PaintType[]
+  seriesColor?: ReactNode
+  /** What the stroke is, e.g. "Border" or "Gridlines". */
+  title: string
+  value: TStroke
+  onChange: (value: TStroke) => void
+}
 
 // ===== CONSTANTS =============================================================
 const lineStyleOptions = [
@@ -44,7 +43,7 @@ const lineStyleOptions = [
  * shown stroke is at least 1 px.
  * @param props Heading, stroke, its bounds, paint types and handler.
  */
-function StrokeGroup<TStroke extends StrokeStyle<Paint | SeriesPaint>>({
+function StrokeGroup<TStroke extends StrokeStyle>({
   details,
   group,
   label,

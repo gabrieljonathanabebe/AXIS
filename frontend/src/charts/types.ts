@@ -10,14 +10,14 @@ import type {
 } from '@/objects/types'
 import type { ColorValue } from '@/shared/colorValue'
 import type { Effect } from '@/shared/effect'
-import type { SeriesFill } from '@/shared/fill'
+import type { Fill } from '@/shared/fill'
 import type {
   DateFormat,
   NumberFormat,
   TimeGrain,
 } from '@/shared/format/valueFormats'
 import type { Layout, Position } from '@/shared/layout'
-import type { SeriesStrokeStyle, StrokeAppearance } from '@/shared/strokeStyle'
+import type { StrokeAppearance, StrokeStyle } from '@/shared/strokeStyle'
 import type { Surface } from '@/shared/surface'
 import type { TextStyle } from '@/shared/textStyle'
 
@@ -121,7 +121,7 @@ export type BarAppearance = {
   borderRadius: number
   barWidth: number
   effect: Effect
-  fill: SeriesFill
+  fill: Fill
 }
 
 // ===== CHART =================================================================
@@ -320,11 +320,11 @@ export type LegendEntry = {
 
 // ===== LINE ==================================================================
 export type LineAppearance = {
-  stroke: SeriesStrokeStyle
+  stroke: StrokeStyle
   smooth: boolean
   points: LinePoints
   areaFill: boolean
-  area: SeriesFill
+  area: Fill
   effect: Effect
 }
 
@@ -339,7 +339,7 @@ export type LinePoints = 'auto' | 'on' | 'off'
 export type PieAppearance = {
   border: StrokeAppearance
   effect: Effect
-  fill: SeriesFill
+  fill: Fill
   innerRadius: number
 }
 
@@ -347,7 +347,7 @@ export type PieAppearance = {
 export type ScatterAppearance = {
   border: StrokeAppearance
   effect: Effect
-  fill: SeriesFill
+  fill: Fill
   pointSize: number
   sizeRange: ScatterSizeRange
   symbol: ScatterSymbol

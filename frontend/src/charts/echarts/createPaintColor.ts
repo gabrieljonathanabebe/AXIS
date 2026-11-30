@@ -1,15 +1,10 @@
 import { color } from 'echarts'
 
-import { DEFAULT_RADIAL_SHAPE, getLinearGradientPoints } from '@/shared/paint'
+import { getLinearGradientPoints, hasSeriesColor } from '@/shared/paint'
 import { resolveColor } from './resolveColor'
 
 import type { LinearGradientObject, RadialGradientObject } from 'echarts'
-import type {
-  GradientType,
-  Paint,
-  RadialShape,
-  SeriesPaint,
-} from '@/shared/paint'
+import type { Paint } from '@/shared/paint'
 
 // ===== TYPES =================================================================
 /** Color ECharts paints a shape with: one color or a gradient. */
@@ -22,73 +17,62 @@ type ColorStops = LinearGradientObject['colorStops']
 /**
  * Builds a gradient that ECharts draws inside the bounds of each shape,
  * e.g. of every bar. A radial one is a circle around its center, its
- * radius relative to the shorter side, since ECharts knows no ellipses;
- * a fade has no shape of its own and runs from the center.
- * @param course Type and angle of the gradient or fade.
+ * radius relative to the shorter side, since ECharts knows no ellipses.
+ * @param paint Gradient paint with type, angle and shape.
  * @param colorStops Resolved colors with their offsets.
- * @param shape Center and radius of a radial gradient.
  * @returns Linear or radial gradient for ECharts.
  */
 function createGradient(
-  { angle, type }: { angle: number; type: GradientType },
+  paint: Extract<Paint, { kind: 'gradient' }>,
   colorStops: ColorStops,
-  shape: RadialShape = DEFAULT_RADIAL_SHAPE,
 ): LinearGradientObject | RadialGradientObject {
-  if (type === 'radial') {
+  if (paint.type === 'radial') {
     return {
       colorStops,
-      r: shape.radius,
+      r: paint.radius,
       type: 'radial',
-      x: shape.centerX,
-      y: shape.centerY,
+      x: paint.centerX,
+      y: paint.centerY,
     }
   }
-  return { ...getLinearGradientPoints(angle), colorStops, type: 'linear' }
+  return {
+    ...getLinearGradientPoints(paint.angle),
+    colorStops,
+    type: 'linear',
+  }
 }
 
 // ===== FUNCTIONS =============================================================
 /**
- * Resolves a paint with its own color into an ECharts color. Item styles
- * have no border opacity, so a border passes its opacity into the colors.
- * @param paint Paint of one chart element, e.g. gridlines or a bar border.
+ * Resolves a paint into an ECharts color; the data color takes the color
+ * of the series. Without a series color, e.g. under a continuous color
+ * scale, a paint in the data color stays empty: the visual map colors the
+ * marks, and a fade stays off. Item styles have no border opacity, so a
+ * border passes its opacity into the colors.
+ * @param paint Paint of one chart element, e.g. gridlines or a bar fill.
  * @param opacity Opacity folded into every color, 1 for none.
- * @returns A color or a gradient.
+ * @param seriesColor Resolved color of the series, if it has one.
+ * @returns A color, a gradient, or nothing without a series color.
  */
-export function createPaintColor(paint: Paint, opacity = 1): PaintColor {
+export function createPaintColor(
+  paint: Paint,
+  opacity = 1,
+  seriesColor?: string,
+): PaintColor | undefined {
+  if (!seriesColor && hasSeriesColor(paint)) {
+    return undefined
+  }
   if (paint.kind === 'solid') {
-    return color.modifyAlpha(resolveColor(paint.color), opacity)
+    return color.modifyAlpha(resolveColor(paint.color, seriesColor), opacity)
   }
   return createGradient(
     paint,
     paint.stops.map((stop) => ({
       color: color.modifyAlpha(
-        resolveColor(stop.color),
+        resolveColor(stop.color, seriesColor),
         stop.opacity * opacity,
       ),
       offset: stop.position,
     })),
-    paint,
   )
-}
-
-/**
- * Resolves a paint in the series color into an ECharts color: the series
- * color itself or its fade. Without a series color, e.g. under a
- * continuous color scale, the visual map colors the marks and a fade
- * stays off.
- * @param paint Paint of a series fill or stroke.
- * @param seriesColor Resolved color of the series, if it has one.
- * @returns A color, a gradient, or undefined without a series color.
- */
-export function createSeriesPaintColor(
-  paint: SeriesPaint,
-  seriesColor: string | undefined,
-): PaintColor | undefined {
-  if (!seriesColor || paint.kind === 'solid') {
-    return seriesColor
-  }
-  return createGradient(paint, [
-    { color: color.modifyAlpha(seriesColor, paint.startOpacity), offset: 0 },
-    { color: color.modifyAlpha(seriesColor, paint.endOpacity), offset: 1 },
-  ])
 }

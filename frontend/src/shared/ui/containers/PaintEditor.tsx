@@ -1,11 +1,9 @@
-import { ArrowLeftToLine, ArrowRightToLine, Radius } from 'lucide-react'
+import { Radius } from 'lucide-react'
 
 import {
   addGradientStop,
   changePaintType,
-  changeSeriesPaintType,
   getPaintType,
-  hasOwnColor,
   PAINT_TYPE_LABELS,
 } from '@/shared/paint'
 import NumberControl from '../controls/NumberControl'
@@ -17,7 +15,7 @@ import Row from '../rows/Row'
 import ColorEditor from './ColorEditor'
 
 import type { ReactNode } from 'react'
-import type { Paint, PaintType, SeriesPaint } from '@/shared/paint'
+import type { Paint, PaintType } from '@/shared/paint'
 import type { ColorPreset } from '../controls/colorPresets'
 
 // ===== TYPES =================================================================
@@ -25,8 +23,8 @@ type PaintEditorProps = {
   label: string
   paintTypes: PaintType[]
   presets: ColorPreset[]
-  value: Paint | SeriesPaint
-  onChange: (value: Paint | SeriesPaint) => void
+  value: Paint
+  onChange: (value: Paint) => void
 }
 
 // ===== CONSTANTS =============================================================
@@ -45,10 +43,11 @@ const MIN_GRADIENT_STOPS = 2
 // ===== COMPONENT =============================================================
 /**
  * Editor of a paint behind its swatch or gear: the type buttons, then the
- * color of an own solid paint, the angle of a linear or center and radius
- * of a radial gradient and its stops with a plus that adds one, or the
- * start and end opacity of a fade. Renders nothing when there is nothing
- * to pick, e.g. a solid paint with a single type (`hasPaintEditor`).
+ * color of a solid paint (none for the data color), the angle of a linear
+ * or center and radius of a radial gradient and its stops with a plus
+ * that adds one, e.g. a fade in the data color. Renders nothing when
+ * there is nothing to pick, e.g. a solid paint with a single type
+ * (`hasPaintEditor`).
  * @param props Name, offered types, swatches, paint and handler.
  */
 function PaintEditor({
@@ -65,19 +64,6 @@ function PaintEditor({
   const typeRow = getTypeRow()
 
   // ===== FUNCTIONS ===========================================================
-  /**
-   * Switches the paint to another type; an own color stays own, a series
-   * paint stays in the series color.
-   * @param type Chosen type.
-   */
-  function setPaintType(type: PaintType): void {
-    setPaint(
-      hasOwnColor(paint)
-        ? changePaintType(paint, type)
-        : changeSeriesPaintType(paint, type),
-    )
-  }
-
   /**
    * Type buttons with icon and label, the first row of the editor across
    * its whole width; nothing when the place offers a single type.
@@ -104,7 +90,7 @@ function PaintEditor({
             />
           )}
           value={getPaintType(paint)}
-          onValueChange={setPaintType}
+          onValueChange={(type) => setPaint(changePaintType(paint, type))}
         />
       </Row>
     )
@@ -112,7 +98,7 @@ function PaintEditor({
 
   // ===== JSX RETURN ==========================================================
   if (paint.kind === 'solid') {
-    if (!typeRow || !hasOwnColor(paint)) {
+    if (!typeRow || paint.color.kind === 'series') {
       return typeRow
     }
     return (
@@ -126,33 +112,6 @@ function PaintEditor({
             onChange={(color) => setPaint({ ...paint, color })}
           />
         </Group>
-      </>
-    )
-  }
-  if (paint.kind === 'fade') {
-    return (
-      <>
-        {typeRow}
-        <Row>
-          <NumberControl
-            icon={<ArrowLeftToLine size={14} />}
-            label={`${label} start opacity`}
-            unit="fraction"
-            value={paint.startOpacity}
-            onValueChange={(startOpacity) => {
-              setPaint({ ...paint, startOpacity })
-            }}
-          />
-          <NumberControl
-            icon={<ArrowRightToLine size={14} />}
-            label={`${label} end opacity`}
-            unit="fraction"
-            value={paint.endOpacity}
-            onValueChange={(endOpacity) => {
-              setPaint({ ...paint, endOpacity })
-            }}
-          />
-        </Row>
       </>
     )
   }

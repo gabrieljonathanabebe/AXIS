@@ -2,11 +2,12 @@ import {
   createDefaultContainer,
   createDefaultTitle,
 } from '@/objects/objectDefaults'
-import { createColorValue } from '@/shared/colorValue'
+import { createColorValue, SERIES_COLOR } from '@/shared/colorValue'
 import {
   DEFAULT_DATE_FORMAT,
   DEFAULT_NUMBER_FORMAT,
 } from '@/shared/format/valueFormats'
+import { createSolidPaint } from '@/shared/paint'
 import {
   getChartDefinition,
   isPointsChartType,
@@ -214,14 +215,14 @@ export function createDefaultChartSpec(
           min: 6,
           max: 28,
         },
-        fill: { opacity: 0.9, paint: { kind: 'solid' } },
+        fill: { opacity: 0.9, paint: createSolidPaint(SERIES_COLOR) },
         symbol: 'circle',
       },
       line: {
         stroke: {
           lineStyle: 'solid',
           opacity: 1,
-          paint: { kind: 'solid' },
+          paint: createSolidPaint(SERIES_COLOR),
           width: 3,
         },
         smooth: false,
@@ -229,7 +230,7 @@ export function createDefaultChartSpec(
         areaFill: false,
         area: {
           opacity: 0.25,
-          paint: { kind: 'solid' },
+          paint: createSolidPaint(SERIES_COLOR),
         },
         effect: { kind: 'none' },
       },
@@ -238,12 +239,12 @@ export function createDefaultChartSpec(
         borderRadius: 4,
         barWidth: 24,
         effect: { kind: 'none' },
-        fill: { opacity: 1, paint: { kind: 'solid' } },
+        fill: { opacity: 1, paint: createSolidPaint(SERIES_COLOR) },
       },
       pie: {
         border: markBorder,
         effect: { kind: 'none' },
-        fill: { opacity: 1, paint: { kind: 'solid' } },
+        fill: { opacity: 1, paint: createSolidPaint(SERIES_COLOR) },
         innerRadius: 42,
       },
       tooltip: {

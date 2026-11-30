@@ -1,9 +1,7 @@
-import { hasOwnColor } from '@/shared/paint'
-import { createPaintColor, createSeriesPaintColor } from './createPaintColor'
+import { createPaintColor } from './createPaintColor'
 
 import type {
   LineStyle,
-  SeriesStrokeStyle,
   StrokeAppearance,
   StrokeStyle,
 } from '@/shared/strokeStyle'
@@ -12,7 +10,7 @@ import type { PaintColor } from './createPaintColor'
 // ===== TYPES =================================================================
 /** Border fields of ECharts in the item style of a filled mark. */
 type BorderOption = {
-  borderColor: PaintColor
+  borderColor?: PaintColor
   borderType: LineStyle
   borderWidth: number
 }
@@ -43,20 +41,18 @@ export function createBorderOption(border: StrokeAppearance): BorderOption {
 }
 
 /**
- * Translates a stroke style of the spec into ECharts line fields; a series
- * stroke takes the color of its series, solid or as a fade.
+ * Translates a stroke style of the spec into ECharts line fields; the data
+ * color takes the color of its series, solid or in a gradient.
  * @param style Stroke style of one chart element, e.g. gridlines or a line.
- * @param seriesColor Resolved color of the series, for a series stroke.
+ * @param seriesColor Resolved color of the series, for the data color.
  * @returns Color or gradient, opacity, dash type and width for ECharts.
  */
 export function createStrokeStyleOption(
-  style: SeriesStrokeStyle | StrokeStyle,
+  style: StrokeStyle,
   seriesColor?: string,
 ): StrokeStyleOption {
   return {
-    color: hasOwnColor(style.paint)
-      ? createPaintColor(style.paint)
-      : createSeriesPaintColor(style.paint, seriesColor),
+    color: createPaintColor(style.paint, 1, seriesColor),
     opacity: style.opacity,
     type: style.lineStyle,
     width: style.width,

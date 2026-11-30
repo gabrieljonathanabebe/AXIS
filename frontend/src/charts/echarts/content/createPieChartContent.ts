@@ -2,7 +2,7 @@ import { isRadialChartType } from '@/charts/chartDefinitions'
 import { createAxisDateFormatter } from '@/charts/echarts/createAxisLabelFormatter'
 import { createEffectOption } from '@/charts/echarts/createEffectOption'
 import { createFillOption } from '@/charts/echarts/createFillOption'
-import { createSeriesPaintColor } from '@/charts/echarts/createPaintColor'
+import { createPaintColor } from '@/charts/echarts/createPaintColor'
 import { createSeriesLabelOption } from '@/charts/echarts/createSeriesLabelOption'
 import { createBorderOption } from '@/charts/echarts/createStrokeStyleOption'
 import { getPaletteColor, resolvePalette } from '@/charts/echarts/resolveColor'
@@ -50,7 +50,7 @@ export function createPieChartContent(
       {
         itemStyle: {
           ...createEffectOption(pie.effect, color),
-          color: createSeriesPaintColor(pie.fill.paint, color),
+          color: createPaintColor(pie.fill.paint, 1, color),
         },
         name,
         value: point.value,

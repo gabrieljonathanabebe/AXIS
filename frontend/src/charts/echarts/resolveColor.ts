@@ -15,10 +15,12 @@ const PALETTE_ROUND_SHIFTS = [0, 0.4, -0.35, 0.65, -0.55]
  * Resolves a color value of the spec into a color ECharts can draw;
  * conditional colors will add their case here.
  * @param value Color value of one chart element.
- * @returns The custom color.
+ * @param seriesColor Resolved color of the series, for the data color;
+ *   a place without data leaves it empty, so ECharts keeps its own.
+ * @returns The custom color or the series color.
  */
-export function resolveColor(value: ColorValue): string {
-  return value.color
+export function resolveColor(value: ColorValue, seriesColor = ''): string {
+  return value.kind === 'series' ? seriesColor : value.color
 }
 
 /**
@@ -27,7 +29,7 @@ export function resolveColor(value: ColorValue): string {
  * @returns One color per palette entry.
  */
 export function resolvePalette(palette: ColorValue[]): string[] {
-  return palette.map(resolveColor)
+  return palette.map((color) => resolveColor(color))
 }
 
 /**

@@ -26,9 +26,10 @@ export type RadialShape = {
 }
 
 /**
- * Color of an area or line with its own color: solid, or a gradient
- * between its stops. A linear gradient runs toward its angle in degrees, 0
- * to the right and counterclockwise like the rotation of axis labels; a
+ * Color of an area or line: solid, or a gradient between its stops. Each
+ * color may be the data color, e.g. a bar that fades out in the color of
+ * its series. A linear gradient runs toward its angle in degrees, 0 to
+ * the right and counterclockwise like the rotation of axis labels; a
  * radial one runs from its center outward and ignores the angle. Each
  * type keeps the fields of the other, so switching back restores them.
  */
@@ -41,27 +42,11 @@ export type Paint =
       type: GradientType
     } & RadialShape)
 
-/**
- * Color of an area or line in the color of its series: solid, or a fade
- * of that color between two opacities, e.g. an area that fades out toward
- * the axis. Both opacities are relative to the opacity of the fill or
- * stroke.
- */
-export type SeriesPaint =
-  | { kind: 'solid' }
-  | {
-      angle: number
-      endOpacity: number
-      kind: 'fade'
-      startOpacity: number
-      type: GradientType
-    }
-
 /** Choice of the type buttons: one color, or a linear or radial gradient. */
 export type PaintType = 'solid' | GradientType
 
 // ===== CONSTANTS =============================================================
-/** Angle a new gradient or fade starts with: downward, toward the axis. */
+/** Angle a new gradient starts with: downward, toward the axis. */
 export const DEFAULT_GRADIENT_ANGLE = -90
 
 /** Shape a new radial gradient starts with: from the center to the edges. */
@@ -83,26 +68,39 @@ export const PAINT_TYPE_LABELS = {
 
 // ===== FUNCTIONS =============================================================
 /**
- * Tells a paint with its own color from a paint in the series color.
- * @param paint Paint of a fill or stroke.
- * @returns True when the paint carries its own colors.
+ * Creates a solid paint of one color, e.g. to edit a color that a place
+ * stores without a paint.
+ * @param color Color of the paint.
+ * @returns A solid paint.
  */
-export function hasOwnColor(paint: Paint | SeriesPaint): paint is Paint {
-  return paint.kind === 'gradient' || 'color' in paint
+export function createSolidPaint(color: ColorValue): Paint {
+  return { color, kind: 'solid' }
+}
+
+/**
+ * Tells whether a paint uses the data color anywhere, solid or in a stop;
+ * without a series color, e.g. under a continuous color scale, the
+ * chart cannot draw it.
+ * @param paint Paint of a fill or stroke.
+ * @returns True when a color of the paint is the data color.
+ */
+export function hasSeriesColor(paint: Paint): boolean {
+  const colors =
+    paint.kind === 'solid'
+      ? [paint.color]
+      : paint.stops.map((stop) => stop.color)
+  return colors.some((color) => color.kind === 'series')
 }
 
 /**
  * Tells whether a paint has anything to edit behind its swatch or gear: a
- * gradient or fade always, a solid paint only when its place offers more
- * than one type.
+ * gradient always, a solid paint only when its place offers more than one
+ * type.
  * @param paint Paint of a fill or stroke.
  * @param paintTypes Types its place offers.
  * @returns True when the paint has an editor.
  */
-export function hasPaintEditor(
-  paint: Paint | SeriesPaint,
-  paintTypes: PaintType[],
-): boolean {
+export function hasPaintEditor(paint: Paint, paintTypes: PaintType[]): boolean {
   return paint.kind !== 'solid' || paintTypes.length > 1
 }
 
@@ -116,11 +114,11 @@ export function getPaintColor(paint: Paint): ColorValue {
 }
 
 /**
- * Type of a paint for the type buttons; a fade counts as its gradient type.
- * @param paint Paint with its own color or in the series color.
+ * Type of a paint for the type buttons.
+ * @param paint Paint of a fill or stroke.
  * @returns Solid, linear or radial.
  */
-export function getPaintType(paint: Paint | SeriesPaint): PaintType {
+export function getPaintType(paint: Paint): PaintType {
   return paint.kind === 'solid' ? 'solid' : paint.type
 }
 
@@ -149,9 +147,10 @@ export function createColorStops(
 }
 
 /**
- * Switches a paint with its own color to another type. A new gradient
- * runs opaque from the solid color to itself until an end color is
- * picked; back to solid keeps the first stop's color.
+ * Switches a paint to another type. A new gradient runs opaque from the
+ * solid color to itself until an end color is picked; the data color has
+ * no second color, so it fades out instead. Back to solid keeps the first
+ * stop's color.
  * @param paint Current paint.
  * @param type Chosen type.
  * @returns The paint of the new type.
@@ -169,34 +168,12 @@ export function changePaintType(paint: Paint, type: PaintType): Paint {
     kind: 'gradient',
     stops: [
       { color: paint.color, opacity: 1, position: 0 },
-      { color: paint.color, opacity: 1, position: 1 },
+      {
+        color: paint.color,
+        opacity: paint.color.kind === 'series' ? 0 : 1,
+        position: 1,
+      },
     ],
-    type,
-  }
-}
-
-/**
- * Switches a paint in the series color to another type; a new fade runs
- * from full to no opacity.
- * @param paint Current paint.
- * @param type Chosen type.
- * @returns The paint of the new type.
- */
-export function changeSeriesPaintType(
-  paint: SeriesPaint,
-  type: PaintType,
-): SeriesPaint {
-  if (type === 'solid') {
-    return { kind: 'solid' }
-  }
-  if (paint.kind === 'fade') {
-    return { ...paint, type }
-  }
-  return {
-    angle: DEFAULT_GRADIENT_ANGLE,
-    endOpacity: 0,
-    kind: 'fade',
-    startOpacity: 1,
     type,
   }
 }

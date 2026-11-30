@@ -1,23 +1,16 @@
 import { getPaintCss } from './paint'
 
-import type { Paint, SeriesPaint } from './paint'
+import type { Paint } from './paint'
 
 // ===== TYPES =================================================================
 /**
  * How an area is filled: its paint, solid or a gradient, and the opacity
- * of the whole paint. `TPaint` is a paint with its own color unless the
- * fill takes the color of its series.
+ * of the whole paint, e.g. a container or the bars in their data color.
  */
-export type Fill<TPaint extends Paint | SeriesPaint = Paint> = {
+export type Fill = {
   opacity: number
-  paint: TPaint
+  paint: Paint
 }
-
-/**
- * Fill of a data series, e.g. the area below a line or scatter points;
- * its color comes from the series.
- */
-export type SeriesFill = Fill<SeriesPaint>
 
 // ===== CONSTANTS =============================================================
 /** Fill the plus adds on top of a list: a light veil over the fills below. */
