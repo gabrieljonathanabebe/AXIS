@@ -6,10 +6,16 @@ import LayoutGroup from '@/shared/ui/groups/LayoutGroup'
 import PositionGroup from '@/shared/ui/groups/PositionGroup'
 import ShapeGroup from '@/shared/ui/groups/ShapeGroup'
 import TextGroup from '@/shared/ui/groups/TextGroup'
+import LegendInteractionGroup from './LegendInteractionGroup'
 
-import type { LegendAppearance } from '@/charts/types'
+import type { ChartInteractionSpec, LegendAppearance } from '@/charts/types'
 
 type LegendElementProps = {
+  /** What a click on an entry does, kept by the interaction of the chart. */
+  interaction: {
+    value: ChartInteractionSpec['legend']
+    onChange: (value: ChartInteractionSpec['legend']) => void
+  }
   value: LegendAppearance
   onChange: (value: LegendAppearance) => void
 }
@@ -17,10 +23,11 @@ type LegendElementProps = {
 /**
  * Groups of the chart legend in the fixed order: where it sits, the gap
  * between its entries, its corners, how its text looks, then its
- * background, border and effects. Whether it shows is the eye in the
- * popover header.
+ * background, border and effects, last what a click on an entry does.
+ * Whether it shows is the eye in the popover header.
+ * @param props Click interaction, appearance and handler.
  */
-function LegendElement({ value, onChange }: LegendElementProps) {
+function LegendElement({ interaction, value, onChange }: LegendElementProps) {
   const part = createParts({ label: 'Legend', value, onChange })
   const surface = createParts(part('surface'))
 
@@ -33,6 +40,7 @@ function LegendElement({ value, onChange }: LegendElementProps) {
       <BackgroundGroup {...surface('background')} />
       <BorderGroup {...surface('border')} />
       <EffectsGroup {...surface('effects')} />
+      <LegendInteractionGroup {...interaction} />
     </>
   )
 }

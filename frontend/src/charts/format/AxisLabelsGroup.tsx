@@ -7,8 +7,9 @@ import NumberFormatGroup from '@/shared/ui/groups/NumberFormatGroup'
 import TextGroup from '@/shared/ui/groups/TextGroup'
 import Row from '@/shared/ui/rows/Row'
 
+import type { DateAxis } from '@/charts/getEffectiveTimeGrain'
 import type { AxisLabelsAppearance } from '@/charts/types'
-import type { DateFormat, TimeGrain } from '@/shared/format/valueFormats'
+import type { DateFormat } from '@/shared/format/valueFormats'
 import type { FormatVisibility } from '@/shared/ui/groups/Group'
 
 // ===== TYPES =================================================================
@@ -24,7 +25,7 @@ type AxisLabelsParts = Pick<
 
 type AxisLabelsGroupProps<TLabels extends AxisLabelsParts> = {
   /** Field and grain of the axis dates; only the X axis of a chart has one. */
-  dateAxis?: { grain: TimeGrain | null; hasDateField: boolean }
+  dateAxis?: DateAxis
   /** Element whose click opens the group, e.g. the labels of the X axis. */
   group: string
   /** Name of the element in the control labels, e.g. "X Axis". */

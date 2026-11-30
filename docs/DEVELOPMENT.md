@@ -825,7 +825,11 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
   abweicht (`label="Legend text"`), und das Auge
   (`visibility={getVisibility(part('title'))}`). Ein `createParts` je
   Objekt der Spec mit eigenem Speicherweg, z. B. beim Tooltip Optik und
-  Verhalten. Was umgerechnet wird, bekommt seine Props ausdrücklich, z. B.
+  Verhalten. Ein Element zeigt alle Groups seines Eintrags, auch die aus
+  einem anderen Objekt der Spec (`interaction`); dieser Teil kommt als
+  eigenes Prop `{ value, onChange }`, z. B. `zoom` der X-Achse oder
+  `interaction` der Legende, und das Panel ruft nur Elemente auf. Was
+  umgerechnet wird, bekommt seine Props ausdrücklich, z. B.
   `box` der Farbskala aus `createSizeBox`. Controls in einer Group
   verdrahten ihren Wert weiter direkt (`onValueChange`).
 - **Keine halben Zeilen:** Eine `Row` ohne Label ist ein Paar (zwei

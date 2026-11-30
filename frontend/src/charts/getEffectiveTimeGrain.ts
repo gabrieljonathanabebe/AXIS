@@ -3,6 +3,15 @@ import type { TimeGrain } from '@/shared/format/valueFormats'
 import type { AxisLabelsAppearance, ChartDataSpec } from './types'
 
 /**
+ * Dates of the X axis: the grain they are grouped by, if any, and whether
+ * the X field holds dates.
+ */
+export type DateAxis = {
+  grain: TimeGrain | null
+  hasDateField: boolean
+}
+
+/**
  * Whether a field holds dates; decided by the physical type, since only
  * dates can be truncated, whatever role the field has.
  * @param field Field of the dataset.
@@ -49,4 +58,22 @@ export function getEffectiveTimeGrain(
     return null
   }
   return data.timeGrain ?? xField.native_grain ?? 'day'
+}
+
+/**
+ * Dates of the X axis for its labels, e.g. order_date grouped by month →
+ * month, holds dates; a text field → no grain, no dates.
+ * @param data Data spec of the chart.
+ * @param fields Fields of the dataset.
+ * @returns Grain of the X dates and whether the X field holds dates.
+ */
+export function getDateAxis(
+  data: ChartDataSpec,
+  fields: DataField[],
+): DateAxis {
+  const xField = fields.find((field) => field.name === data.encoding.x)
+  return {
+    grain: getEffectiveTimeGrain(data, fields),
+    hasDateField: xField !== undefined && isDateField(xField),
+  }
 }

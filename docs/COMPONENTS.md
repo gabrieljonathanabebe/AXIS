@@ -38,9 +38,10 @@ alphabetisch. Pfade relativ zu `frontend/src/`.
 | Komponente (heute) | Datei                                 | Ebene   | Zweck (ein Satz)                                                        | Ziel              | Status | Teil | Grund                                                               |
 | ------------------ | ------------------------------------- | ------- | ----------------------------------------------------------------------- | ----------------- | ------ | ---- | ------------------------------------------------------------------- |
 | CardValueElement   | `cards/CardValueElement.tsx`          | Element | Groups des Card-Werts: Function, Text und Format                        | CardValueElement  | bleibt | –    | umbenannt in Teil 4                                                 |
+| AxisElement        | `charts/format/AxisElement.tsx`       | Element | Groups einer Achse: Titel, Labels, Linie, Gitterlinien, bei X der Zoom  | AxisElement       | neu    | 5    | aus `ChartFormatPanel` gelöst (Vereinfachungs-Scan)                 |
 | ColorScaleElement  | `charts/format/ColorScaleElement.tsx` | Element | Groups der Farbskala: Position, Layout, Fläche, Titel, Labels und Ticks | ColorScaleElement | bleibt | –    | umbenannt in Teil 4                                                 |
 | ContainerElement   | `objects/ContainerElement.tsx`        | Element | Groups eines Containers: Position, Layout, dann die Fläche              | ContainerElement  | bleibt | –    | umbenannt in Teil 4                                                 |
-| LegendElement      | `charts/format/LegendElement.tsx`     | Element | Groups der Legende: Position, Layout, Fläche und Text                   | LegendElement     | bleibt | –    | umbenannt in Teil 4                                                 |
+| LegendElement      | `charts/format/LegendElement.tsx`     | Element | Groups der Legende: Position, Layout, Fläche, Text und Klick            | LegendElement     | bleibt | –    | umbenannt in Teil 4                                                 |
 | TitleElement       | `objects/TitleElement.tsx`            | Element | Group eines Objekttitels: Text, Aussehen und Ausrichtung (`TitleGroup`) | TitleElement      | bleibt | 5    | seit dem Optik-Commit `TitleGroup` (O4) ohne eigene Group „Content“ |
 
 ## Group

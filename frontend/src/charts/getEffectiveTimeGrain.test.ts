@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getEffectiveTimeGrain } from './getEffectiveTimeGrain'
+import { getDateAxis, getEffectiveTimeGrain } from './getEffectiveTimeGrain'
 
 import type { DataField } from '@/datasets/types'
 import type { ChartDataSpec } from './types'
@@ -76,5 +76,29 @@ describe('getEffectiveTimeGrain', () => {
   it('has no grain for charts of single rows like scatter', () => {
     const data = createData('order_date', { aggregation: 'none' })
     expect(getEffectiveTimeGrain(data, fields)).toBeNull()
+  })
+})
+
+describe('getDateAxis', () => {
+  it('reads grain and dates of a date field on X', () => {
+    expect(getDateAxis(createData('order_date'), fields)).toEqual({
+      grain: 'month',
+      hasDateField: true,
+    })
+  })
+
+  it('has no grain but dates when the chart shows single rows', () => {
+    const data = createData('order_date', { aggregation: 'none' })
+    expect(getDateAxis(data, fields)).toEqual({
+      grain: null,
+      hasDateField: true,
+    })
+  })
+
+  it('has neither for a field without dates', () => {
+    expect(getDateAxis(createData('period'), fields)).toEqual({
+      grain: null,
+      hasDateField: false,
+    })
   })
 })

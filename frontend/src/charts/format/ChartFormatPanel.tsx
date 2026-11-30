@@ -5,25 +5,17 @@ import {
   getDefaultChartTitle,
   getDefaultColorScaleTitle,
 } from '@/charts/getChartTitle'
-import {
-  getEffectiveTimeGrain,
-  isDateField,
-} from '@/charts/getEffectiveTimeGrain'
+import { getDateAxis } from '@/charts/getEffectiveTimeGrain'
 import { getFormatElements } from '@/charts/getFormatElements'
 import ContainerElement from '@/objects/ContainerElement'
 import { getObjectDefinition } from '@/objects/objectDefinitions'
 import TitleElement from '@/objects/TitleElement'
 import FormatPanel from '@/shared/ui/containers/FormatPanel'
-import { createParts } from '@/shared/ui/groups/createParts'
 import { getVisibility } from '@/shared/ui/groups/getVisibility'
-import StrokeGroup from '@/shared/ui/groups/StrokeGroup'
-import TitleGroup from '@/shared/ui/groups/TitleGroup'
-import AxisLabelsGroup from './AxisLabelsGroup'
+import AxisElement from './AxisElement'
 import ColorScaleElement from './ColorScaleElement'
 import LegendElement from './LegendElement'
-import LegendInteractionGroup from './LegendInteractionGroup'
 import { getMarkGroups, MARK_GROUP_ORDER } from './markGroups'
-import ZoomGroup from './ZoomGroup'
 
 import type { ReactNode } from 'react'
 import type { ChartFormatElement, ChartFormatProps } from '@/charts/types'
@@ -95,16 +87,14 @@ function getFormatGroups(
       )
     case 'legend':
       return (
-        <>
-          <LegendElement
-            value={appearance.legend}
-            onChange={(value) => actions.setAppearance('legend', value)}
-          />
-          <LegendInteractionGroup
-            value={interaction.legend}
-            onChange={(value) => actions.setInteraction('legend', value)}
-          />
-        </>
+        <LegendElement
+          interaction={{
+            value: interaction.legend,
+            onChange: (value) => actions.setInteraction('legend', value),
+          }}
+          value={appearance.legend}
+          onChange={(value) => actions.setAppearance('legend', value)}
+        />
       )
     case 'marks': {
       const markGroups = getMarkGroups({ actions, chart, fields, style })
@@ -123,60 +113,25 @@ function getFormatGroups(
     case 'xAxis':
     case 'yAxis': {
       const axis = element === 'xAxis' ? 'x' : 'y'
-      const label = elementTitles[element]
-      const part = createParts({
-        label,
-        value: appearance[element],
-        onChange: (value) => actions.setAppearance(element, value),
-      })
-      const line = createParts(part('line'))
-      const gridLines = createParts(part('gridLines'))
-
       return (
-        <>
-          <TitleGroup
-            defaultTitle={getDefaultAxisTitle(chart, fields, axis)}
-            {...part('title')}
-            label={`${label} title`}
-            visibility={getVisibility(part('title'))}
-          />
-          <AxisLabelsGroup
-            dateAxis={
-              axis === 'x'
-                ? {
-                    grain: getEffectiveTimeGrain(chart.spec.data, fields),
-                    hasDateField: fields.some(
-                      (field) =>
-                        field.name === chart.spec.data.encoding.x &&
-                        isDateField(field),
-                    ),
-                  }
-                : undefined
-            }
-            group={`${axis}AxisLabels`}
-            {...part('labels')}
-          />
-          <StrokeGroup
-            maxWidth={4}
-            title="Line"
-            {...line('stroke')}
-            label="Axis line"
-            visibility={getVisibility(part('line'))}
-          />
-          <StrokeGroup
-            maxWidth={4}
-            title="Gridlines"
-            {...gridLines('stroke')}
-            label="Grid"
-            visibility={getVisibility(part('gridLines'))}
-          />
-          {axis === 'x' ? (
-            <ZoomGroup
-              value={interaction.zoom}
-              onChange={(value) => actions.setInteraction('zoom', value)}
-            />
-          ) : null}
-        </>
+        <AxisElement
+          axis={axis}
+          dateAxis={
+            axis === 'x' ? getDateAxis(chart.spec.data, fields) : undefined
+          }
+          defaultTitle={getDefaultAxisTitle(chart, fields, axis)}
+          label={elementTitles[element]}
+          value={appearance[element]}
+          zoom={
+            axis === 'x'
+              ? {
+                  value: interaction.zoom,
+                  onChange: (value) => actions.setInteraction('zoom', value),
+                }
+              : undefined
+          }
+          onChange={(value) => actions.setAppearance(element, value)}
+        />
       )
     }
   }
@@ -193,7 +148,7 @@ function getElementVisibility(
   element: ChartFormatElement,
   { actions, chart }: ChartFormatProps,
 ): FormatVisibility | undefined {
-  const { colorScale, legend, title } = chart.spec.appearance
+  const { colorScale } = chart.spec.appearance
   switch (element) {
     case 'colorScale':
       return getVisibility({
@@ -202,15 +157,7 @@ function getElementVisibility(
           actions.setAppearance('colorScale', { ...colorScale, continuous }),
       })
     case 'legend':
-      return getVisibility({
-        value: legend,
-        onChange: (value) => actions.setAppearance('legend', value),
-      })
     case 'title':
-      return getVisibility({
-        value: title,
-        onChange: (value) => actions.setAppearance('title', value),
-      })
     case 'xAxis':
     case 'yAxis':
       return getVisibility({
