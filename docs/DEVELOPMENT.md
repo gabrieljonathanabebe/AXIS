@@ -911,7 +911,7 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
 - **Ausnahmen** stehen außerhalb der Ebenen und nur in dieser Liste:
   Fachansichten (`DataTable`, Canvas, `ObjectFrame`, `EditableText`,
   Galerien aus Kachel-Buttons wie `ObjectPicker` und `StyleGallery`) und
-  die Farbfläche mit Hue-Regler im `ColorEditor`. Was sich sonst nicht
+  die Farbfläche mit Hue-Regler im `SolidEditor`. Was sich sonst nicht
   einordnen lässt, wird so umgebaut, dass es passt.
 - **Funktionen:** `use…` (Hook), `create…` bzw. `build…` (erzeugt
   Neues), `get…` (leitet ab), `is…` bzw. `has…` (Ja/Nein), `format…`

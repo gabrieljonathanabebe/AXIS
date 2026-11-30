@@ -1,7 +1,7 @@
 import { HexColorInput } from 'react-colorful'
 
 import { getColorValueKey, normalizeHex } from '@/shared/colorValue'
-import ColorEditor from '../containers/ColorEditor'
+import SolidEditor from '../containers/SolidEditor'
 import Popover from '../primitives/Popover'
 import SwatchButton from '../primitives/SwatchButton'
 import { getPresetFill, getSwatchColor } from './colorPresets'
@@ -72,7 +72,7 @@ function ColorControl<TPreset extends string = never>({
       )}
       variant="editor"
     >
-      <ColorEditor
+      <SolidEditor
         label={swatchLabel}
         presets={presets}
         value={value}

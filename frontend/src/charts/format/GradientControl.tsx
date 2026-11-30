@@ -1,5 +1,5 @@
 import { getGradientStopsCss, getSortedStops } from '@/shared/paint'
-import ColorEditor from '@/shared/ui/containers/ColorEditor'
+import SolidEditor from '@/shared/ui/containers/SolidEditor'
 import {
   getPresetFill,
   getSwatchColor,
@@ -80,7 +80,7 @@ function GradientControl({
         )}
         variant="editor"
       >
-        <ColorEditor
+        <SolidEditor
           label={swatchLabel}
           presets={presets}
           value={stop.color}

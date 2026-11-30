@@ -14,7 +14,7 @@ import type { ColorValue } from '@/shared/colorValue'
 import type { ColorPreset } from '../controls/colorPresets'
 
 // ===== TYPES =================================================================
-type ColorEditorProps<TPreset extends string = never> = {
+type SolidEditorProps<TPreset extends string = never> = {
   label: string
   presets: ColorPreset<TPreset>[]
   value: ColorValue | NoInfer<TPreset>
@@ -33,12 +33,12 @@ const DEFAULT_PICKER_COLOR = '#8B5CF6'
  * editor of a solid paint shows it in place.
  * @param props Name, swatches, color and its handler.
  */
-function ColorEditor<TPreset extends string = never>({
+function SolidEditor<TPreset extends string = never>({
   label,
   presets,
   value,
   onChange,
-}: ColorEditorProps<TPreset>) {
+}: SolidEditorProps<TPreset>) {
   const allPresets = joinColorPresets(use(SharedColorPresets), presets)
   const valueKey = getChoiceKey(value)
   const pickerColor =
@@ -55,10 +55,10 @@ function ColorEditor<TPreset extends string = never>({
   }
 
   return (
-    <div className="color-editor stack">
+    <div className="solid-editor stack">
       {allPresets.length > 0 ? (
         <div
-          className="color-editor-presets"
+          className="solid-editor-presets"
           role="radiogroup"
           aria-label={`${label} presets`}
         >
@@ -79,10 +79,10 @@ function ColorEditor<TPreset extends string = never>({
         </div>
       ) : null}
       <HexColorPicker color={pickerColor} onChange={selectCustomColor} />
-      <label className="color-editor-hex-field">
+      <label className="solid-editor-hex-field">
         <span>HEX</span>
         <HexColorInput
-          className="color-editor-hex-input"
+          className="solid-editor-hex-input"
           color={pickerColor}
           prefixed
           aria-label={`${label} hex value`}
@@ -93,4 +93,4 @@ function ColorEditor<TPreset extends string = never>({
   )
 }
 
-export default ColorEditor
+export default SolidEditor

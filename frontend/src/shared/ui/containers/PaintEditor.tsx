@@ -12,7 +12,7 @@ import OptionLabel from '../display/OptionLabel'
 import Group from '../groups/Group'
 import GradientStopRow from '../rows/GradientStopRow'
 import Row from '../rows/Row'
-import ColorEditor from './ColorEditor'
+import SolidEditor from './SolidEditor'
 
 import type { ReactNode } from 'react'
 import type { Paint, PaintType } from '@/shared/paint'
@@ -105,7 +105,7 @@ function PaintEditor({
       <>
         {typeRow}
         <Group title="Color">
-          <ColorEditor
+          <SolidEditor
             label={label}
             presets={presets}
             value={paint.color}
