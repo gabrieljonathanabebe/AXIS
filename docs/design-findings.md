@@ -55,8 +55,9 @@ Nachher:
 Vorschlag: Der Swatch rückt an die Stelle des Icons im Positionsfeld;
 die Zeile ist eine `pair`-Row mit Minus in der Icon-Spalte und fluchtet
 mit der Fill-Zeile; das eigene Raster `.gradient-stop` entfällt. ·
-Aufwand: S · Wo lösen: `GradientStopRow` über `Row` · Stand: verschoben
-(Teil 6, Paint wird dort ohnehin umgebaut)
+Aufwand: S · Wo lösen: `GradientStopsGroup` über `Row` · Stand: in Arbeit
+(Teil 6, Paint wird dort ohnehin umgebaut; die Stopp-Zeilen stehen dann
+unter dem Vorschaubalken, O14)
 
 ### O3 Hinweis „No matching fields“ eingerückt
 
@@ -362,3 +363,33 @@ sichtbare Balken (Smoke, headless) sonst keine Rinne hält; Firefox
 behält `auto` und den vollen Innenabstand. · Aufwand: S · Wo lösen:
 `Panel.css` (Basis, gilt für alle Panels) · Stand: erledigt (Teil 5,
 Schritt 14.2)
+
+### O14 Griffe auf dem Vorschaubalken der Stopps
+
+Ort: `GradientStopsGroup` im `PaintEditor` (Linear, Radial, Farbskala)
+
+Vorher (Teil 6):
+
+```text
+[████████▓▓▓▓▓▒▒▒▒░░░░]        ← Vorschau, nur Anzeige
+[■ 0 %         ] [◐ 100 %    ]  −
+[■ 100 %       ] [◐ 0 %      ]  −
+```
+
+Nachher:
+
+```text
+[████████▓▓▓▓▓▒▒▒▒░░░░]
+ ▲              ▲     ▲         ← Griffe: ziehen verschiebt den Stopp,
+                                  Klick auf den Balken legt einen an,
+                                  der gewählte Griff ist markiert
+[■ 0 %         ] [◐ 100 %    ]  −
+```
+
+Vorschlag: Der Vorschaubalken wird bedienbar wie in Figma: je Stopp ein
+Griff in seiner Farbe, Ziehen ändert die Position, ein Klick auf den
+Balken fügt einen Stopp an dieser Stelle hinzu (Farbe aus dem Verlauf
+dort), der gewählte Griff hebt seine Zeile hervor. Die Zeilen bleiben
+für genaue Werte und Tastatur. Dank Teil 6 ändert sich nur
+`GradientStopsGroup`. · Aufwand: M · Wo lösen: `GradientStopsGroup` ·
+Stand: verschoben (Design-Slice)

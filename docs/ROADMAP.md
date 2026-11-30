@@ -263,21 +263,72 @@ Teile:
    Grenzverstöße (die 52 bisherigen und 3 Editoren in `shared/ui`, Teil
    10), 10 Kopien, keine ungenutzte Datei, 43 ungenutzte Exporte und
    Typen, ein ungenutztes Paket (`@dnd-kit/sortable`, Fundliste)
-6. Paint vereinfachen, Verhaltensänderung mit neuen Referenzbildern;
-   vor der Persistenz, weil sich das gespeicherte Modell ändert:
-   - „Datenfarbe“ als Art einer Farbe (`ColorValue` mit
-     `{ kind: 'series' }`), im Color Picker als Swatch „Data“ dort, wo
-     es Daten gibt
-   - `SeriesPaint` und der Fade entfallen; ein Fade ist ein Verlauf mit
-     Stopps in Datenfarbe, z. B. „Data 100 %“ zu „Data 0 %“
-   - eigene Zeile „Data color“ (Farbe, Palette oder Farbskala); die
-     Fill-Zeile zeigt überall Paint-Feld und Deckkraft, der Editor
-     öffnet immer am Swatch
-   - ein `PaintEditor` (Typ, Winkel bzw. Form, Stopps); `ColorControl`
-     geht in `PaintControl` mit nur Solid auf
-   - der Ort legt erlaubte Typen und Farben fest: Marks und Linien nur
-     Datenfarbe, radiale Verläufe nur für Flächen
-   - Defaults, Style-Rezepte und Actions von Ask Cevyn anpassen
+6. Paint vereinfachen (in Arbeit), Verhaltensänderung mit neuen
+   Referenzbildern; vor der Persistenz, weil sich das gespeicherte
+   Modell ändert. Ziel: eine Welt statt drei (`ColorControl` →
+   `ColorEditor`, `PaintControl` → `PaintEditor`, Datenfarbe mit
+   `GradientControl` und Zahnrad). Beschlossen:
+   - ein Weg: Jede Farbe wird über `PaintControl` → `PaintEditor`
+     bearbeitet, ohne Ausnahme; jede Farbzeile ist `[Swatch][Deckkraft]`.
+     `ColorControl` und `GradientControl` entfallen
+   - Aufbau des `PaintEditor`: oben die Typ-Zeile, darunter genau ein
+     Inhalt je Typ als eigene Komponente: `SolidEditor` (Picker mit
+     Presets, heute `ColorEditor`, umbenannt), `LinearEditor` (Winkel und
+     Stopps), `RadialEditor` (Form und Stopps). Die Stopps
+     (`GradientStopsGroup`) stehen nur einmal da. Der `PaintEditor`
+     entscheidet nur, welcher Inhalt kommt
+   - Typ-Zeile als `SelectControl` mit Icon und Name (wie Figma), breit
+     über die Zeile; nur, wenn der Ort mehr als einen Typ erlaubt (Regel,
+     kein Sonderfall)
+   - erlaubte Typen und Farben als Konfiguration des Aufrufers, nicht als
+     Schalter am Editor (kein `hideAngle`; „Linear ohne Winkel“ ist ein
+     erlaubter Typ). Der Editor weiß nie, wer ihn öffnet. Radiale Verläufe
+     nur für Flächen:
+
+     | Ort                         | Typen                 | Farben           |
+     | --------------------------- | --------------------- | ---------------- |
+     | Text, Effekt                | Solid                 | eigene           |
+     | Hintergrund (Canvas, Box)   | Solid, Linear, Radial | eigene           |
+     | Border                      | Solid, Linear¹        | eigene           |
+     | Gridlines, Achse, Ticks     | Solid, Linear         | eigene           |
+     | Data color: eine Farbe      | Solid                 | eigene           |
+     | Data color: Farbskala       | Linear ohne Winkel    | eigene           |
+     | Fill (Balken, Punkt, Segm.) | Solid, Linear, Radial | Data             |
+     | Area                        | Solid, Linear, Radial | Data             |
+     | Line                        | Solid, Linear         | Data             |
+     | Marks unter Farbskala       | Solid                 | Data             |
+     | Stopp                       | Solid                 | wie sein Verlauf |
+
+     ¹ nur wo der Renderer Verläufe zeichnet (`SURFACE_CAPABILITIES`)
+
+   - Datenfarbe als Art einer Farbe (`ColorValue` mit
+     `{ kind: 'series' }`), im Picker als Swatch „Data“ nur dort, wo es
+     Daten gibt. Die Fill-Zeile ist immer eine Fill-Zeile; was die
+     Datenfarbe ist, steht in einer eigenen Zeile „Data color“. Das
+     Zahnrad für Fade und Wertebereich entfällt
+   - Datenfarbe in einem Teil `appearance.dataColor` mit drei Plätzen:
+     `color` (eine Farbe), `palette` (Objekt mit `kind` und `colors`,
+     damit #46 später nur ein optionales Feld ergänzt) und `scale`
+     (Stopps statt Start- und Endfarbe, dazu `min` und `max`). Welcher
+     gilt, folgt wie bisher aus dem Encoding; `colorScale` behält nur die
+     Anzeige der Skala
+   - Fade: ein Verlauf mit Stopps in Datenfarbe, z. B. „Data 100 %“ →
+     „Data 0 %“; `SeriesPaint` und der eigene Fade-Inhalt entfallen
+   - Farbskala: bearbeitet im `PaintEditor` als Linear ohne Winkel, der
+     Wertebereich (Min, Max) zieht in dasselbe Popover
+   - Stopp: speichert weiter eine Farbe. Orte, die nur eine Farbe
+     speichern (Stopp, Text, Effekt, feste Datenfarbe), passen am Aufruf
+     an (`createSolidPaint`, `getPaintColor`). Den Editor der Stopp-Farbe
+     reicht der `PaintEditor` an die Stopps herein, sonst entstünde ein
+     Ring `PaintEditor` → Stopps → `PaintEditor`
+   - Vorschaubalken: Die Stopps zeigen oben den Verlauf (nur Anzeige),
+     darunter die Stopps als Zeilen auf dem Raster der `Row` (O2).
+     Ziehbare Griffe auf dem Balken kommen im Design-Slice (O14)
+   - Text: keine Deckkraft und keine Verläufe in Teil 6, nur ein
+     `PaintControl` mit nur Solid; Verläufe für Text als Idee #68
+   - Farbe je Kategorie (#46) gehört nicht in Teil 6
+   - Defaults, Style-Rezepte und Actions von Ask Cevyn ziehen mit (Ask
+     Cevyn hat heute keine Farb-Actions)
 7. Eine Sprache für Frontend und Backend:
    - Request- und Response-Typen aus dem OpenAPI-Schema des Backends
      erzeugen (`openapi-typescript`, Skript `npm run api:types`) statt
