@@ -1,6 +1,7 @@
-import { ChevronDown, Eye, EyeOff, Plus } from 'lucide-react'
+import { ChevronDown, Plus } from 'lucide-react'
 import { use, useEffect, useId, useRef, useState } from 'react'
 
+import VisibilityControl from '../controls/VisibilityControl'
 import IconButton from '../primitives/IconButton'
 import { InsideGroup } from './groupContext'
 
@@ -64,7 +65,6 @@ function Group({
   visibility,
   onAdd,
 }: GroupProps) {
-  const visibilityAction = visibility?.visible ? 'Hide' : 'Show'
   const isSubgroup = use(InsideGroup)
   const [isOpen, setIsOpen] = useState(defaultOpen)
   const contentId = useId()
@@ -128,14 +128,7 @@ function Group({
           )}
           <span className="cluster">
             {visibility ? (
-              <IconButton
-                label={`${visibilityAction} ${title.toLowerCase()}`}
-                size="xs"
-                variant="ghost"
-                onClick={() => visibility.onChange(!visibility.visible)}
-              >
-                {visibility.visible ? <Eye size={14} /> : <EyeOff size={14} />}
-              </IconButton>
+              <VisibilityControl label={title} {...visibility} />
             ) : null}
             {onAdd ? (
               <IconButton

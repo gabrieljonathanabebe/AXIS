@@ -1,8 +1,8 @@
-import { Eye, EyeOff, Paintbrush } from 'lucide-react'
+import { Paintbrush } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
 import SelectControl from '../controls/SelectControl'
-import IconButton from '../primitives/IconButton'
+import VisibilityControl from '../controls/VisibilityControl'
 import Panel from './Panel'
 
 import type { ReactNode } from 'react'
@@ -55,7 +55,6 @@ function FormatPanel<TElement extends string>({
     elementSelect?.options.find(
       (option) => option.value === elementSelect?.element,
     )?.label ?? label
-  const visibilityAction = visibility?.visible ? 'Hide' : 'Show'
   const showsGroups = visibility?.visible ?? true
   const groupsRef = useRef<HTMLDivElement | null>(null)
 
@@ -72,14 +71,7 @@ function FormatPanel<TElement extends string>({
       as="aside"
       actions={
         visibility ? (
-          <IconButton
-            label={`${visibilityAction} ${elementLabel.toLowerCase()}`}
-            size="xs"
-            variant="ghost"
-            onClick={() => visibility.onChange(!visibility.visible)}
-          >
-            {visibility.visible ? <Eye size={14} /> : <EyeOff size={14} />}
-          </IconButton>
+          <VisibilityControl label={elementLabel} {...visibility} />
         ) : null
       }
       className="format-panel"

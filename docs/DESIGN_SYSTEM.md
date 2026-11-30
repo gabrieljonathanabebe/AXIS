@@ -766,7 +766,9 @@ zusammengehörige Property-Gruppe, z. B. `StrokeWidget` oder
   Panels nicht übersehen wird. Ohne `title` bleiben nur die Zeilen,
   z. B. im Build Panel unter „Chart data“. `FormatVisibility`
   (`visible`, `onChange`) ist der gemeinsame Typ für das Auge in Gruppe
-  und Kopf; sein Name folgt aus dem Titel („Hide gridlines“).
+  und Kopf; sein Name folgt aus dem Titel („Hide gridlines“). Das Auge
+  ist überall dasselbe Control (`VisibilityControl`), in der Group wie
+  im Kopf des Format-Panels.
 - `group` nennt den Teil des Objekts, den die Gruppe formatiert, wenn er
   nicht das Element des Panels ist (`data-format-group`, z. B.
   „labels“ in Marks). Fokus und Hinscrollen lesen es; Aussehen und
