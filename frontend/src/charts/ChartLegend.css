@@ -23,13 +23,14 @@
 }
 
 /* Entries in a row, at the left or right in a column. Too many wrap or
-   scroll inside the surface, so its fill and border stay in place. */
+   scroll inside the surface, so its fill and border stay in place. The
+   scrollbar is the one of base.css and takes its own space below or
+   beside the entries instead of covering them. */
 .chart-legend-entries {
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
-  scrollbar-width: thin;
 }
 
 .chart-legend.is-vertical .chart-legend-entries {

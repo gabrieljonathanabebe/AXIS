@@ -320,8 +320,11 @@ Nachher:
 
 Vorschlag: Platz für den Balken unter (bzw. neben) den Einträgen, z. B.
 `scrollbar-gutter: stable` oder ein Innenabstand in Balkenbreite;
-macOS blendet den Balken sonst über dem Inhalt ein. · Aufwand: S · Wo
-lösen: `ChartLegend.css` · Stand: offen
+macOS blendet den Balken sonst über dem Inhalt ein. Ursache war
+`scrollbar-width: thin` an den Einträgen: Damit nehmen Chrome und Safari
+den Balken des Systems statt des eigenen aus `base.css`. Ohne die Zeile
+nimmt der Balken eigenen Platz unter den Einträgen. · Aufwand: S · Wo
+lösen: `ChartLegend.css` · Stand: erledigt (Teil 5, Schritt 14.1)
 
 ### O13 Inhalt des Format-Panels springt mit dem Scrollbalken
 

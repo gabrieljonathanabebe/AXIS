@@ -31,10 +31,14 @@ const WIDE_SYMBOLS: ReadonlySet<LegendSymbol> = new Set(['line', 'rect'])
 /** Thickness of the line symbol in pixels. */
 const LINE_THICKNESS = 3
 
-/** Where a row of entries starts along the top or bottom side. */
+/**
+ * Where a row of entries starts along the top or bottom side. `safe`
+ * falls back to the start once the row overflows, so a scrolling row
+ * keeps its first entries reachable.
+ */
 const ROW_ALIGNMENTS = {
-  center: 'center',
-  end: 'flex-end',
+  center: 'safe center',
+  end: 'safe flex-end',
   start: 'flex-start',
 } satisfies Record<HorizontalAlignment, string>
 
