@@ -49,40 +49,40 @@ function LayoutGroup<TLayout extends PartialLayout>({
     }
   }
 
-  const spacing = [
-    value?.gap !== undefined ? (
-      <NumberControl
-        icon={<Space size={14} />}
-        key="gap"
-        label={`${label} gap`}
-        max={maxGap}
-        min={0}
-        step={2}
-        unit="px"
-        value={value.gap}
-        onValueChange={(gap) => changeLayout({ gap })}
-      />
-    ) : null,
-    value?.padding !== undefined ? (
-      <NumberControl
-        icon={<Fullscreen size={14} />}
-        key="padding"
-        label={`${label} padding`}
-        max={maxPadding}
-        min={0}
-        step={2}
-        unit="px"
-        value={value.padding}
-        onValueChange={(padding) => changeLayout({ padding })}
-      />
-    ) : null,
-  ].filter((control) => control !== null)
+  const hasSpacing = value?.gap !== undefined || value?.padding !== undefined
   return (
     <Group group={group} title={title} visibility={visibility}>
       {box ? (
         <BoxRow box={box} fields={['width', 'height']} label={label} />
       ) : null}
-      {spacing.length > 0 ? <Row>{spacing}</Row> : null}
+      {hasSpacing ? (
+        <Row>
+          {value?.gap !== undefined ? (
+            <NumberControl
+              icon={<Space size={14} />}
+              label={`${label} gap`}
+              max={maxGap}
+              min={0}
+              step={2}
+              unit="px"
+              value={value.gap}
+              onValueChange={(gap) => changeLayout({ gap })}
+            />
+          ) : null}
+          {value?.padding !== undefined ? (
+            <NumberControl
+              icon={<Fullscreen size={14} />}
+              label={`${label} padding`}
+              max={maxPadding}
+              min={0}
+              step={2}
+              unit="px"
+              value={value.padding}
+              onValueChange={(padding) => changeLayout({ padding })}
+            />
+          ) : null}
+        </Row>
+      ) : null}
     </Group>
   )
 }

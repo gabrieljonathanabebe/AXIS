@@ -838,6 +838,12 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
   zählt sie selbst; ein Control, das fehlt (`{cond ? … : null}`), macht
   das andere breit. Ein Control, das selbst nichts rendert, zählt
   trotzdem, darum entscheidet der Aufrufer per Bedingung.
+- **Kleine Group im Element:** Eine Group mit einer Zeile, die nur ein
+  Element braucht, darf direkt im Element stehen
+  (`<Group title="Function"><Row>…</Row></Group>`), z. B. „Function“ der
+  Card oder „Behavior“ des Tooltips. Eine eigene Datei lohnt sich erst
+  mit eigener Logik oder dem zweiten Gebrauch (C7), z. B.
+  `LegendInteractionGroup`.
 - **Hülle nur mit Fachwissen:** Eine Hülle um eine gemeinsame Group in
   ihrer Domäne bleibt, wenn sie Fachwissen trägt: welches Feld der Spec
   sie liest (z. B. ein Objekt mit `visible` und `textStyle` → Auge und

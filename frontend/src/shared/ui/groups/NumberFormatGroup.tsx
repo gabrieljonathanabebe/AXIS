@@ -163,51 +163,51 @@ function NumberFormatGroup({
         />
       ) : null}
       {hasDetails ? (
-        <>
-          <Row>
-            <NumberControl
-              icon={<DecimalsArrowRight size={14} />}
-              label={`${label} decimal places`}
-              max={6}
-              min={0}
-              value={value.decimals}
-              onAuto={() => onChange({ ...value, decimals: null })}
-              onValueChange={(decimals) => onChange({ ...value, decimals })}
-            />
-            <SegmentedControl
-              label={`${label} notation`}
-              options={notationOptions}
-              value={value.compact ? 'compact' : 'standard'}
-              onValueChange={(notation) => {
-                onChange({ ...value, compact: notation === 'compact' })
-              }}
-            />
-          </Row>
-          <Row>
-            <DetailsControl
-              icon={<TextCursorInput size={14} />}
-              label={`${label} prefix and suffix`}
-              text={getPreview(value)}
-            >
-              <Row label="Prefix">
-                <TextInput
-                  label={`${label} prefix`}
-                  placeholder="None"
-                  value={value.prefix}
-                  onValueChange={(prefix) => onChange({ ...value, prefix })}
-                />
-              </Row>
-              <Row label="Suffix">
-                <TextInput
-                  label={`${label} suffix`}
-                  placeholder="None"
-                  value={value.suffix}
-                  onValueChange={(suffix) => onChange({ ...value, suffix })}
-                />
-              </Row>
-            </DetailsControl>
-          </Row>
-        </>
+        <Row>
+          <NumberControl
+            icon={<DecimalsArrowRight size={14} />}
+            label={`${label} decimal places`}
+            max={6}
+            min={0}
+            value={value.decimals}
+            onAuto={() => onChange({ ...value, decimals: null })}
+            onValueChange={(decimals) => onChange({ ...value, decimals })}
+          />
+          <SegmentedControl
+            label={`${label} notation`}
+            options={notationOptions}
+            value={value.compact ? 'compact' : 'standard'}
+            onValueChange={(notation) => {
+              onChange({ ...value, compact: notation === 'compact' })
+            }}
+          />
+        </Row>
+      ) : null}
+      {hasDetails ? (
+        <Row>
+          <DetailsControl
+            icon={<TextCursorInput size={14} />}
+            label={`${label} prefix and suffix`}
+            text={getPreview(value)}
+          >
+            <Row label="Prefix">
+              <TextInput
+                label={`${label} prefix`}
+                placeholder="None"
+                value={value.prefix}
+                onValueChange={(prefix) => onChange({ ...value, prefix })}
+              />
+            </Row>
+            <Row label="Suffix">
+              <TextInput
+                label={`${label} suffix`}
+                placeholder="None"
+                value={value.suffix}
+                onValueChange={(suffix) => onChange({ ...value, suffix })}
+              />
+            </Row>
+          </DetailsControl>
+        </Row>
       ) : null}
     </Group>
   )
