@@ -44,7 +44,7 @@ function ZoomGroup({ value, onChange }: ZoomGroupProps) {
           Scroll
         </Button>
         <Button
-          pressed={inside}
+          pressed={slider}
           size="sm"
           title="Show a zoom slider below the chart"
           onClick={() => changeZoom(inside, !slider)}

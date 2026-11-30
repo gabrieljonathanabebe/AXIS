@@ -201,7 +201,7 @@ Teile:
    → Group, festes Raster der Row (O6), Hinweis ohne Einrückung (O3).
    Strukturberichte danach: 8 Ringe, 52 Grenzverstöße, 13 Kopien, keine
    ungenutzte Datei, 43 ungenutzte Exporte und Typen
-5. Ebenen (in Arbeit; Smoke vor jedem Commit): Primitives mit den Basen `Button`, `Input` und
+5. Ebenen (in Arbeit; Smoke vor Commits, die die Oberfläche ändern): Primitives mit den Basen `Button`, `Input` und
    `Popover` und dünnen Varianten. `Button` bekommt Arten (Text, Icon,
    Kachel, Swatch, Chip), die Fläche `ghost` statt der Überschreib-Regeln
    und `pressed`; Varianten `IconButton`, `SwatchButton` (statt
