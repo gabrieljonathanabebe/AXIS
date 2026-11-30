@@ -381,10 +381,10 @@ Canvas Panel = Arbeitsfläche (isEmbedded, isFilled, App-Theme)
   Ansichts-Umschalter Profile | Table als `SegmentedControl`;
 - Profile ist eine scrollbare Seite (`DatasetProfileView`) aus plain
   Sections mit Kachel-Raster, orientiert am Data Wrangler von VS Code;
-- oben Kennzahlen des Datensatzes als `StatWidget`, darunter die Fields
+- oben Kennzahlen des Datensatzes als `StatTile`, darunter die Fields
   gruppiert nach Semantic Role als Untergruppen (gleiche Gruppen,
   Icons und Labels wie im Build Panel, Identifiers eingeklappt);
-- jede Field-Kachel (`FieldProfileWidget`) ist quadratisch: Name,
+- jede Field-Kachel (`FieldProfileTile`) ist quadratisch: Name,
   darunter leise Physical Type, Unique und Missing (nur wenn > 0),
   darunter die Semantic Role als `SelectControl` (deaktiviert, wenn nur
   eine Role erlaubt ist) mit Reset-Button (`IconButton`, ghost, xs) bei
@@ -540,7 +540,7 @@ Nicht jedes Field als große Card darstellen.
 
 ### Zeitraster am Encoding
 
-- `EncodingsWidget` (`charts/data`) zeigt pro Encoding eine Zeile mit
+- `EncodingsGroup` (`charts/data`) zeigt pro Encoding eine Zeile mit
   Feld-Select; liegt ein Datumsfeld auf X, folgt direkt darunter die
   Zeile „Grain“ (Day, Week, Month, Quarter, Year).
 - Ob die Zeile erscheint und was Auto zeigt, kommt aus
@@ -556,7 +556,7 @@ Nicht jedes Field als große Card darstellen.
 ### Sortierung und Top N am Encoding
 
 - Liegt eine Kategorie auf X (Text oder Boolean), folgen im
-  `EncodingsWidget` direkt unter dem Feld zwei Zeilen als einfache
+  `EncodingsGroup` direkt unter dem Feld zwei Zeilen als einfache
   Selects:
   - Sort: Value ↓ · Value ↑ · A–Z · Z–A
   - Show: All · Top 5 · Top 10 · Bottom 5 · Bottom 10
@@ -619,7 +619,7 @@ Chart“). Daten-Zuordnung steht im Build Panel („Chart data“).
 - **Kleine Elemente als Gruppen ihres Elternteils:** Data Labels und
   Tooltip stehen als Gruppen Labels und Tooltip in Marks, die Labels
   einer Achse als Gruppe Labels in der Achse, die Selection der Card als
-  Gruppe in Value. Sie sind normale `FormatWidget`s; ihre eigenen
+  Gruppe in Value. Sie sind normale `Group`s; ihre eigenen
   Gruppen (Layout, Text, Format) werden darin zu Untergruppen mit
   ruhigerer Überschrift (normale Schreibung, ohne Haarlinie, 4 px zu
   ihren Zeilen). Im Element-Dropdown stehen sie nicht. Die Zuordnung
@@ -712,7 +712,7 @@ LAYOUT
   feste Reihenfolge; ein Element zeigt nur seine Zeilen.
 - Kein Margin: Der Abstand nach außen ist das Gap des Elternteils, der
   nach innen das Padding. Die Text-Ausrichtung bleibt beim Text.
-- `PositionControls` und `LayoutControls` bekommen denselben
+- `PositionGroup` und `LayoutGroup` bekommen denselben
   Layout-Wert, jede zeigt nur ihre Felder. `alignment` mit einer Seite
   (Legende) ist die Lage an dieser Seite und gehört zur Position, ohne
   Seite ist es die Ausrichtung des Inhalts im Layout.
@@ -720,7 +720,7 @@ LAYOUT
   Chart und Card rechnen in Grid-Zellen, begrenzt wie beim Ziehen
   (`getLayoutBounds` neben `moveLayout` und `resizeLayout`); Formen und
   Textfelder später in Pixeln, ohne Umbau der Zeilen. Beide Gruppen
-  nutzen dieselbe Zahlenzeile (`BoxFieldsRow`).
+  nutzen dieselbe Zahlenzeile (`BoxRow`).
 - X, Y, W und H stehen als Buchstaben im Icon-Platz des Felds, wie in
   Figma. Zellen zeigen keine Einheit im Feld; sie steht im Namen
   („Container width in grid cells“). Die Icon-Spalte der W|H-Zeile
@@ -752,13 +752,14 @@ Welches Element was bekommt:
 Jede Gruppe ist kurz, und keine Zeile steht an zwei Orten. Einträge ohne
 Klammern sind implementiert, Einträge in Klammern und „später“ geplant.
 
-### Format-Widgets (implementiert)
+### Elemente und Groups (implementiert)
 
-Ein Widget repräsentiert ein Feature oder eine logisch
-zusammengehörige Property-Gruppe, z. B. `StrokeWidget` oder
-`LegendWidget`; es liefert eine oder mehrere Gruppen.
+Ein Element ist ein Eintrag der Auswahl im Kopf des Format-Panels, z. B.
+`LegendElement` oder `AxisElement`; es hat kein eigenes Markup und listet
+seine Groups in der festen Reihenfolge, eine pro Zeile (Kette und Regeln
+in `DEVELOPMENT.md` §21).
 
-- `FormatWidget` (`shared/ui`) ist die Gruppe: `title` wird zur
+- `Group` (`shared/ui/groups/`) ist der Abschnitt: `title` wird zur
   Überschrift, `visibility` zum Auge darin und `onAdd` zum ＋;
   `children` sind die Zeilen und dürfen fehlen (Gruppe nur mit Aktion).
   Nach ＋ scrollt die Gruppe ins Bild, sobald die neue Zeile gerendert
@@ -778,28 +779,27 @@ zusammengehörige Property-Gruppe, z. B. `StrokeWidget` oder
   nach links. Die Icon-Leiste ist immer so hoch wie ein
   `xs`-Icon-Button, damit erscheinende Icons die Zeilen nicht
   verschieben. Aktionen einer Zeile, z. B. das ⚙ des Paints, stehen in
-  deren eigener Icon-Spalte (`ControlRow` mit `action`), nicht in der
-  Überschrift.
+  deren eigener Icon-Spalte (`Row` mit `details` oder `remove`), nicht
+  in der Überschrift.
 - Verhalten ohne sichtbaren Teil (Zoom, Legend Interaction, Animation)
   hat kein Auge, sondern ＋/− oder Toggles in der Zeile (Regel 1 unter
   „Kompakte Controls“).
-- Die Bausteine (`LayoutControls`, `TextStyleControls`,
-  `StrokeStyleControls`, `PaintControl`, `FillListControls`,
-  `EffectControls`, `NumberFormatControls`) liefern nur Zeilen; das
-  Widget legt sie in seine Gruppen.
-- `AxisWidget` zeigt mit `part` (`title` | `labels`) die Gruppe Title
-  bzw. die Untergruppen der Achsen-Labels (Layout, Text, Format), die
-  die Achse in ihre Gruppe Labels legt. Es ist generisch über alles mit
-  `title` und `labels` (`AxisParts`): Achse und Farbskala nutzen es
-  gleich; Drehung und Datum erscheinen nur, wenn die Labels sie haben.
-  `label` nennt das Element („X Axis“, „Color scale“), `titleGroup`
-  macht die Gruppe Title zum Ziel einer eigenen Region.
-- `StrokeWidget` (`shared/ui`) ist die Gruppe eines Strichs mit Auge
-  (`StrokeAppearance`): Ränder, Achsenlinie, Gridlines und Ticks. Das
-  Auge blendet aus und behält die Werte; ein sichtbarer Strich hat
-  mindestens 1 px.
+- Jede gemeinsame Group ist ein ganzer Abschnitt mit `value` und
+  `onChange` (`TextGroup`, `NumberFormatGroup`, `LayoutGroup`,
+  `PositionGroup`, `ShapeGroup`, `StrokeGroup`, `BackgroundGroup`,
+  `EffectsGroup`); ein Element gibt jeder ihren Teil mit
+  `createParts` (`{...part('textStyle')}`). Teile aus `interaction`
+  kommen als eigenes Prop `{ value, onChange }`, z. B. `zoom` der
+  X-Achse oder der Klick der Legende.
+- `AxisElement` listet Title, Labels, Line, Gridlines und an der X-Achse
+  Zoom; die Farbskala nutzt dieselben `TitleGroup` und
+  `AxisLabelsGroup`, ohne Drehung und Datum.
+- `StrokeGroup` ist die Gruppe eines Strichs (`StrokeStyle`): Ränder,
+  Achsenlinie, Gridlines, Ticks und die Linie der Marks. Das Auge kommt
+  vom Aufrufer (`getVisibility`), blendet aus und behält die Werte; ein
+  sichtbarer Strich hat mindestens 1 px.
 
-Nicht jede einzelne Scalar Property erhält ein eigenes Widget.
+Nicht jede einzelne Scalar Property erhält eine eigene Group.
 
 ### Kompakte Controls im Figma-Stil (implementiert, 3.4)
 
@@ -908,7 +908,7 @@ ANIMATION                      ＋
   (`--spread-gap` 4 px, rechts 4 px). Optionen einer Icon-Gruppe sind so
   breit wie ihr Inhalt, der Rest wird gleich verteilt.
 - **Effekte wie Farben:** ein Feld mit Icon und Name der Art
-  (`DetailsField`) öffnet den Editor, oben die Art als Dropdown,
+  (`DetailsControl`) öffnet den Editor, oben die Art als Dropdown,
   darunter ihre Werte. Details-Popovers und Farbwähler öffnen links
   neben der Zeile, oben bündig. Mit `fitsContent` ist das Popover so
   breit wie sein Inhalt statt so breit wie das Panel, z. B. beim
@@ -922,7 +922,7 @@ ANIMATION                      ＋
   trägt, sonst nur die Deckkraft; ihr Editor (Typ, Fade) liegt hinter
   dem ⚙ in der Überschrift (Regel 1). Mehrere Farben einer Fläche
   (Hintergründe von Canvas und Container) sind mehrere Farbzeilen mit
-  ＋ in der Überschrift und − am Zeilenende (`FillListControls`, 9n).
+  ＋ in der Überschrift und − am Zeilenende (`BackgroundGroup`, 9n).
 - **Text:** Zeile 1 Schnitt (Select mit Gewicht und Kursiv, z. B.
   „Bold Italic“) | Größe (Icon Aa, Einheit px); Zeile 2 Farbe
   (`ColorControl`, `TextStyle` hat keine Deckkraft) | Text-Ausrichtung
@@ -948,7 +948,7 @@ ANIMATION                      ＋
   als Beispiel; Auto zeigt, was es wählt („Auto · Mar 2025“).
 - **Zahlenpaare** in einer Zeile: Size range (⤓ min | ⤒ max), Bar width
   | Radius, Ticks | Rotation der Achsenlabels, X | Y und W | H von Chart
-  und Card (`BoxFieldsRow`, 9p).
+  und Card (`BoxRow`, 9p).
 - **Icon-Gruppen** (`SegmentedControl`) zeigen Icon und Wort
   (`OptionLabel`, siehe 9s). Nur Icons, die das Ergebnis zeigen,
   stehen allein (Ausrichtung, Strichstil, Scatter-Symbole, Seiten als
@@ -998,13 +998,13 @@ kontinuierlich  [● ▬▬▬▬▬▬▬▬▬▬▬▬ ●]  [◐ 90 %]      
 
 **Regel 3: Details-Popover statt Einrückung**
 
-- ⚙ (`DetailsPopover`, siehe 9h) öffnet ein kleines Popover neben der
+- ⚙ (`Row` mit `details`, siehe 9h) öffnet ein kleines Popover neben der
   Zeile, verschachtelt über den bestehenden `Popover` (`FloatingTree`);
   höchstens eine Ebene tief, schließt mit Escape und Klick daneben.
 - Es hat `.format-widget-subproperties` und die Einrückung ganz
   ersetzt.
 - Ab zwei inhaltlich verschiedenen Gruppen bekommt das Popover
-  Sections: `FormatWidget`s mit Titel direkt im Body, z. B. Offset und
+  Sections: `Group`s mit Titel direkt im Body, z. B. Offset und
   Color des Schattens. Der Body übernimmt dann den Abstand des
   Format-Panels (12 px); einzelne Zeilen wie Fade bleiben ohne
   Überschrift.
@@ -1053,15 +1053,15 @@ kontinuierlich  [● ▬▬▬▬▬▬▬▬▬▬▬▬ ●]  [◐ 90 %]      
 | Zahlenfeld mit Icon, Einheit und Auto  | `NumberControl` mit `icon`, `unit` und `onAuto` (8)  |
 | Winkel                                 | `NumberControl` mit `unit="degree"` (Pfeil als Icon) |
 | Farbzeile                              | `PaintControl` mit `PaintField` (9q)                 |
-| Icon-Toggle                            | `IconButton` mit `isActive`                          |
-| Toggle mit Icon und Wort               | `Button` mit `isActive` und `aria-pressed` (Zoom)    |
+| Toggle mit Icon und Wort               | `Button` mit `pressed` (Zoom)                        |
 | Icon und Wort einer Option             | `OptionItem.icon`, gezeigt von `OptionLabel` (9s)    |
-| Zeile auf dem Raster, Zeile ohne Label | `ControlRow` ohne `label`, mit `layout` und `action` |
-| Auge und ＋ in der Überschrift         | `FormatWidget` mit `visibility` und `onAdd`          |
-| Gruppe eines kleinen Elements          | `FormatWidget` mit `group`                           |
-| Details hinter ⚙                       | `DetailsPopover` (9h)                                |
+| Zeile auf dem Raster, Zeile ohne Label | `Row` ohne `label`, Breite aus der Zahl der Controls |
+| Auge und ＋ in der Überschrift         | `Group` mit `visibility` und `onAdd`                 |
+| Gruppe eines kleinen Elements          | `Group` mit `group`                                  |
+| Details hinter ⚙                       | `Row` mit `details` (9h)                             |
+| Icon und Text, die Details öffnen      | `DetailsControl` (9h)                                |
 | 3×3-Raster                             | `SegmentedControl` mit `columns` (9r)                |
-| Zahlenzeile X \| Y bzw. W \| H         | `BoxFieldsRow` mit `LayoutBox` (9p)                  |
+| Zahlenzeile X \| Y bzw. W \| H         | `BoxRow` mit `LayoutBox` (9p)                        |
 
 Die Bausteine liefern weiter nur Zeilen; nur deren Inhalt ist kompakt,
 dadurch wirkt eine Änderung auf alle Elemente gleichzeitig.
@@ -1126,15 +1126,15 @@ vorigen auf, keine Stufe gibt es doppelt. Der Name sagt die Größe:
 Swatch ist ein Punkt, Field ein Feld, Control eine Zeile, Controls eine
 Gruppe aus Zeilen.
 
-| Stufe    | Baustein           | Aufgabe                                                                   |
-| -------- | ------------------ | ------------------------------------------------------------------------- |
-| Inhalt   | `ColorPicker`      | Presets, Farbfläche mit Hue, Hex-Feld einer Farbe                         |
-| Swatch   | `ColorSwatch`      | Punkt einer Farbe, öffnet den `ColorPicker` im Popover                    |
-| Field    | `ColorField`       | eine Farbe: Swatch + Hex bzw. Preset-Name                                 |
-| Field    | `PaintField`       | ein Paint: bei Solid das `ColorField`, bei Verlauf Vorschau + Typ; Editor |
-| Control  | `PaintControl`     | eine Farbzeile: Feld + Deckkraft + `actions`                              |
-| Controls | `FillListControls` | mehrere Farbzeilen einer Fläche, oberste zuerst                           |
-| Groups   | `StrokeGroup`      | Farbzeile + Breite + Stil                                                 |
+| Stufe    | Baustein          | Aufgabe                                                                   |
+| -------- | ----------------- | ------------------------------------------------------------------------- |
+| Inhalt   | `ColorPicker`     | Presets, Farbfläche mit Hue, Hex-Feld einer Farbe                         |
+| Swatch   | `ColorSwatch`     | Punkt einer Farbe, öffnet den `ColorPicker` im Popover                    |
+| Field    | `ColorField`      | eine Farbe: Swatch + Hex bzw. Preset-Name                                 |
+| Field    | `PaintField`      | ein Paint: bei Solid das `ColorField`, bei Verlauf Vorschau + Typ; Editor |
+| Control  | `PaintControl`    | eine Farbzeile: Feld + Deckkraft + `actions`                              |
+| Controls | `BackgroundGroup` | mehrere Farbzeilen einer Fläche, oberste zuerst                           |
+| Groups   | `StrokeGroup`     | Farbzeile + Breite + Stil                                                 |
 
 Keine neuen spezialisierten Color Picker erzeugen; jede Farbauswahl
 läuft über den einen `ColorPicker`, im Popover des Swatches oder direkt
@@ -1165,7 +1165,7 @@ Auswahl im Picker vorbehalten.
 
 Verwenden:
 
-`ScrubbableNumber` mit Icon und Einheit im Feld (siehe 8)
+`NumberControl` mit Icon und Einheit im Feld (siehe 8)
 
 Beispiele:
 
@@ -1226,7 +1226,7 @@ Status: `implementiert`, `teilweise`, `geplant`.
 
 | Pattern                      | Beispiel in Cevyn             | Nutzen                                           | Status                                                                             |
 | ---------------------------- | ----------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Scrubbable Number            | Font Size, Radius, Opacity    | Wert direkt ziehen statt eintippen               | implementiert (`ScrubbableNumber`)                                                 |
+| Scrubbable Number            | Font Size, Radius, Opacity    | Wert direkt ziehen statt eintippen               | implementiert (`NumberControl`)                                                    |
 | Modifier Scrubbing           | Shift = grob, Alt = fein      | präzise Einstellung                              | teilweise (Shift ×10 bei den Pfeiltasten)                                          |
 | Visual Position Picker       | Legend, Label Position        | 3×3-Feld bzw. Icons statt Dropdown               | implementiert (Positionsraster, Label-Positionen mit Icons)                        |
 | XY Pad                       | Offset X/Y                    | Punkt in kleiner Fläche verschieben              | geplant                                                                            |
@@ -1239,7 +1239,7 @@ Status: `implementiert`, `teilweise`, `geplant`.
 | Inline Text Editing          | Titel, Achsen, Dashboard-Name | Text direkt am Objekt bearbeiten                 | teilweise (`EditableText`, `TextInput` inline)                                     |
 | Context Toolbar              | selektierter Chart            | wichtigste Aktionen direkt am Objekt             | geplant                                                                            |
 | Command Palette              | ⌘K → „Add reference line“     | schnelle Bedienung ohne UI-Suche                 | geplant                                                                            |
-| Inline Popover               | Farbe, Tooltip, Axis          | Details dort bearbeiten, wo sie gebraucht werden | teilweise (`ColorSwatch`, `DetailsPopover`)                                        |
+| Inline Popover               | Farbe, Tooltip, Axis          | Details dort bearbeiten, wo sie gebraucht werden | teilweise (`SwatchButton`, `DetailsControl`)                                       |
 | Mini Preview Control         | Line Width, Line Style, Area  | Einstellung direkt als Vorschau sehen            | geplant                                                                            |
 | Direct Manipulation im Chart | Reference Line                | Element im Chart direkt ziehen                   | geplant                                                                            |
 | Smart Defaults + Auto        | Axis Min/Max, Tick Count      | Werte nur bei Bedarf setzen                      | teilweise (Achsentitel, `onAuto` für Ticks und Decimals)                           |
@@ -1247,15 +1247,16 @@ Status: `implementiert`, `teilweise`, `geplant`.
 Regeln:
 
 - Ein Pattern wird als wiederverwendbares Control in `shared/ui`
-  gebaut und nicht als One-off in einem Widget.
+  gebaut und nicht als One-off in einer Group.
 - Jedes visuelle Control bietet zusätzlich eine präzise Eingabe oder
   Anzeige des Werts.
 - Der Status in dieser Tabelle wird erst angepasst, wenn das Pattern im
   Code existiert.
 
-## 8. ScrubbableNumber
+## 8. NumberControl
 
-`ScrubbableNumber` ist ein wiederverwendbares numerisches Control.
+`NumberControl` ist das wiederverwendbare numerische Control: ein Griff
+(`Button`, `ghost`) und ein `NumberInput` im Modus „übernehmen“.
 
 Es ist das eine Zahlenfeld im Format-Panel, für offene und für
 begrenzte Werte:
@@ -1400,10 +1401,10 @@ eigene Optik.
 
 ## 9c. CommandButton
 
-`CommandButton` rendert einen `WorkspaceCommand` als `IconButton`:
-Label, Icon und Aktion kommen aus dem Command, `disabled` aus
-`isEnabled`. Toggle-Commands (z. B. Format) setzen `isActive`; der
-Button erscheint dann gedrückt (`is-active`) und trägt `aria-pressed`.
+`CommandButton` (`app/`) rendert einen `WorkspaceCommand` als
+`IconButton`: Label, Icon und Aktion kommen aus dem Command, `disabled`
+aus `isEnabled`. Toggle-Commands (z. B. Format) setzen `pressed`; der
+Button erscheint dann gedrückt und trägt `aria-pressed`.
 `size` (`sm | md`) und `variant` (`default | ghost`)
 werden an `IconButton` durchgereicht; das Icon ist 16 bzw. 18 px groß.
 Der Hover-Titel nennt das erste Tastenkürzel des Commands, z. B.
@@ -1417,14 +1418,22 @@ So bleiben Button und Shortcut derselbe Befehl.
 `IconButton` zeigt `disabled` mit reduzierter Opacity, Cursor
 `not-allowed` und ohne Hover-Effekt.
 
+`Button` ist die Basis jedes Buttons. `kind` legt die Form fest: `text`
+(Standard), `icon`, `tile` (Kachel, z. B. ein Charttyp im Picker),
+`swatch` (Farbpunkt) und `chip` (Pille, z. B. ein Feld); die dünnen
+Varianten `IconButton`, `SwatchButton`, `SelectButton` und `Chip` setzen
+nur ihre Art und ihre Props. `pressed` markiert einen Schalter, der
+gedrückt bleibt (`aria-pressed`), `isActive` eine gewählte Option ohne
+Schalter, z. B. im Menü. `ref` ist ein normales Prop (React 19).
+
 `IconButton` bietet `size` (`xs | sm | md`, Standard `md`) und
-`variant` (`default | ghost`, Standard `default`). `ghost` hat in Ruhe
+`variant` (`secondary | ghost`, Standard `secondary`). `ghost` hat in Ruhe
 und beim Hovern keine Fläche und keinen Rahmen; aktiv zeigt er wie
 jedes Control die graue Fläche `--color-surface-active`. Für ruhige
 Aktionen in Section-Headern, der Canvas-Toolbar und der Rail.
 
 `Button` (mit Text) bietet `size` (`sm`: Höhe `--control-height-sm` wie
-die übrigen Controls einer `ControlRow`; ohne `size` bestimmt der
+die übrigen Controls einer `Row`; ohne `size` bestimmt der
 Kontext die Höhe) und `variant` (`secondary`, Standard, Fläche wie
 Felder; `accent`, tonal: Akzent-Text auf `--color-accent-soft` mit
 Akzent-Rand, Hover mit `--shadow-accent`). `accent` hebt eine
@@ -1433,9 +1442,9 @@ Ein solider Primary-Button ist bewusst nicht vorhanden: Er bleibt
 abschließenden Aktionen vorbehalten (Speichern, Bestätigen), die es im
 Editor bisher nicht gibt, weil Änderungen sofort wirken.
 
-## 9d. StatWidget
+## 9d. StatTile
 
-`StatWidget` ist eine ruhige Kennzahl-Kachel auf `Widget`-Basis (keine
+`StatTile` ist eine ruhige Kennzahl-Kachel auf `Tile`-Basis (keine
 Glass-Fläche, nicht interaktiv): Icon und Label als `IconBadge`, große
 Zahl (`--font-size-lg`, tabular nums), optional ein Anteilsbalken
 (`share` von 0 bis 1) und ein leiser Hinweis (`hint`, einzeilig mit
@@ -1513,7 +1522,7 @@ Klick daneben):
   `title` ist ein Slot (`ReactNode`), z. B. Icon plus `SelectControl`
   im Kopf. Ohne `title` bleibt das Popover kopflos (Dropdowns,
   Farbwähler). `actions` nimmt Controls vor dem Schließen-Button auf.
-- `SelectControl` hat eine `variant`: `field` (Default, Feld mit
+- `SelectControl` hat eine `variant`: `control` (Default, Feld mit
   Rahmen, Menü so breit wie das Feld) und `title` (liest sich als
   Überschrift: ohne Rahmen und Fläche, Titel-Schrift, Hover leicht
   gedimmt, Menü so breit wie nötig). Das Menü (`SelectMenu`) hat
@@ -1521,17 +1530,16 @@ Klick daneben):
   Wort (`OptionLabel`), die gewählte einen Haken. Eine Option mit
   `disabled` (`OptionItem`) bleibt sichtbar, aber gedimmt und nicht
   wählbar, z. B. ein zweiter Background Blur.
-- `DetailsPopover` ist die Hülle für Details: Standard-Auslöser ist
-  ein `IconButton` (`Settings2`, `ghost`, gedrückt solange offen,
-  benannt „Advanced …“), der ein kleines Popover mit Titel und den
-  seltenen Zeilen öffnet, z. B. Notation und Prefix | Suffix des
-  Zahlenformats, Range der Farbskala oder Typ und Fade einer
-  Serienfarbe. `size` ist am Zeilenende `sm` (Standard), in der
-  Überschrift und im `actions`-Slot einer `ControlRow` `xs`; `actions`
-  stehen im Kopf vor dem Schließen-Button. `renderTrigger` ersetzt das
-  ⚙, z. B. durch den Swatch eines `PaintField`; `hasHeader={false}`
-  lässt den Kopf weg; `open` und `onOpenChange` lassen den Aufrufer es
-  steuern, z. B. nach ＋ in einer Liste.
+- Details hinter ⚙: `Row` mit `details` setzt ein `IconButton`
+  (`Settings2`, `ghost`, `xs`, gedrückt solange offen, benannt
+  „Advanced …“) in die Icon-Spalte, das ein `Popover` (`editor`) mit
+  `Editor` (Titel und Schließen) und den seltenen Zeilen öffnet, z. B.
+  die Range der Farbskala oder Typ und Fade einer Serienfarbe.
+  `DetailsControl` öffnet Details über Icon und kurzen Text im Feld,
+  z. B. die Art eines Effekts oder Prefix | Suffix des Zahlenformats;
+  `fitsContent` gibt den Details die Breite ihrer Zeilen. `open` und
+  `onOpenChange` am `Popover` lassen den Aufrufer es steuern, z. B.
+  nach ＋ in einer Liste.
 - Verschachtelte Popovers bilden einen `FloatingTree`: Ein Klick in
   ein Kind-Popover (z. B. Farbwähler in einem Details-Popover) schließt
   das Eltern-Popover nicht.
@@ -1589,7 +1597,7 @@ der Text eines Achsentitels:
   einen Default gibt es nicht
 
 Keine Varianten über Flags: Was ein Element zusätzlich braucht, ist eine
-eigene Zeile im Widget oder ein optionaler Teil wie `alignment`.
+eigene Zeile in der Group oder ein optionaler Teil wie `alignment`.
 
 ## 9k. StrokeGroup
 
@@ -1633,16 +1641,16 @@ entspricht.
 
 Vorhandene Bausteine:
 
-- `TextStyle` mit `TextStyleControls` (siehe 9j)
+- `TextStyle` mit `TextGroup` (siehe 9j)
 - `StrokeStyle` mit `StrokeGroup` (siehe 9k), mit Auge als
-  `StrokeAppearance` (`visible`, `stroke`) und `StrokeWidget`: Ränder
+  `StrokeAppearance` (`visible`, `stroke`) und `BorderGroup`: Ränder
   der Kästen (`surface.border`, `container.border`, `bar.border` der
   Farbskala), Rahmen der Marks (`bar.border`, `scatter.border`,
   `pie.border`), Achsenlinie und Gridlines (`xAxis.line`,
   `xAxis.gridLines`) und Ticks der Farbskala (`continuous.ticks`);
   ohne Auge die Linien-Marks (`LineAppearance.stroke` als
   `SeriesStrokeStyle`)
-- `NumberFormat` mit `NumberFormatControls` (siehe 9m):
+- `NumberFormat` mit `NumberFormatGroup` (siehe 9m):
   Achsenbeschriftung (`AxisLabelsAppearance.numberFormat`), Werte der
   Farbskala (`continuous.labels.numberFormat`), Card-Wert, Datenlabels
   und Tooltip (`interaction.tooltip.numberFormat`)
@@ -1650,7 +1658,7 @@ Vorhandene Bausteine:
   (`line.area`), Balken (`bar.fill`), Scatter-Punkte (`scatter.fill`)
   und Pie-Segmente (`pie.fill`), alle als `SeriesFill` in der Farbe
   ihrer Serie (Solid oder Fade); dazu als Liste `Fill[]` mit
-  `FillListControls` (siehe 9n) die Hintergründe von Container und
+  `BackgroundGroup` (siehe 9n) die Hintergründe von Container und
   Canvas (`container.background`, `canvas.background`) mit eigener
   Farbe oder Verlauf. Fill und Stroke teilen den `Paint` (siehe 9q)
 - `Effect` mit `EffectControls` (siehe 9o): Glow in der Farbe der Serie
@@ -1658,9 +1666,9 @@ Vorhandene Bausteine:
   (`line.effect`, `bar.effect`, `scatter.effect`, `pie.effect`)
 - `Surface` mit `ShapeGroup`, `BackgroundGroup`, `BorderGroup` und
   `EffectsGroup` (siehe 9o): die Fläche eines Kastens
-  aus Gruppen Shape (Radius), Background (`FillListControls`), Border
-  (`StrokeWidget`) und Effects (`SurfaceEffect[]` mit
-  `SurfaceEffectsControls`: Schatten, Innenschatten, Background Blur
+  aus Gruppen Shape (Radius), Background (`BackgroundGroup`), Border
+  (`BorderGroup`) und Effects (`SurfaceEffect[]` mit
+  `EffectsGroup`: Schatten, Innenschatten, Background Blur
   und Korn); am Container (`container.background`, `.border`,
   `.borderRadius`, `.effects`), an der Legende (`legend.surface`), am
   Tooltip (`tooltip.surface`, Renderer `css`) und in Teilen am Balken
@@ -1768,33 +1776,35 @@ Card
 | Wert            | Text + Zahl | `value.textStyle`, `value.numberFormat` | zusätzlich Ausrichtung | ✓, Ausrichtung ○ |
 | Selection-Label | Text        | `selectionLabel.textStyle`              | –                      | ✓                |
 
-## 9m. NumberFormatControls
+## 9m. NumberFormatGroup
 
-`NumberFormatControls` ist der Baustein für das Zahlenformat eines Werts
-(`NumberFormat`), nach demselben Muster: eine Zeile statt Rahmen,
-`label` für Screenreader („Value format“).
+`NumberFormatGroup` ist die Group für das Zahlenformat eines Werts
+(`NumberFormat`), `label` für Screenreader („Value format“).
 
 ```text
-[ Auto ▾      ]
-[ Euro ▾      ]  [.0 Auto    ]   ⚙
+FORMAT
+[ Euro ▾                 ]
+[.0 Auto    ][ 1,200 | 1.2K ]
+[⌶ €1,200.00             ]
 ```
 
 - Format-Select mit Auto, Number, Percent und den Währungen; bei Auto
   entscheidet der Ort, der den Wert zeigt, daher steht dann nur das
-  Select in der Zeile
-- bei explizitem Stil: Decimals (`ScrubbableNumber` 0–6 mit `onAuto`,
-  leer heißt Auto) und ⚙ (`DetailsPopover`) mit Notation
-  (Standard | Compact) und Prefix | Suffix (`TextInput`)
+  Select in der Group
+- bei explizitem Stil: Decimals (`NumberControl` 0–6 mit `onAuto`, leer
+  heißt Auto) | Notation (`SegmentedControl`, Standard | Compact), darunter
+  eine Vorschau (`DetailsControl`), deren Icon Prefix | Suffix
+  (`TextInput`) öffnet
 - an Achsenlabels zusätzlich Date im Select (Prop `date` mit Wahl,
   Datumsformat und Grain) statt eines eigenen Typ-Selects; bei Date
-  ersetzt das Datumsformat (`DateFormatRow`) Decimals und ⚙
+  ersetzt das Datumsformat (`DateFormatRow`) die Zahlenzeilen
 - Date gilt auch ohne Wahl, wenn ein Datumsfeld mit Auto auf der Achse
   liegt (`showsDateLabels`); das Select zeigt dann Date
-- genutzt vom Card-Wert im `CardValueWidget`, von der Achsenbeschriftung
-  im `AxisWidget` und von den Datenlabels im `LabelsWidget` (nicht bei
-  Pie und Donut, die Anteile zeigen)
+- genutzt vom Card-Wert (`CardValueElement`), von den Labels einer Achse
+  (`AxisLabelsGroup`), den Datenlabels (`LabelsGroup`, nicht bei Pie und
+  Donut, die Anteile zeigen) und dem Tooltip
 
-`DateFormatSelect` (`shared/ui`) ist der Baustein für ein Datumsformat
+`DateFormatRow` (`shared/ui/rows/`) ist die Zeile für ein Datumsformat
 (`DateFormat`): ein breites Select ohne ⚙ unter dem Format-Select, mit
 `grain` und `label`.
 
@@ -1814,14 +1824,14 @@ Card
   Auto, so wie der Chart sie zeichnet; die Wahl bleibt in der Spec
 - kein Feld für die Einheit (sie kommt aus dem Raster) und keine
   Uhrzeit (Tag ist das feinste Raster)
-- genutzt von der X-Achse im `AxisWidget` (`dateAxis` mit Raster und
+- genutzt von der X-Achse (`dateAxis` aus `getDateAxis` mit Raster und
   Datumsfeld); die Table (`ROADMAP.md`, „Table-Objekt“) kann ihn für Datumszellen
   übernehmen
 
-## 9n. FillListControls
+## 9n. BackgroundGroup
 
 Eine Fläche einer Mark ist eine einzelne Farbzeile (`PaintControl`,
-siehe 9q); `FillListControls` sind die Flächen eines Hintergrunds
+siehe 9q); `BackgroundGroup` zeigt die Flächen eines Hintergrunds
 (`Fill[]`), wie in Figma die oberste Ebene zuerst:
 
 ```text
@@ -1838,7 +1848,7 @@ BACKGROUND                         ＋
   Entfernen schließt sie den Editor, weil die Zeilen nachrücken. Auch
   Undo eines Entfernens öffnet daher die oberste Zeile.
 - die Liste darf leer sein, die Fläche ist dann transparent
-- genutzt von der Gruppe Background von Container (`ContainerWidget`)
+- genutzt von der Gruppe Background von Container (`ContainerElement`)
   und Canvas (Dashboard-Popover)
 - bei Balken, Punkten und Segmenten ist die Deckkraft der Fläche die des
   ganzen Elements (ECharts kennt keine eigene Füll-Deckkraft): Rahmen
@@ -1851,8 +1861,8 @@ BACKGROUND                         ＋
 
 - ohne Effekt zeigt die Gruppe Effect nur ihre Überschrift mit ＋, das
   einen Glow anlegt (`createEffect('glow')`, `blur` 12)
-- mit Effekt eine `ControlRow` mit `actions`: Art (`SelectControl`,
-  Glow | Shadow) | Blur (`ScrubbableNumber`, Icon ◌, Glow 1–40, Shadow
+- mit Effekt eine `Row` mit `actions`: Art (`SelectControl`,
+  Glow | Shadow) | Blur (`NumberControl`, Icon ◌, Glow 1–40, Shadow
   0–40) | ⚙ nur beim Shadow | − (entfernt den Effekt, `kind: 'none'`)
 - ein Wechsel der Art legt den neuen Effekt mit Standardwerten an
   (`createEffect`)
@@ -1904,35 +1914,31 @@ Container dieselben Groups: Offset mit X | Y (Buchstaben als Icon, −40
 bis 40 px), Blur und Color mit `ColorControl` | Deckkraft. Die Werte
 ändern nur ihre Felder, `kind` bleibt beim Ändern erhalten.
 
-## 9p. PositionControls, LayoutControls und BoxFieldsRow
+## 9p. PositionGroup, LayoutGroup und BoxRow
 
-Die Bausteine der Gruppen Position und Layout (siehe „Position und
-Layout“ in 6), nach demselben Muster wie die übrigen: Zeilen statt
-Rahmen, `label` für Screenreader („Legend position“). Beide bekommen
-denselben `Layout`-Wert eines Elements und zeigen nur ihre Felder; der
-Aufrufer teilt nichts auf.
+Die Groups Position und Layout (siehe „Position und Layout“ in 6), mit
+`label` für Screenreader („Legend position“). Jede liest ihr eigenes
+Unterobjekt (`position`, `layout`) und zeigt nur die Felder, die es hat.
 
-- `PositionControls`: X | Y aus `box`; ein Element an allen vier
-  Seiten bekommt ein Positionsfeld (`DetailsField` mit `fitsContent`
-  über die ganze Zeile): Icon der Seite (`PanelTop` usw.) und ihr Name
+- `PositionGroup`: X | Y aus `box`; ein Element an allen vier Seiten
+  bekommt ein Positionsfeld (`DetailsControl` mit `fitsContent` über
+  die ganze Zeile): Icon der Seite (`PanelTop` usw.) und ihr Name
   (`getPositionLabel`, z. B. „Bottom left“, links und rechts nur die
   Seite). Es öffnet das Positionsraster (siehe 9r), mit Alignment das
-  Raster (Legende, Farbskala), ohne das Kreuz. Sonst eine Icon-Gruppe,
-  eingeschränkt über `positions` (Standard: die vier Seiten), bis drei
-  in einer Feldspalte, ab vier über beide; Positionen mit eigenem `icon`, z. B.
-  die `labelPositions` der Registry, zeigen Icon und Wort über die
-  ganze Zeile; eine einzige Position braucht kein Control
-- `LayoutControls`: feste Zeilen W | H aus `box`, Orientation (Pfeil-
-  Icons) | Alignment (`SegmentedControl`, `iconOnly`), Gap (Icon `Space`) | Padding
-  (Icon `Fullscreen`; beide `ScrubbableNumber`, Schritt 2, Grenzen über
-  `maxGap` und `maxPadding`); eine Zeile ohne Felder fällt weg. An einer
-  Seite gehören Orientation und Alignment zur Position und erscheinen
-  hier nicht
-- `BoxFieldsRow`: eine Zeile Kasten-Felder (`fields`, z. B. `x`, `y`
-  bzw. `width`, `height`) aus einem `LayoutBox`: Werte, Grenzen je Feld
+  ganze Raster (Legende), ohne das Kreuz (Farbskala). Sonst eine
+  Icon-Gruppe über die ganze Zeile, eingeschränkt über `sides`, z. B.
+  die `labelPositions` der Registry mit Icon und Wort; eine einzige
+  Seite braucht kein Control
+- `LayoutGroup`: W | H aus `box`, dann Gap (Icon `Space`) | Padding
+  (Icon `Fullscreen`; beide `NumberControl`, Schritt 2, Grenzen über
+  `maxGap` und `maxPadding`); hat das Element nur eins davon, ist es
+  breit, ohne beide fällt die Zeile weg
+- `BoxRow`: eine Zeile Kasten-Felder (`fields`, z. B. `x`, `y` bzw.
+  `width`, `height`) aus einem `LayoutBox`: Werte, Grenzen je Feld
   (`NumberBounds`), Einheit (`unit` im Feld, `unitName` im Namen) und
   `onChange` mit dem geänderten Feld als Patch. Buchstaben X, Y, W, H im
-  Icon-Platz; die Icon-Spalte bleibt frei (Schloss)
+  Icon-Platz; die Farbskala rechnet ihre Länge und Dicke in W | H um
+  (`colorScaleBox.ts`)
 
 ## 9q. PaintControl, PaintField und ColorField
 
@@ -1962,7 +1968,7 @@ steht der Hex-Wert einer Solid-Farbe oder der Typ eines Verlaufs
 
 `PaintControl` ist die Farbzeile eines Fills oder Strokes (`paint` und
 `opacity`, siehe `ARCHITECTURE.md`, „Paint“): Feld | Deckkraft
-(`ScrubbableNumber`, Icon ◐, 5–100 %) | `actions`.
+(`NumberControl`, Icon ◐, 5–100 %) | `actions`.
 
 - Eigene Farbe: `PaintField`, sein Editor (`getEditor`) zeigt oben den
   Typ Solid | Linear | Radial als Icon-Gruppe mit Wort über die ganze
@@ -1979,7 +1985,7 @@ steht der Hex-Wert einer Solid-Farbe oder der Typ eines Verlaufs
   dann ein reines `ColorField`.
 - Ein Typwechsel bleibt in der Form des Werts: eigene Farbe bleibt
   eigen, ein Serien-Paint bleibt in der Serienfarbe.
-- `StrokeGroup`, `FillListControls` und die Fill-Gruppen der
+- `StrokeGroup`, `BackgroundGroup` und die Fill-Gruppen der
   Marks bauen ihre Farbe damit
 
 `.field` (`styles/field.css`) ist die gemeinsame Fläche der Felder:
@@ -2083,6 +2089,15 @@ Ein Style ist ein Rezept aus wenigen Werten (`ARCHITECTURE.md`,
 - Was ein Style nicht in der Spec hat, aber im HTML des Dashboards
   braucht (Dashboard-Titel, Empty States, Tooltip-Texte), kommt über
   CSS-Variablen aus dem Style, nie über App-Farben.
+
+## 9u. Anzeige
+
+Anzeige ist, was man sieht, aber nicht klickt oder tippt
+(`shared/ui/display/`): `EmptyState`, `MiniHistogram`, `IconBadge`,
+`OptionLabel`, `SurfaceLayers` und `SurfaceBorder`. Sie steht außerhalb
+der Kette Container → Primitive, jede Ebene darf sie nutzen, und sie
+nutzt selbst keine Ebene. Was klickbar wird, ist ein Primitive (z. B.
+`Button` mit `kind`), nicht eine Anzeige mit Handler.
 
 ## 10. Legend
 
@@ -2242,7 +2257,7 @@ AxisFontSizeInput
 wenn:
 
 ```text
-ScrubbableNumber
+NumberControl
 ```
 
 alle drei Fälle abdecken kann.
@@ -2335,10 +2350,10 @@ Move und Resize rasten während des Drags live im Canvas-Grid ein.
 Der Container eines Objekts wird im Element „Chart“ bzw. „Card“ des
 Format-Panels formatiert:
 
-- Background über `FillListControls`: eine oder mehrere Flächen mit
+- Background über `BackgroundGroup`: eine oder mehrere Flächen mit
   eigener Farbe oder Verlauf und Deckkraft (Standard aus dem Material
   des aktuellen Styles, in Graphite eine Fläche `#202226`);
-- Padding und Radius über `ScrubbableNumber` mit Icon und px;
+- Padding und Radius über `NumberControl` mit Icon und px;
 - Rahmen über `StrokeGroup` (Breite 0 heißt kein Rahmen), als
   SVG gezeichnet (`SurfaceBorder`), damit Verlauf, Strichmuster und
   Radius zusammen gehen.

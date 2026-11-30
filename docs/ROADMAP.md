@@ -132,7 +132,10 @@ Regeln für den Slice:
   genau mittig sitzt), darf im Umbau-Commit stehen: Differenzbilder
   ansehen (`npx playwright show-report`), nach dem OK die Referenzbilder
   im selben Commit erneuern. Größere Sichtänderungen wie „Schrift“ und
-  „Schnitt“ bleiben eigene Commits
+  „Schnitt“ bleiben eigene Commits. Smoke läuft vor Commits, die die
+  Oberfläche ändern, sonst reicht `scripts/check.sh`; meist nur Hell
+  (`--project=light`), beide Themes bei Farben, neuen Referenzbildern
+  und am Ende eines Teils
 
 Inventur (erledigt): Scan gegen Abschnitt 21 von `DEVELOPMENT.md`. Der
 Bericht liegt lokal als `refactoring-inventory.md` im Repo-Root (nicht
@@ -201,7 +204,7 @@ Teile:
    → Group, festes Raster der Row (O6), Hinweis ohne Einrückung (O3).
    Strukturberichte danach: 8 Ringe, 52 Grenzverstöße, 13 Kopien, keine
    ungenutzte Datei, 43 ungenutzte Exporte und Typen
-5. Ebenen (in Arbeit; Smoke vor Commits, die die Oberfläche ändern): Primitives mit den Basen `Button`, `Input` und
+5. Ebenen (erledigt): Primitives mit den Basen `Button`, `Input` und
    `Popover` und dünnen Varianten. `Button` bekommt Arten (Text, Icon,
    Kachel, Swatch, Chip), die Fläche `ghost` statt der Überschreib-Regeln
    und `pressed`; Varianten `IconButton`, `SwatchButton` (statt
@@ -238,24 +241,28 @@ Teile:
    Objektart (Teil 7 und 8), 11 aus `objects/` (Teil 8), 1 aus `DataPanel`
    (Teil 10), dazu 3 neue in `shared/ui`, Fundliste). Verhalten, das
    kein Screenshot sieht (Runden, Escape, Pfeiltasten, Auto), sichern
-   Vitest-Tests über reine Funktionen. Als Optik-Commits (Schritt 13,
-   erledigt, O7): Eine `Row` mit einem Control geht über beide
-   Feldspalten (keine halben Zeilen, `layout` entfällt), und
-   `FontWeightControl` und der Kursiv-Schalter gehen in einem
-   Auswahlfeld „Schnitt“ auf (z. B. „Bold Italic“, kursive Inter aus
-   `@fontsource-variable/inter`); das Modell bleibt. Vor der Abschluss-Doku ein Vereinfachungs-Scan über
-   `shared/ui` und die Format-Elemente: Er sucht nur, was Aufrufe und
-   Dateien leichter macht (weniger Props am Aufruf, weniger Dateien,
-   kürzere Elemente, gleiche Form gleicher Teile), nicht neue
-   Abstraktionen. Zusammengelegt wird nur bei gleichem Wissen und ab dem
-   zweiten echten Gebrauch (C7); eine Abstraktion, die einen Aufruf länger
-   oder einen Typ schwerer macht, fällt durch. Ergebnisse als Liste mit
-   vorher/nachher, umgesetzt je Fund ein Commit nach Freigabe. Nach den
-   Import-Grenzen folgt als letzter Umbau die Verdrahtung (Fundliste:
-   Teile lesen und zurückschreiben, Label je Element, Umrechnung der
-   Farbskala): Jede Zeile in einem Element sagt, was gezeigt wird, nicht
-   wie der Wert hin- und zurückkommt; Elemente bleiben JSX, keine
-   Konfigurationslisten
+   Vitest-Tests über reine Funktionen. Verdrahtung (Schritt 12): Elemente holen ihre Teile
+   mit `createParts`, `getVisibility` nimmt einen Teil, die Farbskala
+   rechnet ihre Größe in `colorScaleBox.ts` um. Optik-Commits (Schritt
+   13, O7): Eine `Row` mit einem Control geht über beide Feldspalten
+   (keine halben Zeilen, `layout` entfällt), und `FontWeightControl` und
+   der Kursiv-Schalter gehen in einem Auswahlfeld „Schnitt“ auf (z. B.
+   „Bold Italic“, kursive Inter aus `@fontsource-variable/inter`); das
+   Modell bleibt. Optik-Runde (Schritt 14): Scrollbalken der Legende
+   unter den Einträgen (O12), eine überlaufende Legende beginnt am Anfang
+   (`safe`), Rinne des Panels auch in Safari (O13), der Smoke-Test wartet
+   das Ende des Ziehens ab und wiederholt einen unruhigen Test einmal;
+   dazu der Fehler im Zoom („Slider“ zeigte den Zustand von „Scroll“).
+   Vereinfachungs-Scan: `AxisElement` mit dem Zoom und `LegendElement`
+   mit dem Klick listen alle ihre Groups, das Panel ruft nur Elemente
+   auf; `getDateAxis` als reine Funktion; ein Auge `VisibilityControl`
+   für Group und Format-Panel; `LayoutGroup` und `NumberFormatGroup` als
+   flache Listen von Zeilen; Regel „Kleine Group im Element“. Verworfen:
+   ein abgeleitetes Label der `TitleGroup` und eine einheitliche
+   Schreibweise für Klassen. Strukturberichte danach: 7 Ringe, 55
+   Grenzverstöße (die 52 bisherigen und 3 Editoren in `shared/ui`, Teil
+   10), 10 Kopien, keine ungenutzte Datei, 43 ungenutzte Exporte und
+   Typen, ein ungenutztes Paket (`@dnd-kit/sortable`, Fundliste)
 6. Paint vereinfachen, Verhaltensänderung mit neuen Referenzbildern;
    vor der Persistenz, weil sich das gespeicherte Modell ändert:
    - „Datenfarbe“ als Art einer Farbe (`ColorValue` mit
@@ -388,6 +395,8 @@ Funde während des Slices (Regel oben, „Fundliste“):
 | `TooltipGroup` benennt seine zwei Teile anders als die Elemente: `appearance`/`onAppearanceChange` und `value`/`onChange` (Interaktion), während `AxisElement` und `LegendElement` `value` für die Optik und ein Prop `{ value, onChange }` für die Interaktion nehmen                                                                                                        | `charts/format/TooltipGroup.tsx`                                                                                                                                                                                           | an die Elemente angleichen, wenn der Tooltip ein eigenes Element wird                                                                                                                                                                                                                                                   | 9                   | offen                                |
 | Smoke wackelt an drei Stellen: „card with a field“ (hell, der Feld-Chip `revenue` noch im Zustand des Ziehens), Paint-Editor (dunkel, Popover nie ruhig) und einmal das linke Panel beim Update (ohne Rinne, 2 px tiefer)                                                                                                                                                     | `frontend/smoke/fixtures.ts`, `frontend/playwright.config.ts`                                                                                                                                                              | `dropField` wartet das Ende der Drop-Animation ab; `retries: 1` meldet einzelne unruhige Aufnahmen als „flaky“; nach einem Update einmal normal laufen lassen (`DEVELOPMENT.md`). Popover und Panel nicht sicher erklärt: tauchen sie oft auf, Ursache suchen (Lage von Floating UI)                                    | 5 (Optik-Runde)     | erledigt (Schritt 14.3)              |
 | Mittig oder rechts ausgerichtete Legende mit Überlauf „Scroll“ schneidet ihre ersten Einträge ab und lässt sie nicht erreichen (`justify-content: center` ragt zu beiden Seiten über, gescrollt wird nur nach rechts)                                                                                                                                                         | `charts/ChartLegend.tsx` (`ROW_ALIGNMENTS`)                                                                                                                                                                                | `safe center` und `safe flex-end`: läuft die Zeile über, beginnt sie am Anfang                                                                                                                                                                                                                                          | 5 (Optik-Runde)     | erledigt (Schritt 14.1)              |
+| Das Paket `@dnd-kit/sortable` steht in `package.json`, wird aber nirgends importiert (knip)                                                                                                                                                                                                                                                                                   | `frontend/package.json`                                                                                                                                                                                                    | entfernen (`npm uninstall`)                                                                                                                                                                                                                                                                                             | 10                  | offen                                |
+| Teil 5 exportiert Typen, die nur ihre Datei nutzt: `ButtonKind`, `InputMode`, `FormatElementSelect` (knip)                                                                                                                                                                                                                                                                    | `shared/ui/primitives/Button.tsx`, `Input.tsx`, `containers/FormatPanel.tsx`                                                                                                                                               | Export entfernen, wenn knip in Teil 10 scharf wird                                                                                                                                                                                                                                                                      | 10                  | offen                                |
 
 Bestandsaufnahme Position und Layout (Eingabe für Teil 8):
 

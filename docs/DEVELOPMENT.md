@@ -271,6 +271,13 @@ für macOS (`darwin`), Linux für die CI kommt später als eigener Satz
 dazu. Bei einem roten Vergleich zeigt `npx playwright show-report`
 Referenz, neues Bild und Unterschied.
 
+Smoke läuft vor Commits, die die Oberfläche ändern; für Doku, reine
+Funktionen, Typen und kleine Fixe, die man im Browser prüft, reicht
+`scripts/check.sh`. Meist genügt Hell
+(`npm run smoke -- --project=light`, halbe Zeit), beide Themes bei
+Farben und Tokens, beim Erneuern der Referenzbilder und am Ende eines
+Teils.
+
 Ein Test, der rot ist, läuft einmal neu (`retries: 1`). Ist er danach
 grün, meldet Playwright ihn als „flaky“: eine einzelne unruhige
 Aufnahme, keine Änderung, denn eine echte Abweichung ist bei jedem Lauf
