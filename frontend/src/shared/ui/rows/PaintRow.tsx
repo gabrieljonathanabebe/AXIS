@@ -9,7 +9,6 @@ import Row from './Row'
 import type { ReactNode } from 'react'
 import type { Fill } from '@/shared/fill'
 import type { Paint, PaintType } from '@/shared/paint'
-import type { ColorPreset } from '../controls/colorPresets'
 import type { RowDetails, RowRemove } from './Row'
 
 // ===== TYPES =================================================================
@@ -18,7 +17,6 @@ type PaintRowProps<TValue extends Fill> = {
   label: string
   open?: boolean
   paintTypes?: PaintType[]
-  presets?: ColorPreset[]
   remove?: RowRemove
   seriesColor?: ReactNode
   value: TValue
@@ -36,7 +34,7 @@ type PaintRowProps<TValue extends Fill> = {
  * `paintTypes` there is no type to pick. `remove` puts a minus in the
  * icon column instead, e.g. in a list; `open` and `onOpenChange` let a
  * list open the editor of an own color, e.g. right after adding the fill.
- * @param props Fill or stroke, swatches, types, series color, minus,
+ * @param props Fill or stroke, types, series color, minus,
  *   open state and handlers.
  */
 function PaintRow<TValue extends Fill>({
@@ -44,7 +42,6 @@ function PaintRow<TValue extends Fill>({
   label,
   open,
   paintTypes = PAINT_TYPES,
-  presets = [],
   remove,
   seriesColor,
   value,
@@ -53,15 +50,14 @@ function PaintRow<TValue extends Fill>({
 }: PaintRowProps<TValue>) {
   // ===== LOCAL CONSTANTS =====================================================
   const { paint } = value
-  const editor = hasPaintEditor(paint, paintTypes) ? (
+  const editor = (
     <PaintEditor
       label={label}
-      paintTypes={paintTypes}
-      presets={presets}
+      options={{ dataColor: Boolean(seriesColor), types: paintTypes }}
       value={paint}
       onChange={setPaint}
     />
-  ) : null
+  )
 
   // ===== FUNCTIONS ===========================================================
   /**
@@ -85,7 +81,6 @@ function PaintRow<TValue extends Fill>({
       <PaintControl
         label={label}
         open={open}
-        presets={presets}
         value={paint}
         onChange={setPaint}
         onOpenChange={onOpenChange}
@@ -104,7 +99,9 @@ function PaintRow<TValue extends Fill>({
     if (details || !seriesColor) {
       return details
     }
-    return editor ? { content: editor, label: 'Color' } : undefined
+    return hasPaintEditor(paint, paintTypes)
+      ? { content: editor, label: 'Color' }
+      : undefined
   }
 
   // ===== JSX RETURN ==========================================================

@@ -73,6 +73,7 @@ function ColorGroup<TPreset extends string = never>({
                   aria-checked={presetKey === valueKey}
                   color={getSwatchColor(preset.value)}
                   fill={preset.fill}
+                  icon={preset.icon ? <preset.icon size={14} /> : undefined}
                   label={preset.label}
                   onClick={() => onChange(preset.value)}
                 />

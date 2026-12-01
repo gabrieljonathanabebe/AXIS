@@ -10,7 +10,26 @@ export type ColorValue = { color: string; kind: 'custom' } | { kind: 'series' }
 /** The data color: each mark takes the color of its series. */
 export const SERIES_COLOR: ColorValue = { kind: 'series' }
 
+// ===== HELPERS ===============================================================
+/**
+ * Reads the red, green and blue channel of a hex color, e.g. `#F80` or
+ * `#FF8800` → 255, 136 and 0.
+ * @param hex Hex color, short or long, with or without `#`.
+ * @returns The three channels from 0 to 255.
+ */
+function getHexChannels(hex: string): number[] {
+  const digits = normalizeHex(hex).slice(1)
+  const longDigits =
+    digits.length === 3
+      ? [...digits].map((digit) => digit + digit).join('')
+      : digits
+  return [0, 2, 4].map((start) => {
+    return parseInt(longDigits.slice(start, start + 2), 16)
+  })
+}
+
 // ===== FUNCTIONS =============================================================
+
 /**
  * Wraps a hex color into a color value of the spec, e.g. a style color.
  * @param color Hex color.
@@ -72,6 +91,31 @@ export function normalizeHex(value: string): string {
     : `#${trimmedValue}`
 
   return prefixedValue.toUpperCase()
+}
+
+/**
+ * Mixes two color values, e.g. red and blue half and half → `#800080`.
+ * The data color has no fixed hex value, so next to it the nearer of the
+ * two colors wins.
+ * @param first Color at share 0.
+ * @param second Color at share 1.
+ * @param share Way from the first to the second color, from 0 to 1.
+ * @returns The mixed color.
+ */
+export function mixColorValues(
+  first: ColorValue,
+  second: ColorValue,
+  share: number,
+): ColorValue {
+  if (first.kind === 'series' || second.kind === 'series') {
+    return share < 0.5 ? first : second
+  }
+  const secondChannels = getHexChannels(second.color)
+  const mixedDigits = getHexChannels(first.color).map((channel, index) => {
+    const mixed = channel + (secondChannels[index] - channel) * share
+    return Math.round(mixed).toString(16).padStart(2, '0')
+  })
+  return createColorValue(normalizeHex(mixedDigits.join('')))
 }
 
 /**

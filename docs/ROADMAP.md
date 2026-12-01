@@ -283,9 +283,8 @@ Teile:
      über die Zeile; nur, wenn der Ort mehr als einen Typ erlaubt (Regel,
      kein Sonderfall)
    - erlaubte Typen und Farben als Konfiguration des Aufrufers, nicht als
-     Schalter am Editor (kein `hideAngle`; „Linear ohne Winkel“ ist ein
-     erlaubter Typ). Der Editor weiß nie, wer ihn öffnet. Radiale Verläufe
-     nur für Flächen:
+     Schalter am Editor (kein `hideAngle`). Der Editor weiß nie, wer ihn
+     öffnet. Radiale Verläufe nur für Flächen:
 
      | Ort                         | Typen                 | Farben           |
      | --------------------------- | --------------------- | ---------------- |
@@ -294,7 +293,7 @@ Teile:
      | Border                      | Solid, Linear¹        | eigene           |
      | Gridlines, Achse, Ticks     | Solid, Linear         | eigene           |
      | Data color: eine Farbe      | Solid                 | eigene           |
-     | Data color: Farbskala       | Linear ohne Winkel    | eigene           |
+     | Data color: Farbskala       | nur Stopps²           | eigene           |
      | Fill (Balken, Punkt, Segm.) | Solid, Linear, Radial | Data             |
      | Area                        | Solid, Linear, Radial | Data             |
      | Line                        | Solid, Linear         | Data             |
@@ -302,6 +301,7 @@ Teile:
      | Stopp                       | Solid                 | wie sein Verlauf |
 
      ¹ nur wo der Renderer Verläufe zeichnet (`SURFACE_CAPABILITIES`)
+     ² im Popover der Farbskala, nicht im `PaintEditor`
 
    - Datenfarbe als Art einer Farbe (`ColorValue` mit
      `{ kind: 'series' }`), im Picker als Swatch „Data“ nur dort, wo es
@@ -316,16 +316,32 @@ Teile:
      Anzeige der Skala
    - Fade: ein Verlauf mit Stopps in Datenfarbe, z. B. „Data 100 %“ →
      „Data 0 %“; `SeriesPaint` und der eigene Fade-Inhalt entfallen
-   - Farbskala: bearbeitet im `PaintEditor` als Linear ohne Winkel, der
-     Wertebereich (Min, Max) zieht in dasselbe Popover
+   - Farbskala: kein eigener Typ und möglichst keine eigene Datei. Ihr
+     Popover ist ein `Editor` aus einer Range-Zeile (Min, Max) und der
+     `GradientStopsGroup`, direkt in der `DataColorGroup` (lose Inhalte
+     wickelt ihr Autor); eine eigene Komponente erst, wenn es wächst. Sie
+     ist keine Paint (kein Winkel, kein Typwechsel), darum kein Sondertyp
+     „Linear ohne Winkel“. Range bleibt für absolute Werte (feste Werte
+     über Filter, Schwellen, Mitte bei 0); die Stopps verteilen die Farben
+     relativ. `NumberControl` bekommt dafür `autoValue` (Ziehen und
+     Pfeile starten beim tatsächlichen Wert statt bei 0) und eine
+     Schrittweite nach Größenordnung
    - Stopp: speichert weiter eine Farbe. Orte, die nur eine Farbe
      speichern (Stopp, Text, Effekt, feste Datenfarbe), passen am Aufruf
      an (`createSolidPaint`, `getPaintColor`). Den Editor der Stopp-Farbe
      reicht der `PaintEditor` an die Stopps herein, sonst entstünde ein
      Ring `PaintEditor` → Stopps → `PaintEditor`
-   - Vorschaubalken: Die Stopps zeigen oben den Verlauf (nur Anzeige),
-     darunter die Stopps als Zeilen auf dem Raster der `Row` (O2).
-     Ziehbare Griffe auf dem Balken kommen im Design-Slice (O14)
+   - Stopps wie in Figma: oben der Verlauf als Balken mit einem Griff je
+     Stopp (O14). Ziehen am Griff ist der Hauptweg für die Position, ein
+     Klick auf den Balken legt dort einen Stopp an, Pfeiltasten schieben
+     um 1 % (Shift 10 %), Entf löscht (nie unter zwei). Ein Stopp ist
+     immer gewählt, Griff und Zeile sind hervorgehoben; das Plus legt
+     einen Stopp in der Mitte zwischen dem gewählten und dem nächsten an.
+     Neue Stopps nehmen Farbe und Deckkraft des Verlaufs an ihrer Stelle.
+     Darunter je Stopp eine `Row` nach Position sortiert: Position
+     (Zahlenfeld ohne Ziehen) | Farbe | Deckkraft | Minus in der
+     Icon-Spalte (O2). `Row` lernt dafür drei Controls (schmale erste
+     Spalte) und `isSelected`, `NumberControl` die Prop `scrub`
    - Text: keine Deckkraft und keine Verläufe in Teil 6, nur ein
      `PaintControl` mit nur Solid; Verläufe für Text als Idee #68
    - Farbe je Kategorie (#46) gehört nicht in Teil 6

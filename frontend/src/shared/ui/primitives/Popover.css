@@ -1,13 +1,16 @@
 /* Surface of every popover; an editor also gets its width and padding and
-   scrolls within the window. */
+   scrolls within the window. `--popover-padding` lets a selected row
+   reach the edges, as in Figma. */
 .popover {
   z-index: 100;
   border-radius: var(--radius-md);
 }
 
 .popover.is-editor {
-  width: min(250px, calc(100vw - 32px));
-  padding: var(--space-3);
+  --popover-padding: var(--space-3);
+
+  width: min(280px, calc(100vw - 32px));
+  padding: var(--popover-padding);
   max-height: calc(100dvh - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;

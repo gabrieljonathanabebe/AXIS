@@ -1,4 +1,4 @@
-import { getColorCss } from './colorValue'
+import { getColorCss, mixColorValues } from './colorValue'
 
 import type { ColorValue } from './colorValue'
 
@@ -44,6 +44,16 @@ export type Paint =
 
 /** Choice of the type buttons: one color, or a linear or radial gradient. */
 export type PaintType = 'solid' | GradientType
+
+/**
+ * What a place lets its paint be: the types its editor offers, in the
+ * order of the type menu, and whether a color may be the data color, e.g.
+ * the fill of a bar but not the background of a box.
+ */
+export type PaintOptions = {
+  dataColor: boolean
+  types: PaintType[]
+}
 
 // ===== CONSTANTS =============================================================
 /** Angle a new gradient starts with: downward, toward the axis. */
@@ -123,16 +133,6 @@ export function getPaintType(paint: Paint): PaintType {
 }
 
 /**
- * Adds an opaque stop in the middle with the color of the last stop.
- * @param stops Stops of a gradient.
- * @returns The stops with the new one at the end.
- */
-export function addGradientStop(stops: GradientStop[]): GradientStop[] {
-  const lastStop = stops[stops.length - 1]
-  return [...stops, { ...lastStop, opacity: 1, position: 0.5 }]
-}
-
-/**
  * Creates the stops of a gradient in one color, e.g. a surface that fades
  * from 94 % to 49 % or a glow that fades out.
  * @param color Color of every stop.
@@ -186,6 +186,67 @@ export function changePaintType(paint: Paint, type: PaintType): Paint {
  */
 export function getSortedStops(stops: GradientStop[]): GradientStop[] {
   return [...stops].sort((first, second) => first.position - second.position)
+}
+
+/**
+ * Stop a gradient would have at one place: color and opacity mixed from
+ * the stops around it, e.g. for a stop added there; before the first or
+ * after the last stop the nearest one.
+ * @param stops Stops of the gradient.
+ * @param position Place from 0 to 1.
+ * @returns A new stop at that place.
+ */
+export function getGradientStopAt(
+  stops: GradientStop[],
+  position: number,
+): GradientStop {
+  const sortedStops = getSortedStops(stops)
+  const nextIndex = sortedStops.findIndex((stop) => stop.position >= position)
+  if (nextIndex <= 0) {
+    const edgeStop = sortedStops.at(nextIndex === 0 ? 0 : -1) ?? stops[0]
+    return { ...edgeStop, position }
+  }
+  const previous = sortedStops[nextIndex - 1]
+  const next = sortedStops[nextIndex]
+  const share =
+    (position - previous.position) / (next.position - previous.position)
+  return {
+    color: mixColorValues(previous.color, next.color, share),
+    opacity: previous.opacity + (next.opacity - previous.opacity) * share,
+    position,
+  }
+}
+
+/**
+ * Sorts the stops by position and finds one of them again, e.g. a stop
+ * just added or dragged past its neighbor, so it stays selected.
+ * @param stops Stops with the placed one among them.
+ * @param stop The placed stop.
+ * @returns The sorted stops and the new index of the placed one.
+ */
+export function placeGradientStop(
+  stops: GradientStop[],
+  stop: GradientStop,
+): { index: number; stops: GradientStop[] } {
+  const sortedStops = getSortedStops(stops)
+  return { index: sortedStops.indexOf(stop), stops: sortedStops }
+}
+
+/**
+ * Place of the stop the plus adds: halfway between the selected stop and
+ * the next one, or the one before when the selected stop is the last;
+ * rounded to whole percent, e.g. 50 % and 80 % → 65 %.
+ * @param stops Stops sorted by position.
+ * @param selectedIndex Index of the selected stop.
+ * @returns Position of the new stop.
+ */
+export function getAddedStopPosition(
+  stops: GradientStop[],
+  selectedIndex: number,
+): number {
+  const selected = stops[selectedIndex]
+  const neighbor = stops.at(selectedIndex + 1) ?? stops[selectedIndex - 1]
+  return Math.round(((selected.position + neighbor.position) / 2) * 100) / 100
 }
 
 /**

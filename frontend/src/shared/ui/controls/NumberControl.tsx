@@ -16,6 +16,7 @@ type NumberControlProps = {
   max?: number
   step?: number
   pixelsPerStep?: number
+  scrub?: boolean
   unit?: NumberUnit
   onAuto?: () => void
   onValueChange: (value: number) => void
@@ -27,8 +28,10 @@ type NumberControlProps = {
  * its sign and converts, e.g. a stored fraction 0.4 shows as 40 %; value,
  * bounds and step stay as stored. A degree shows an arrow turned by the
  * angle. With `onAuto` the value may be auto; dragging then starts from
- * the minimum.
- * @param props Value, bounds, step, optional icon, unit and auto action.
+ * the minimum. `scrub` false leaves out the handle, e.g. the position of
+ * a gradient stop, which is dragged on the gradient itself.
+ * @param props Value, bounds, step, optional icon, unit, handle and auto
+ *   action.
  */
 function NumberControl({
   icon,
@@ -38,6 +41,7 @@ function NumberControl({
   max,
   step,
   pixelsPerStep = 6,
+  scrub = true,
   unit,
   onAuto,
   onValueChange,
@@ -63,17 +67,19 @@ function NumberControl({
 
   return (
     <div
-      className={`control-frame number-control ${shownIcon ? 'has-icon' : ''}`}
+      className={`control-frame number-control ${shownIcon ? 'has-icon' : ''} ${scrub ? '' : 'is-plain'}`}
     >
-      <Button
-        {...scrubHandlers}
-        className="number-control-handle"
-        variant="ghost"
-        aria-label={`Drag to change ${label}`}
-        title={shownIcon ? label : 'Drag horizontally to adjust'}
-      >
-        {shownIcon ?? <GripVertical size={13} />}
-      </Button>
+      {scrub ? (
+        <Button
+          {...scrubHandlers}
+          className="number-control-handle"
+          variant="ghost"
+          aria-label={`Drag to change ${label}`}
+          title={shownIcon ? label : 'Drag horizontally to adjust'}
+        >
+          {shownIcon ?? <GripVertical size={13} />}
+        </Button>
+      ) : null}
       <NumberInput
         label={label}
         max={shown.bounds.max}

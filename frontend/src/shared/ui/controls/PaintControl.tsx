@@ -1,21 +1,24 @@
 import { useState } from 'react'
+import { HexColorInput } from 'react-colorful'
 
-import { getPaintCss, PAINT_TYPE_LABELS } from '@/shared/paint'
-import Editor from '../containers/Editor'
+import { createColorValue, normalizeHex } from '@/shared/colorValue'
+import {
+  createSolidPaint,
+  getPaintCss,
+  PAINT_TYPE_LABELS,
+} from '@/shared/paint'
 import Popover from '../primitives/Popover'
 import SwatchButton from '../primitives/SwatchButton'
-import ColorControl from './ColorControl'
+import { DATA_COLOR_PRESET } from './colorPresets'
 
 import type { ReactNode } from 'react'
 import type { Paint } from '@/shared/paint'
-import type { ColorPreset } from './colorPresets'
 
 // ===== TYPES =================================================================
 type PaintControlProps = {
-  children?: ReactNode
+  children: ReactNode
   label: string
   open?: boolean
-  presets: ColorPreset[]
   value: Paint
   onChange: (value: Paint) => void
   onOpenChange?: (open: boolean) => void
@@ -23,21 +26,17 @@ type PaintControlProps = {
 
 // ===== COMPONENT =============================================================
 /**
- * Control of a paint with its own color. Its swatch shows the paint itself,
- * a gradient included; next to it stands the hex value of a solid color
- * or the type of a gradient. Given `children`, the swatch opens them as
- * the editor of the paint, e.g. type, stops and center; without, the
- * paint is solid and the control a plain `ColorControl`. `open` and
- * `onOpenChange` let a list open the editor itself, e.g. after adding;
- * otherwise the field keeps it open across a switch between solid and
- * gradient, which swaps the field around the swatch.
- * @param props Name, swatches, paint, editor, open state and handlers.
+ * Control of a paint: its swatch shows the paint itself, a gradient
+ * included, and opens `children`, the editor of the paint. Next to it
+ * stands the hex value of an own color, which can be typed, "Data" for
+ * the data color or the type of a gradient. `open` and `onOpenChange`
+ * let a list open the editor itself, e.g. after adding.
+ * @param props Editor, name, paint, open state and handlers.
  */
 function PaintControl({
   children,
   label,
   open,
-  presets,
   value,
   onChange,
   onOpenChange,
@@ -45,51 +44,50 @@ function PaintControl({
   const [ownOpen, setOwnOpen] = useState(false)
   const isOpen = open ?? ownOpen
   const setIsOpen = onOpenChange ?? setOwnOpen
-  if (!children && value.kind === 'solid') {
-    return (
-      <ColorControl
-        label={label}
-        presets={presets}
-        value={value.color}
-        onChange={(color) => onChange({ ...value, color })}
-      />
-    )
+  const color = value.kind === 'solid' ? value.color : null
+  const DataIcon = DATA_COLOR_PRESET.icon
+
+  /**
+   * Text next to the swatch when the paint has no hex value to type.
+   * @returns "Data" or the name of the gradient type.
+   */
+  function getName(): string {
+    return value.kind === 'gradient'
+      ? PAINT_TYPE_LABELS[value.type]
+      : DATA_COLOR_PRESET.label
   }
-  const swatch = (
-    <Popover
-      label={label}
-      open={isOpen}
-      variant="editor"
-      onOpenChange={setIsOpen}
-      renderTrigger={(triggerProps) => (
-        <SwatchButton
-          {...triggerProps}
-          fill={getPaintCss(value)}
-          label={`Edit ${label.toLowerCase()}`}
-          title={label}
-        />
-      )}
-    >
-      <Editor>{children}</Editor>
-    </Popover>
-  )
-  if (value.kind === 'solid') {
-    return (
-      <ColorControl
-        label={label}
-        presets={presets}
-        swatch={swatch}
-        value={value.color}
-        onChange={(color) => onChange({ ...value, color })}
-      />
-    )
-  }
+
   return (
     <div className="control-frame swatch-control">
-      {swatch}
-      <span className="swatch-control-name">
-        {PAINT_TYPE_LABELS[value.type]}
-      </span>
+      <Popover
+        label={label}
+        open={isOpen}
+        variant="editor"
+        onOpenChange={setIsOpen}
+        renderTrigger={(triggerProps) => (
+          <SwatchButton
+            {...triggerProps}
+            fill={color?.kind === 'series' ? undefined : getPaintCss(value)}
+            icon={color?.kind === 'series' ? <DataIcon size={14} /> : undefined}
+            label={`Edit ${label.toLowerCase()}`}
+            title={label}
+          />
+        )}
+      >
+        {children}
+      </Popover>
+      {color?.kind === 'custom' ? (
+        <HexColorInput
+          className="swatch-control-hex"
+          color={color.color}
+          aria-label={`${label} hex value`}
+          onChange={(hex) => {
+            onChange(createSolidPaint(createColorValue(normalizeHex(hex))))
+          }}
+        />
+      ) : (
+        <span className="swatch-control-name">{getName()}</span>
+      )}
     </div>
   )
 }

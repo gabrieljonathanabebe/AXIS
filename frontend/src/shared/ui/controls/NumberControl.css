@@ -7,6 +7,13 @@
   overflow: hidden;
 }
 
+/* Without the handle, e.g. the position of a gradient stop: only the
+   value and its unit. */
+.number-control.is-plain {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-left: var(--space-2);
+}
+
 .number-control-handle.button {
   width: 24px;
   min-width: 0;

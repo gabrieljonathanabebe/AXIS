@@ -52,12 +52,13 @@ Nachher:
 [■ 100 %     ] [◐ 100 %    ]  −
 ```
 
-Vorschlag: Der Swatch rückt an die Stelle des Icons im Positionsfeld;
-die Zeile ist eine `pair`-Row mit Minus in der Icon-Spalte und fluchtet
-mit der Fill-Zeile; das eigene Raster `.gradient-stop` entfällt. ·
-Aufwand: S · Wo lösen: `GradientStopsGroup` über `Row` · Stand: in Arbeit
-(Teil 6, Paint wird dort ohnehin umgebaut; die Stopp-Zeilen stehen dann
-unter dem Vorschaubalken, O14)
+Vorschlag: Die Zeile ist eine `Row` mit drei Controls wie in Figma:
+Position (Zahlenfeld ohne Ziehen, gezogen wird am Griff, O14) | Farbe |
+Deckkraft, Minus in der Icon-Spalte unter dem Plus der Gruppe; das
+eigene Raster `.gradient-stop` entfällt. Der Swatch im Positionsfeld
+(erste Idee) scheitert daran, dass das Icon dort der Ziehgriff ist. ·
+Aufwand: S · Wo lösen: `GradientStopsGroup` über `Row` · Stand: erledigt
+(Teil 6, Schritt 6.5)
 
 ### O3 Hinweis „No matching fields“ eingerückt
 
@@ -392,4 +393,32 @@ Balken fügt einen Stopp an dieser Stelle hinzu (Farbe aus dem Verlauf
 dort), der gewählte Griff hebt seine Zeile hervor. Die Zeilen bleiben
 für genaue Werte und Tastatur. Dank Teil 6 ändert sich nur
 `GradientStopsGroup`. · Aufwand: M · Wo lösen: `GradientStopsGroup` ·
-Stand: verschoben (Design-Slice)
+Stand: erledigt (Teil 6, Schritt 6.5, vorgezogen: Pins über dem Balken
+sind der Hauptweg für die Position; dazu Pfeiltasten, Entf und das Plus
+zwischen gewähltem und nächstem Stopp)
+
+### O15 Farbe und Deckkraft in einem Feld
+
+Ort: alle Paint-Zeilen (`PaintRow`, Stopp-Zeilen der
+`GradientStopsGroup`), Kopf des `PaintEditor`
+
+Vorher:
+
+```text
+[■ 000000    ] [◐ 100 %    ]  −
+[Linear          ⌄]
+```
+
+Nachher:
+
+```text
+[■ 000000         100 %   ]  −
+[Linear       ⌄]     ⇆   ⟲
+```
+
+Vorschlag: Wie in Figma stehen Farbe und Deckkraft in einem Feld, das
+spart eine Spalte und lässt in den Stopp-Zeilen Platz für die Position.
+Neben dem Typ zwei Aktionen für Verläufe: Spiegeln (Stopps umkehren)
+und Drehen (Winkel um 90°). Gilt für alle Paint-Zeilen zugleich, nicht
+nur für die Stopps. · Aufwand: M · Wo lösen: `PaintControl`,
+`PaintRow`, `PaintEditor` · Stand: verschoben (Design-Slice)

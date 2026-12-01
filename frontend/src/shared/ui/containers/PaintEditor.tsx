@@ -1,28 +1,28 @@
 import { Radius } from 'lucide-react'
 
 import {
-  addGradientStop,
   changePaintType,
   getPaintType,
   PAINT_TYPE_LABELS,
 } from '@/shared/paint'
+import { DATA_COLOR_PRESET } from '../controls/colorPresets'
 import NumberControl from '../controls/NumberControl'
-import SegmentedControl from '../controls/SegmentedControl'
+import SelectControl from '../controls/SelectControl'
 import OptionLabel from '../display/OptionLabel'
 import ColorGroup from '../groups/ColorGroup'
+import GradientStopsGroup from '../groups/GradientStopsGroup'
 import Group from '../groups/Group'
-import GradientStopRow from '../rows/GradientStopRow'
 import Row from '../rows/Row'
+import Editor from './Editor'
 
 import type { ReactNode } from 'react'
-import type { Paint, PaintType } from '@/shared/paint'
+import type { Paint, PaintOptions } from '@/shared/paint'
 import type { ColorPreset } from '../controls/colorPresets'
 
 // ===== TYPES =================================================================
 type PaintEditorProps = {
   label: string
-  paintTypes: PaintType[]
-  presets: ColorPreset[]
+  options: PaintOptions
   value: Paint
   onChange: (value: Paint) => void
 }
@@ -37,99 +37,115 @@ const RADIAL_CENTER_RANGE = { max: 1.5, min: -0.5 }
 /** Largest radius of a radial gradient as a share of its area. */
 const MAX_RADIAL_RADIUS = 2
 
-/** Fewest stops a gradient keeps: its start and its end. */
-const MIN_GRADIENT_STOPS = 2
-
 // ===== COMPONENT =============================================================
 /**
- * Editor of a paint behind its swatch or gear: the type buttons, then the
- * color of a solid paint (none for the data color), the angle of a linear
- * or center and radius of a radial gradient and its stops with a plus
- * that adds one, e.g. a fade in the data color. Renders nothing when
- * there is nothing to pick, e.g. a solid paint with a single type
- * (`hasPaintEditor`).
- * @param props Name, offered types, swatches, paint and handler.
+ * Editor of a paint behind its swatch, like the format panel with its
+ * elements: the type menu on top when the place offers more than one
+ * type, then the groups of the type, the color for solid, the angle of a
+ * linear or the shape of a radial gradient, each gradient with its stops.
+ * `options` say which types and colors the place allows, e.g. the data
+ * color only where there is data; a stop color opens this editor again
+ * with solid only.
+ * @param props Name, allowed types and colors, paint and handler.
  */
 function PaintEditor({
   label,
-  paintTypes,
-  presets,
+  options,
   value: paint,
   onChange: setPaint,
 }: PaintEditorProps) {
   // ===== LOCAL CONSTANTS =====================================================
-  const typeOptions = paintTypes.map((type) => {
+  const typeOptions = options.types.map((type) => {
     return { label: PAINT_TYPE_LABELS[type], value: type }
   })
-  const typeRow = getTypeRow()
 
   // ===== FUNCTIONS ===========================================================
   /**
-   * Type buttons with icon and label, the first row of the editor across
-   * its whole width; nothing when the place offers a single type.
-   * @returns The type row or nothing.
+   * Type menu with a preview of each type as the heading of the editor,
+   * like the element select of the format panel; nothing when the place
+   * offers a single type.
    */
   function getTypeRow(): ReactNode {
     if (typeOptions.length < 2) {
       return null
     }
     return (
-      <Row>
-        <SegmentedControl
-          label={`${label} paint type`}
-          options={typeOptions}
-          renderOption={(option) => (
-            <OptionLabel
-              icon={
-                <span
-                  aria-hidden="true"
-                  className={`paint-type-preview is-${option.value}`}
-                />
-              }
-              option={option}
-            />
-          )}
-          value={getPaintType(paint)}
-          onValueChange={(type) => setPaint(changePaintType(paint, type))}
-        />
-      </Row>
+      <SelectControl
+        label={`${label} paint type`}
+        options={typeOptions}
+        renderOption={(option) => (
+          <OptionLabel
+            icon={
+              <span
+                aria-hidden="true"
+                className={`paint-type-preview is-${option.value}`}
+              />
+            }
+            option={option}
+          />
+        )}
+        value={getPaintType(paint)}
+        variant="title"
+        onChange={(type) => setPaint(changePaintType(paint, type))}
+      />
     )
   }
 
-  // ===== JSX RETURN ==========================================================
-  if (paint.kind === 'solid') {
-    if (!typeRow || paint.color.kind === 'series') {
-      return typeRow
-    }
-    return (
-      <>
-        {typeRow}
+  /**
+   * Groups of the paint type: the color of a solid paint, else angle or
+   * shape and the stops of the gradient.
+   * @returns The groups of the type.
+   */
+  function getTypeGroups(): ReactNode {
+    if (paint.kind === 'solid') {
+      const presets: ColorPreset[] = options.dataColor
+        ? [DATA_COLOR_PRESET]
+        : []
+      return (
         <ColorGroup
           label={label}
           presets={presets}
           value={paint.color}
           onChange={(color) => setPaint({ ...paint, color })}
         />
-      </>
+      )
+    }
+    const stopsGroup = (
+      <GradientStopsGroup
+        label={label}
+        renderColorEditor={(value, onChange) => (
+          <PaintEditor
+            label={`${label} stop`}
+            options={{ ...options, types: ['solid'] }}
+            value={value}
+            onChange={onChange}
+          />
+        )}
+        value={paint.stops}
+        onChange={(stops) => setPaint({ ...paint, stops })}
+      />
     )
-  }
-  return (
-    <>
-      {typeRow}
-      {paint.type === 'linear' ? (
-        <Group title="Angle">
-          <Row>
-            <NumberControl
-              label={`${label} angle`}
-              max={MAX_GRADIENT_ANGLE}
-              min={-MAX_GRADIENT_ANGLE}
-              unit="degree"
-              value={paint.angle}
-              onValueChange={(angle) => setPaint({ ...paint, angle })}
-            />
-          </Row>
-        </Group>
-      ) : (
+    if (paint.type === 'linear') {
+      return (
+        <>
+          <Group title="Angle">
+            <Row>
+              <NumberControl
+                label={`${label} angle`}
+                max={MAX_GRADIENT_ANGLE}
+                min={-MAX_GRADIENT_ANGLE}
+                unit="degree"
+                value={paint.angle}
+                onValueChange={(angle) => setPaint({ ...paint, angle })}
+              />
+            </Row>
+          </Group>
+          {stopsGroup}
+        </>
+      )
+    }
+    return (
+      <>
         <Group title="Shape">
           <Row>
             <NumberControl
@@ -139,9 +155,7 @@ function PaintEditor({
               min={RADIAL_CENTER_RANGE.min}
               unit="fraction"
               value={paint.centerX}
-              onValueChange={(centerX) => {
-                setPaint({ ...paint, centerX })
-              }}
+              onValueChange={(centerX) => setPaint({ ...paint, centerX })}
             />
             <NumberControl
               icon="Y"
@@ -150,9 +164,7 @@ function PaintEditor({
               min={RADIAL_CENTER_RANGE.min}
               unit="fraction"
               value={paint.centerY}
-              onValueChange={(centerY) => {
-                setPaint({ ...paint, centerY })
-              }}
+              onValueChange={(centerY) => setPaint({ ...paint, centerY })}
             />
           </Row>
           <Row>
@@ -163,38 +175,21 @@ function PaintEditor({
               min={0.01}
               unit="fraction"
               value={paint.radius}
-              onValueChange={(radius) => {
-                setPaint({ ...paint, radius })
-              }}
+              onValueChange={(radius) => setPaint({ ...paint, radius })}
             />
           </Row>
         </Group>
-      )}
-      <Group
-        title="Stops"
-        onAdd={() => {
-          setPaint({ ...paint, stops: addGradientStop(paint.stops) })
-        }}
-      >
-        {paint.stops.map((stop, index) => (
-          <GradientStopRow
-            // Stops carry no id; rows keep the order the stops were added
-            // in, so a row does not jump while its position is scrubbed.
-            key={index}
-            isRemovable={paint.stops.length > MIN_GRADIENT_STOPS}
-            label={`${label} stop ${index + 1}`}
-            presets={presets}
-            value={stop}
-            onChange={(nextStop) => {
-              setPaint({ ...paint, stops: paint.stops.with(index, nextStop) })
-            }}
-            onRemove={() => {
-              setPaint({ ...paint, stops: paint.stops.toSpliced(index, 1) })
-            }}
-          />
-        ))}
-      </Group>
-    </>
+        {stopsGroup}
+      </>
+    )
+  }
+
+  // ===== JSX RETURN ==========================================================
+  return (
+    <Editor>
+      {getTypeRow()}
+      {getTypeGroups()}
+    </Editor>
   )
 }
 

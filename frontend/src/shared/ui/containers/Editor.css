@@ -26,3 +26,10 @@
 .editor-body:has(> .group) {
   --stack-gap: var(--space-3);
 }
+
+/* A selected row reaches the edges of the popover, as in Figma, e.g. the
+   chosen stop of a gradient. */
+.editor-body .row.is-selected {
+  margin-inline: calc(-1 * var(--popover-padding, 0px));
+  padding-inline: var(--popover-padding, 0px);
+}

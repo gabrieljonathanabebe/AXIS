@@ -27,6 +27,26 @@
   grid-column: span 2;
 }
 
+/* Three fields: the first in a narrow lead column, e.g. the position of
+   a gradient stop, then the usual pair. */
+.row-compact.has-lead {
+  grid-template-columns:
+    var(--row-lead-width)
+    repeat(2, minmax(0, 1fr))
+    var(--row-icon-width);
+}
+
+/* A row of a selectable list, e.g. a stop of a gradient: room above and
+   below, so the highlight of the selected one stands apart from its
+   neighbors; in an editor it reaches the edges (`Editor.css`). */
+.row.is-selectable {
+  padding-block: var(--space-1);
+}
+
+.row.is-selected {
+  background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
 /* The one icon of a row, e.g. a minus or the italic toggle; always in the
    icon column, also after a single field. */
 .row-icon {

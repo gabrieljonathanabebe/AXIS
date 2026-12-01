@@ -1,16 +1,24 @@
+import { ChartColumn } from 'lucide-react'
 import { createContext } from 'react'
 
-import { getColorCss, getColorValueKey } from '@/shared/colorValue'
+import {
+  getColorCss,
+  getColorValueKey,
+  SERIES_COLOR,
+} from '@/shared/colorValue'
 
+import type { LucideIcon } from 'lucide-react'
 import type { ColorValue } from '@/shared/colorValue'
 
 // ===== TYPES =================================================================
 /**
  * Swatch of a color picker. A preset that is no color, e.g. the glass
- * background, carries its own name as value and shows `fill`.
+ * background, carries its own name as value and shows `fill`; `icon`
+ * stands in for a color that depends on the data.
  */
 export type ColorPreset<TPreset extends string = never> = {
   fill?: string
+  icon?: LucideIcon
   label: string
   value: ColorValue | TPreset
 }
@@ -21,6 +29,13 @@ export type ColorPreset<TPreset extends string = never> = {
  * of the dashboard style; empty outside a provider.
  */
 export const SharedColorPresets = createContext<ColorPreset[]>([])
+
+/** Swatch of the data color, e.g. of a bar fill that follows its series. */
+export const DATA_COLOR_PRESET = {
+  icon: ChartColumn,
+  label: 'Data',
+  value: SERIES_COLOR,
+} satisfies ColorPreset
 
 // ===== FUNCTIONS =============================================================
 /**
