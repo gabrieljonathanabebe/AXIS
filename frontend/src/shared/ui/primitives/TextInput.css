@@ -5,7 +5,7 @@
   padding-inline: var(--space-3);
   color: var(--color-text-primary);
   font: inherit;
-  font-size: var(--font-size-xs);
+  font-size: var(--control-font-size, var(--font-size-xs));
   background: var(--color-surface-default);
   border: var(--border-width-thin) solid;
   border-color: var(--control-border-color, var(--color-border-subtle));

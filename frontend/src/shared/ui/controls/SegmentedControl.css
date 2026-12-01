@@ -19,7 +19,7 @@
   height: var(--control-height-xs);
   padding-inline: var(--space-1);
   overflow: hidden;
-  font-size: var(--font-size-xs);
+  font-size: var(--control-font-size, var(--font-size-xs));
   text-overflow: ellipsis;
   white-space: nowrap;
   box-shadow: none;

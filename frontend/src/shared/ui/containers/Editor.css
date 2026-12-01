@@ -16,7 +16,7 @@
 
 .editor-body {
   --control-border-color: transparent;
-  --control-font-size: var(--font-size-xs);
+  --control-font-size: var(--font-size-2xs);
   --control-width: 100%;
   --stack-gap: var(--space-1);
 }

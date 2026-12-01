@@ -422,3 +422,29 @@ Neben dem Typ zwei Aktionen für Verläufe: Spiegeln (Stopps umkehren)
 und Drehen (Winkel um 90°). Gilt für alle Paint-Zeilen zugleich, nicht
 nur für die Stopps. · Aufwand: M · Wo lösen: `PaintControl`,
 `PaintRow`, `PaintEditor` · Stand: verschoben (Design-Slice)
+
+### O16 Icons im Panel eine Stufe kleiner, zentral über eine Größe
+
+Ort: alle Icons in Controls und Rows (`OptionLabel`, `NumberControl`,
+`IconButton`, Kopf der `Group`), besonders Segmente nur mit Icons
+
+Vorher:
+
+```text
+[ ◆  ▲  ✕  ● ]   [◐ 100 %]      ← Icons 14 px neben Text 11 px
+```
+
+Nachher:
+
+```text
+[ ◆ ▲ ✕ ● ]      [◐ 100 %]      ← Icons 12–13 px, eine Größe für alle
+```
+
+Vorschlag: Seit 6.5.10 ist der Text der Controls 11 px, die Icons sind
+fest 14 px (`size={14}` an vielen Stellen) und wirken daneben groß, vor
+allem Segmente nur mit Icons. Eine Größe `--control-icon-size` (bzw. eine
+Konstante für `size`) an einer Stelle, alle Icons im Panel lesen sie;
+dabei prüfen, ob die Scatter-Symbole (Raute, Dreieck, Kreuz) bei 12 px
+unterscheidbar bleiben. Nicht nur die Segmente verkleinern, sonst wird
+es wieder uneinheitlich. · Aufwand: S–M · Wo lösen: `OptionLabel`,
+Controls mit Icon · Stand: verschoben (Design-Slice)

@@ -14,7 +14,7 @@
   overflow: hidden;
   color: var(--color-text-primary);
   font: inherit;
-  font-size: var(--font-size-xs);
+  font-size: var(--control-font-size, var(--font-size-xs));
   text-overflow: ellipsis;
   white-space: nowrap;
 }

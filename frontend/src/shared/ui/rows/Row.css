@@ -11,7 +11,7 @@
    actions of all rows line up with the actions of the group headings. */
 .row-compact {
   --control-border-color: transparent;
-  --control-font-size: var(--font-size-xs);
+  --control-font-size: var(--font-size-2xs);
   --control-width: 100%;
 
   grid-template-columns:

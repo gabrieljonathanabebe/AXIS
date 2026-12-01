@@ -1017,12 +1017,14 @@ kontinuierlich  [● ▬▬▬▬▬▬▬▬▬▬▬▬ ●]  [◐ 90 %]      
 
 **Regel 4: Dichte und Ruhe**
 
-- Zeilen 28 px (`--control-height-sm`), Schrift 12 px, einheitlich; die
-  Menüs der Selects ebenso, ohne Abstand zwischen den Einträgen.
+- Zeilen 28 px (`--control-height-sm`), Schrift 11 px
+  (`--font-size-2xs`), einheitlich wie in Figma: `Row` und `Editor`
+  setzen `--control-font-size`, alle Controls lesen sie (außerhalb 12 px).
+  Die Menüs der Selects ebenso, ohne Abstand zwischen den Einträgen.
 - Felder ohne Rahmen, feine Kante erst bei Hover und Fokus: In
-  `.control-row-compact` ist `--field-border-color` transparent, und
-  Felder, Selects, Segmented, `Button` und `IconButton` folgen dieser
-  Variable.
+  `.row-compact` und im `Editor` ist `--control-border-color`
+  transparent, und Felder, Selects, Segmented, `Button` und
+  `IconButton` folgen dieser Variable.
 - Glass nur für die Popover-Fläche, innen flach und ruhig.
 - Kurze Übergänge (ca. 100–150 ms).
 - Zahlenfelder: Pfeile ±1 Schritt, Shift ±10 Schritte, Enter übernimmt,
@@ -1988,9 +1990,10 @@ steht der Hex-Wert einer Solid-Farbe oder der Typ eines Verlaufs
 - `StrokeGroup`, `BackgroundGroup` und die Fill-Gruppen der
   Marks bauen ihre Farbe damit
 
-`.field` (`styles/field.css`) ist die gemeinsame Fläche der Felder:
-Pill-Form, Rahmen über `--field-border-color` (in kompakten Zeilen
-transparent), neutrale Kante bei Hover, Akzent-Kante bei Fokus.
+`.control-frame` (`shared/ui/controls/Control.css`) ist die gemeinsame
+Fläche der Felder: Pill-Form, Rahmen über `--control-border-color` (in
+kompakten Zeilen transparent), neutrale Kante bei Hover, Akzent-Kante bei
+Fokus.
 
 ## 9r. Positionsraster
 
