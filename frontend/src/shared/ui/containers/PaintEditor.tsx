@@ -9,10 +9,10 @@ import {
 import NumberControl from '../controls/NumberControl'
 import SegmentedControl from '../controls/SegmentedControl'
 import OptionLabel from '../display/OptionLabel'
+import ColorGroup from '../groups/ColorGroup'
 import Group from '../groups/Group'
 import GradientStopRow from '../rows/GradientStopRow'
 import Row from '../rows/Row'
-import SolidEditor from './SolidEditor'
 
 import type { ReactNode } from 'react'
 import type { Paint, PaintType } from '@/shared/paint'
@@ -104,14 +104,12 @@ function PaintEditor({
     return (
       <>
         {typeRow}
-        <Group title="Color">
-          <SolidEditor
-            label={label}
-            presets={presets}
-            value={paint.color}
-            onChange={(color) => setPaint({ ...paint, color })}
-          />
-        </Group>
+        <ColorGroup
+          label={label}
+          presets={presets}
+          value={paint.color}
+          onChange={(color) => setPaint({ ...paint, color })}
+        />
       </>
     )
   }

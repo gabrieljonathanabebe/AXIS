@@ -5,7 +5,7 @@
 @import './shared/ui/primitives/Button.css';
 @import './shared/ui/primitives/Chip.css';
 @import './shared/ui/controls/CheckList.css';
-@import './shared/ui/containers/SolidEditor.css';
+@import './shared/ui/groups/ColorGroup.css';
 @import './shared/ui/primitives/SwatchButton.css';
 @import './shared/ui/controls/ColorControl.css';
 @import './shared/ui/rows/Row.css';

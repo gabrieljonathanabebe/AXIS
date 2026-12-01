@@ -1,9 +1,10 @@
 import { getGradientStopsCss, getSortedStops } from '@/shared/paint'
-import SolidEditor from '@/shared/ui/containers/SolidEditor'
+import Editor from '@/shared/ui/containers/Editor'
 import {
   getPresetFill,
   getSwatchColor,
 } from '@/shared/ui/controls/colorPresets'
+import ColorGroup from '@/shared/ui/groups/ColorGroup'
 import Popover from '@/shared/ui/primitives/Popover'
 import SwatchButton from '@/shared/ui/primitives/SwatchButton'
 
@@ -80,12 +81,14 @@ function GradientControl({
         )}
         variant="editor"
       >
-        <SolidEditor
-          label={swatchLabel}
-          presets={presets}
-          value={stop.color}
-          onChange={(color) => setStopColor(stop, color)}
-        />
+        <Editor>
+          <ColorGroup
+            label={swatchLabel}
+            presets={presets}
+            value={stop.color}
+            onChange={(color) => setStopColor(stop, color)}
+          />
+        </Editor>
       </Popover>
     )
   }
