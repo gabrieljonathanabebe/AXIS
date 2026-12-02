@@ -448,3 +448,133 @@ dabei prüfen, ob die Scatter-Symbole (Raute, Dreieck, Kreuz) bei 12 px
 unterscheidbar bleiben. Nicht nur die Segmente verkleinern, sonst wird
 es wieder uneinheitlich. · Aufwand: S–M · Wo lösen: `OptionLabel`,
 Controls mit Icon · Stand: verschoben (Design-Slice)
+
+### O17 Sechs Kästen zwischen Fensterrand und Chart
+
+Ort: `app/App.css`, `workspace/CanvasPanel.css`, `CanvasPanel.tsx`,
+`objects/objectDefaults.ts`
+
+Vorher:
+
+```text
+┌ App (8 px Rand, Ambient-Verlauf) ───────────────────────────┐
+│ ┌ Arbeitsbereich (24 px Rundung) ─────────────────────────┐ │
+│ │ ┌ Build ┐ ┌ Canvas-Panel ───────────────────┐ ┌ Format ┐│ │
+│ │ │       │ │ ↶ ↷                      ◨      │ │        ││ │
+│ │ │       │ │ ┌ Seite (Rahmen, 24 px, Schatten)┐│ │        ││ │
+│ │ │       │ │ │ Untitled dashboard            ││ │        ││ │
+│ │ │       │ │ │ ╭ Objekt (24 px, Schatten) ╮  ││ │        ││ │
+```
+
+Nachher:
+
+```text
+┌ TopBar (global: Branding, Navigation, Theme) ────────────────┐
+├ Q3 Sales ▾ │ ↶ ↷ │ ＋ Einfügen                         ◧  ◨ ┤ ← Toolbar
+├ Build ─────┬ Canvas ───────────────────────────┬ Format ─────┤
+│            │┌ Objekt ┐┌ Objekt ┐┌ Objekt ┐      │             │
+│            │└────────┘└────────┘└────────┘      │             │
+```
+
+Vorschlag: Der Canvas füllt den Raum zwischen den Panels ohne eigene
+Rundung und Rand; Editor und Inhalt trennen sich über den Flächenton und
+eine 1-px-Linie (wie Figma und Power BI). Toolbar je Ansicht unter der
+globalen TopBar mit Dokumentname, Undo/Redo, Platz für „＋ Einfügen“ und
+Panels ein/aus; die Kopfzeile des Canvas und die Titelzeile über dem
+Raster entfallen. Seite bei „Auto“ ohne Rahmen, Rundung und Schatten;
+Objekte 6 bis 8 px, ohne Standard-Schatten. Den Innenrand bestimmt das
+Raster, nicht mehr der Schatten. · Aufwand: M · Wo lösen: Tokens,
+`App.css`, `CanvasPanel`, Defaults · Stand: verschoben (Design-Slice,
+Canvas)
+
+### O18 Feste Ränder um den Plot
+
+Ort: `charts/echarts/createGridOption.ts`
+
+Vorher (Chart 320 × 200 px):
+
+```text
+┌──────────────────────────────┐
+│            28 px             │
+│      ┌──────────────────┐    │
+│ 64 px│  Plot 224 × 124  │32px│   Plot ≈ 43 % der Kachel
+│      └──────────────────┘    │
+│            48 px             │
+└──────────────────────────────┘
+```
+
+Nachher:
+
+```text
+┌──────────────────────────────┐
+│ ┌──────────────────────────┐ │
+│7│    Plot ≈ 276 × 164      │ │   Plot ≈ 70 % der Kachel
+│0└──────────────────────────┘ │
+│   A        B        C        │
+└──────────────────────────────┘
+```
+
+Vorschlag: Ränder aus den tatsächlichen Beschriftungen statt fester
+Werte (`containLabel: false` mit 28 / 32 / 48 / 64 px): ECharts misst
+die Achsen-Labels (`containLabel` bzw. `outerBounds`), dazu ein kleiner
+Abstand; rechts nur so viel, wie das letzte Label überhängt. HTML-Teile
+neben dem Plot (Legende, Farbskala) richten sich weiter nach
+`getPlotInsets`, das dann die gemessenen Ränder liefern muss. Größter
+Einzelgewinn für kleine Charts. · Aufwand: M · Wo lösen:
+`createGridOption.ts`, `getPlotInsets` · Stand: verschoben
+(Design-Slice, Canvas)
+
+### O19 Schrift auf dem Canvas größer als nötig
+
+Ort: `charts/createChartInstance.ts` (12 und 13 px),
+`objects/objectDefaults.ts` (Titel 14 px medium), Style-Rezepte
+
+Vorher:
+
+```text
+Revenue by region                ← 14 px medium
+7 Mio ┤ ██  ██                   ← 12 px
+      └ DACH  Nordics
+```
+
+Nachher:
+
+```text
+Revenue by region                ← 12 px, Rolle „Objekttitel“
+7 Mio ┤ ██  ██                   ← 10 px, Rolle „Achsen-Label“, gedämpft
+      └ DACH  Nordics
+```
+
+Vorschlag: eine Schriftskala mit Rollen aus den Grundlagen (z. B. 10 /
+11 / 12 / 14 px); Defaults und Style-Rezepte lesen die Rolle statt einer
+Zahl. Referenz: ein Dashboard in Power BI Desktop mit Titeln um 11 bis
+12 px und Achsen um 9 bis 10 px. Kleinere Schrift braucht auch weniger
+Rand (O18). · Aufwand: S–M · Wo lösen: Tokens, Defaults, Style-Rezepte ·
+Stand: verschoben (Design-Slice, Grundlagen)
+
+### O20 Titel der Groups in Großbuchstaben
+
+Ort: Kopf der `Group` und weitere Überschriften (3 Stellen
+`text-transform: uppercase`, 5 mit `letter-spacing`)
+
+Vorher:
+
+```text
+TEXT                         ◉
+[ Bold Italic ▾ ][ 13 px    ]
+```
+
+Nachher:
+
+```text
+Text                         ◉
+[ Bold Italic ▾ ][ 13 px    ]
+```
+
+Vorschlag: normale Schreibweise, Hierarchie über Gewicht und Größe
+(z. B. 12 px medium in voller Textfarbe) statt Großbuchstaben mit
+Laufweite. Teil der Geschmacks-Prüfung gegen den generischen Look
+(dazu Ambient-Verlauf, Glas-Effekt, Schatten und Rundung auf allem,
+Funkel-Icon; Liste in der Roadmap 3.15, „Grundlagen“). · Aufwand: S ·
+Wo lösen: `Group.css`, Tokens · Stand: verschoben (Design-Slice,
+Grundlagen)

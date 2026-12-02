@@ -378,10 +378,8 @@ ausdrücklich verlangt wurde.
 Format:
 
 ```bash
-cd "$(git rev-parse --show-toplevel)/frontend"
-npm run format
-npm run build
 cd "$(git rev-parse --show-toplevel)"
+scripts/check.sh
 git status --short
 git add <betroffene-dateien>
 git diff --cached --check
@@ -389,6 +387,10 @@ git diff --cached --stat
 git commit -m "<type>: <description>"
 git push
 ```
+
+`scripts/check.sh` führt alle Prüfungen aus Abschnitt 13 aus und
+stoppt beim ersten Fehler; vor Commits, die die Oberfläche ändern,
+`scripts/check.sh --smoke`.
 
 Im Vorschlag die Platzhalter durch konkrete Dateipfade ersetzen.
 Generierte Dateien wie `__pycache__` und fremde Änderungen nicht
@@ -879,6 +881,12 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
 - **Optik als Klasse, Verhalten als Komponente:** Controls haben keine
   Basis-Komponente; ihr Rahmen ist die Klasse `.control-frame`, Swatch
   mit Text die Klasse `.swatch-control`.
+- **CSS gehört seiner Komponente:** Jede Komponente stylt nur ihre
+  eigenen Klassen. Ein Aufrufer ändert das Aussehen eines Bausteins nur
+  über dessen Props oder dessen eigene CSS-Variablen (z. B.
+  `--control-width`), nie über Selektoren in fremde Klassen. Übrige
+  Selektoren in fremde Bausteine und Cascade Layers je Ebene folgen in
+  Teil 10 des Refactorings (`ROADMAP.md` 3.14).
 - **Auslöser, Aufklappen und Inhalt getrennt:** Swatch oder Icon ist ein
   Button, das Aufklappen ein `Popover`, der Inhalt ein `Editor`; ein
   Control setzt Button und Popover zusammen, den Inhalt bekommt es als
@@ -946,6 +954,8 @@ dasselbe auffallen (C2).
 | grain           | Zeitraster (Tag, Woche, Monat, Quartal, Jahr)                                                        | granularity                                  |
 | direction       | Sortierrichtung `asc` bzw. `desc`                                                                    | order                                        |
 | leere Kategorie | ein Wert ohne Kategorie; ein Name an einer Stelle, wird im Refactoring festgelegt                    | `''`, `(empty)`, `No category` nebeneinander |
+| OptionItem      | Daten einer Option (Wert, Text, optional Icon), `shared/optionItem.ts`                               | Choice                                       |
+| OptionLabel     | Anzeige einer Option: Icon und Text (`shared/ui/display/`)                                           | OptionContent                                |
 
 ### Werkzeuge
 
