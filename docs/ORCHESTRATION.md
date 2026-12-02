@@ -7,7 +7,7 @@ Orchestrator-Chat liest sie zuerst. Den Abschnitt „Offene Fäden“ hält er
 selbst aktuell; so genügt bei einem zu langen Chat ein neuer Chat ohne
 aufwendige Übergabe.
 
-Stand: 28. November 2026.
+Stand: 2. Dezember 2026.
 
 ## 1. Rolle
 
@@ -101,22 +101,16 @@ dazu „Anzeige“.
 
 ### Refactoring
 
-- Teil 5 (Ebenen) ist in Arbeit; den genauen Schritt nennt die Roadmap.
-- Vom Orchestrator formuliert und dem Nutzer für den lokalen Agenten
-  mitgegeben, in der Doku noch zu prüfen:
-  - Teil 6: Die kontinuierliche Farbskala speichert Stopps statt
-    `startColor` und `endColor` und wird über den `PaintEditor`
-    bearbeitet (nur Linear, kein Winkel); der Wertebereich zieht in
-    denselben Editor, `GradientControl` entfällt. Idee für später: ein
-    Stopp an einem Datenwert („bei 0“).
-  - CSS: Jede Komponente stylt nur ihre eigenen Klassen; Aufrufer
-    ändern das Aussehen nur über Props oder eigene CSS-Variablen eines
-    Bausteins. In Teil 10: Cascade Layers je Ebene und das Auflösen
-    übriger Selektoren in fremde Bausteine.
-  - Glossar: `OptionItem` (Daten einer Option) und `OptionLabel`
-    (Anzeige von Icon und Text).
-  - `AGENTS.md` Abschnitt 9: Checkpoint-Block auf `scripts/check.sh`
-    umstellen.
+- Teile 1 bis 6 sind abgeschlossen, als Nächstes Teil 7 (Eine Sprache
+  für Frontend und Backend); den genauen Stand nennt die Roadmap.
+- Teil 8 endet mit der Ordnerstruktur je Objektart (`content/`,
+  `query/`, `format/`, `data/`); Teil 10 mit Cascade Layers je Ebene.
+- Die vier früher offenen Vorgaben stehen seit dem Doku-PR nach Teil 6
+  in der Doku: Farbskala mit Stopps (Teil 6, umgesetzt), Regel „CSS
+  gehört seiner Komponente“ und Glossar `OptionItem`/`OptionLabel`
+  (`DEVELOPMENT.md` §21), Checkpoint-Block mit `scripts/check.sh`
+  (`AGENTS.md` §9, `DEVELOPMENT.md`). Idee für später: ein Stopp der
+  Farbskala an einem Datenwert („bei 0“).
 
 ### Panel-Werkbank (beschlossen, noch nicht gebaut)
 
@@ -148,11 +142,26 @@ programmiert werden; der Stand wird zur Vorgabe für den Design-Slice.
   Spalte „Ebene“ im Register, neu erzeugt auf Zuruf („Karte
   aktualisieren“).
 
-### Design-Slice (direkt nach dem Refactoring)
+### Nach dem Refactoring (Roadmap 3.15 bis 3.20)
 
-Steht in der Roadmap: Labels und Tooltip als eigene Elemente,
-Untergruppen entfallen, kein Scrollen zur Gruppe, Zeilen nur als Paar
-oder Breit, Aktionsspalte einheitlich. Vorgabe kommt aus der Werkbank.
+- 3.15 Design-Richtlinien und Optik-Audit in drei Abschnitten, in
+  dieser Reihenfolge: Grundlagen (Tokens für Schrift, Rundung, Abstände,
+  Flächentöne; „Oberfläche weich, Inhalt sachlich“; Titel der Groups
+  ohne Großbuchstaben; Geschmacks-Prüfung gegen den generischen Look),
+  Canvas (Toolbar je Ansicht, Canvas ohne verschachtelte Rahmen, Ränder
+  des Plots nach Bedarf, dichtere Schrift; Referenz: ein Dashboard in
+  Power BI Desktop), Format-Panel (Paare, Labels und Tooltip als
+  Elemente, `TextGroup`-Endaufbau). Funde O17 bis O20 in
+  `design-findings.md`. Die Vorgabe für das Format-Panel kommt aus der
+  Werkbank.
+- 3.16 Build Panel direkt danach (vorgezogen vor Table): Toolbar mit
+  „＋ Einfügen“, Tab „Daten“ rechts auch für die Card, Ask Cevyn als Tab
+  links ohne Verlauf; die Leiste unten entfällt.
+- 3.20 Datenansicht (Tabelle, Profiling) nach dem Table-Objekt, mit
+  derselben Tabellen-Komponente.
+- Der Nutzer hat erwähnt, dass er mit einem früheren Orchestrator mehr
+  zum Build Panel ausgemacht hat; bei Bedarf dort eine Zusammenfassung
+  holen und in 3.16 ergänzen.
 
 ### Angeboten, noch offen
 

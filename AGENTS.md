@@ -241,10 +241,8 @@ ausdrücklich verlangt.
 Der Vorschlag soll als kompakter Copy-Paste-Block erfolgen:
 
 ```bash
-cd "$(git rev-parse --show-toplevel)/frontend"
-npm run format
-npm run build
 cd "$(git rev-parse --show-toplevel)"
+scripts/check.sh
 git status --short
 git add <betroffene-dateien>
 git diff --cached --check
@@ -252,6 +250,10 @@ git diff --cached --stat
 git commit -m "<type>: <description>"
 git push
 ```
+
+`scripts/check.sh` führt alle Prüfungen aus (Backend und Frontend:
+Format, Lint, Build, Tests) und stoppt beim ersten Fehler; vor Commits,
+die die Oberfläche ändern, `scripts/check.sh --smoke`.
 
 Der Block beginnt und endet im Repo-Root; Befehle in einem Unterordner
 rahmt er mit `cd` wie in `docs/DEVELOPMENT.md` Abschnitt 17.

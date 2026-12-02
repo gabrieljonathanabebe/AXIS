@@ -72,16 +72,19 @@ Slices; Abhängigkeiten stehen beim Punkt):
 12. Sortierung und Top N – implementiert
 13. Theme-Umschalter in der TopBar (provisorisch) – implementiert
 14. Refactoring: Struktur und Modelle vor der Persistenz – **in
-    Arbeit**; direkt danach der Slice „Design-Richtlinien und
-    Optik-Audit“ (geplant, ohne eigene Nummer)
-15. Table-Objekt
-16. Tooltip-Felder
-17. Dashboard-Einstellungen
-18. Build Panel neu ordnen und Ebenen-Baum
-19. Ask Cevyn ausbauen
-20. Unabhängigkeit vom App-Namen
-21. Persistenz
-22. Alpha-Infrastruktur und Vollbild
+    Arbeit**
+15. Design-Richtlinien und Optik-Audit: Grundlagen, Canvas,
+    Format-Panel
+16. Build Panel neu ordnen und Ebenen-Baum
+17. Daten für Format-Panel und Canvas
+18. Table-Objekt
+19. Tooltip-Felder
+20. Datenansicht neu gestalten (Tabelle und Profiling)
+21. Dashboard-Einstellungen
+22. Ask Cevyn ausbauen
+23. Unabhängigkeit vom App-Namen
+24. Persistenz
+25. Alpha-Infrastruktur und Vollbild
 
 Kleine Lückenfüller zwischen den Slices: einzelne offene Zeilen der
 Ist/Soll-Liste in `DESIGN_SYSTEM.md` („Style-Bausteine und Abdeckung“).
@@ -90,7 +93,7 @@ Ist/Soll-Liste in `DESIGN_SYSTEM.md` („Style-Bausteine und Abdeckung“).
 
 Die Struktur ist seit dem letzten Refactoring wieder auseinandergelaufen,
 `shared/ui` liegt flach, CSS liegt zentral statt bei den Komponenten, und
-einiges ist doppelt. Vor der Persistenz (3.21) ist außerdem die letzte
+einiges ist doppelt. Vor der Persistenz (3.24) ist außerdem die letzte
 günstige Gelegenheit, die Modelle zu vereinfachen. Ziel sind die Regeln
 in `DEVELOPMENT.md`, Abschnitt 21 „Struktur- und Code-Regeln“
 (Prinzipien, Namensgrammatik mit Basiskomponenten, Glossar, Werkzeuge).
@@ -422,6 +425,21 @@ Teile:
      `text: string | null` statt `''`); Card-Quelle, Linienfläche,
      Legendenhöhe und ein Typ `Effect` bleiben in Teil 9 (Inhalt der
      Objekte). Was der Scan dort findet, kommt zu Teil 9
+   - Ordnerstruktur, als letzter Schritt von Teil 8 (vorher entstehen und
+     verschmelzen Dateien wie `ChartContent` und `CardContent`): nur
+     verschieben (`git mv`, nur Pfade und Imports, eigener Commit). Je
+     Objektart dieselben Unterordner nach Aufgabe: `content/` (was im
+     Rahmen steht), `query/` (Daten holen, Aggregation, `getEffective…`),
+     `format/` (Elemente und Groups des Format-Panels), `data/`
+     (Bedienung der Daten-Einstellungen, heute „Chart data“), bei Charts
+     zusätzlich `echarts/`; Modell und Einstieg (`types.ts`,
+     `…Definitions.ts`, `create…Instance.ts`, `…Api.ts`) im Wurzelordner
+     der Art. Kein leerer Ordner für eine Aufgabe, die eine Art nicht hat
+     (die Card hat heute kein `data/`). `objects/` hält nur das
+     Gemeinsame (Rahmen, Bauplan, `ContainerElement`, `TitleElement`).
+     Heute liegen in `charts/` 35 Dateien direkt im Ordner, `cards/` und
+     `objects/` sind ganz flach. Die Regel ersetzt in `ARCHITECTURE.md`
+     den Satz „Für andere Unterordner gibt es noch keine feste Regel“
 9. Modelle:
    - Backend: ein Datensatz-Profil als einzige Quelle, die Summary wird
      daraus abgeleitet (Id und `row_count` einmal); Zählwerte
@@ -442,7 +460,9 @@ Teile:
     getrennt lassen (C7, mit einem Satz Begründung) oder in die
     Fundliste; zum Schluss derselbe Scan wie bei der Inventur, gegen die
     Regeln in Abschnitt 21 und das Register: was er findet, wird erledigt
-    oder als Ausnahme eingetragen
+    oder als Ausnahme eingetragen; CSS: Cascade Layers je Ebene und
+    übrige Selektoren in fremde Bausteine auflösen (Regel „CSS gehört
+    seiner Komponente“, `DEVELOPMENT.md` Abschnitt 21)
 11. Fix der leeren Kategorie (#32), Verhaltensänderung, eigener
     Commit: ein Schlüssel für fehlende Werte beim Vergleichen (Selection,
     Filter, Gruppen im Backend), eine Anzeige über alle Charttypen
@@ -513,15 +533,101 @@ direkt in den Komponenten laden statt über `index.css`; Mark-Profile;
 das Zahlenformat des Tooltips (→ Tooltip-Felder); JSDoc für alle
 Funktionen; `dashboardStyle/` aufteilen.
 
-### Design-Richtlinien und Optik-Audit (geplant, direkt nach 3.14)
+### 3.15 Design-Richtlinien und Optik-Audit (geplant)
 
-Eigener Slice ohne Nummer zwischen Refactoring und Table-Objekt:
+Direkt nach dem Refactoring (3.14). Ziel: Cevyn wirkt hochwertig und
+eigen statt generisch, und der Inhalt bekommt den Platz. Im Vergleich
+mit Power BI wirkt das Format-Panel bereits hochwertiger; der Canvas
+dagegen ist weniger dicht: verschachtelte Rahmen, feste Ränder um den
+Plot, große Schrift und starke Rundung lassen kleinen Charts wenig
+Fläche.
+
+Arbeitsweise:
 
 - Planung vorab mit einer Panel-Werkbank (Artefakt); die Vorgabe für
-  den Slice kommt von dort
+  das Format-Panel kommt von dort
 - Richtlinien je Ebene in `DESIGN_SYSTEM.md` mit Skizzen, danach Prüfung
-  anhand der Smoke-Screenshots und `docs/design-findings.md`; Fixe
-  bevorzugt in den Basen
+  anhand der Smoke-Screenshots und `docs/design-findings.md` (Funde mit
+  Stand „verschoben (Design-Slice)“); Fixe bevorzugt in den Basen
+- Messen vorher und nachher: Anteil des Canvas am Fenster und Anteil
+  des Plots an einem kleinen Chart (z. B. 320 × 200 px)
+- Reihenfolge der Abschnitte: Grundlagen, Canvas, Format-Panel. Die
+  Grundlagen zuerst, weil Canvas und Format-Panel sie nur anwenden;
+  Canvas und Format-Panel hängen kaum voneinander ab
+
+#### Grundlagen
+
+Was für die ganze App gilt, als Tokens in `styles/tokens.css` und mit
+Beschreibung in `DESIGN_SYSTEM.md`:
+
+- Regel: Oberfläche drumherum weich (Panels, Popovers, Controls: Rundung,
+  großzügig), Inhalt sachlich und dicht (Canvas, Charts, Cards: wenig
+  Rundung, kein Standard-Schatten, kleine Abstände)
+- Schrift: eine Skala mit fester Rolle je Stufe (z. B. 10 / 11 / 12 /
+  14 px), getrennt nach Oberfläche und Inhalt (Achsen-Label, Achsentitel,
+  Legende, Data Labels, Objekttitel); heute stehen 12, 13 und 14 px als
+  Zahlen in den Defaults (`createChartInstance.ts`, `objectDefaults.ts`)
+- Rundung: eine Skala; Controls und Popovers wie heute, Objekte 6 bis
+  8 px, Canvas und Seite ohne; heute 24 px für App, Panels, Seite und
+  Objekte (`--radius-lg`, `borderRadius: 24` in `objectDefaults.ts`,
+  18 in `createDashboardStyle.ts`)
+- Abstände: die vorhandene Skala prüfen; je eine Stufe für Innenrand der
+  Seite, Abstand zwischen Kacheln und Innenrand der Objekte
+- Flächentöne: drei Töne für Panels, Arbeitsfläche und Seite, in Hell
+  und Dunkel; Editor und Inhalt trennen sich über den Ton und eine
+  1-px-Linie statt über Rahmen (wie in Figma und Power BI)
+- Werte im Code nur über Tokens, keine Zahlen für Rundung und Schrift in
+  Defaults und CSS
+- Titel der Groups in normaler Schreibweise („Text“, „Layout“) statt
+  Großbuchstaben mit Laufweite; Hierarchie über Gewicht und Größe
+- Geschmacks-Prüfung gegen den generischen Look, je Merkmal entscheiden:
+  Großbuchstaben mit Laufweite (3 Stellen `uppercase`, 5 mit
+  `letter-spacing`), schimmernder Hintergrund (`--background-ambient`),
+  Glas-Effekt (12 Stellen `backdrop-filter`, nur für Schwebendes
+  behalten), Rundung und Schatten auf allem (Schatten nur für
+  Schwebendes, sonst 1-px-Linie), Funkel-Icon `Sparkles` für Ask Cevyn
+  (eigenes Zeichen)
+
+#### Canvas
+
+- Toolbar je Ansicht: Die TopBar bleibt global (Branding, Navigation,
+  Theme). Darunter eine Toolbar der Ansicht, für das Dashboard über die
+  ganze Breite: Dokumentname, Undo/Redo, Platz für „＋ Einfügen“ (3.16),
+  Panels ein/aus. Die Kopfzeile des Canvas entfällt; die
+  Tabellenansicht kann später an derselben Stelle eine eigene Toolbar
+  bekommen. Die Navigation Rail wird dabei mitgeprüft
+- Dokumentname in die Toolbar; die reservierte Titelzeile über dem
+  Raster (`dashboard-title` in `CanvasPanel.tsx`) entfällt, Objekte
+  lassen sich bis ganz oben platzieren. Der sichtbare Titel kommt später
+  als Textobjekt (3.21)
+- Canvas füllt den Raum zwischen den Panels ohne eigene Rundung und
+  Rand; heute liegen sechs Kästen zwischen Fensterrand und Chart (Rand
+  der App, Arbeitsbereich, Canvas-Panel, Seite, Titelzeile, Objekt)
+- Seite bei Größe „Auto“ ohne Rahmen, Rundung und Schatten, mit kleinem
+  Innenrand; eine Kante und ein leichter Schatten erst bei fester
+  Seitengröße (3.21), zentriert auf der Arbeitsfläche wie ein Frame in
+  Figma. Der Innenrand richtet sich nicht mehr nach dem Schatten der
+  Objekte (heute in `CanvasPanel.css`)
+- Objekte: 6 bis 8 px Rundung, kein Standard-Schatten, Abstand zwischen
+  Kacheln gleich dem Innenrand der Seite; weiche Optik bleibt über
+  Dashboard-Styles wählbar
+- Ränder des Plots nach Bedarf statt fest: heute 28 / 32 / 48 / 64 px
+  (oben, rechts, unten, links) mit `containLabel: false` in
+  `createGridOption.ts`; ein Chart von 320 × 200 px hat so 43 % Plot,
+  mit gemessenen Rändern rund 70 %. Ränder aus den tatsächlichen
+  Beschriftungen (ECharts `containLabel` bzw. `outerBounds`) plus ein
+  kleiner Abstand; HTML-Teile wie die Legende richten sich weiter nach
+  `getPlotInsets`
+- Schrift auf dem Canvas nach der Skala der Grundlagen, Defaults und
+  Style-Rezepte angepasst
+- Referenz für die Dichte: ein schnell gebautes Dashboard in Power BI
+  Desktop (Card, Scatter, Line, Bar, Donut auf einer Seite): Kacheln ohne
+  Rundung, Rahmen und Schatten, fast Kante an Kante; Titel etwa 11 bis
+  12 px, Achsen etwa 9 bis 10 px, gedämpft; der Plot füllt fast die
+  ganze Kachel
+
+#### Format-Panel
+
 - Labels und Tooltip werden eigene Elemente in der Auswahl oben im
   Format-Panel (wie Legende und Achse); bei Marks bleibt je eine
   kompakte Gruppe mit Auge und einem Icon, das zum Element wechselt
@@ -531,16 +637,58 @@ Eigener Slice ohne Nummer zwischen Refactoring und Table-Objekt:
   Element aus
 - Zeilen möglichst als Paar: Seit Teil 5 ist ein Control allein von
   selbst breit (keine halben Zeilen); Zielbild ist ein Paar in fast
-  jeder Zeile, wo das zweite Control fehlt, bekommt die Spec ein
-  passendes Feld
+  jeder Zeile. Zuerst eine Bestandsaufnahme aller Zeilen mit einem
+  Control, dann je Fall entscheiden: wo das zweite Control fehlt,
+  bekommt die Spec ein semantisch passendes Feld (z. B. Glow der Marks
+  mit nur „Intensity“)
 - Schriftauswahl (`fontFamily`) und Deckkraft für Text zusammen, damit
   die `TextGroup` in einem Schritt ihren Endaufbau bekommt:
   [Schrift][Ausrichtung], [Schnitt][Größe], [Farbe][Deckkraft]. Einzeln
   eingeführt hätte die Ausrichtung bei Titeln keinen Partner. Die
   Textfarbe nutzt dann die `PaintRow` aus Teil 6 (nur Solid)
 - Aktionsspalte einheitlich für ein oder zwei Icons festlegen
+- verschobene Optik-Funde: Farbe und Deckkraft in einem Feld (O15),
+  Icons eine Stufe kleiner (O16), Filter-Popover (O5)
 
-### Daten für Format-Panel und Canvas (geplant)
+Nicht in diesem Slice: das Build Panel (eigener Slice 3.16 direkt
+danach, weil Funktionen verschoben werden) und die Datenansicht
+(3.20). Für die Datenansicht gelten hier nur die Grundlagen.
+
+### 3.16 Build Panel neu ordnen und Ebenen-Baum (geplant)
+
+Das Build Panel mischt heute drei Aufgaben in einer langen Spalte:
+Hinzufügen (Charttypen, Card), Daten (Dataset, Felder) und den
+ausgewählten Chart (Chart data, ganz unten). Direkt nach dem
+Design-Slice (3.15), dessen Toolbar es nutzt, und vor dem Table-Objekt
+(3.18), das hier seinen Platz zum Einfügen bekommt. Eigener Slice statt
+Teil von 3.15, weil Funktionen zwischen den Panels wandern.
+
+- nach Aufgabe ordnen, wie in Power BI und Looker Studio:
+  - Hinzufügen in die Toolbar der Arbeitsfläche (aus 3.15): „＋ Einfügen“
+    als Popover mit Charttypen, Card, Table, später Text, mit Suche
+  - links die Daten: Dataset als Auswahl oben, Felder als schlanke
+    Zeilen mit Typ-Icon statt umrandeter Pillen; Ziehen bleibt
+  - „Chart data“ ins rechte Panel als Tab „Daten“ neben „Format“: die
+    Encodings als Felder, in die man ziehen kann, dazu Grain, Sort und
+    Show; das Limit von Top N als Eingabe statt nur als Vorlagen
+  - die Card genauso: Feld und Aggregation im Tab „Daten“ (heute sitzt
+    die Aggregation im Element „Value“ des Format-Panels), die Optik des
+    Werts bleibt im Format-Panel; damit entsteht `cards/data/`
+- Ebenen-Baum als Tab im linken Panel, eine reine Ansicht über das
+  bestehende Modell:
+  - Dashboard › Objekte › ihre Teile (z. B. Chart › Title, Marks, X
+    Axis, Y Axis, Legend)
+  - Charts verhalten sich wie Komponenten in Figma: Teile sichtbar und
+    formatierbar, die Struktur fest
+  - Klick wählt aus wie ein Klick auf die Region, das Auge blendet aus,
+    Doppelklick benennt um
+- linkes Panel mit Tabs: Daten, Ebenen, Ask. Die heutige Eingabe von
+  Ask Cevyn zieht als Tab „Ask“ ein, so wie sie jetzt funktioniert, nur
+  ohne Verlauf; die Leiste unten auf der Arbeitsfläche (`AskCevynBar`)
+  entfällt. Den Verlauf bringt 3.22, ohne dass sich der Ort noch einmal
+  ändert
+
+### 3.17 Daten für Format-Panel und Canvas (geplant)
 
 Das Format-Panel sieht heute nur die Spec; Daten lädt und rechnet nur der
 Canvas (`EChartCanvas`: `useChartQuery`, `usePointsQuery`,
@@ -566,7 +714,7 @@ abgeleitete Werte der echten Daten, nie die Rohdaten selbst:
   Durchschnitt als Referenzlinie), Schwellen für Card und Table, Werte
   für Ask Cevyn
 
-### 3.15 Table-Objekt (geplant)
+### 3.18 Table-Objekt (geplant)
 
 Dritter Objekttyp neben Chart und Card, auf Basis von `DataTable` und
 `table-query`:
@@ -585,7 +733,7 @@ Dritter Objekttyp neben Chart und Card, auf Basis von `DataTable` und
 - zu klären: welche Spalten die Table zeigt (alle, Auswahl per Drop),
   und ob sie wie die Card der Selection folgt
 
-### 3.16 Tooltip-Felder (geplant)
+### 3.19 Tooltip-Felder (geplant)
 
 Direkt nach dem Table-Objekt:
 
@@ -602,7 +750,21 @@ Direkt nach dem Table-Objekt:
 - dieselbe Feldwahl bestimmt auch den Inhalt der Datenlabels (heute fest
   Wert bzw. Anteil), z. B. Kategorie oder ein weiteres Feld
 
-### 3.17 Dashboard-Einstellungen (geplant)
+### 3.20 Datenansicht neu gestalten (geplant)
+
+Die Ansicht mit Tabelle und Profiling (Navigation Rail, Tab neben dem
+Dashboard) ist bisher weder geplant noch an die neue Optik angepasst.
+Nach dem Table-Objekt (3.18), damit beide dieselbe Tabellen-Komponente
+nutzen statt zwei Tabellen, die später angeglichen werden müssten:
+
+- Tabelle der Datenansicht auf die Komponente des Table-Objekts
+  umstellen
+- Profiling (Kacheln, Feldgruppen) nach den Grundlagen aus 3.15
+- eigene Toolbar der Ansicht an der Stelle der Dashboard-Toolbar (3.15),
+  z. B. für Filter und Export
+- Umfang am Slice-Start mit Skizzen festlegen
+
+### 3.21 Dashboard-Einstellungen (geplant)
 
 Im Format-Panel ohne Auswahl (aus 3.9), undo-fähig; als Unterobjekte
 der `DashboardSpec` (wie `animation`), weil sich ihre Form vor der
@@ -610,8 +772,9 @@ Persistenz festlegen soll:
 
 - zuerst Textobjekt und Dokumentname, wie in Power BI: Dokumentname und
   sichtbarer Titel trennen sich
-  - der Dokumentname (`dashboard.name`) steht in der TopBar, wie der
-    Dateiname in Figma und Power BI
+  - der Dokumentname (`dashboard.name`) steht seit 3.15 in der Toolbar
+    des Dashboards, wie der Dateiname in Figma und Power BI; die
+    reservierte Titelzeile über dem Raster ist dort schon entfallen
   - der sichtbare Titel ist ein Textobjekt im Grid: bei neuen Dashboards
     oben über die volle Breite angelegt, verschiebbar, skalierbar,
     löschbar; weitere Textobjekte für Zwischenüberschriften, Erklärtexte
@@ -641,37 +804,12 @@ Persistenz festlegen soll:
   Objekte filtert
 - später: Palette und Schrift als Teil der Dashboard-Styles (3.8)
 
-### 3.18 Build Panel neu ordnen und Ebenen-Baum (geplant)
-
-Das Build Panel mischt heute drei Aufgaben in einer langen Spalte:
-Hinzufügen (Charttypen, Card), Daten (Dataset, Felder) und den
-ausgewählten Chart (Chart data, ganz unten). Vor „Ask Cevyn ausbauen“
-(3.19), weil der Chat dort als Tab ins linke Panel kommt.
-
-- nach Aufgabe ordnen, wie in Power BI und Looker Studio:
-  - Hinzufügen in die Toolbar der Arbeitsfläche: „＋ Einfügen“ als
-    Popover mit Charttypen, Card, Table, später Text, mit Suche
-  - links die Daten: Dataset als Auswahl oben, Felder als schlanke
-    Zeilen mit Typ-Icon statt umrandeter Pillen; Ziehen bleibt
-  - „Chart data“ ins rechte Panel als Tab „Daten“ neben „Format“: die
-    Encodings als Felder, in die man ziehen kann, dazu Grain, Sort und
-    Show; das Limit von Top N als Eingabe statt nur als Vorlagen
-- Ebenen-Baum als Tab im linken Panel, eine reine Ansicht über das
-  bestehende Modell:
-  - Dashboard › Objekte › ihre Teile (z. B. Chart › Title, Marks, X
-    Axis, Y Axis, Legend)
-  - Charts verhalten sich wie Komponenten in Figma: Teile sichtbar und
-    formatierbar, die Struktur fest
-  - Klick wählt aus wie ein Klick auf die Region, das Auge blendet aus,
-    Doppelklick benennt um
-- linkes Panel mit Tabs: Daten, Ebenen, ab 3.19 Ask
-
-### 3.19 Ask Cevyn ausbauen (geplant)
+### 3.22 Ask Cevyn ausbauen (geplant)
 
 Ziel: Ask Cevyn erstellt eigenständig ganze Dashboards und formatiert
 sie. Die Architektur bleibt: Claude erzeugt nur Cevyn Actions, das
 Frontend prüft sie und wendet sie als ein Undo-Schritt an. Hängt an
-3.15 und 3.17, weil die KI nur kann, was es als Action gibt.
+3.18 und 3.21, weil die KI nur kann, was es als Action gibt.
 
 - Action-Schema nur noch einmal beschreiben (#30): Frontend-Types bzw.
   Strukturprüfung per Codegen aus dem OpenAPI-Schema des Backends
@@ -693,14 +831,14 @@ Frontend prüft sie und wendet sie als ein Undo-Schritt an. Hängt an
 - Chat mit Verlauf: das Frontend schickt den Verlauf mit, das Backend
   bleibt zustandslos; Fehler des Validators gehen an Claude zurück, das
   sich korrigiert; der Verlauf wird nur angehängt, nie umgeschrieben
-- Chatfenster als Tab „Ask“ im linken Panel (aus 3.18); die Leiste
-  unten auf der Arbeitsfläche bleibt die schnelle Eingabe und öffnet
-  den Tab
+- Verlauf im Tab „Ask“ des linken Panels (der Tab entsteht in 3.16,
+  dort zunächst ohne Verlauf; die Leiste unten auf der Arbeitsfläche ist
+  seitdem entfallen)
 - kleines Testset typischer Anfragen mit einfachen Prüfungen, um
   Verschlechterungen bei Prompt-Änderungen zu erkennen; Effort je nach
   Anfrage (ganzes Dashboard höher, kleine Änderungen niedriger)
 
-### 3.20 Unabhängigkeit vom App-Namen (geplant)
+### 3.23 Unabhängigkeit vom App-Namen (geplant)
 
 Vor der Persistenz, weil der Name in Dateiendung und Dateiformat eingeht:
 
@@ -713,7 +851,7 @@ Vor der Persistenz, weil der Name in Dateiendung und Dateiformat eingeht:
 - Doku, `AGENTS.md` und `README.md` anpassen
 - der neue Name selbst ist noch offen
 
-### 3.21 Persistenz (geplant)
+### 3.24 Persistenz (geplant)
 
 - `serializeProject()` / `deserializeProject()` über den Workspace State
 - `.cevyn`-Datei (JSON mit Format-Kennung und Version) speichern und
@@ -727,7 +865,7 @@ Vor der Persistenz, weil der Name in Dateiendung und Dateiformat eingeht:
   den Project State (#29), Scroll- und Fokusverhalten beim Laden (#27,
   #28)
 
-### 3.22 Alpha-Infrastruktur und Vollbild (geplant)
+### 3.25 Alpha-Infrastruktur und Vollbild (geplant)
 
 - Docker-Images für Frontend und Backend
 - CI mit GitHub Actions: `npm run format`, `npm run build`,
@@ -805,16 +943,16 @@ dashboard-weiter Filterbereich, Cross Filtering als Modus.
   Tableau: ein Container-Objekt im Grid, das seine Kinder horizontal
   oder vertikal anordnet (Gap, Padding, Ausrichtung, füllen oder an den
   Inhalt anpassen); für KPI-Leisten, Filterleisten, später Slicer neben
-  einem Chart; der Ebenen-Baum aus 3.18 zeigt die Verschachtelung; das
+  einem Chart; der Ebenen-Baum aus 3.16 zeigt die Verschachtelung; das
   Grid bleibt, später kann die Seite selbst zum Container werden;
   vorbereitet im Refactoring (3.14: Objekte an einer Stelle durchlaufen)
-  und in der Persistenz (3.21: Version und Migration von der flachen
+  und in der Persistenz (3.24: Version und Migration von der flachen
   Liste zum Baum)
 - Text-, Bild- und Vergleichs-Objekte; Textfelder als frei verschiebbare
   Kästen mit eigener Größe (Kasten-Modell, `ARCHITECTURE.md`)
 - Kollisionsauflösung, Smart Guides, Gruppen, Mehrfachauswahl,
   Layers Panel, Z-Order
-- Zoom (braucht `pageSize`, siehe 3.17)
+- Zoom (braucht `pageSize`, siehe 3.21)
 
 ### Daten
 
