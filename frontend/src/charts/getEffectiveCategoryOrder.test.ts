@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { getEffectiveCategoryOrder } from './getEffectiveCategoryOrder'
+import {
+  getEffectiveCategoryOrder,
+  isCategoryX,
+} from './getEffectiveCategoryOrder'
 
 import type { DataField } from '@/datasets/types'
 import type { ChartDataSpec } from './types'
@@ -68,5 +71,20 @@ describe('getEffectiveCategoryOrder', () => {
   it('has no order for charts of single rows like scatter', () => {
     const data = createData('country', { aggregation: 'none' })
     expect(getEffectiveCategoryOrder(data, fields)).toBeNull()
+  })
+})
+
+describe('isCategoryX', () => {
+  it.each([
+    ['country', true],
+    ['is_result', true],
+    ['order_date', false],
+    ['year', false],
+  ])('tells whether %s on X holds categories', (x, expected) => {
+    expect(isCategoryX(createData(x), fields)).toBe(expected)
+  })
+
+  it('has no categories without X', () => {
+    expect(isCategoryX(createData('missing'), fields)).toBe(false)
   })
 })

@@ -34,6 +34,7 @@ import {
 import { measureFocusRects } from './echarts/measureFocusRects'
 import { getDefaultColorScaleTitle } from './getChartTitle'
 import { getColorScaleRange } from './getColorScaleRange'
+import { isCategoryX } from './getEffectiveCategoryOrder'
 import { useChartQuery } from './useChartQuery'
 import { useDocumentTheme } from './useDocumentTheme'
 import { usePointsQuery } from './usePointsQuery'
@@ -41,8 +42,8 @@ import { usePointsQuery } from './usePointsQuery'
 import type { ECElementEvent, ECharts, ElementEvent } from 'echarts'
 import type { DashboardStyle } from '@/dashboardStyle/types'
 import type { DataRow, Dataset } from '@/datasets/types'
+import type { ElementRect } from '@/objects/objectBase'
 import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
-import type { ElementRect } from '@/objects/types'
 import type { DataSelection } from '@/queries/selection/types'
 import type { CanvasActions, DashboardAnimation } from '@/workspace/types'
 import type { AxisTitleEdit, ChartFormatElement, ChartInstance } from './types'
@@ -109,7 +110,12 @@ function EChartCanvas({
   const isTooltipEnabled = chart.spec.interaction.tooltip.enabled
   const query = createChartQuery(chart, dataset.fields)
   const { result, isLoading, error } = useChartQuery(datasetId, query)
-  const highlightQuery = createHighlightQuery(query, selection, result)
+  const highlightQuery = createHighlightQuery(
+    query,
+    selection,
+    result,
+    isCategoryX(chart.spec.data, dataset.fields),
+  )
   const { result: highlightResult } = useChartQuery(datasetId, highlightQuery)
   const pointsQuery = usePointsQuery(
     datasetId,

@@ -28,7 +28,8 @@ import type {
   DragPayload,
   ObjectLayoutMode,
 } from '@/workspace/types'
-import type { DashboardObject, ElementRect, ObjectFormatElement } from './types'
+import type { ElementRect } from './objectBase'
+import type { DashboardObject, ObjectFormatElement } from './types'
 
 // ===== TYPES =================================================================
 /**

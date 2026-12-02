@@ -3,7 +3,8 @@ import { ChartColumn, LayoutPanelTop, RectangleHorizontal } from 'lucide-react'
 import { chartDefinitionList } from '@/charts/chartDefinitions'
 
 import type { LucideIcon } from 'lucide-react'
-import type { DashboardObjectKind, ObjectSize, ObjectTemplate } from './types'
+import type { ObjectSize } from './objectBase'
+import type { DashboardObjectKind, ObjectTemplate } from './types'
 
 // ===== TYPES =================================================================
 /** Section of the Build panel picker that a kind of object belongs to. */

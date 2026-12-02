@@ -18,11 +18,8 @@ import type { CardAppearanceSpec, CardDataSpec } from '@/cards/types'
 import type { ChartAppearanceSpec } from '@/charts/types'
 import type { StyleRecipe } from '@/dashboardStyle/types'
 import type { Dataset } from '@/datasets/types'
-import type {
-  ObjectContainer,
-  ObjectLayout,
-  ObjectTemplate,
-} from '@/objects/types'
+import type { ObjectContainer, ObjectLayout } from '@/objects/objectBase'
+import type { ObjectTemplate } from '@/objects/types'
 import type { DataSelection } from '@/queries/selection/types'
 import type {
   CanvasActions,

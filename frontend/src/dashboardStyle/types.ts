@@ -1,7 +1,7 @@
-import type { ObjectContainer } from '@/objects/types'
+import type { ObjectContainer } from '@/objects/objectBase'
+import type { Fill } from '@/shared/fill'
 import type { RadialShape } from '@/shared/paint'
 import type { Surface } from '@/shared/surface'
-import type { DashboardCanvas } from '@/workspace/types'
 
 // ===== RECIPE ================================================================
 /** Light or dark; decides texts, axes, gridlines, borders and dimming. */
@@ -30,6 +30,12 @@ export type StyleRecipe = {
   name: string
   scheme: ColorScheme
   surface: string
+}
+
+// ===== CANVAS ================================================================
+/** Formatting of the canvas the objects are placed on. */
+export type DashboardCanvas = {
+  background: Fill[]
 }
 
 // ===== STYLE =================================================================

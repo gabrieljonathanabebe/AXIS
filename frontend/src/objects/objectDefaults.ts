@@ -1,7 +1,7 @@
 import { createColorValue } from '@/shared/colorValue'
 
 import type { DashboardStyle } from '@/dashboardStyle/types'
-import type { ObjectContainer, ObjectTitleAppearance } from './types'
+import type { ObjectContainer, ObjectTitleAppearance } from './objectBase'
 
 // ===== FUNCTIONS =============================================================
 /**

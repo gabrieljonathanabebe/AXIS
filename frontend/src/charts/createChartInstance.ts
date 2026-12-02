@@ -15,7 +15,7 @@ import {
 } from './chartDefinitions'
 
 import type { DashboardStyle } from '@/dashboardStyle/types'
-import type { ObjectLayout } from '@/objects/types'
+import type { ObjectLayout } from '@/objects/objectBase'
 import type { StrokeAppearance } from '@/shared/strokeStyle'
 import type { Surface } from '@/shared/surface'
 import type { TextStyle } from '@/shared/textStyle'

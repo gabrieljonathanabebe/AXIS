@@ -41,7 +41,9 @@ const result: ChartQueryResult = {
 
 describe('createHighlightQuery', () => {
   it('takes the categories of the base result instead of sort and limit', () => {
-    expect(createHighlightQuery(createQuery(), selection, result)).toEqual(
+    expect(
+      createHighlightQuery(createQuery(), selection, result, true),
+    ).toEqual(
       createQuery({
         categories: ['US', null],
         filters: [{ kind: 'values', field: 'category', values: ['Hardware'] }],
@@ -52,25 +54,29 @@ describe('createHighlightQuery', () => {
   })
 
   it('waits for the base result with categories on X', () => {
-    expect(createHighlightQuery(createQuery(), selection, null)).toBeNull()
+    expect(
+      createHighlightQuery(createQuery(), selection, null, true),
+    ).toBeNull()
   })
 
   it('keeps a date X without waiting for the base result', () => {
     const query = createQuery({ limit: null, sort: null, time_grain: 'month' })
-    expect(createHighlightQuery(query, selection, null)?.categories).toBeNull()
+    const highlight = createHighlightQuery(query, selection, null, false)
+    expect(highlight?.categories).toBeNull()
   })
 
   it('has no highlight without a selection', () => {
-    expect(createHighlightQuery(createQuery(), null, result)).toBeNull()
+    expect(createHighlightQuery(createQuery(), null, result, true)).toBeNull()
   })
 
-  it('currently skips the base result for a text X without sort (E1)', () => {
+  it('waits for the base result for a text X even without sort', () => {
     const query = createQuery({ limit: null, sort: null })
-    expect(createHighlightQuery(query, selection, null)?.categories).toBeNull()
+    expect(createHighlightQuery(query, selection, null, true)).toBeNull()
   })
 
-  it('currently waits for the base result for a date X with sort (E1)', () => {
+  it('keeps a date X without waiting even with sort', () => {
     const query = createQuery({ time_grain: 'month', x: 'order_date' })
-    expect(createHighlightQuery(query, selection, null)).toBeNull()
+    const highlight = createHighlightQuery(query, selection, null, false)
+    expect(highlight?.categories).toBeNull()
   })
 })

@@ -19,12 +19,12 @@ import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import type { WorkspaceCommands } from '@/app/types'
 import type { DashboardStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
+import type { ObjectLayout } from '@/objects/objectBase'
 import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
 import type {
   DashboardObject,
   FormatTarget,
   ObjectFormatElement,
-  ObjectLayout,
 } from '@/objects/types'
 import type { DataSelection } from '@/queries/selection/types'
 import type { GridDelta } from './chartLayout'

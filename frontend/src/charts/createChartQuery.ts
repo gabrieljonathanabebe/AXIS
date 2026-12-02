@@ -104,12 +104,13 @@ function getResultCategories(result: ChartQueryResult): (string | null)[] {
 
 /**
  * Builds the highlight query of a chart: the base query filtered by the
- * selection. A categorical X, which the base query sorts, takes the
- * categories of the base result instead of its own sort and limit, so the
- * highlight shows the same categories in the same order.
+ * selection. A categorical X takes the categories of the base result instead
+ * of its own sort and limit, so the highlight shows the same categories in
+ * the same order.
  * @param query Base query of the chart, or null without one.
  * @param selection Active selection, or null when nothing is selected.
  * @param result Result of the base query, or null while it loads.
+ * @param isCategoryX Whether X holds categories (`isCategoryX`).
  * @returns The highlight query; null without query or selection, and for a
  *   categorical X while the base result loads.
  */
@@ -117,12 +118,13 @@ export function createHighlightQuery(
   query: ChartQueryRequest | null,
   selection: DataSelection | null,
   result: ChartQueryResult | null,
+  isCategoryX: boolean,
 ): ChartQueryRequest | null {
   if (!query || !selection) {
     return null
   }
   const filters = getSelectionQueryFilters(selection)
-  if (query.sort === null) {
+  if (!isCategoryX) {
     return { ...query, filters }
   }
   if (!result) {

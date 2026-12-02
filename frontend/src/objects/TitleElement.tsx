@@ -1,6 +1,6 @@
 import TitleGroup from '@/shared/ui/groups/TitleGroup'
 
-import type { ObjectTitleAppearance } from './types'
+import type { ObjectTitleAppearance } from './objectBase'
 
 type TitleElementProps = {
   defaultTitle?: string

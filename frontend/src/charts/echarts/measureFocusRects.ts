@@ -3,7 +3,7 @@ import { getElementRect } from './getElementRect'
 
 import type { ECharts } from 'echarts'
 import type { ChartFormatElement } from '@/charts/types'
-import type { ElementRect } from '@/objects/types'
+import type { ElementRect } from '@/objects/objectBase'
 
 // ===== TYPES =================================================================
 /** Something ECharts draws on its canvas: a text, a shape or a group. */

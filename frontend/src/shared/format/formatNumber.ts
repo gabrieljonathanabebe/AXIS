@@ -1,11 +1,9 @@
 import { LOCALE } from '@/shared/config'
 
-import type { NumberFormat } from './valueFormats'
+import type { NumberFormat, NumberStyle } from './valueFormats'
 
 // ===== TYPES =================================================================
 export type NumberFormatter = (value: number) => string
-
-export type NumberStyle = 'number' | 'percent' | 'currency'
 
 // ===== CONSTANTS =============================================================
 const compactNumberFormat = new Intl.NumberFormat(LOCALE, {

@@ -1,5 +1,4 @@
 import type { TimeGrain } from '@/shared/api/schema'
-import type { NumberStyle } from './formatNumber'
 
 export type { TimeGrain } from '@/shared/api/schema'
 
@@ -43,6 +42,9 @@ export type NumberFormat = {
   style: ValueFormat
   suffix: string
 }
+
+/** Kind of number: plain, percent or currency. */
+export type NumberStyle = 'number' | 'percent' | 'currency'
 
 /** How a number is shown; auto lets the place that shows it decide. */
 export type ValueFormat = 'auto' | NumberStyle

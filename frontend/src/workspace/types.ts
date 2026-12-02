@@ -10,16 +10,12 @@ import type {
   ChartSpec,
   ChartType,
 } from '@/charts/types'
-import type { StyleRecipe } from '@/dashboardStyle/types'
+import type { DashboardCanvas, StyleRecipe } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
+import type { ObjectContainer, ObjectLayout } from '@/objects/objectBase'
 import type { ObjectPickerOption } from '@/objects/objectDefinitions'
-import type {
-  DashboardObject,
-  ObjectContainer,
-  ObjectLayout,
-} from '@/objects/types'
+import type { DashboardObject } from '@/objects/types'
 import type { DataSelection } from '@/queries/selection/types'
-import type { Fill } from '@/shared/fill'
 import type { TimeGrain } from '@/shared/format/valueFormats'
 import type { Layout } from '@/shared/layout'
 
@@ -203,11 +199,6 @@ export type DashboardAnimation = {
 
 /** Spacing of the dashboard canvas, e.g. the gap between objects. */
 export type DashboardLayout = Pick<Layout, 'gap'>
-
-/** Formatting of the canvas the objects are placed on. */
-export type DashboardCanvas = {
-  background: Fill[]
-}
 
 export type DashboardSpec = {
   animation: DashboardAnimation

@@ -12,7 +12,7 @@ import type {
   ObjectLayout,
   ObjectSize,
   SetContainer,
-} from './types'
+} from './objectBase'
 
 type ContainerElementProps = {
   layout: ObjectLayout

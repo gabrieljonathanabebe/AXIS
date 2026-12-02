@@ -2,7 +2,7 @@ import type {
   ContainerFormatElement,
   DashboardObjectBase,
   ObjectTitleAppearance,
-} from '@/objects/types'
+} from '@/objects/objectBase'
 import type { GroupAggregation } from '@/queries/types'
 import type { NumberFormat } from '@/shared/format/valueFormats'
 import type { TextStyle } from '@/shared/textStyle'

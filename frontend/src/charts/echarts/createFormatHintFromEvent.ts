@@ -2,7 +2,7 @@ import { getElementRect } from './getElementRect'
 
 import type { ECElementEvent } from 'echarts'
 import type { ChartFormatElement } from '@/charts/types'
-import type { ElementRect } from '@/objects/types'
+import type { ElementRect } from '@/objects/objectBase'
 
 // ===== TYPES =================================================================
 /** A format element under the pointer and its bounds inside the canvas. */

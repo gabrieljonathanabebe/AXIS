@@ -5,10 +5,10 @@ import { createMaterialContainer } from './materials'
 import type { Shadow } from '@/shared/effect'
 import type { Fill } from '@/shared/fill'
 import type { Surface } from '@/shared/surface'
-import type { DashboardCanvas } from '@/workspace/types'
 import type {
   CanvasGlow,
   ColorScheme,
+  DashboardCanvas,
   DashboardStyle,
   StyleColors,
   StyleRecipe,

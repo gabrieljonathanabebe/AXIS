@@ -1,4 +1,5 @@
-import type { DashboardObject, ObjectLayout, ObjectSize } from '@/objects/types'
+import type { ObjectLayout, ObjectSize } from '@/objects/objectBase'
+import type { DashboardObject } from '@/objects/types'
 import type { NumberBounds } from '@/shared/layout'
 
 // ===== TYPES =================================================================

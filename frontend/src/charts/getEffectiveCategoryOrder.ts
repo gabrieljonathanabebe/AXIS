@@ -12,6 +12,17 @@ export function isCategoryField(field: DataField): boolean {
 }
 
 /**
+ * Whether the field on X holds categories, e.g. a country but not a date.
+ * @param data Data spec of the chart.
+ * @param fields Fields of the dataset.
+ * @returns True for a text or boolean X; false without X.
+ */
+export function isCategoryX(data: ChartDataSpec, fields: DataField[]): boolean {
+  const xField = fields.find((field) => field.name === data.encoding.x)
+  return xField !== undefined && isCategoryField(xField)
+}
+
+/**
  * Sort and limit the chart applies to the categories on X.
  * @param data Data spec of the chart.
  * @param fields Fields of the dataset.
@@ -22,11 +33,7 @@ export function getEffectiveCategoryOrder(
   data: ChartDataSpec,
   fields: DataField[],
 ): ChartCategoryOrder | null {
-  if (data.aggregation === 'none') {
-    return null
-  }
-  const xField = fields.find((field) => field.name === data.encoding.x)
-  if (!xField || !isCategoryField(xField)) {
+  if (data.aggregation === 'none' || !isCategoryX(data, fields)) {
     return null
   }
   return { limit: data.limit, sort: data.sort }

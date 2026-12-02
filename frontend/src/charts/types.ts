@@ -7,7 +7,7 @@ import type {
   ObjectLayout,
   ObjectTitleAppearance,
   SetContainer,
-} from '@/objects/types'
+} from '@/objects/objectBase'
 import type {
   Aggregation,
   GroupAggregation,
