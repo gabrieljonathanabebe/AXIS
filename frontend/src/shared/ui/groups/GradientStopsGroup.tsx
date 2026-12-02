@@ -41,7 +41,8 @@ const MIN_GRADIENT_STOPS = 2
  * One stop is always selected, its handle and row highlighted; the plus
  * adds a stop halfway to the next one, in the color of the gradient
  * there. The editor of a stop color comes from the caller, since it is
- * the editor of a paint, which holds this group.
+ * the editor of a paint, which holds this group; without one, e.g. for
+ * stops in the data color, the swatch only shows the color.
  * @param props Name, editor of a stop color, stops and handler.
  */
 function GradientStopsGroup({

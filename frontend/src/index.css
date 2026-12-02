@@ -15,7 +15,6 @@
 @import './shared/ui/containers/FormatPanel.css';
 @import './shared/ui/groups/Group.css';
 @import './shared/ui/controls/GradientBarControl.css';
-@import './charts/format/GradientControl.css';
 @import './shared/ui/display/IconBadge.css';
 @import './shared/ui/primitives/IconButton.css';
 @import './shared/ui/display/MiniHistogram.css';

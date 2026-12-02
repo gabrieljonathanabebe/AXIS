@@ -1,25 +1,22 @@
 import { Equal } from 'lucide-react'
 
+import { STROKE_PAINT_OPTIONS } from '@/shared/paint'
 import NumberControl from '../controls/NumberControl'
 import SegmentedControl from '../controls/SegmentedControl'
 import PaintRow from '../rows/PaintRow'
 import Row from '../rows/Row'
 import Group from './Group'
 
-import type { ReactNode } from 'react'
-import type { PaintType } from '@/shared/paint'
+import type { PaintOptions } from '@/shared/paint'
 import type { LineStyle, StrokeStyle } from '@/shared/strokeStyle'
-import type { RowDetails } from '../rows/Row'
 import type { GroupHeadProps } from './Group'
 
 // ===== TYPES =================================================================
 type StrokeGroupProps<TStroke extends StrokeStyle> = GroupHeadProps & {
-  details?: RowDetails
   label: string
   maxWidth?: number
   minWidth?: number
-  paintTypes?: PaintType[]
-  seriesColor?: ReactNode
+  options?: PaintOptions
   /** What the stroke is, e.g. "Border" or "Gridlines". */
   title: string
   value: TStroke
@@ -37,20 +34,18 @@ const lineStyleOptions = [
 /**
  * Group of one stroke, e.g. a border, the gridlines of an axis or the line
  * of a line chart: first the row of its paint (`PaintRow`) with color and
- * opacity, its type behind the swatch or the gear of `details`, then width
- * and line style. A stroke in the series color, e.g. the line, shows
- * `seriesColor` in its place. An eye comes only through `visibility`; a
+ * opacity, its type behind the swatch, then width and line style.
+ * `options` say which colors and types the stroke allows, by default own
+ * colors, solid or linear. An eye comes only through `visibility`; a
  * shown stroke is at least 1 px.
- * @param props Heading, stroke, its bounds, paint types and handler.
+ * @param props Heading, stroke, its bounds, allowed paints and handler.
  */
 function StrokeGroup<TStroke extends StrokeStyle>({
-  details,
   group,
   label,
   maxWidth = 8,
   minWidth = 1,
-  paintTypes,
-  seriesColor,
+  options = STROKE_PAINT_OPTIONS,
   title,
   value,
   visibility,
@@ -59,10 +54,8 @@ function StrokeGroup<TStroke extends StrokeStyle>({
   return (
     <Group group={group} title={title} visibility={visibility}>
       <PaintRow
-        details={details}
         label={label}
-        paintTypes={paintTypes}
-        seriesColor={seriesColor}
+        options={options}
         value={value}
         onChange={onChange}
       />

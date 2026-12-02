@@ -1,3 +1,4 @@
+import { SOLID_PAINT_OPTIONS, STROKE_PAINT_OPTIONS } from '@/shared/paint'
 import { SURFACE_CAPABILITIES } from '@/shared/surface'
 import { getVisibility } from './getVisibility'
 import StrokeGroup from './StrokeGroup'
@@ -31,7 +32,7 @@ function BorderGroup({
   return (
     <StrokeGroup
       label={`${label} border`}
-      paintTypes={borderGradient ? undefined : ['solid']}
+      options={borderGradient ? STROKE_PAINT_OPTIONS : SOLID_PAINT_OPTIONS}
       title="Border"
       value={value.stroke}
       visibility={getVisibility({ value, onChange })}

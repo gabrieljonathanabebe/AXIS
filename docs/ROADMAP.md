@@ -314,6 +314,12 @@ Teile:
      (Stopps statt Start- und Endfarbe, dazu `min` und `max`). Welcher
      gilt, folgt wie bisher aus dem Encoding; `colorScale` behält nur die
      Anzeige der Skala
+   - Marks: „Data color“ sagt, welche Farbe (eine Farbe, Palette oder
+     Skala), Fill, Line und Area sagen nur, wie gemalt wird (Solid, Linear,
+     Radial), immer in der Datenfarbe; Verläufe sind Deckkraft-Verläufe
+     der Datenfarbe. So bleibt die Farbe der Serie eine Quelle für Legende,
+     Tooltip und Labels. Ein freier Verlauf auf einer Linie entfällt;
+     Linien nach Wert färbt künftig die Farbskala (#69)
    - Fade: ein Verlauf mit Stopps in Datenfarbe, z. B. „Data 100 %“ →
      „Data 0 %“; `SeriesPaint` und der eigene Fade-Inhalt entfallen
    - Farbskala: kein eigener Typ und möglichst keine eigene Datei. Ihr
@@ -323,9 +329,9 @@ Teile:
      ist keine Paint (kein Winkel, kein Typwechsel), darum kein Sondertyp
      „Linear ohne Winkel“. Range bleibt für absolute Werte (feste Werte
      über Filter, Schwellen, Mitte bei 0); die Stopps verteilen die Farben
-     relativ. `NumberControl` bekommt dafür `autoValue` (Ziehen und
-     Pfeile starten beim tatsächlichen Wert statt bei 0) und eine
-     Schrittweite nach Größenordnung
+     relativ. Ziehen ab Auto beim tatsächlichen Wert statt bei 0 braucht
+     den Datenbereich im Format-Panel und kommt mit dem Slice „Daten für
+     Format-Panel und Canvas“
    - Stopp: speichert weiter eine Farbe. Orte, die nur eine Farbe
      speichern (Stopp, Text, Effekt, feste Datenfarbe), passen am Aufruf
      an (`createSolidPaint`, `getPaintColor`). Den Editor der Stopp-Farbe
@@ -453,7 +459,7 @@ Funde während des Slices (Regel oben, „Fundliste“):
 | `FieldList` und `DatasetProfileView` bauen dieselben einklappbaren Feldgruppen (Icon, Zahl, `defaultOpen`); `npm run check:copies` meldet die Kopie                                                                                                                                                                                                                           | `datasets/FieldList.tsx`, `datasets/DatasetProfileView.tsx`                                                                                                                                                                | eine gemeinsame `FieldGroup` für eine Feldgruppe                                                                                                                                                                                                                                                                        | 10                  | offen                                |
 | `RangeControl` und `CheckList` lesen App-Tokens direkt (`--color-accent`, `--shadow-accent`, `--color-surface-default`) und feste Maße (Griff 16px, Zeile 30px)                                                                                                                                                                                                               | `shared/ui/controls/RangeControl.css`, `CheckList.css`                                                                                                                                                                     | wie die übrigen Controls über `--control-*`-Variablen mit App-Token als Fallback; nötig für Filter auf dem Canvas                                                                                                                                                                                                       | Table-Objekt        | offen                                |
 | `DataTableFilterEditor` trägt die Endung der Bearbeiten-Ebene (`…Editor`), ist aber Inhalt, den der Betrachter bedient; das Popover nutzt nicht den Rahmen `Editor` (eigener Titel)                                                                                                                                                                                           | `table/DataTableFilterEditor.tsx`                                                                                                                                                                                          | Name nach der Domäne, z. B. `DataTableFilter`; mit dem Table-Objekt entscheiden                                                                                                                                                                                                                                         | Table-Objekt        | offen                                |
-| Vier fast gleiche leise Hinweis-Stile (klein, gedämpfte Farbe)                                                                                                                                                                                                                                                                                                                | `table/DataTable.css` (`data-filter-note`, `data-table-hint`), `datasets/StatTile.css` (`stat-tile-hint`), `styles/canvas/EncodingDropSlots.css` (`encoding-drop-slot-hint`)                                               | ein Hinweis-Baustein in `display/`, wenn die Stile wirklich dasselbe meinen (C7)                                                                                                                                                                                                                                        | 10                  | offen                                |
+| Vier fast gleiche leise Hinweis-Stile (klein, gedämpfte Farbe); dazu ist `EmptyState` schon drei Zustände in einem: leerer Inhalt (Chart ohne Felder), Fehler (`tone="danger"`) und seit Teil 6 ein Hinweis im `PaintEditor` („Data color“)                                                                                                                                   | `table/DataTable.css` (`data-filter-note`, `data-table-hint`), `datasets/StatTile.css` (`stat-tile-hint`), `styles/canvas/EncodingDropSlots.css` (`encoding-drop-slot-hint`), `shared/ui/display/EmptyState.tsx`           | ein Zustands-Baustein in `display/` mit gleichem Markup und Arten `empty`, `info` (Hinweis), `error`, nur das CSS je Art verschieden; `EmptyState` geht darin auf, die vier Hinweis-Stile auch, wenn sie dasselbe meinen (C7)                                                                                           | 10                  | offen                                |
 | `NumberFormatGroup` verschachtelt die Zahlen-Zeilen in `{hasDetails ? (<>…</>) : null}`; die Group liest sich dadurch unruhiger als eine Liste von Rows                                                                                                                                                                                                                       | `shared/ui/groups/NumberFormatGroup.tsx`                                                                                                                                                                                   | in der Bewertung am Ende des Slices prüfen, z. B. je Zeile eine eigene Bedingung statt eines Fragments                                                                                                                                                                                                                  | 5                   | erledigt (Schritt 14.7)              |
 | `SURFACE_CAPABILITIES` liest nur das Format-Panel (`BorderGroup`, `EffectsGroup`); die Renderer (`SurfaceLayers`, `getSurfaceCssText`) halten sich an die Tabelle, ohne sie zu lesen                                                                                                                                                                                          | `shared/surface.ts`, `shared/ui/display/SurfaceLayers.tsx`                                                                                                                                                                 | Renderer lesen die Tabelle mit, z. B. `css` lässt Korn und Verlauf über die Tabelle weg; sonst kann beides auseinanderlaufen                                                                                                                                                                                            | 10                  | offen                                |
 | Ein Control und zwei Rows importieren einen fachlichen Editor statt nur des leeren Rahmens `Editor`; die Grenzprüfung meldet es seit Schritt 11 (`controls`/`rows` → `containers`)                                                                                                                                                                                            | `shared/ui/controls/ColorControl.tsx` (`ColorEditor`), `rows/EffectRow.tsx` (`EffectEditor`), `rows/PaintRow.tsx` (`PaintEditor`)                                                                                          | entscheiden: Aufrufer reicht den Editor herein (§21, „Ein Popover beginnt eine neue Hierarchie“) oder Ausnahme für Editoren ohne Ring, z. B. `ColorEditor`, mit einem Satz Begründung                                                                                                                                   | 10                  | offen                                |
@@ -520,6 +526,32 @@ Eigener Slice ohne Nummer zwischen Refactoring und Table-Objekt:
   eingeführt hätte die Ausrichtung bei Titeln keinen Partner. Die
   Textfarbe nutzt dann die `PaintRow` aus Teil 6 (nur Solid)
 - Aktionsspalte einheitlich für ein oder zwei Icons festlegen
+
+### Daten für Format-Panel und Canvas (geplant)
+
+Das Format-Panel sieht heute nur die Spec; Daten lädt und rechnet nur der
+Canvas (`EChartCanvas`: `useChartQuery`, `usePointsQuery`,
+`getColorScaleRange`). Viele kommende Funktionen brauchen im Panel
+abgeleitete Werte der echten Daten, nie die Rohdaten selbst:
+
+- ein Hook je Objekt (z. B. `useChartData`, später allgemein für Card
+  und Table), den Canvas und Panel gleichermaßen nutzen, über einen
+  geteilten Cache ohne doppelte Requests; `shared/useQuery` hat heute
+  keinen. Eigener kleiner Cache oder TanStack Query wird am Slice-Start
+  entschieden
+- abgeleitete Werte als reine Funktionen mit Test, wie heute
+  `getColorScaleRange`: Bereiche, Kategorien, Statistiken
+- erster Nutzer: Min und Max der Farbskala (und später der Achsen)
+  zeigen „Auto · 1,2 Mio.“, Ziehen und Pfeile starten beim
+  tatsächlichen Wert, die Schrittweite folgt der Spanne
+  (`NumberControl` mit `autoValue`); aus Teil 6 von 3.14
+- danach möglich: Farbe je Kategorie (#46), Legende pro Eintrag
+  (umbenennen, ausblenden, sortieren), manuelle Reihenfolge von
+  Kategorien, Vorschau von Zahlen- und Datumsformat am echten Wert,
+  Vorschläge (Mitte bei 0 für Werte über 0 hinweg, Hinweis bei mehr
+  Kategorien als Farben, logarithmische Skala bei Ausreißern,
+  Durchschnitt als Referenzlinie), Schwellen für Card und Table, Werte
+  für Ask Cevyn
 
 ### 3.15 Table-Objekt (geplant)
 

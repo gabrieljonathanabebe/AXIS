@@ -46,12 +46,17 @@ export type Paint =
 export type PaintType = 'solid' | GradientType
 
 /**
- * What a place lets its paint be: the types its editor offers, in the
- * order of the type menu, and whether a color may be the data color, e.g.
- * the fill of a bar but not the background of a box.
+ * Colors a place offers: its own, only the data color, e.g. the marks
+ * under a continuous color scale, or both, e.g. the fill of a bar.
+ */
+type PaintColors = 'both' | 'data' | 'own'
+
+/**
+ * What a place lets its paint be: the colors it offers and the types its
+ * editor offers, in the order of the type menu.
  */
 export type PaintOptions = {
-  dataColor: boolean
+  colors: PaintColors
   types: PaintType[]
 }
 
@@ -68,6 +73,24 @@ export const DEFAULT_RADIAL_SHAPE: RadialShape = {
 
 /** Every paint type, in the order the type buttons offer them. */
 export const PAINT_TYPES: PaintType[] = ['solid', 'linear', 'radial']
+
+/** Paint of an area, e.g. a background: own colors, every type. */
+export const SURFACE_PAINT_OPTIONS: PaintOptions = {
+  colors: 'own',
+  types: PAINT_TYPES,
+}
+
+/** Paint of a line, e.g. a border or gridlines: own colors, no radial. */
+export const STROKE_PAINT_OPTIONS: PaintOptions = {
+  colors: 'own',
+  types: ['solid', 'linear'],
+}
+
+/** One own color, e.g. of a text, an effect or a stop. */
+export const SOLID_PAINT_OPTIONS: PaintOptions = {
+  colors: 'own',
+  types: ['solid'],
+}
 
 /** Name of each paint type, e.g. on its type button or in its field. */
 export const PAINT_TYPE_LABELS = {
@@ -103,15 +126,35 @@ export function hasSeriesColor(paint: Paint): boolean {
 }
 
 /**
- * Tells whether a paint has anything to edit behind its swatch or gear: a
- * gradient always, a solid paint only when its place offers more than one
- * type.
+ * Tells whether a paint has anything to choose behind its swatch: a
+ * gradient always, a solid paint when its place offers another type or
+ * an own color; the data color alone has nothing to pick.
  * @param paint Paint of a fill or stroke.
- * @param paintTypes Types its place offers.
- * @returns True when the paint has an editor.
+ * @param options Colors and types its place offers.
+ * @returns True when the swatch opens an editor.
  */
-export function hasPaintEditor(paint: Paint, paintTypes: PaintType[]): boolean {
-  return paint.kind !== 'solid' || paintTypes.length > 1
+export function hasPaintChoice(paint: Paint, options: PaintOptions): boolean {
+  return (
+    paint.kind === 'gradient' ||
+    options.types.length > 1 ||
+    options.colors !== 'data'
+  )
+}
+
+/**
+ * Creates a linear gradient from left to right, e.g. to show the stops
+ * of a color scale in a swatch.
+ * @param stops Stops of the gradient.
+ * @returns A linear paint at angle 0.
+ */
+export function createLinearPaint(stops: GradientStop[]): Paint {
+  return {
+    ...DEFAULT_RADIAL_SHAPE,
+    angle: 0,
+    kind: 'gradient',
+    stops,
+    type: 'linear',
+  }
 }
 
 /**

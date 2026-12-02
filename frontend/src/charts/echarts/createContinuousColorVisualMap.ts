@@ -1,6 +1,6 @@
 import { color } from 'echarts'
 
-import { getSortedStops } from '@/shared/paint'
+import { getGradientStopAt, getSortedStops } from '@/shared/paint'
 import { resolveColor } from './resolveColor'
 
 import type { ContinuousVisualMapComponentOption } from 'echarts'
@@ -22,28 +22,6 @@ type CreateContinuousColorVisualMapParams = {
  */
 const SAMPLE_COUNT = 101
 
-// ===== HELPERS ===============================================================
-/**
- * Color of a gradient at one place, between the two stops around it.
- * @param stops Stops sorted by position, with resolved colors.
- * @param position Place from 0 at the minimum to 1 at the maximum.
- * @returns The mixed color at that place.
- */
-function getColorAt(
-  stops: { color: string; position: number }[],
-  position: number,
-): string {
-  const nextIndex = stops.findIndex((stop) => stop.position >= position)
-  if (nextIndex <= 0) {
-    return stops[nextIndex === 0 ? 0 : stops.length - 1].color
-  }
-  const previous = stops[nextIndex - 1]
-  const next = stops[nextIndex]
-  const share =
-    (position - previous.position) / (next.position - previous.position)
-  return color.lerp(share, [previous.color, next.color])
-}
-
 // ===== FUNCTIONS =============================================================
 /**
  * Colors of a gradient as the visual map takes them: ECharts spaces its
@@ -53,19 +31,18 @@ function getColorAt(
  * @returns Resolved colors from the minimum to the maximum.
  */
 export function getVisualMapColors(stops: GradientStop[]): string[] {
-  const sortedStops = getSortedStops(stops).map((stop) => ({
-    color: color.modifyAlpha(resolveColor(stop.color), stop.opacity),
-    position: stop.position,
-  }))
+  const sortedStops = getSortedStops(stops)
   const lastIndex = sortedStops.length - 1
   const isEven = sortedStops.every((stop, index) => {
     return stop.position === index / lastIndex
   })
-  if (isEven) {
-    return sortedStops.map((stop) => stop.color)
-  }
-  return Array.from({ length: SAMPLE_COUNT }, (_, index) => {
-    return getColorAt(sortedStops, index / (SAMPLE_COUNT - 1))
+  const shownStops = isEven
+    ? sortedStops
+    : Array.from({ length: SAMPLE_COUNT }, (_, index) => {
+        return getGradientStopAt(sortedStops, index / (SAMPLE_COUNT - 1))
+      })
+  return shownStops.map((stop) => {
+    return color.modifyAlpha(resolveColor(stop.color), stop.opacity)
   })
 }
 

@@ -13,14 +13,16 @@ import { DATA_COLOR_PRESET } from './colorPresets'
 
 import type { ReactNode } from 'react'
 import type { Paint } from '@/shared/paint'
+import type { PopoverTriggerProps } from '../primitives/Popover'
 
 // ===== TYPES =================================================================
 type PaintControlProps = {
-  children: ReactNode
+  children?: ReactNode
   label: string
+  name?: string
   open?: boolean
   value: Paint
-  onChange: (value: Paint) => void
+  onChange?: (value: Paint) => void
   onOpenChange?: (open: boolean) => void
 }
 
@@ -29,13 +31,17 @@ type PaintControlProps = {
  * Control of a paint: its swatch shows the paint itself, a gradient
  * included, and opens `children`, the editor of the paint. Next to it
  * stands the hex value of an own color, which can be typed, "Data" for
- * the data color or the type of a gradient. `open` and `onOpenChange`
- * let a list open the editor itself, e.g. after adding.
+ * the data color or the type of a gradient; `name` replaces that text,
+ * e.g. "Scale". Without `children` there is nothing to pick and the
+ * swatch only shows the paint, e.g. the data color under a color scale.
+ * `open` and `onOpenChange` let a list open the editor itself, e.g.
+ * after adding.
  * @param props Editor, name, paint, open state and handlers.
  */
 function PaintControl({
   children,
   label,
+  name,
   open,
   value,
   onChange,
@@ -52,37 +58,56 @@ function PaintControl({
    * @returns "Data" or the name of the gradient type.
    */
   function getName(): string {
+    if (name) {
+      return name
+    }
     return value.kind === 'gradient'
       ? PAINT_TYPE_LABELS[value.type]
       : DATA_COLOR_PRESET.label
   }
 
+  /**
+   * Swatch of the paint, or the icon of the data color; it opens the
+   * editor, or only shows the paint when there is nothing to pick.
+   * @param buttonProps Props of the popover trigger, or `disabled`.
+   * @returns The swatch.
+   */
+  function renderSwatch(
+    buttonProps: PopoverTriggerProps | { disabled: true },
+  ): ReactNode {
+    return (
+      <SwatchButton
+        {...buttonProps}
+        fill={color?.kind === 'series' ? undefined : getPaintCss(value)}
+        icon={color?.kind === 'series' ? <DataIcon size={14} /> : undefined}
+        label={`Edit ${label.toLowerCase()}`}
+        title={label}
+      />
+    )
+  }
+
   return (
     <div className="control-frame swatch-control">
-      <Popover
-        label={label}
-        open={isOpen}
-        variant="editor"
-        onOpenChange={setIsOpen}
-        renderTrigger={(triggerProps) => (
-          <SwatchButton
-            {...triggerProps}
-            fill={color?.kind === 'series' ? undefined : getPaintCss(value)}
-            icon={color?.kind === 'series' ? <DataIcon size={14} /> : undefined}
-            label={`Edit ${label.toLowerCase()}`}
-            title={label}
-          />
-        )}
-      >
-        {children}
-      </Popover>
+      {children ? (
+        <Popover
+          label={label}
+          open={isOpen}
+          variant="editor"
+          onOpenChange={setIsOpen}
+          renderTrigger={renderSwatch}
+        >
+          {children}
+        </Popover>
+      ) : (
+        renderSwatch({ disabled: true })
+      )}
       {color?.kind === 'custom' ? (
         <HexColorInput
           className="swatch-control-hex"
           color={color.color}
           aria-label={`${label} hex value`}
           onChange={(hex) => {
-            onChange(createSolidPaint(createColorValue(normalizeHex(hex))))
+            onChange?.(createSolidPaint(createColorValue(normalizeHex(hex))))
           }}
         />
       ) : (

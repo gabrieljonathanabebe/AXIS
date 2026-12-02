@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { addFill } from '@/shared/fill'
+import { SURFACE_PAINT_OPTIONS } from '@/shared/paint'
 import PaintRow from '../rows/PaintRow'
 import Group from './Group'
 
@@ -59,6 +60,7 @@ function BackgroundGroup({ label, value, onChange }: BackgroundGroupProps) {
           }}
           label={`${label} fill ${index + 1}`}
           open={openIndex === index}
+          options={SURFACE_PAINT_OPTIONS}
           value={fill}
           onChange={(nextFill) => onChange(value.with(index, nextFill))}
           onOpenChange={(open) => setOpenIndex(open ? index : null)}

@@ -19,40 +19,30 @@ import {
   getChartDefinition,
   isRadialChartType,
 } from '@/charts/chartDefinitions'
-import { getCategoricalPalettes } from '@/charts/colorPalettes'
 import { getColorEncodingMode } from '@/charts/getColorEncodingMode'
 import { isMarkEffect } from '@/shared/effect'
-import ColorControl from '@/shared/ui/controls/ColorControl'
+import { PAINT_TYPES } from '@/shared/paint'
 import NumberControl from '@/shared/ui/controls/NumberControl'
 import SegmentedControl from '@/shared/ui/controls/SegmentedControl'
-import SelectControl from '@/shared/ui/controls/SelectControl'
 import BorderGroup from '@/shared/ui/groups/BorderGroup'
 import EffectsGroup from '@/shared/ui/groups/EffectsGroup'
 import Group from '@/shared/ui/groups/Group'
 import StrokeGroup from '@/shared/ui/groups/StrokeGroup'
 import PaintRow from '@/shared/ui/rows/PaintRow'
 import Row from '@/shared/ui/rows/Row'
-import GradientControl from './GradientControl'
+import DataColorGroup from './DataColorGroup'
 import LabelsGroup from './LabelsGroup'
-import {
-  getPaletteOptions,
-  renderPaletteOption,
-  toPaletteColors,
-  toPaletteName,
-} from './paletteOptions'
 import TooltipGroup from './TooltipGroup'
 
 import type { ReactNode } from 'react'
 import type {
   ChartFormatProps,
-  DataColorScale,
   LinePoints,
   ScatterSymbol,
 } from '@/charts/types'
 import type { Effect, MarkEffect } from '@/shared/effect'
 import type { OptionItem } from '@/shared/optionItem'
-import type { PaintType } from '@/shared/paint'
-import type { RowDetails } from '@/shared/ui/rows/Row'
+import type { PaintOptions } from '@/shared/paint'
 
 // ===== TYPES =================================================================
 /** One place of the marks element, e.g. its fill. */
@@ -66,16 +56,6 @@ type FilledMarkKey = 'bar' | 'pie' | 'scatter'
 
 type MarkGroupProps = Pick<ChartFormatProps, 'actions' | 'chart'>
 
-/**
- * Data color of the marks: its field, and for a continuous scale its range
- * behind a gear and the paint types it allows.
- */
-type DataColorControls = {
-  details?: RowDetails
-  field: ReactNode
-  paintTypes?: PaintType[]
-}
-
 /** Course of a line between its points: straight or a smooth curve. */
 type LineCurve = 'smooth' | 'straight'
 
@@ -83,8 +63,8 @@ type LineCurve = 'smooth' | 'straight'
 /**
  * Fixed order of the groups of the marks element, the same for every
  * chart type: Data color → Shape → Fill → Stroke → Effect → Points →
- * Labels → Tooltip. The data color is the group drawn with it, e.g. Fill
- * for bars or Line for lines.
+ * Labels → Tooltip. Data color says what the data color is; Fill, Area
+ * and Line draw with it, a line in the place of the stroke.
  */
 export const MARK_GROUP_ORDER = [
   'dataColor',
@@ -96,6 +76,28 @@ export const MARK_GROUP_ORDER = [
   'labels',
   'tooltip',
 ] as const
+
+/**
+ * Fill of a mark or the area of a line: every type, always in the data
+ * color, which the group Data color sets; a gradient fades it.
+ */
+const MARK_FILL_PAINT_OPTIONS: PaintOptions = {
+  colors: 'data',
+  types: PAINT_TYPES,
+}
+
+/** Line of a line chart: solid or a fade of the data color, no radial. */
+const MARK_LINE_PAINT_OPTIONS: PaintOptions = {
+  colors: 'data',
+  types: ['solid', 'linear'],
+} /**
+ * Marks under a continuous color scale: only the data color, which the
+ * visual map of the scale sets per mark.
+ */
+const SCALED_MARK_PAINT_OPTIONS: PaintOptions = {
+  colors: 'data',
+  types: ['solid'],
+}
 
 /** Effect kinds of a mark: ECharts draws one blurred shadow per mark. */
 const MARK_EFFECT_KINDS: MarkEffect['kind'][] = ['glow', 'shadow']
@@ -121,106 +123,6 @@ const scatterSymbolOptions = [
 ] satisfies OptionItem<ScatterSymbol>[]
 
 // ===== HELPERS ===============================================================
-/**
- * Data color in the color row of the marks: one color, a palette for
- * categories, or a gradient when a continuous field colors the marks; the
- * gradient brings the range of its scale behind a gear and allows only
- * solid paints, since its visual map colors every mark itself.
- * @param formatProps Actions, chart, fields and style of the chart.
- * @returns The field of the color mode and, for a gradient, its details.
- */
-function getDataColorControls({
-  actions,
-  chart,
-  fields,
-  style,
-}: ChartFormatProps): DataColorControls {
-  const { dataColor } = chart.spec.appearance
-  const colorEncodingMode = getColorEncodingMode(
-    chart.type,
-    chart.spec.data.encoding,
-    fields,
-  )
-  if (colorEncodingMode === 'constant') {
-    return {
-      field: (
-        <ColorControl
-          label="Chart"
-          value={dataColor.color}
-          onChange={(color) => {
-            actions.setAppearance('dataColor', { ...dataColor, color })
-          }}
-        />
-      ),
-    }
-  }
-  if (colorEncodingMode === 'categorical') {
-    const palettes = getCategoricalPalettes(style)
-    const { palette } = dataColor
-    return {
-      field: (
-        <SelectControl
-          label="Categorical color palette"
-          options={getPaletteOptions(palettes)}
-          placeholder="Custom"
-          renderOption={(option) => renderPaletteOption(option, palettes)}
-          value={toPaletteName(palette.colors, palettes)}
-          onChange={(name) => {
-            const colors = toPaletteColors(name, palettes)
-            if (colors) {
-              actions.setAppearance('dataColor', {
-                ...dataColor,
-                palette: { ...palette, colors },
-              })
-            }
-          }}
-        />
-      ),
-    }
-  }
-  const { scale } = dataColor
-
-  /** Saves changed fields of the color scale, e.g. its minimum. */
-  function setScale(changes: Partial<DataColorScale>): void {
-    actions.setAppearance('dataColor', {
-      ...dataColor,
-      scale: { ...scale, ...changes },
-    })
-  }
-
-  return {
-    details: {
-      label: 'Color range',
-      content: (
-        <Row>
-          <NumberControl
-            icon={<ArrowDownToLine size={14} />}
-            label="Color scale minimum"
-            value={scale.min}
-            onAuto={() => setScale({ min: null })}
-            onValueChange={(min) => setScale({ min })}
-          />
-          <NumberControl
-            icon={<ArrowUpToLine size={14} />}
-            label="Color scale maximum"
-            value={scale.max}
-            onAuto={() => setScale({ max: null })}
-            onValueChange={(max) => setScale({ max })}
-          />
-        </Row>
-      ),
-    },
-    field: (
-      <GradientControl
-        label="Chart"
-        stops={scale.stops}
-        onChange={(stops) => setScale({ stops })}
-      />
-    ),
-    paintTypes: ['solid'],
-  }
-}
-
 /**
  * Effect group of one mark: without an effect only the plus in its
  * heading, which adds a glow, else the row of the effect. A mark has one
@@ -252,29 +154,26 @@ function getEffectGroup(
 
 /**
  * Fill, border and effect of a filled mark; points, bars and pie segments
- * share them. The fill is drawn with the data color, so it takes the
- * place of the data color and shows its field.
+ * share them.
  * @param props Actions and chart of the chart.
  * @param mark Appearance key of the mark.
  * @param label Name of the mark for screen readers, e.g. "Bar".
- * @param dataColor Field and details of the data color.
- * @returns The data color, stroke and effect groups.
+ * @param fillOptions Colors and types the fill allows.
+ * @returns The fill, stroke and effect groups.
  */
 function getFilledMarkGroups(
   { actions, chart }: MarkGroupProps,
   mark: FilledMarkKey,
   label: string,
-  dataColor: DataColorControls,
+  fillOptions: PaintOptions,
 ): MarkGroups {
   const { border, effect, fill } = chart.spec.appearance[mark]
   return {
-    dataColor: (
+    fill: (
       <Group title="Fill">
         <PaintRow
-          details={dataColor.details}
           label={`${label} fill`}
-          paintTypes={dataColor.paintTypes}
-          seriesColor={dataColor.field}
+          options={fillOptions}
           value={fill}
           onChange={(value) => actions.setChartAppearance(mark, 'fill', value)}
         />
@@ -295,22 +194,26 @@ function getFilledMarkGroups(
 
 /**
  * Groups only some chart types have: shape, and for lines their area,
- * line, effect and points.
+ * line, effect and points. Under a continuous color scale the marks keep
+ * the data color, so fill, area and line offer nothing else.
  * @param props Actions and chart of the chart.
- * @param dataColor Field and details of the data color for its group.
+ * @param isScaled Whether a continuous color scale colors the marks.
  * @returns The groups of the chart type.
  */
 function getChartTypeGroups(
   props: MarkGroupProps,
-  dataColor: DataColorControls,
+  isScaled: boolean,
 ): MarkGroups {
   const { actions, chart } = props
+  const fillOptions = isScaled
+    ? SCALED_MARK_PAINT_OPTIONS
+    : MARK_FILL_PAINT_OPTIONS
   const { bar, line, pie, scatter } = chart.spec.appearance
   const sizeField = chart.spec.data.encoding.size
   switch (chart.type) {
     case 'bar':
       return {
-        ...getFilledMarkGroups(props, 'bar', 'Bar', dataColor),
+        ...getFilledMarkGroups(props, 'bar', 'Bar', fillOptions),
         shape: (
           <Group title="Shape">
             <Row>
@@ -348,7 +251,7 @@ function getChartTypeGroups(
     case 'donut':
     case 'pie':
       return {
-        ...getFilledMarkGroups(props, 'pie', 'Segment', dataColor),
+        ...getFilledMarkGroups(props, 'pie', 'Segment', fillOptions),
         shape:
           chart.type === 'donut' ? (
             <Group title="Shape">
@@ -375,12 +278,12 @@ function getChartTypeGroups(
       }
     case 'line':
       return {
-        dataColor: (
+        stroke: (
           <StrokeGroup
-            details={dataColor.details}
             label="Line"
-            paintTypes={dataColor.paintTypes}
-            seriesColor={dataColor.field}
+            options={
+              isScaled ? SCALED_MARK_PAINT_OPTIONS : MARK_LINE_PAINT_OPTIONS
+            }
             title="Line"
             value={line.stroke}
             onChange={(stroke) => {
@@ -403,6 +306,7 @@ function getChartTypeGroups(
           >
             <PaintRow
               label="Area fill"
+              options={fillOptions}
               value={line.area}
               onChange={(area) => {
                 actions.setChartAppearance('line', 'area', area)
@@ -457,7 +361,7 @@ function getChartTypeGroups(
       }
     case 'scatter':
       return {
-        ...getFilledMarkGroups(props, 'scatter', 'Point', dataColor),
+        ...getFilledMarkGroups(props, 'scatter', 'Point', fillOptions),
         shape: (
           <Group title="Shape">
             <Row>
@@ -537,13 +441,16 @@ function getChartTypeGroups(
  * @returns The groups by place.
  */
 export function getMarkGroups(formatProps: ChartFormatProps): MarkGroups {
-  const { actions, chart } = formatProps
+  const { actions, chart, fields } = formatProps
   const { labels } = chart.spec.appearance
   const { tooltip } = chart.spec.interaction
   const isRadial = isRadialChartType(chart.type)
-  const dataColor = getDataColorControls(formatProps)
+  const isScaled =
+    getColorEncodingMode(chart.type, chart.spec.data.encoding, fields) ===
+    'continuous'
   return {
-    ...getChartTypeGroups(formatProps, dataColor),
+    ...getChartTypeGroups(formatProps, isScaled),
+    dataColor: <DataColorGroup {...formatProps} />,
     labels: (
       <LabelsGroup
         isRadial={isRadial}

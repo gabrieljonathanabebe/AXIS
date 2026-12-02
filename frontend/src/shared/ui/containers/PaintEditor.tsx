@@ -3,11 +3,13 @@ import { Radius } from 'lucide-react'
 import {
   changePaintType,
   getPaintType,
+  hasPaintChoice,
   PAINT_TYPE_LABELS,
 } from '@/shared/paint'
 import { DATA_COLOR_PRESET } from '../controls/colorPresets'
 import NumberControl from '../controls/NumberControl'
 import SelectControl from '../controls/SelectControl'
+import EmptyState from '../display/EmptyState'
 import OptionLabel from '../display/OptionLabel'
 import ColorGroup from '../groups/ColorGroup'
 import GradientStopsGroup from '../groups/GradientStopsGroup'
@@ -43,7 +45,7 @@ const MAX_RADIAL_RADIUS = 2
  * elements: the type menu on top when the place offers more than one
  * type, then the groups of the type, the color for solid, the angle of a
  * linear or the shape of a radial gradient, each gradient with its stops.
- * `options` say which types and colors the place allows, e.g. the data
+ * `options` say which colors and types the place allows, e.g. the data
  * color only where there is data; a stop color opens this editor again
  * with solid only.
  * @param props Name, allowed types and colors, paint and handler.
@@ -92,15 +94,25 @@ function PaintEditor({
   }
 
   /**
-   * Groups of the paint type: the color of a solid paint, else angle or
-   * shape and the stops of the gradient.
+   * Groups of the paint type: the color of a solid paint, or a hint where
+   * the data color is the only color, else angle or shape and the stops
+   * of the gradient.
    * @returns The groups of the type.
    */
   function getTypeGroups(): ReactNode {
     if (paint.kind === 'solid') {
-      const presets: ColorPreset[] = options.dataColor
-        ? [DATA_COLOR_PRESET]
-        : []
+      if (options.colors === 'data') {
+        return (
+          <EmptyState
+            description="The color comes from the group Data color."
+            icon={<DATA_COLOR_PRESET.icon />}
+            size="sm"
+            title="Data color"
+          />
+        )
+      }
+      const presets: ColorPreset[] =
+        options.colors === 'both' ? [DATA_COLOR_PRESET] : []
       return (
         <ColorGroup
           label={label}
@@ -110,17 +122,20 @@ function PaintEditor({
         />
       )
     }
+    const stopOptions: PaintOptions = { ...options, types: ['solid'] }
     const stopsGroup = (
       <GradientStopsGroup
         label={label}
-        renderColorEditor={(value, onChange) => (
-          <PaintEditor
-            label={`${label} stop`}
-            options={{ ...options, types: ['solid'] }}
-            value={value}
-            onChange={onChange}
-          />
-        )}
+        renderColorEditor={(value, onChange) =>
+          hasPaintChoice(value, stopOptions) ? (
+            <PaintEditor
+              label={`${label} stop`}
+              options={stopOptions}
+              value={value}
+              onChange={onChange}
+            />
+          ) : null
+        }
         value={paint.stops}
         onChange={(stops) => setPaint({ ...paint, stops })}
       />
