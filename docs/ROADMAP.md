@@ -376,18 +376,30 @@ Teile:
      Ringe, 54 Grenzverstöße, 10 Kopien, keine ungenutzte Datei, 46
      ungenutzte Exporte und Typen, ein ungenutztes Paket
      (`@dnd-kit/sortable`, Fundliste)
-7. Eine Sprache für Frontend und Backend:
-   - Request- und Response-Typen aus dem OpenAPI-Schema des Backends
-     erzeugen (`openapi-typescript`, Skript `npm run api:types`) statt
-     von Hand in `…Api.ts` und `types.ts`
-   - gemeinsames Query-Vokabular in `queries/` (Aggregation, Filter,
-     Sortierrichtung `direction` statt `order`, Selection-Filter in
-     `queries/selection/`); `cards/` und `table/` importieren nicht mehr
-     aus `charts/`
-   - kategorische X in der Highlight-Query ausdrücklich statt aus
-     `sort !== null`
-   - Typ-Ringe lösen: Basistypen (z. B. `DashboardObjectBase`,
-     `ObjectContainer`) getrennt von den Unions
+7. Eine Sprache für Frontend und Backend (erledigt): Request- und
+   Response-Typen kommen aus dem OpenAPI-Schema des Backends
+   (`npm run api:types` → `shared/api/schema.ts`, `openapi-typescript`
+   über `overrides` mit TypeScript 6); `scripts/check.sh` bricht ab, wenn
+   die Datei veraltet ist. Die `…Api.ts`-Dateien und `datasets/types.ts`
+   geben die erzeugten Typen weiter; die gespeicherte Spec bleibt eigenes
+   Modell (`ChartSort`, `ChartLimit`), `tsc` prüft die Übergabe an den
+   Request. Ein Vokabular: Sortierrichtung `direction` mit
+   `SortDirection` für Chart und Table (auch in der Spec), `QueryFilter`
+   (`ValuesFilter`, `RangeFilter`, `DateRangeFilter`) statt `ChartFilter`
+   und `TableFilter`, Filtergrenzen im Request Pflicht (`null` heißt
+   offen), `TableSort` mit `field`. `queries/` hält `types.ts`
+   (Aggregation, Filter, Richtung), `aggregations.ts` (Namen, Icons,
+   `getAggregatedLabel`) und `selection/` (`DataSelection`,
+   `SelectionFilter`, `dataSelection.ts`); `cards/` und `table/`
+   importieren nichts mehr aus `charts/`. Die Highlight-Query bekommt
+   `isCategoryX` ausdrücklich statt `sort !== null`. Typ-Ringe gelöst:
+   Basistypen der Objekte in `objects/objectBase.ts`, die Unions nach
+   `kind` in `objects/types.ts`, `DashboardCanvas` in `dashboardStyle/`,
+   `NumberStyle` in `valueFormats.ts`. Dazu `scripts/check.sh
+--smoke-light` (Smoke nur im hellen Theme). Strukturberichte danach:
+   0 Ringe (vorher 7), 30 Grenzverstöße (zu Beginn gemessen 52), 10
+   Kopien, keine ungenutzte Datei, 41 ungenutzte Exporte und Typen
+   (vorher 46), ein ungenutztes Paket (`@dnd-kit/sortable`, Fundliste)
 8. Objekte:
    - Bauplan je Objektart: Was je Art verschieden ist (Anlegen, Inhalt im
      Rahmen, Format-Panel, Abfrage, Titel, Style anwenden, Drop-Ziele),
@@ -512,6 +524,8 @@ Funde während des Slices (Regel oben, „Fundliste“):
 | Mittig oder rechts ausgerichtete Legende mit Überlauf „Scroll“ schneidet ihre ersten Einträge ab und lässt sie nicht erreichen (`justify-content: center` ragt zu beiden Seiten über, gescrollt wird nur nach rechts)                                                                                                                                                         | `charts/ChartLegend.tsx` (`ROW_ALIGNMENTS`)                                                                                                                                                                                | `safe center` und `safe flex-end`: läuft die Zeile über, beginnt sie am Anfang                                                                                                                                                                                                                                          | 5 (Optik-Runde)     | erledigt (Schritt 14.1)              |
 | Das Paket `@dnd-kit/sortable` steht in `package.json`, wird aber nirgends importiert (knip)                                                                                                                                                                                                                                                                                   | `frontend/package.json`                                                                                                                                                                                                    | entfernen (`npm uninstall`)                                                                                                                                                                                                                                                                                             | 10                  | offen                                |
 | Teil 5 exportiert Typen, die nur ihre Datei nutzt: `ButtonKind`, `InputMode`, `FormatElementSelect` (knip)                                                                                                                                                                                                                                                                    | `shared/ui/primitives/Button.tsx`, `Input.tsx`, `containers/FormatPanel.tsx`                                                                                                                                               | Export entfernen, wenn knip in Teil 10 scharf wird                                                                                                                                                                                                                                                                      | 10                  | offen                                |
+| `openapi-typescript` 7.13 verlangt TypeScript `^5`; das Projekt nutzt 6, darum ein Eintrag unter `overrides` (erzeugte Datei mit TS 6 geprüft: identisch)                                                                                                                                                                                                                     | `frontend/package.json`                                                                                                                                                                                                    | Override entfernen, sobald eine Version TypeScript 6 unterstützt                                                                                                                                                                                                                                                        | 10                  | offen                                |
+| Charttypen, Encodings und Aggregationen stehen für Ask Cevyn zweimal: als Frontend-Modell (`ChartType`, `ChartEncoding`, `Aggregation`) und als Tool-Schema im Backend (`ai/models.py`); seit Teil 7 erscheinen beide im erzeugten Schema                                                                                                                                     | `backend/app/ai/models.py`, `frontend/src/charts/types.ts`                                                                                                                                                                 | eine Quelle festlegen: das Tool-Schema aus den Regeln des Frontends (`chart_rules`) oder das Frontend-Modell aus dem Schema                                                                                                                                                                                             | Ask Cevyn (3.22)    | offen                                |
 
 Bestandsaufnahme Position und Layout (Eingabe für Teil 8):
 

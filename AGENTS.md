@@ -252,8 +252,10 @@ git push
 ```
 
 `scripts/check.sh` führt alle Prüfungen aus (Backend und Frontend:
-Format, Lint, Build, Tests) und stoppt beim ersten Fehler; vor Commits,
-die die Oberfläche ändern, `scripts/check.sh --smoke`.
+Format, Lint, Build, Tests, aktuelle API-Typen) und stoppt beim ersten
+Fehler; vor Commits, die die Oberfläche ändern,
+`scripts/check.sh --smoke-light`, am Ende eines Teils und bei Farben
+`scripts/check.sh --smoke`.
 
 Der Block beginnt und endet im Repo-Root; Befehle in einem Unterordner
 rahmt er mit `cd` wie in `docs/DEVELOPMENT.md` Abschnitt 17.

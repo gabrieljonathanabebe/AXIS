@@ -47,8 +47,8 @@ Stand: 2. Dezember 2026.
   `DEVELOPMENT.md` Abschnitt 18); mechanische Schritte kommen als
   Skript.
 - Terminal-Befehle beginnen und enden im Repo-Root (`DEVELOPMENT.md`
-  Abschnitt 17); alle Checks mit `scripts/check.sh` (im Refactoring
-  `scripts/check.sh --smoke`).
+  Abschnitt 17); alle Checks mit `scripts/check.sh` (vor Commits an der
+  Oberfläche `--smoke-light`, am Ende eines Teils `--smoke`).
 - Vorlage für einen Teil des Refactorings:
 
 ```markdown
@@ -101,8 +101,8 @@ dazu „Anzeige“.
 
 ### Refactoring
 
-- Teile 1 bis 6 sind abgeschlossen, als Nächstes Teil 7 (Eine Sprache
-  für Frontend und Backend); den genauen Stand nennt die Roadmap.
+- Teile 1 bis 7 sind abgeschlossen, als Nächstes Teil 8 (Objekte);
+  den genauen Stand nennt die Roadmap.
 - Teil 8 endet mit der Ordnerstruktur je Objektart (`content/`,
   `query/`, `format/`, `data/`); Teil 10 mit Cascade Layers je Ebene.
 - Die vier früher offenen Vorgaben stehen seit dem Doku-PR nach Teil 6

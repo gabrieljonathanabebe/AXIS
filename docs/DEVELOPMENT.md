@@ -208,12 +208,26 @@ Wenn sinnvoll, eigene Icons über `createLucideIcon()` integrieren.
 Alle Checks dieses Abschnitts auf einmal, aus jedem Ordner aufrufbar:
 
 ```bash
-scripts/check.sh            # Backend und Frontend: Format, Lint, Build, Tests
-scripts/check.sh --smoke    # zusätzlich der Smoke-Test
+scripts/check.sh                # Backend und Frontend: Format, Lint, Build, Tests
+scripts/check.sh --smoke        # zusätzlich der Smoke-Test, beide Themes
+scripts/check.sh --smoke-light  # zusätzlich der Smoke-Test, nur Hell
 ```
 
-Das Skript hält beim ersten Fehler an und lässt das Terminal im Ordner,
-aus dem es aufgerufen wurde. Die einzelnen Befehle folgen hier.
+Das Skript hält beim ersten Fehler an (auch bei einem roten Smoke-Test)
+und lässt das Terminal im Ordner, aus dem es aufgerufen wurde. Ein
+Checkpoint hängt den Commit deshalb mit `&&` an: Ist ein Check rot,
+wird nicht committet. Die einzelnen Befehle folgen hier.
+
+Die API-Typen des Frontends (`frontend/src/shared/api/schema.ts`)
+entstehen aus dem OpenAPI-Schema des Backends, nie von Hand. Nach einer
+Änderung an den Pydantic-Modellen im Ordner `frontend/`:
+
+```bash
+npm run api:types
+```
+
+`scripts/check.sh` erzeugt die Datei neu und bricht ab, wenn sie sich
+dabei ändert; dann die neue Datei prüfen und mit committen.
 
 Nach relevanten Frontend-Änderungen mindestens, im Ordner `frontend/`:
 
@@ -273,8 +287,8 @@ Referenz, neues Bild und Unterschied.
 
 Smoke läuft vor Commits, die die Oberfläche ändern; für Doku, reine
 Funktionen, Typen und kleine Fixe, die man im Browser prüft, reicht
-`scripts/check.sh`. Meist genügt Hell
-(`npm run smoke -- --project=light`, halbe Zeit), beide Themes bei
+`scripts/check.sh`. Meist genügt Hell (`scripts/check.sh --smoke-light`
+bzw. `npm run smoke -- --project=light`, halbe Zeit), beide Themes bei
 Farben und Tokens, beim Erneuern der Referenzbilder und am Ende eines
 Teils.
 
@@ -390,7 +404,9 @@ git push
 
 `scripts/check.sh` führt alle Prüfungen aus Abschnitt 13 aus und
 stoppt beim ersten Fehler; vor Commits, die die Oberfläche ändern,
-`scripts/check.sh --smoke`.
+`scripts/check.sh --smoke-light` (beide Themes mit `--smoke`, wann
+welches: Abschnitt 13). Hängt der Commit mit `&&` am Check, bleibt ein
+roter Check ohne Commit.
 
 Im Vorschlag die Platzhalter durch konkrete Dateipfade ersetzen.
 Generierte Dateien wie `__pycache__` und fremde Änderungen nicht
@@ -952,7 +968,8 @@ dasselbe auffallen (C2).
 | Tile            | Kachel, z. B. im Profil oder in der Auswahl der Charttypen                                           | Widget, Card                                 |
 | Card            | Objekttyp mit einem aggregierten Wert                                                                | Tile                                         |
 | grain           | Zeitraster (Tag, Woche, Monat, Quartal, Jahr)                                                        | granularity                                  |
-| direction       | Sortierrichtung `asc` bzw. `desc`                                                                    | order                                        |
+| direction       | Sortierrichtung `asc` bzw. `desc` (`SortDirection`)                                                  | order                                        |
+| QueryFilter     | Filter einer Query: `ValuesFilter`, `RangeFilter` oder `DateRangeFilter`, für alle Objektarten       | ChartFilter, TableFilter                     |
 | leere Kategorie | ein Wert ohne Kategorie; ein Name an einer Stelle, wird im Refactoring festgelegt                    | `''`, `(empty)`, `No category` nebeneinander |
 | OptionItem      | Daten einer Option (Wert, Text, optional Icon), `shared/optionItem.ts`                               | Choice                                       |
 | OptionLabel     | Anzeige einer Option: Icon und Text (`shared/ui/display/`)                                           | OptionContent                                |
@@ -966,7 +983,7 @@ dasselbe auffallen (C2).
 | `madge --circular`   | Ringabhängigkeiten (S4)                               | Frontend | `npm run check:cycles`     |
 | `knip`               | Ungenutztes (C1)                                      | Frontend | `npm run check:unused`     |
 | `jscpd`              | Kopien (C1, C7)                                       | beide    | `npm run check:copies`     |
-| `openapi-typescript` | API-Typen aus dem Backend erzeugt statt von Hand (C1) | beide    | Teil 7 des Refactorings    |
+| `openapi-typescript` | API-Typen aus dem Backend erzeugt statt von Hand (C1) | beide    | `npm run api:types`        |
 | Vitest, pytest       | Logik (C4)                                            | beide    | `npm run test`, `pytest`   |
 
 Eingerichtet werden sie im Refactoring-Slice, in der CI laufen sie ab

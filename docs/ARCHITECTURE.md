@@ -196,10 +196,22 @@ actions/     Action Layer (Cevyn Actions)
   `<domäne>Api.ts` (z. B. `chartsApi.ts`) und laufen über
   `shared/api/client.ts` (`get`, `post` für FormData, `postJson` für
   JSON-Requests).
-- Beschlossen, Umsetzung im Refactoring (3.14): Request- und
-  Response-Typen werden aus dem OpenAPI-Schema des Backends erzeugt
-  (`openapi-typescript`), nicht von Hand geschrieben; die Pydantic-Modelle
-  sind die einzige Quelle.
+- Request- und Response-Typen werden aus dem OpenAPI-Schema des Backends
+  erzeugt, nicht von Hand geschrieben; die Pydantic-Modelle sind die
+  einzige Quelle. `npm run api:types` liest das Schema ohne Server
+  (`backend/scripts/export_openapi.py`) und schreibt mit
+  `openapi-typescript` `shared/api/schema.ts` (nie von Hand ändern).
+  Die Domänen geben die Typen in `…Api.ts` bzw. `types.ts` weiter, die
+  Verbraucher importieren von dort. `scripts/check.sh` bricht ab, wenn
+  die Datei nicht mehr zum Backend passt.
+- Erzeugt wird, was über die API geht: Requests, Responses und das
+  Vokabular des Backends (`Field` als `DataField`, `SemanticRole`,
+  `TimeGrain`, Profil, `GroupAggregation`, `SortDirection`, Filter). Die
+  gespeicherte Spec bleibt eigenes Modell (z. B. `ChartSort`,
+  `ChartLimit`); wo sie in einen Request übergeht (`createChartQuery`),
+  prüft `tsc`, dass beide zusammenpassen. Was das Schema nur grob kennt,
+  beschreibt das Backend genauer, ohne die Validierung zu ändern (Zeilen
+  als `DataRow` mit `WithJsonSchema`).
 - Unterordner gibt es für abgegrenzte Gruppen innerhalb einer Domäne
   (z. B. `charts/echarts/content`, `charts/format`). `shared/ui` ist
   nach Ebene geordnet (`primitives/`, `controls/`, `rows/`, `groups/`,
@@ -219,7 +231,7 @@ nach unten, Objekt-Domänen importieren nie voneinander.
 | Schicht | Ordner                                           | Inhalt                                                                        |
 | ------- | ------------------------------------------------ | ----------------------------------------------------------------------------- |
 | 1       | `shared/`                                        | domänenfrei: UI-Controls, API-Client, Werteformatierung, generische Hooks     |
-| 2       | `datasets/`, `queries/` (geplant)                | Daten-Vokabular: Fields, Semantic Roles, Aggregation, Filter                  |
+| 2       | `datasets/`, `queries/`                          | Daten-Vokabular: Fields, Semantic Roles, Aggregation, Filter, Selection       |
 | 3       | `objects/`                                       | was alle Dashboard-Objekte teilen: Frame, Layout, Container, Format-Zuordnung |
 | 4       | `charts/`, `cards/`, `table/`, später `slicers/` | was nur ein Objekttyp braucht                                                 |
 | 5       | `workspace/`, `app/`, `actions/`, `ai/`          | Orchestrierung; darf aus allen Schichten importieren                          |
@@ -239,8 +251,17 @@ nach unten, Objekt-Domänen importieren nie voneinander.
   fragen dann nicht mehr nach `kind`; ein neuer Objekttyp braucht nur
   seinen Eintrag und seinen Ordner.
 - `queries/` spiegelt `backend/app/queries/`: gemeinsames Vokabular
-  aller Queries (Aggregation, Filter), das Chart, Card, Table und Slicer
-  teilen.
+  aller Queries, das Chart, Card, Table und Slicer teilen. `types.ts`
+  (`Aggregation`, `GroupAggregation`, `QueryFilter`, `SortDirection`),
+  `aggregations.ts` (Namen, Icons und Optionen der Aggregationen,
+  `getAggregatedLabel`) und `selection/` (`DataSelection`,
+  `SelectionFilter` und ihre Bedeutung in `dataSelection.ts`).
+- Typen ohne Ringe: Die Basis aller Objekte (`DashboardObjectBase`,
+  `ObjectLayout`, `ObjectContainer`, `ObjectTitleAppearance`,
+  `ElementRect` …) liegt in `objects/objectBase.ts` und kennt keine
+  Objektart; `objects/types.ts` hält nur die Unions nach `kind`
+  (`DashboardObject`, `ObjectFormatElement`, `FormatTarget`). Charts und
+  Cards bauen auf der Basis auf, ohne die Union zu importieren.
 
 Laden von Backend-Daten: `shared/useQuery` kapselt das gemeinsame
 Ladeverhalten. Der Hook lädt neu, sobald sich der Inhalt des Requests
@@ -411,7 +432,7 @@ Ausrichtung und Position liegen im Baustein `layout` (siehe
   Selection-Label) setzt `getTextStyleCss` als Inline-Style
 - `FONT_WEIGHT_VALUES` bildet `light | medium | bold` auf 200/500/800 ab,
   für CSS, ECharts und die Canvas-Messung der Legende
-- der Titel ist `ObjectTitleAppearance` in `objects/types.ts`, weil
+- der Titel ist `ObjectTitleAppearance` in `objects/objectBase.ts`, weil
   alle Objekttypen ihn teilen; seinen Standard erzeugt
   `createDefaultTitle` in `objects/objectDefaults.ts`
 - Sichtbarkeit eines dargestellten Elements heißt `visible`; `enabled`
@@ -1321,8 +1342,9 @@ Kennzahl hervor, der auf die ausgewählten Zeilen entfällt:
 
 Die Bedeutung einer Selection (Zeilenzugehörigkeit, Vergleich,
 Beschriftung, Query-Filter über `getSelectionQueryFilters`) liegt in
-`src/workspace/dataSelection.ts` und wird von Charts, Cards, Tooltip und
-Canvas gemeinsam genutzt.
+`src/queries/selection/dataSelection.ts`, ihre Typen in
+`queries/selection/types.ts`; Charts, Cards, Tooltip und Canvas nutzen
+sie gemeinsam.
 
 Der Tooltip benennt Highlight-Werte mit der ausgewählten Kategorie bzw.
 dem ausgewählten Bereich. Im
@@ -1441,7 +1463,7 @@ Override nicht veralten.
 ## 8. Dashboard-Objekte und Workspace State
 
 Alles auf der Canvas ist ein `DashboardObject` (`objects/types.ts`):
-eine Union über `kind` mit gemeinsamer Basis. Inhalt, Layout und
+eine Union über `kind` mit gemeinsamer Basis (`objects/objectBase.ts`). Inhalt, Layout und
 Container bleiben getrennt:
 
 ```ts
@@ -1483,7 +1505,8 @@ type DashboardObject = ChartInstance | CardInstance // später | Table | …
 
 - Jede Domäne definiert ihre Variante aus der Basis (`ChartInstance` in
   `charts/`, `CardInstance` in `cards/`), `objects/types.ts` sammelt sie
-  zur Union. `DashboardObjectKind` leitet sich aus der Union ab.
+  zur Union. `DashboardObjectKind` leitet sich aus der Union ab. Die
+  Basis importiert keine Objektart, sonst entstünde ein Ring.
 - Eine Card zeigt einen auf einen Wert reduzierten Wert. Ob Zahl oder
   später Text, folgt aus der Reduktion des Felds, nicht aus einer
   Variante. `CardAppearanceSpec` hat einen Eintrag pro Element (`title`,
@@ -1570,7 +1593,8 @@ type DashboardSpec = {
 ```
 
 `DashboardSpec` beschreibt Einstellungen, die für das ganze Dashboard
-gelten (`src/workspace/types.ts`). `canvas.background` sind die Flächen
+gelten (`src/workspace/types.ts`; `DashboardCanvas` in
+`dashboardStyle/types.ts`, weil der Style die Canvas erzeugt). `canvas.background` sind die Flächen
 der Canvas (Standard eine Fläche `#141518`, 100 %), im Format-Panel ohne Auswahl
 die Gruppe Background. `layout.gap` ist der Abstand in Pixeln zwischen den
 Grid-Zellen. `animation` gilt für alle Charts: Sie ist
@@ -1584,9 +1608,17 @@ behalten. Aktuell gibt es genau ein Dashboard, daher tragen
 Dashboard-Actions keine ID.
 
 ```ts
+// queries/selection/types.ts
 type SelectionFilter =
   | { kind: 'values'; field: string; values: DataValue[] }
   | { kind: 'range'; field: string; min: number; max: number }
+  | {
+      kind: 'date_range'
+      field: string
+      start: string
+      end: string
+      grain: TimeGrain
+    }
 
 type DataSelection = {
   sourceChartId: string
@@ -2149,14 +2181,14 @@ Backend-Resultset. Der Request enthält:
 - optional `series`;
 - `aggregation` für den Y-Wert;
 - optional `color` und `color_aggregation`;
-- `filters` als Liste von Wertefiltern `{ kind: 'values', field,
-values }`, Bereichsfiltern `{ kind: 'range', field, min, max }` und
-  Datumsbereichen `{ kind: 'date_range', field, start, end }`; bei
-  Bereichen darf eine Grenze `null` (offen) sein, aber nicht beide;
+- `filters` als Liste von `QueryFilter`: Wertefilter `{ kind: 'values',
+field, values }`, Bereichsfilter `{ kind: 'range', field, min, max }`
+  und Datumsbereiche `{ kind: 'date_range', field, start, end }`; beide
+  Grenzen stehen immer im Request, `null` heißt offen, aber nicht beide;
 - optional `time_grain` (`day`, `week`, `month`, `quarter`, `year`);
-- optional `sort` (`{ by: 'value' | 'category', order: 'asc' |
-'desc' }`) und `limit` (`{ kind: 'top' | 'bottom', count }`, `count`
-  ab 1);
+- optional `sort` (`{ by: 'value' | 'category', direction: 'asc' |
+'desc' }`, `direction` wie bei der Table) und `limit` (`{ kind: 'top'
+| 'bottom', count }`, `count` ab 1);
 - optional `categories`, die X-Werte der Basis-Query für die
   Highlight-Query (siehe unten).
 
@@ -2232,7 +2264,9 @@ aktiver Selection leitet `createHighlightQuery` daraus eine zweite
 Query ab, die die Selection als Filter trägt. Die Basis-Query bleibt
 dabei unverändert und wird nicht erneut geladen.
 
-Bei kategorischer X rechnet die Highlight-Query kein eigenes Top N:
+Bei kategorischer X rechnet die Highlight-Query kein eigenes Top N
+(ob X Kategorien hält, übergibt der Aufrufer ausdrücklich mit
+`isCategoryX`, dieselbe Regel wie `getEffectiveCategoryOrder`):
 Ein Top 5 unter der Selection wäre ein anderes Top 5. Sie übernimmt
 stattdessen die Kategorien aus dem Ergebnis der Basis-Query
 (`categories`, ohne Duplikate durch Series) und setzt `sort` und
@@ -2294,7 +2328,7 @@ DataTable (sort, filters)
 → Rows im Virtualizer (@tanstack/react-virtual)
 ```
 
-`TableFilter` ist derselbe Typ wie `ChartFilter`; den Datumsbereich
+Table, Charts und Cards filtern mit demselben `QueryFilter`; den Datumsbereich
 (`date_range`, `start`, `end` als ISO-Datum, eine Seite darf offen sein)
 teilen Table und Charts seit 3.11. Alle Filter laufen über dieselbe
 `build_filter_expression` wie die Chart Query; offene

@@ -2019,12 +2019,12 @@ wenn das Wort im Menü nicht ins Feld passt (Menü „Auto · Month“, Button
 - `renderOption` ersetzt die Darstellung, z. B. nur ein Icon, das das
   Ergebnis zeigt, oder die Paletten-Vorschau; gibt `renderOption` in
   einer Icon-Gruppe `null` zurück, bleibt es bei Icon und Wort
-- eigene Icons entstehen mit `createLucideIcon` in
-  `charts/chartIcons.ts`, im Strich von Lucide auf einer 16-px-Fläche:
-  die Label-Positionen je Mark (`BarLabelTop`, `PointLabelRight`, …) und
-  x̄ bzw. x̃ für Mean und Median (`XBar`, `XTilde`)
+- eigene Icons entstehen mit `createLucideIcon`, im Strich von Lucide
+  auf einer 16-px-Fläche: die Label-Positionen je Mark (`BarLabelTop`,
+  `PointLabelRight`, …) in `charts/chartIcons.ts`, x̄ bzw. x̃ für Mean
+  und Median (`XBar`, `XTilde`) in `queries/aggregations.ts`
 - Aggregationen tragen ihr Icon an einer Stelle (`AGGREGATION_ICONS`
-  neben `AGGREGATION_LABELS` in `charts/aggregations.ts`): Σ Sum, x̄
+  neben `AGGREGATION_LABELS` in `queries/aggregations.ts`): Σ Sum, x̄
   Mean, x̃ Median, ⤓ Min, ⤒ Max, # Count; `getAggregationOptions`
   liefert sie für Card und Build Panel
 - weitere Aggregationen folgen einem System aus Grundzeichen und Zusatz,
