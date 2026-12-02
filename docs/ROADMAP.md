@@ -263,7 +263,7 @@ Teile:
    Grenzverstöße (die 52 bisherigen und 3 Editoren in `shared/ui`, Teil
    10), 10 Kopien, keine ungenutzte Datei, 43 ungenutzte Exporte und
    Typen, ein ungenutztes Paket (`@dnd-kit/sortable`, Fundliste)
-6. Paint vereinfachen (in Arbeit), Verhaltensänderung mit neuen
+6. Paint vereinfachen (erledigt), Verhaltensänderung mit neuen
    Referenzbildern; vor der Persistenz, weil sich das gespeicherte
    Modell ändert. Ziel: eine Welt statt drei (`ColorControl` →
    `ColorEditor`, `PaintControl` → `PaintEditor`, Datenfarbe mit
@@ -358,8 +358,21 @@ Teile:
      `DetailsControl` und `Row` samt Aufrufern; die Tabelle
      (`DataTableFilterControl`) bleibt in der Fundliste. Die Regel kommt
      mit der Umsetzung nach `DEVELOPMENT.md` §21
-   - Defaults, Style-Rezepte und Actions von Ask Cevyn ziehen mit (Ask
-     Cevyn hat heute keine Farb-Actions)
+   - Defaults, Style-Rezepte und Actions von Ask Cevyn ziehen mit.
+     Geprüft: Ein Style übernimmt Datenfarbe und Palette
+     (`takeStyleColors`, mit Test); die Stopps der Farbskala bleiben
+     beim Anwenden eines Styles, weil ihre Standardfarben fest sind
+     (vorher wurden Start- und Endfarbe darauf zurückgesetzt). Ask Cevyn
+     hat keine Farb-Actions, dort ändert sich nichts
+   - dazu, vorgezogen bzw. neu: Pins auf dem Verlaufsbalken (O14),
+     Stopp-Zeilen auf dem Raster der `Row` (O2), Schrift der Controls
+     11 px über `--control-font-size`, Editoren rendern ihren Rahmen
+     selbst, Rows und Groups setzen fachliche Editoren ein (§21, Typ
+     `editors` in der Grenzprüfung), Farbe als Part
+     (`shared/ui/groups/paintParts.ts`). Strukturberichte danach: 7
+     Ringe, 54 Grenzverstöße, 10 Kopien, keine ungenutzte Datei, 46
+     ungenutzte Exporte und Typen, ein ungenutztes Paket
+     (`@dnd-kit/sortable`, Fundliste)
 7. Eine Sprache für Frontend und Backend:
    - Request- und Response-Typen aus dem OpenAPI-Schema des Backends
      erzeugen (`openapi-typescript`, Skript `npm run api:types`) statt

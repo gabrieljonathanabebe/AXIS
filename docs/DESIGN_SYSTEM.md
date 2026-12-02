@@ -147,7 +147,7 @@ auf jedem Chart lesbar bleiben. Die Standardfarben der Daten kommen
 deshalb aus dem Dashboard-Style: eine geteilte Palette aus Teal, Orange,
 Violett, Amber und Magenta in einer dunklen und einer hellen Variante
 (`DATA_PALETTES` in `dashboardStyle/createDashboardStyle.ts`). Die erste
-Farbe ist die Standard-Markfarbe (`appearance.color`), in der
+Farbe ist die Standard-Markfarbe (`dataColor.color`), in der
 Paletten-Auswahl heißt sie „Style“. Die Palette ist für Farbsehschwächen
 auf dunkler Fläche geprüft; in der hellen Variante ist Amber auf
 `#B57800` abgedunkelt (3,4:1 statt 2,8:1), Teal und Violett liegen dort
@@ -729,7 +729,7 @@ LAYOUT
   unten horizontal, links oder rechts vertikal, bei Legende und
   Farbskala gleich. Die Farbskala hat deshalb kein Richtungs-Control.
 - W | H der Farbskala gelten für ihren Balken. Die Spec speichert Länge
-  und Dicke (`continuous.size`); welche davon W und welche H ist, folgt
+  und Dicke (`colorScale.size`); welche davon W und welche H ist, folgt
   aus der Seite, so behält eine verschobene Skala ihre Form.
 - X | Y und W | H bleiben `ObjectLayout`, Padding bleibt
   `container.layout`. Seit Teil 5 des Refactorings trennt die Spec
@@ -913,19 +913,20 @@ ANIMATION                      ＋
   neben der Zeile, oben bündig. Mit `fitsContent` ist das Popover so
   breit wie sein Inhalt statt so breit wie das Panel, z. B. beim
   Positionsraster.
-- **Farbzeile** (`PaintControl`, siehe 9q): eine Zeile pro Farbe,
-  überall gleich: links das Feld (`PaintField`), rechts die Deckkraft in
-  % (Icon ◐, scrubbable). Der Swatch einer eigenen Farbe öffnet den
-  Editor mit Typ, Winkel bzw. Mittelpunkt und Größe, Stopps oder
-  Picker. Bei Serienfarben (`SeriesFill`, `SeriesStrokeStyle`) steht
-  links das Feld der Datenfarbe (`seriesColor`), sofern der Paint sie
-  trägt, sonst nur die Deckkraft; ihr Editor (Typ, Fade) liegt hinter
-  dem ⚙ in der Überschrift (Regel 1). Mehrere Farben einer Fläche
+- **Farbzeile** (`PaintRow`, siehe 9q): eine Zeile pro Farbe, überall
+  gleich: links das Feld (`PaintControl`: Swatch mit Hex-Wert, „Data“
+  oder Typ), rechts die Deckkraft in % (Icon ◐, scrubbable). Jeder
+  Swatch öffnet den `PaintEditor`: der Typ als Titel, darunter die
+  Groups des Typs (Farbe, Winkel bzw. Form, Stopps). Was ein Ort
+  erlaubt, sagt der Aufrufer (`PaintOptions`: Farben und Typen); gibt es
+  nichts zu wählen, z. B. die Datenfarbe unter einer Farbskala, zeigt
+  der Swatch nur an. Mehrere Farben einer Fläche
   (Hintergründe von Canvas und Container) sind mehrere Farbzeilen mit
   ＋ in der Überschrift und − am Zeilenende (`BackgroundGroup`, 9n).
 - **Text:** Zeile 1 Schnitt (Select mit Gewicht und Kursiv, z. B.
   „Bold Italic“) | Größe (Icon Aa, Einheit px); Zeile 2 Farbe
-  (`ColorControl`, `TextStyle` hat keine Deckkraft) | Text-Ausrichtung
+  (`PaintControl` mit nur Solid; die Deckkraft für Text kommt mit der
+  Schriftauswahl im Design-Slice) | Text-Ausrichtung
   als Icon-Gruppe, wo das Element sie hat (Titel), sonst ist die Farbe
   breit.
   Zur Trennung von Position, Anordnung und Text-Ausrichtung siehe
@@ -958,43 +959,47 @@ ANIMATION                      ＋
   eigenen Icons (`charts/chartIcons.ts`) und Wort (Top | Right |
   Inside).
 
-**Datenfarbe in der Farbzeile (implementiert)**
+**Datenfarbe als eigene Group (implementiert, Teil 6)**
 
-Die Datenfarbe der Marks (eine Farbe, Palette oder Farbskala) steht in
-der Farbzeile des Paints, der mit ihr gezeichnet wird, statt in einer
-eigenen Gruppe Color. Diese Gruppe nimmt den ersten Platz in
-`MARK_GROUP_ORDER` ein (`dataColor`). Pro Charttyp ist nur festgelegt,
-welcher Paint die Datenfarbe trägt:
+Die Datenfarbe der Marks steht in der Group Data color
+(`DataColorGroup`) auf dem ersten Platz von `MARK_GROUP_ORDER`
+(`dataColor`). Sie sagt, **welche** Farbe; Fill, Area und Line sagen
+nur, **wie** gemalt wird (Solid, Linear, Radial), immer in der
+Datenfarbe (Swatch „Data“). Verläufe der Marks sind damit
+Deckkraft-Verläufe der Datenfarbe, und Legende, Tooltip und Labels
+haben eine Quelle.
 
-| Chart                     | Paint         | Reihenfolge                               |
-| ------------------------- | ------------- | ----------------------------------------- |
-| Bar, Scatter, Pie / Donut | Fill          | Fill → Shape → Border → Effect → …        |
-| Line                      | Line (Stroke) | Line → Shape → Area → Effect → Points → … |
+| Chart                     | Paint der Marks                      | Reihenfolge                                     |
+| ------------------------- | ------------------------------------ | ----------------------------------------------- |
+| Bar, Scatter, Pie / Donut | Fill (Platz `fill`)                  | Data color → Shape → Fill → Border → Effect → … |
+| Line                      | Line (Platz `stroke`), Area (`fill`) | Data color → Shape → Area → Line → Effect → …   |
 
-Das linke Feld folgt dem Farbmodus (`getColorEncodingMode`):
+Das Feld der Group folgt dem Farbmodus (`getColorEncodingMode`):
 
 ```text
-konstant        [● #199E8A         ]  [◐ 90 %]      ColorField
-kategorial      [▬▬ Style         ▾]  [◐ 90 %]      SelectControl (Paletten)
-kontinuierlich  [● ▬▬▬▬▬▬▬▬▬▬▬▬ ●]  [◐ 90 %]      GradientControl, Range (⚙)
+konstant        [● 199E8A          ]      PaintControl + PaintEditor (Solid)
+kategorial      [▬▬ Style         ▾]      SelectControl (Paletten)
+kontinuierlich  [▓▒░ Scale         ]      PaintControl, Popover: Range + Stops
 ```
 
-- `getDataColorField` (`markGroups.tsx`) baut das Feld einmal; Fill der
-  gefüllten Marks bzw. die Line reichen es als `seriesColor` an
-  `PaintRow` bzw. `StrokeGroup` weiter. Die Bausteine
-  bleiben generisch.
-- Weitere Paints in der Serienfarbe, z. B. die Area der Line, zeigen nur
-  ihre Deckkraft; die Datenfarbe hat genau eine Stelle.
-- Start- und Endfarbe sowie Range (Min/Max) der Farbskala sind
-  Datenfarbe: Range steht als ⚙ in der Überschrift (Slot `details`). Das
-  Element Color Scale regelt nur Lage und Labels der Skala.
+- Unter einer kontinuierlichen Farbskala färbt die Visual Map jede
+  Mark: Fill, Area und Line bieten dann nur Solid in der Datenfarbe,
+  ihr Swatch zeigt „Data“ ohne Editor. Bei Solid in der Datenfarbe mit
+  mehreren Typen erklärt ein `EmptyState` im Editor, woher die Farbe
+  kommt.
+- Das Popover der Skala ist ein `Editor` mit Titel aus der Group Range
+  (Min, Max mit Auto) und der `GradientStopsGroup`, direkt in der
+  `DataColorGroup` ohne eigene Datei. Ziehen ab Auto beim echten Wert
+  kommt mit dem Slice „Daten für Format-Panel und Canvas“.
 - Die Palette ist ein `SelectControl`; Optionen, Farbstreifen und
   Zuordnung liefern reine Funktionen in `charts/format/paletteOptions.tsx`
   (`getPaletteOptions`, `renderPaletteOption`, `toPaletteName`,
   `toPaletteColors`). Das Menü zeigt jede Palette als Farbstreifen mit
   Namen, der Button nur den Streifen; Farben ohne passende Palette zeigen
   „Custom“.
-- Die Spec ändert sich nicht (`appearance.color`, `colorScale`).
+- Spec: `appearance.dataColor` mit `color`, `palette` und `scale`
+  (siehe `ARCHITECTURE.md`, „Farbwerte“); das Element Color Scale regelt
+  nur die Anzeige der Skala (`colorScale`).
 
 **Regel 3: Details-Popover statt Einrückung**
 
@@ -1054,7 +1059,7 @@ kontinuierlich  [● ▬▬▬▬▬▬▬▬▬▬▬▬ ●]  [◐ 90 %]      
 | -------------------------------------- | ---------------------------------------------------- |
 | Zahlenfeld mit Icon, Einheit und Auto  | `NumberControl` mit `icon`, `unit` und `onAuto` (8)  |
 | Winkel                                 | `NumberControl` mit `unit="degree"` (Pfeil als Icon) |
-| Farbzeile                              | `PaintControl` mit `PaintField` (9q)                 |
+| Farbzeile                              | `PaintRow` mit `PaintControl` und `PaintEditor` (9q) |
 | Toggle mit Icon und Wort               | `Button` mit `pressed` (Zoom)                        |
 | Icon und Wort einer Option             | `OptionItem.icon`, gezeigt von `OptionLabel` (9s)    |
 | Zeile auf dem Raster, Zeile ohne Label | `Row` ohne `label`, Breite aus der Zahl der Controls |
@@ -1123,45 +1128,36 @@ Verwenden:
 
 ### Color
 
-Die Bausteine rund um Farbe bilden eine Leiter; jede Stufe baut auf der
-vorigen auf, keine Stufe gibt es doppelt. Der Name sagt die Größe:
-Swatch ist ein Punkt, Field ein Feld, Control eine Zeile, Controls eine
-Gruppe aus Zeilen.
+Jede Farbe wird auf einem Weg bearbeitet: ein Swatch öffnet den
+`PaintEditor`, ohne Ausnahme. Die Bausteine bilden eine Leiter nach den
+Ebenen aus `DEVELOPMENT.md` §21; keine Stufe gibt es doppelt.
 
-| Stufe    | Baustein          | Aufgabe                                                                   |
-| -------- | ----------------- | ------------------------------------------------------------------------- |
-| Inhalt   | `ColorPicker`     | Presets, Farbfläche mit Hue, Hex-Feld einer Farbe                         |
-| Swatch   | `ColorSwatch`     | Punkt einer Farbe, öffnet den `ColorPicker` im Popover                    |
-| Field    | `ColorField`      | eine Farbe: Swatch + Hex bzw. Preset-Name                                 |
-| Field    | `PaintField`      | ein Paint: bei Solid das `ColorField`, bei Verlauf Vorschau + Typ; Editor |
-| Control  | `PaintControl`    | eine Farbzeile: Feld + Deckkraft + `actions`                              |
-| Controls | `BackgroundGroup` | mehrere Farbzeilen einer Fläche, oberste zuerst                           |
-| Groups   | `StrokeGroup`     | Farbzeile + Breite + Stil                                                 |
+| Ebene     | Baustein             | Aufgabe                                                                        |
+| --------- | -------------------- | ------------------------------------------------------------------------------ |
+| Primitive | `SwatchButton`       | Punkt einer Farbe oder eines Paints, auch mit Icon (Datenfarbe)                |
+| Control   | `PaintControl`       | Feld: Swatch mit Hex-Wert, „Data“ oder Typ; öffnet den hereingereichten Editor |
+| Control   | `GradientBarControl` | Verlauf als Balken mit einem Pin je Stopp                                      |
+| Row       | `PaintRow`           | Farbzeile: `PaintControl` + Deckkraft, optional Minus                          |
+| Group     | `ColorGroup`         | Group „Color“: Presets, Farbfläche mit Hue, Hex-Wert                           |
+| Group     | `GradientStopsGroup` | Group „Stops“: Balken, je Stopp Position, Farbe, Deckkraft; Auswahl und ＋     |
+| Container | `PaintEditor`        | Typ als Titel, darunter die Groups des Typs                                    |
 
-Keine neuen spezialisierten Color Picker erzeugen; jede Farbauswahl
-läuft über den einen `ColorPicker`, im Popover des Swatches oder direkt
-im Editor einer Solid-Farbe.
+- Erlaubte Farben und Typen kommen vom Aufrufer (`PaintOptions`, siehe
+  `ARCHITECTURE.md`, „Paint“), nie als Schalter am Editor.
+- Die Ebene über dem Control (Row oder Group) setzt den Editor ins
+  Popover ein, z. B. `<PaintControl><PaintEditor /></PaintControl>`; ein
+  Control importiert nie einen fachlichen Editor (§21).
+- Orte, die nur eine Farbe speichern, geben sie als Part weiter:
+  `toSolidPaintPart` (Text, Datenfarbe, Stopp) und `toFillPart` (Farbe
+  mit Deckkraft, z. B. ein Schatten), beide in
+  `shared/ui/groups/paintParts.ts`.
+- Keine neuen spezialisierten Color Picker erzeugen; jede Farbauswahl
+  läuft über die `ColorGroup` im `PaintEditor`.
 
-`GradientControl` kombiniert zwei `ColorSwatch` mit einer Vorschau des
-Verlaufs. Es arbeitet auf `GradientStop[]`: Die Swatches zeigen den
-ersten und letzten Stopp nach Position, die Vorschau alle Stopps samt
-Deckkraft. Genutzt nur noch für die Enden der kontinuierlichen
-Farbskala, weil dort Anfang und Ende direkt klickbar sein
-sollen. Entschieden mit 3.10b: Es bleibt `GradientControl` und wird kein
-`PaintField`, weil dessen Editor mehrere Stopps anbietet, die Spec aber
-nur `startColor` und `endColor` kennt.
-
-`GradientStopsControl` ist die Stopp-Liste im Editor eines Verlaufs
-(Section Stops): je Stopp Swatch | Position (%) | Deckkraft (%) | −, ＋
-im Kopf der Section legt einen deckenden Stopp in der Mitte an
-(`addGradientStop`). Mindestens zwei Stopps bleiben; die Zeilen
-behalten ihre Reihenfolge, damit eine Zeile beim Ziehen der Position
-nicht springt. Es hängt nur an `GradientStop` und kann später eine
-Farbskala mit mehr als zwei Farben tragen.
-
-Das Swatch der aktuellen Farbe hat immer einen dünnen neutralen Ring, damit eine Farbe nah an der Fläche sichtbar
-bleibt, z. B. ein Graphit-Hintergrund; der Leuchtring bleibt der
-Auswahl im Picker vorbehalten.
+Das Swatch der aktuellen Farbe hat immer einen dünnen neutralen Ring,
+damit eine Farbe nah an der Fläche sichtbar bleibt, z. B. ein
+Graphit-Hintergrund; der Leuchtring bleibt der Auswahl im Picker
+vorbehalten.
 
 ### Offener numerischer Wert
 
@@ -1233,7 +1229,7 @@ Status: `implementiert`, `teilweise`, `geplant`.
 | Visual Position Picker       | Legend, Label Position        | 3×3-Feld bzw. Icons statt Dropdown               | implementiert (Positionsraster, Label-Positionen mit Icons)                        |
 | XY Pad                       | Offset X/Y                    | Punkt in kleiner Fläche verschieben              | geplant                                                                            |
 | Rotation Dial                | Axis Label Rotation, Verlauf  | Winkel als Pfeil sehen und ziehen                | implementiert (`NumberControl` mit `unit="degree"`)                                |
-| Gradient Editor              | Continuous Color Scale        | Stops direkt auf dem Verlauf bewegen             | teilweise (`GradientControl` mit Start- und Endfarbe)                              |
+| Gradient Editor              | Verläufe, Color Scale         | Stops direkt auf dem Verlauf bewegen             | implementiert (`GradientStopsGroup` mit Pins auf dem Balken)                       |
 | Field Wells / Drop Zones     | X, Y, Color, Size             | Field direkt auf ein Encoding ziehen             | implementiert (`EncodingDropSlots`)                                                |
 | Chips / Tokens               | Filter, Series, Dimensions    | kompakt, sortierbar, entfernbar                  | teilweise (Field Chips, Filter-Chips der Table)                                    |
 | Searchable Combobox          | Field Picker                  | tippen statt lange Listen durchsuchen            | geplant                                                                            |
@@ -1288,30 +1284,24 @@ begrenzte Werte:
 - `degree` zeigt als Icon einen Pfeil, der in Richtung des Winkels zeigt
   (beim Verlauf von Start nach Ende); der Verlauf nutzt ±180.
 
-## 9. ColorSwatch und ColorPicker
+## 9. ColorGroup und Presets
 
-`ColorPicker` ist die eine Farbauswahl: oben die Preset-Swatches des
-Einsatzorts, darunter die Farbfläche mit Hue (`react-colorful`) und das
-Hex-Feld. `ColorSwatch` ist der Punkt einer Farbe, der den Picker in
-einem Popover ohne Kopf öffnet (Schließen per Klick daneben oder
-Escape); der Editor einer Solid-Farbe zeigt ihn direkt.
-
-```tsx
-<ColorSwatch label="Title" presets={presets} value={color} onChange={...} />
-```
-
-Wert und Rückgabe sind ein `ColorValue` (siehe ARCHITECTURE,
-Farbwerte), eine feste Farbe.
+`ColorGroup` ist die eine Farbauswahl, die Group „Color“ im Zweig
+Solid des `PaintEditor`: oben die Preset-Swatches, darunter die
+Farbfläche mit Hue (`react-colorful`) und das Hex-Feld. Wert und
+Rückgabe sind ein `ColorValue` (siehe ARCHITECTURE, „Farbwerte“).
 
 Grundstruktur:
 
 - eine Reihe Swatches: vorn die Farben des Dashboard-Styles (Text,
   Muted, Accent, Data 1–5) aus dem Context `SharedColorPresets`, den die
-  App aus dem Style befüllt (`createStyleColorPresets`), danach
-  optionale Swatches des Einsatzorts (`presets`, `ColorPreset` in
-  `colorPresets.ts`); `joinColorPresets` lässt doppelte Farben weg; ohne
-  Swatches entfällt die Reihe;
-- Farbfläche und Hex-Feld für eine eigene Farbe.
+  App aus dem Style befüllt (`createStyleColorPresets`), danach die des
+  Einsatzorts (`presets`, `ColorPreset` in `colorPresets.ts`), z. B. der
+  Swatch „Data“ (`DATA_COLOR_PRESET`, Icon statt Farbe) dort, wo die
+  Datenfarbe erlaubt ist; `joinColorPresets` lässt doppelte Farben weg;
+  ohne Swatches entfällt die Reihe; der Mindestabstand ist 4 px, die
+  Swatches verteilen sich über die Breite
+- Farbfläche und Hex-Feld für eine eigene Farbe
 
 Die Schnellauswahl ist an jedem Einsatzort gleich, wie „Document
 colors“ in Figma: Texte, Linien und Rahmen, Marks, Verläufe, Flächen von
@@ -1325,10 +1315,9 @@ Container und Canvas, Schatten.
 - Das Feld neben dem Swatch zeigt den Hex-Wert, nie einen Rollennamen.
 - Das Label eines Swatches ist zugleich sein Hover-Titel.
 
-Die Farbfläche zeigt die aktuelle Farbe; ist ein benannter Preset
-gewählt, startet sie bei einer festen Startfarbe. Farbfläche und
-Hex-Feld liefern immer eine feste Farbe. Ein Klick auf einen Preset
-lässt den Picker offen.
+Die Farbfläche zeigt die aktuelle Farbe; bei der Datenfarbe startet sie
+bei einer festen Startfarbe. Farbfläche und Hex-Feld liefern immer eine
+feste Farbe. Ein Klick auf einen Preset lässt den Picker offen.
 
 Active State eines Presets:
 
@@ -1336,27 +1325,9 @@ Active State eines Presets:
 - subtiler Glow;
 - nicht nur Farbe als Zustandsindikator.
 
-Eine Farbe ohne passenden Swatch markiert keinen Swatch.
-
-Custom Picker kann über `react-colorful` umgesetzt werden.
-
-Die Cevyn-Oberfläche um den Picker bleibt eigenes UI.
-
-Die Deckkraft ist kein Teil von `ColorValue`; sie steht in der
-Farbzeile neben dem Farbfeld (`PaintControl`).
-
-Eigene Presets:
-
-Ein Preset trägt einen `ColorValue` oder einen eigenen
-Namen, der keine Farbe ist, und zeigt dann über `fill` eine eigene
-Vorschau-Fläche; derzeit nutzt keine Stelle das (bis 3.5 der
-Container-Hintergrund). Der Typ der Namen ergibt sich aus `presets`
-(`ColorPreset<TPreset>`), `onChange` liefert dann `ColorValue | TPreset`.
-Solche Presets verwenden im Active State den Electric-Blue-Ring und
-eine feine Kante, damit dunkle oder transparente Flächen sichtbar
-bleiben. Auch der `ColorSwatch` zeigt die Fläche des gewählten Presets
-(`--swatch-fill`); dieselbe Variable nimmt beim `PaintField` einen
-Verlauf auf.
+Eine Farbe ohne passenden Swatch markiert keinen Swatch. Die Deckkraft
+ist kein Teil von `ColorValue`; sie steht in der Farbzeile neben dem
+Feld (`PaintRow`).
 
 ## 9a. Ausrichtung
 
@@ -1588,7 +1559,8 @@ der Text eines Achsentitels:
   Schrift) | Size (`NumberControl`, Icon Aa, px). Gewicht und Kursiv
   bleiben im Modell getrennt (`fontWeight`, `fontStyle`), die Zuordnung
   steht in `fontFaceOptions.ts`.
-- Zeile 2: Color (`ColorControl`) | Ausrichtung (`SegmentedControl`,
+- Zeile 2: Color (`PaintControl` mit `PaintEditor`, nur Solid, über
+  `toSolidPaintPart`) | Ausrichtung (`SegmentedControl`,
   `iconOnly`), wenn das Element sie über `alignment` anbietet (Titel),
   sonst ist die Farbe breit
 - `label` benennt die Controls für Screenreader, z. B. „Legend text“
@@ -1609,21 +1581,17 @@ ganze Group mit `value` und `onChange`, `label` für Screenreader, `title`
 für ihre Bedeutung (Border, Line, Gridlines, Ticks).
 
 - zuerst die Farbzeile (`PaintRow`, siehe 9q): Feld und Opacity, Typ und
-  Verlauf im Editor hinter dem Swatch bzw. dem ⚙ (`details`)
+  Verlauf im Editor hinter dem Swatch
 - darunter Width (`NumberControl`, Icon ═, px, `minWidth` bis
   `maxWidth`, Standard 1–8) | Style (Icon-Gruppe Solid/Dashed/Dotted mit
   `.line-style-preview`)
-- generisch über den Wert (`StrokeStyle<Paint | SeriesPaint>`): Ein
-  `StrokeStyle` hat eine eigene Farbe, ein `SeriesStrokeStyle` nimmt sie
-  aus der Serie; dann zeigt die Farbzeile `seriesColor`, das Feld der
-  Datenfarbe, oder nur die Deckkraft. `onChange` liefert denselben Typ
-  zurück
+- `options` sagen, welche Farben und Typen der Strich erlaubt; Standard
+  sind eigene Farben, Solid oder Linear (`STROKE_PAINT_OPTIONS`), die
+  Linie der Line-Marks malt nur in der Datenfarbe
 - das Auge kommt nur über `visibility`: Ein Strich mit Auge ist in der
   Spec ein `StrokeAppearance` (`visible`, `stroke`), der Aufrufer gibt
   den Strich und das Auge des Teils, z. B. `{...line('stroke')}` und
   `visibility={getVisibility(part('line'))}`
-- `paintTypes` schränkt die Typen ein, z. B. nur Solid unter einer
-  kontinuierlichen Farbskala
 - genutzt von Achsenlinie, Gridlines und Ticks der Farbskala (bis 4 px)
   und ohne Auge von der Linie der Line-Marks (mit der Datenfarbe); später
   Tables
@@ -1649,17 +1617,16 @@ Vorhandene Bausteine:
   der Kästen (`surface.border`, `container.border`, `bar.border` der
   Farbskala), Rahmen der Marks (`bar.border`, `scatter.border`,
   `pie.border`), Achsenlinie und Gridlines (`xAxis.line`,
-  `xAxis.gridLines`) und Ticks der Farbskala (`continuous.ticks`);
-  ohne Auge die Linien-Marks (`LineAppearance.stroke` als
-  `SeriesStrokeStyle`)
+  `xAxis.gridLines`) und Ticks der Farbskala (`colorScale.ticks`);
+  ohne Auge die Linien-Marks (`line.stroke`, in der Datenfarbe)
 - `NumberFormat` mit `NumberFormatGroup` (siehe 9m):
   Achsenbeschriftung (`AxisLabelsAppearance.numberFormat`), Werte der
-  Farbskala (`continuous.labels.numberFormat`), Card-Wert, Datenlabels
+  Farbskala (`colorScale.labels.numberFormat`), Card-Wert, Datenlabels
   und Tooltip (`interaction.tooltip.numberFormat`)
-- `Fill` mit `PaintControl` (siehe 9q): Fläche unter Linien
+- `Fill` mit `PaintRow` (siehe 9q): Fläche unter Linien
   (`line.area`), Balken (`bar.fill`), Scatter-Punkte (`scatter.fill`)
-  und Pie-Segmente (`pie.fill`), alle als `SeriesFill` in der Farbe
-  ihrer Serie (Solid oder Fade); dazu als Liste `Fill[]` mit
+  und Pie-Segmente (`pie.fill`), alle in der Datenfarbe (Solid, Fade
+  oder radial); dazu als Liste `Fill[]` mit
   `BackgroundGroup` (siehe 9n) die Hintergründe von Container und
   Canvas (`container.background`, `canvas.background`) mit eigener
   Farbe oder Verlauf. Fill und Stroke teilen den `Paint` (siehe 9q)
@@ -1674,12 +1641,12 @@ Vorhandene Bausteine:
   und Korn); am Container (`container.background`, `.border`,
   `.borderRadius`, `.effects`), an der Legende (`legend.surface`), am
   Tooltip (`tooltip.surface`, Renderer `css`) und in Teilen am Balken
-  der Farbskala (`continuous.bar`: Radius und Rand)
+  der Farbskala (`colorScale.bar`: Radius und Rand)
 - `Position` mit `PositionGroup` und `Layout` mit `LayoutGroup` (siehe
   9p): Container (`container.layout`, dazu X | Y und W | H aus
   `ObjectLayout`), Dashboard (`dashboard.layout`), Legende
   (`legend.position`, `legend.layout`), Farbskala
-  (`continuous.position`, dazu W | H aus `continuous.size`), Tooltip
+  (`colorScale.position`, dazu W | H aus `colorScale.size`), Tooltip
   (`tooltip.layout`) und Datenlabels (`labels.position`); die
   Ausrichtung des Titels (`title.alignment`) steht beim Text
   (`TextGroup`)
@@ -1688,7 +1655,7 @@ Schatten von Marks und Container teilen `Shadow` und seine Gruppen im
 `EffectEditor`.
 
 Jedes Farbfeld dieser Bausteine ist ein `ColorValue`; die Farbauswahl
-nutzt `ColorPicker` mit der Reihe ihres Einsatzorts (siehe 9).
+nutzt die `ColorGroup` mit der Reihe ihres Einsatzorts (siehe 9).
 
 Ein neuer Baustein lohnt sich erst, wenn mindestens zwei Elemente ihn
 tatsächlich nutzen oder der zweite Nutzer konkret geplant ist.
@@ -1706,10 +1673,9 @@ Bausteine:
 | Linie  | Linien-Serie, Gridlines, Achsenlinie                                            | `stroke`, Effect                                               |
 | Text   | Titel, Achsenbeschriftung, Datenlabel, Card-Wert                                | `textStyle`, bei Zahlen `numberFormat`, bei Datum `dateFormat` |
 
-Marks (Balken, Linien, Punkte, Segmente) nehmen ihre Farbe aus der
-Serie bzw. Palette und nutzen die Varianten ohne Farbe (`SeriesFill`,
-`SeriesStrokeStyle`). Alle übrigen Teile haben eine feste Farbe als
-`ColorValue`.
+Marks (Balken, Linien, Punkte, Segmente) malen in der Datenfarbe
+(`{ kind: 'series' }`), die die Group Data color festlegt; alle übrigen
+Teile haben eine feste Farbe als `ColorValue`.
 
 Feldnamen sind überall gleich: `textStyle`, `numberFormat`, `stroke`
 (Linie), `border` (Umriss einer Fläche), `fill` (Fläche einer Serie),
@@ -1743,33 +1709,33 @@ Objekt (Chart und Card)
 
 Chart
 
-| Teil               | Form         | Ist                                                                      | Soll                     | Status    |
-| ------------------ | ------------ | ------------------------------------------------------------------------ | ------------------------ | --------- |
-| Achsentitel        | Text         | `xAxis.title.text`, `.textStyle`, `.visible`                             | –                        | ✓         |
-| Achsenbeschriftung | Text + Zahl  | `xAxis.labels.textStyle`, `.numberFormat`                                | –                        | ✓         |
-| Achsenbeschriftung | Datum        | `xAxis.labels.dateFormat` (Auto oder Vorlage des Rasters)                | –                        | ✓         |
-| Achsenlinie        | Linie        | `xAxis.line.visible`, `.stroke`                                          | –                        | ✓         |
-| Gridlines          | Linie        | `xAxis.gridLines.stroke`                                                 | –                        | ✓         |
-| Legende            | Text         | `legend.textStyle`, `.position`                                          | –                        | ✓         |
-| Legende            | Fläche       | `legend.surface`, `.layout.padding`                                      | –                        | ✓         |
-| Datenlabels        | Text + Zahl  | `labels.textStyle`, `.numberFormat`, `.position`                         | Label-Box (Fill, Stroke) | ✓, später |
-| Tooltip            | Zahl         | `interaction.tooltip.numberFormat`                                       | –                        | ✓         |
-| Tooltip            | Datum        | Überschrift folgt `xAxis.labels.dateFormat`                              | –                        | ✓         |
-| Tooltip            | Text, Fläche | `tooltip.textStyle`, `.surface`, `.layout`                               | –                        | ✓         |
-| Farbskala          | Fläche       | `continuous.startColor`, `.endColor`, `.bar`, `.size`, `.position`       | –                        | ✓         |
-| Farbskala          | Text + Zahl  | `continuous.title`, `.labels` (`textStyle`, `numberFormat`, `tickCount`) | –                        | ✓         |
-| Farbskala          | Linie        | `continuous.ticks.visible`, `.stroke`                                    | –                        | ✓         |
+| Teil               | Form         | Ist                                                                          | Soll                     | Status    |
+| ------------------ | ------------ | ---------------------------------------------------------------------------- | ------------------------ | --------- |
+| Achsentitel        | Text         | `xAxis.title.text`, `.textStyle`, `.visible`                                 | –                        | ✓         |
+| Achsenbeschriftung | Text + Zahl  | `xAxis.labels.textStyle`, `.numberFormat`                                    | –                        | ✓         |
+| Achsenbeschriftung | Datum        | `xAxis.labels.dateFormat` (Auto oder Vorlage des Rasters)                    | –                        | ✓         |
+| Achsenlinie        | Linie        | `xAxis.line.visible`, `.stroke`                                              | –                        | ✓         |
+| Gridlines          | Linie        | `xAxis.gridLines.stroke`                                                     | –                        | ✓         |
+| Legende            | Text         | `legend.textStyle`, `.position`                                              | –                        | ✓         |
+| Legende            | Fläche       | `legend.surface`, `.layout.padding`                                          | –                        | ✓         |
+| Datenlabels        | Text + Zahl  | `labels.textStyle`, `.numberFormat`, `.position`                             | Label-Box (Fill, Stroke) | ✓, später |
+| Tooltip            | Zahl         | `interaction.tooltip.numberFormat`                                           | –                        | ✓         |
+| Tooltip            | Datum        | Überschrift folgt `xAxis.labels.dateFormat`                                  | –                        | ✓         |
+| Tooltip            | Text, Fläche | `tooltip.textStyle`, `.surface`, `.layout`                                   | –                        | ✓         |
+| Farbskala          | Fläche       | `dataColor.scale` (Stopps, Min, Max), `colorScale.bar`, `.size`, `.position` | –                        | ✓         |
+| Farbskala          | Text + Zahl  | `colorScale.title`, `.labels` (`textStyle`, `numberFormat`, `tickCount`)     | –                        | ✓         |
+| Farbskala          | Linie        | `colorScale.ticks.visible`, `.stroke`                                        | –                        | ✓         |
 
 Marks
 
-| Teil                | Form   | Ist                                                                                        | Soll                 | Status |
-| ------------------- | ------ | ------------------------------------------------------------------------------------------ | -------------------- | ------ |
-| Linie               | Linie  | `line.stroke` (`SeriesStrokeStyle`), `line.effect`                                         | –                    | ✓      |
-| Fläche unter Linie  | Fläche | `line.areaFill`, `line.area` (`SeriesFill`)                                                | –                    | ✓      |
-| Punkte auf Linie    | Fläche | `line.points` (`auto`, `on`, `off`)                                                        | Marker (Form, Größe) | später |
-| Balken              | Fläche | `bar.fill` (`SeriesFill`), `.border`, `.borderRadius`, `.barWidth`, `.effect`              | –                    | ✓      |
-| Scatter-Punkte      | Fläche | `scatter.fill` (`SeriesFill`), `.border`, `.effect`, `.symbol`, `.pointSize`, `.sizeRange` | –                    | ✓      |
-| Pie-/Donut-Segmente | Fläche | `pie.fill` (`SeriesFill`), `.border`, `.innerRadius` (nur Donut), `.effect`                | –                    | ✓      |
+| Teil                | Form   | Ist                                                                                      | Soll                 | Status |
+| ------------------- | ------ | ---------------------------------------------------------------------------------------- | -------------------- | ------ |
+| Linie               | Linie  | `line.stroke` (Datenfarbe), `line.effect`                                                | –                    | ✓      |
+| Fläche unter Linie  | Fläche | `line.areaFill`, `line.area` (Datenfarbe)                                                | –                    | ✓      |
+| Punkte auf Linie    | Fläche | `line.points` (`auto`, `on`, `off`)                                                      | Marker (Form, Größe) | später |
+| Balken              | Fläche | `bar.fill` (Datenfarbe), `.border`, `.borderRadius`, `.barWidth`, `.effect`              | –                    | ✓      |
+| Scatter-Punkte      | Fläche | `scatter.fill` (Datenfarbe), `.border`, `.effect`, `.symbol`, `.pointSize`, `.sizeRange` | –                    | ✓      |
+| Pie-/Donut-Segmente | Fläche | `pie.fill` (Datenfarbe), `.border`, `.innerRadius` (nur Donut), `.effect`                | –                    | ✓      |
 
 Card
 
@@ -1832,8 +1798,8 @@ FORMAT
 
 ## 9n. BackgroundGroup
 
-Eine Fläche einer Mark ist eine einzelne Farbzeile (`PaintControl`,
-siehe 9q); `BackgroundGroup` zeigt die Flächen eines Hintergrunds
+Eine Fläche einer Mark ist eine einzelne Farbzeile (`PaintRow`, siehe
+9q); `BackgroundGroup` zeigt die Flächen eines Hintergrunds
 (`Fill[]`), wie in Figma die oberste Ebene zuerst:
 
 ```text
@@ -1842,8 +1808,9 @@ BACKGROUND                         ＋
 [● 060B26          ] [◐ 100 %]     −
 ```
 
-- je Fläche eine Zeile: `PaintField` | Deckkraft | − im
-  `actions`-Slot; Hintergründe haben keine Presets (`[]`)
+- je Fläche eine `PaintRow` mit `SURFACE_PAINT_OPTIONS` (eigene Farben,
+  Solid, Linear, Radial): Feld | Deckkraft | − in der Icon-Spalte
+  (`remove`)
 - ＋ in der Überschrift legt oben eine Fläche an (`addFill`: Weiß 10 %)
   und öffnet sofort ihren Editor: Die Liste merkt sich die offene Zeile
   (höchstens eine) und öffnet die oberste, wenn sie wächst; beim
@@ -1911,10 +1878,11 @@ seine Füllung die Datenfarbe ist.
   „Effects“ und die Blur-Grenze einer Fläche; Marks geben `kinds`,
   `max={1}`, ihre Blur-Grenze und den Titel „Effect“
 
-Hinter dem ⚙ eines Schattens zeigt der `EffectEditor` für Marks und
-Container dieselben Groups: Offset mit X | Y (Buchstaben als Icon, −40
-bis 40 px), Blur und Color mit `ColorControl` | Deckkraft. Die Werte
-ändern nur ihre Felder, `kind` bleibt beim Ändern erhalten.
+Hinter dem Feld eines Schattens zeigt der `EffectEditor` in seinem
+eigenen `Editor` für Marks und Container dieselben Groups: Offset mit
+X | Y (Buchstaben als Icon, −40 bis 40 px), Blur und Color als
+`PaintRow` (Farbe | Deckkraft, über `toFillPart`). Die Werte ändern nur
+ihre Felder, `kind` bleibt beim Ändern erhalten.
 
 ## 9p. PositionGroup, LayoutGroup und BoxRow
 
@@ -1942,53 +1910,67 @@ Unterobjekt (`position`, `layout`) und zeigt nur die Felder, die es hat.
   Icon-Platz; die Farbskala rechnet ihre Länge und Dicke in W | H um
   (`colorScaleBox.ts`)
 
-## 9q. PaintControl, PaintField und ColorField
+## 9q. PaintRow, PaintControl, PaintEditor und Stopps
 
-`ColorField` ist das Farbfeld einer kompakten Zeile (`.field`
-`.color-field`): links ein `ColorSwatch`, der den Picker mit den Farben
-des Einsatzorts öffnet, rechts der Hex-Wert einer eigenen Farbe (direkt
-editierbar) oder der Name eines benannten Presets.
+`PaintRow` ist die Farbzeile eines Fills oder Strokes (`paint` und
+`opacity`, siehe `ARCHITECTURE.md`, „Paint“): `PaintControl` |
+Deckkraft (`NumberControl`, Icon ◐, 5–100 %), optional ein Minus
+(`remove`). `options` sagen, welche Farben und Typen der Ort erlaubt;
+`StrokeGroup`, `BackgroundGroup`, die Fill-Gruppen der Marks und der
+`EffectEditor` (Farbe und Deckkraft eines Schattens) bauen ihre Farbe
+damit.
 
-- `swatch` ersetzt den Swatch, z. B. durch den eines `PaintField`, der
-  den Editor öffnet; Hex-Feld und Preset-Name bleiben
-- generisch über benannte Presets (`ColorPreset<TPreset>`), derzeit ohne
-  Nutzer
-- genutzt von `TextGroup`, dem `EffectEditor`, `PaintField` und
-  der Datenfarbe (`getDataColorField`)
+`PaintControl` ist das Feld eines Paints (`.swatch-control`): Der
+Swatch zeigt den Paint selbst, auch einen Verlauf, die Datenfarbe als
+Icon; daneben steht der Hex-Wert einer eigenen Farbe (direkt
+editierbar), „Data“ oder der Typ eines Verlaufs. `name` ersetzt den
+Text, z. B. „Scale“.
 
-`PaintField` ist das Feld eines Paints mit eigener Farbe. Sein Swatch
-zeigt den Paint selbst, auch einen Verlauf (`--swatch-fill`); daneben
-steht der Hex-Wert einer Solid-Farbe oder der Typ eines Verlaufs
-(„Linear“, „Radial“):
+- `children` ist der Editor im Popover; die Ebene darüber setzt ihn
+  ein. Ohne `children` gibt es nichts zu wählen, der Swatch zeigt nur
+  an (z. B. Fill unter einer Farbskala)
+- es hält den Offen-Zustand selbst; `open` und `onOpenChange` geben ihn
+  an eine Liste ab, z. B. öffnet die `BackgroundGroup` eine neue Fläche
+  sofort
 
-- mit `children` öffnet der Swatch sie als Editor (`DetailsPopover` mit
-  eigenem Auslöser, ohne Kopf); ohne `children` ist der Paint Solid und
-  das Feld ein `ColorField` mit Picker
-- es hält den Offen-Zustand selbst, damit der Editor beim Wechsel
-  zwischen Solid und Verlauf offen bleibt; `open` und `onOpenChange`
-  geben ihn an eine Liste ab
+`PaintEditor` rendert seinen `Editor` selbst, wie das Format-Panel mit
+seinen Elementen:
 
-`PaintControl` ist die Farbzeile eines Fills oder Strokes (`paint` und
-`opacity`, siehe `ARCHITECTURE.md`, „Paint“): Feld | Deckkraft
-(`NumberControl`, Icon ◐, 5–100 %) | `actions`.
+- oben der Typ als Titel (`SelectControl` in der Variante `title`, mit
+  `.paint-type-preview`), nur wenn der Ort mehr als einen Typ erlaubt
+- darunter ein Zweig je Typ, der seine Groups listet: Solid die
+  `ColorGroup` (mit dem Swatch „Data“, wo die Datenfarbe erlaubt ist;
+  nur Datenfarbe zeigt einen `EmptyState`), Linear die Group Angle,
+  Radial die Group Shape (X, Y −50 bis 150 %, Radius 1–200 %), beide dazu
+  die `GradientStopsGroup`
+- die Stopp-Farbe öffnet denselben `PaintEditor` mit nur Solid; er reicht
+  sich als Render-Funktion an die Stopps, damit kein Ring entsteht
 
-- Eigene Farbe: `PaintField`, sein Editor (`getEditor`) zeigt oben den
-  Typ Solid | Linear | Radial als Icon-Gruppe mit Wort über die ganze
-  Breite (`.paint-type-preview`), darunter eine Section je Typ: Color
-  mit dem `ColorPicker`; Angle (`NumberControl`, `degree`, ±180°) bzw. Shape (X, Y
-  −50 bis 150 %, Radius 1–200 %) und Stops (`GradientStopsControl`, ＋
-  im Kopf der Section).
-- Serienfarbe: links `seriesColor`, das Feld der Datenfarbe, oder nur
-  die Deckkraft; derselbe Editor (Typ, Fade Start | Ende, 0–100 %
-  relativ zur Zeile) liegt hinter dem ⚙ in der Icon-Spalte der Zeile,
-  weil das Feld der Datenfarbe ihn nicht öffnen kann. Gegebene `details` haben Vorrang (Range der Farbskala).
-- Mit nur einem der `paintTypes` gibt es keinen Typ zu wählen, z. B.
-  unter einer kontinuierlichen Farbskala; eine eigene Solid-Farbe ist
-  dann ein reines `ColorField`.
-- Ein Typwechsel bleibt in der Form des Werts: eigene Farbe bleibt
-  eigen, ein Serien-Paint bleibt in der Serienfarbe.
-- `StrokeGroup`, `BackgroundGroup` und die Fill-Gruppen der
-  Marks bauen ihre Farbe damit
+`GradientStopsGroup` ist die Group „Stops“ eines Verlaufs, wie in Figma:
+
+```text
+STOPS                               ＋
+  ◉        ◯          ◯         ◯       ← Pins über dem Balken
+[████████▓▓▓▓▓▓▒▒▒▒▒▒▒░░░░░░░░░░]
+[0 %  ] [● 060B28] [◐ 100 %]        −   ← gewählt, bis an die Ränder
+[40 % ] [● 505FBA] [◐ 100 %]        −
+```
+
+- `GradientBarControl`: je Stopp ein Pin über dem Balken (heller Ring
+  in `--color-control-handle`, Spitze zum Balken, gewählt in Akzent);
+  Ziehen am Pin ist der Hauptweg für die Position, ein Klick auf den
+  Balken legt dort einen Stopp an, Pfeiltasten schieben um 1 % (Shift
+  10 %), Entf löscht; ein Schachbrett hinter dem Verlauf zeigt die
+  Deckkraft
+- je Stopp eine `Row` mit drei Controls: Position (`NumberControl` mit
+  `scrub={false}`, schmale erste Spalte `--row-lead-width`) | Farbe |
+  Deckkraft, Minus in der Icon-Spalte, solange mehr als zwei Stopps da
+  sind; die Zeilen sind nach Position sortiert
+- ein Stopp ist immer gewählt (`isSelected`, die Zeile reicht im Editor
+  bis an die Ränder); das ＋ legt einen Stopp mitten zwischen dem
+  gewählten und dem nächsten an, in der Farbe des Verlaufs dort
+- genutzt im `PaintEditor` (Linear, Radial) und im Popover der
+  Farbskala
 
 `.control-frame` (`shared/ui/controls/Control.css`) ist die gemeinsame
 Fläche der Felder: Pill-Form, Rahmen über `--control-border-color` (in
@@ -2215,8 +2197,8 @@ Color Scale           👁
 └── Ticks        👁
 ```
 
-Start- und Endfarbe (`GradientControl`) und Range (⚙) stehen als
-Datenfarbe in der Farbzeile der Marks.
+Stopps und Range (Min, Max) der Skala stehen in der Group Data color
+der Marks, im Popover „Scale“ (siehe 6, „Datenfarbe als eigene Group“).
 
 ## 12. Chart Tooltips
 

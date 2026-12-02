@@ -365,7 +365,7 @@ Zahlen oder Datumswerte zeigt, ist ein eigenes Feld
   das ganze Format der Y-Achse (`resolveNumberFormat`,
   `createLabelNumberFormatter`); Pie zeigt Anteile (`{d}%`);
 - die Werte der Farbskala haben ein eigenes Format
-  (`continuous.labels.numberFormat`, Standard kompakt);
+  (`colorScale.labels.numberFormat`, Standard kompakt);
 - Datumsachsen nutzen ein eigenes Datumsformat (unten).
 
 Datumswerte sind Wanduhrzeit: `parseDateValue` (`formatDate.ts`) ist
@@ -427,10 +427,9 @@ Achse (`xAxis.line`, `xAxis.gridLines`), die Ticks der Farbskala und
 die Rahmen der Flächen-Marks (`bar.border`, `scatter.border`,
 `pie.border`). Ausgeblendet heißt `visible: false`, nicht Breite 0; die
 Werte bleiben. Neue Ränder sind ausgeblendet mit 1 px in der Randfarbe
-des Styles (`createBorder`). Linien-Marks tragen `SeriesStrokeStyle`
-(`StrokeStyle<SeriesPaint>`), ohne Auge,
-weil ihre Farbe aus der Serie kommt (Palette oder `appearance.color`);
-zur Farbe beider Formen siehe „Paint“.
+des Styles (`createBorder`). Linien-Marks tragen einen `StrokeStyle`
+ohne Auge (`line.stroke`); sein Paint malt in der Datenfarbe
+(`{ kind: 'series' }`, siehe „Farbwerte“ und „Paint“).
 
 - ECharts-Linien übersetzt `createStrokeStyleOption` im Adapter; bei
   Serien reicht der Aufrufer die Serienfarbe als dritten Parameter
@@ -453,9 +452,10 @@ zur Farbe beider Formen siehe „Paint“.
 Flächen nutzen `Fill` aus `src/shared/fill.ts` (`opacity`, `paint`).
 Die Fläche unter Linien (`line.area`, mit `areaFill` als
 Sichtbarkeit), Balken (`bar.fill`), Scatter-Punkte (`scatter.fill`) und
-Pie-Segmente (`pie.fill`) tragen `SeriesFill` (`Fill<SeriesPaint>`):
-Jede Fläche nimmt die Farbe ihrer Serie bzw. ihres Segments (Palette
-oder `appearance.color`), der Adapter setzt sie wie bei der Linie. Bei
+Pie-Segmente (`pie.fill`) tragen einen `Fill`, dessen Paint in der
+Datenfarbe malt: Jede Fläche nimmt die Farbe ihrer Serie bzw. ihres
+Segments (Palette oder `dataColor.color`), der Adapter setzt sie wie bei
+der Linie. Bei
 Balken, Punkten und Segmenten wirkt die Deckkraft als `itemStyle.opacity`
 auf das ganze Element samt Rahmen und Glow; bei Balken multipliziert sie
 sich mit dem Dimming der Selection. Pie und Donut teilen sich `pie`; der
@@ -470,9 +470,9 @@ einer eigenen Ebene (siehe „Farbebenen“).
 **Paint**
 
 Fill und Stroke tragen ihre Farbe als `paint` aus `src/shared/paint.ts`,
-weil beide dieselbe Farbzeile (`PaintControl`) nutzen. Eigene Farben
-sind `Paint`, Farben der Serie `SeriesPaint`; `Fill` und `StrokeStyle`
-sind generisch über den Paint (`Fill<TPaint>`, Standard `Paint`).
+weil beide dieselbe Farbzeile (`PaintRow`) nutzen. Es gibt nur einen
+`Paint`; ob eine Farbe die Datenfarbe ist, sagt ihr `ColorValue`
+(`{ kind: 'series' }`, siehe „Farbwerte“), auch in jedem Stopp.
 
 ```ts
 type GradientStop = {
@@ -496,24 +496,31 @@ type Paint =
       stops: GradientStop[] // mindestens zwei
     } & RadialShape)
 
-type SeriesPaint =
-  | { kind: 'solid' }
-  | {
-      kind: 'fade'
-      type: 'linear' | 'radial'
-      angle: number
-      startOpacity: number
-      endOpacity: number
-    }
+type PaintOptions = {
+  colors: 'own' | 'data' | 'both' // welche Farben der Ort anbietet
+  types: PaintType[] // Solid, Linear, Radial in der Reihenfolge des Menüs
+}
 ```
 
-- `hasOwnColor` unterscheidet beide Formen; der Guard prüft auf `Paint`,
-  weil ein eigener Solid strukturell auch ein Serien-Solid ist.
-  `getPaintColor` liefert die Farbe, für die ein Paint steht (Solid
-  bzw. erster Stopp), z. B. für den Rand des Tooltips.
+- Was ein Ort erlaubt, sagt der Aufrufer mit `PaintOptions`, nie ein
+  Schalter am Editor: Flächen `SURFACE_PAINT_OPTIONS` (eigene Farben,
+  alle Typen), Linien `STROKE_PAINT_OPTIONS` (eigene, Solid und
+  Linear), eine Farbe `SOLID_PAINT_OPTIONS`; die Marks nur in der
+  Datenfarbe (`markGroups.tsx`: Fill und Area alle Typen, Line ohne
+  Radial, unter einer kontinuierlichen Farbskala nur Solid).
+  `hasPaintChoice` sagt, ob es hinter dem Swatch etwas zu wählen gibt;
+  die Datenfarbe allein hat nichts.
+- Ein Fade ist ein Verlauf mit Stopps in der Datenfarbe, z. B. „Data
+  100 %“ → „Data 0 %“. `hasSeriesColor` sagt, ob ein Paint die
+  Datenfarbe nutzt; `getPaintColor` liefert die Farbe, für die ein
+  Paint steht (Solid bzw. erster Stopp), z. B. für den Rand des
+  Tooltips. Orte, die nur eine Farbe speichern (Text, Schatten, Stopp,
+  eine Datenfarbe), passen am Aufruf an: `createSolidPaint` hinein,
+  `getPaintColor` heraus; im Panel übernehmen das `toSolidPaintPart`
+  und `toFillPart` (`shared/ui/groups/paintParts.ts`).
 - Die Deckkraft der Zeile (`opacity`) gilt für den ganzen Paint; Stopps
-  und Fade-Enden sind relativ dazu (wie in Figma). Eine Area mit 25 %
-  und Fade 100 % → 0 % läuft von 25 % an der Linie bis 0 %.
+  sind relativ dazu (wie in Figma). Eine Area mit 25 % und einem Fade
+  von 100 % nach 0 % läuft von 25 % an der Linie bis 0 %.
 - Winkel in Grad, 0 = nach rechts, gegen den Uhrzeigersinn wie die
   Rotation der Achsenlabels, −180 bis 180, Standard −90 (nach unten,
   `DEFAULT_GRADIENT_ANGLE`). CSS bekommt `90 − angle`,
@@ -525,16 +532,23 @@ type SeriesPaint =
   (`DEFAULT_RADIAL_SHAPE`), also bis an die Kanten. Der Mittelpunkt darf
   außerhalb der Fläche liegen (−50 bis 150 %), z. B. für ein Leuchten,
   das von oben hereinfällt. Jeder Verlauf trägt Winkel und Shape; ein
-  Wechsel zwischen linear und radial behält beide. Der Fade
-  (`SeriesPaint`) hat keine Shape und läuft radial aus der Mitte.
-- Ein Typwechsel bleibt in seiner Form (`changePaintType`,
-  `changeSeriesPaintType`): Solid → Verlauf legt zwei deckende Stopps in
-  der bisherigen Farbe an, Verlauf → Solid behält die Farbe des ersten
-  Stopps; ein neuer Fade läuft von 100 % auf 0 %.
+  Wechsel zwischen linear und radial behält beide.
+- Ein Typwechsel (`changePaintType`): Solid → Verlauf legt zwei Stopps
+  in der bisherigen Farbe an, deckend bei einer eigenen Farbe, bei der
+  Datenfarbe als Fade nach 0 %; Verlauf → Solid behält die Farbe des
+  ersten Stopps.
+- Stopps (reine Funktionen in `shared/paint.ts`): `getGradientStopAt`
+  liefert Farbe und Deckkraft des Verlaufs an einer Stelle (gemischt
+  über `mixColorValues`; neben der Datenfarbe gewinnt die nähere
+  Farbe), z. B. für einen Stopp per Klick auf den Balken oder per ＋;
+  `getAddedStopPosition` legt das ＋ zwischen den gewählten und den
+  nächsten Stopp; `placeGradientStop` sortiert und findet einen Stopp
+  wieder, damit er beim Überholen gewählt bleibt. Gespeichert werden
+  die Stopps nach Position sortiert, sobald sie bearbeitet sind.
 - Adapter: `getPaintCss(paint, opacity)` für HTML (Stopps als
   `color-mix` mit `transparent`, die Deckkraft eingerechnet; radial als
-  `radial-gradient(r% r% at x% y%, …)`), `createPaintColor` und
-  `createSeriesPaintColor` (`charts/echarts/createPaintColor.ts`) für
+  `radial-gradient(r% r% at x% y%, …)`), `createPaintColor(paint,
+opacity, seriesColor?)` (`charts/echarts/createPaintColor.ts`) für
   ECharts mit `resolveColor` und `color.modifyAlpha`, `SurfaceBorder`
   für den SVG-Rahmen (`radialGradient` mit `cx`, `cy`, `r` in Einheiten
   der Bounding Box).
@@ -544,11 +558,14 @@ type SeriesPaint =
   normieren den linearen Winkel auf die Bounding Box, CSS nutzt den
   echten Bildschirmwinkel (gleich bei 0°, ±90° und 180°).
 - Unter einer kontinuierlichen Farbskala färbt die versteckte
-  `visualMap` jede Mark selbst, ein Fade wirkt dort nicht; die Farbzeile bietet dann nur
-  Solid an, ein gespeicherter Fade kehrt beim Wechsel auf kategorial
-  zurück.
+  `visualMap` jede Mark selbst: `createPaintColor` liefert für die
+  Datenfarbe ohne Serienfarbe `undefined`, und die Marks bieten dort
+  nur Solid in der Datenfarbe an. Die Visual Map nimmt die Stopps der
+  Skala (`getVisualMapColors`): gleichmäßig verteilte Stopps so, wie
+  sie sind, andere einmal pro Prozent abgetastet, weil ECharts seine
+  Farben gleichmäßig verteilt.
 - Text bleibt einfarbig (`TextStyle.color`): ECharts zeichnet keinen
-  Text mit Verlauf.
+  Text mit Verlauf (Idee #68).
 
 **Effect**
 
@@ -624,7 +641,7 @@ Marks in ECharts:
 Die Fläche eines Kastens ist ein eigener Baustein (`shared/surface.ts`),
 genau einmal für alle Kästen: der Container jedes Objekts, die Legende
 (`legend.surface`), der Tooltip (`tooltip.surface`) und in Teilen der
-Balken der Farbskala (`continuous.bar`); später Textfelder.
+Balken der Farbskala (`colorScale.bar`); später Textfelder.
 
 ```ts
 type Surface = {
@@ -720,7 +737,7 @@ trennt auch die Spec beides (vorher ein `layout` für alles):
 | Element     | `position`                              | `layout`                           |
 | ----------- | --------------------------------------- | ---------------------------------- |
 | Legende     | `Position`                              | `Layout`                           |
-| Farbskala   | `Position` (`continuous.position`)      | –                                  |
+| Farbskala   | `Position` (`colorScale.position`)      | –                                  |
 | Datenlabels | `Pick<Position<LabelPosition>, 'side'>` | –                                  |
 | Tooltip     | –                                       | `Pick<Layout, 'gap' \| 'padding'>` |
 | Container   | –                                       | `Pick<Layout, 'padding'>`          |
@@ -734,7 +751,7 @@ Texts (`title.alignment`, siehe „Kasten-Modell“).
   rechts sitzen Legende und Farbskala immer mittig (das Positionsraster
   bietet dort nur die Mitte).
 - die Größe des Farbskala-Balkens steht nicht im Layout, sondern in
-  `continuous.size` (`length`, `thickness`); das Panel zeigt sie als
+  `colorScale.size` (`length`, `thickness`); das Panel zeigt sie als
   W | H je nach Seite
 - ein neues Feld eines Elements erweitert sein `Pick`, kein neuer Typ;
   das bisherige Legendenfeld für den Überlauf heißt `overflow`
@@ -810,22 +827,37 @@ werden als Kasten beschrieben, wie Frames und Textebenen in Figma:
 ### Farbwerte
 
 Jedes Farbfeld der Specs ist ein `ColorValue` aus
-`src/shared/colorValue.ts`, eine feste Hex-Farbe
-(`{ kind: 'custom'; color }`). Das gilt für `TextStyle`, die Farben im
-`Paint` von `StrokeStyle` und `Fill` (Solid und jeder Stopp, auch in den
-Hintergründen von Container und Canvas), die Chartfarbe
-(`appearance.color`), die Enden der kontinuierlichen Farbskala,
-`legend.inactiveColor` und Schatten. Auch die kategorische Palette ist
-`ColorValue[]` (`colorScale.categorical.palette`); `resolvePalette` löst
-sie im Adapter auf.
+`src/shared/colorValue.ts`: eine feste Hex-Farbe
+(`{ kind: 'custom'; color }`) oder die Datenfarbe (`{ kind: 'series' }`,
+`SERIES_COLOR`), die beim Zeichnen die Farbe der Serie bzw. Kategorie
+annimmt. Das gilt für `TextStyle`, die Farben im `Paint` von
+`StrokeStyle` und `Fill` (Solid und jeder Stopp, auch in den
+Hintergründen von Container und Canvas), `legend.inactiveColor` und
+Schatten.
+
+Die Datenfarbe eines Charts steht in einem Teil,
+`appearance.dataColor`:
+
+```ts
+type DataColor = {
+  color: ColorValue // eine Farbe, ohne Farbfeld
+  palette: { kind: 'palette'; colors: ColorValue[] } // Kategorien
+  scale: { max: number | null; min: number | null; stops: GradientStop[] }
+}
+```
+
+Welcher Platz gilt, folgt aus dem Encoding (`getColorEncodingMode`).
+Die Palette ist ein Objekt mit `kind`, damit Farbe je Kategorie (#46)
+später nur ein Feld ergänzt; `resolvePalette` löst sie im Adapter auf.
+`appearance.colorScale` regelt nur die Anzeige der Skala (Position,
+Größe, Balken, Titel, Labels, Ticks).
 
 - Seit den Dashboard-Styles gibt es keine Tokens mehr: Eine Farbe in der
   Spec folgt weder dem Editor-Theme noch dem Style, sie bleibt, wie sie
   geschrieben wurde. Rollennamen (`text`, `textMuted`, `axis`, …) gibt
   es nur im Style (siehe „Dashboard-Styles“).
-- `ColorValue` bleibt eine Union mit `kind`; geplant sind
-  `{ kind: 'rule' }` für bedingte Formatierung und `{ kind: 'series' }`
-  für Elemente in der Serienfarbe, beide ohne Formänderung.
+- `ColorValue` ist eine Union mit `kind`; geplant ist `{ kind: 'rule' }`
+  für bedingte Formatierung, ohne Formänderung.
   `isColorValue` erkennt eine Farbe, wenn eine Funktion eine ganze
   Appearance durchläuft (`takeStyleColors`).
 - Standardwerte erzeugen die Default-Funktionen der Domain aus dem
@@ -835,8 +867,10 @@ sie im Adapter auf.
   (`createCardInstance`); `createColorValue` macht aus einer Hex-Farbe
   des Styles den Wert der Spec.
 - HTML löst über `getColorCss` auf (Hex, unter voller Deckkraft mit
-  `transparent` gemischt); `getTextStyleCss` und `getPaintCss` nutzen
-  ihn. ECharts bekommt dieselben Farben über `resolveColor`; die
+  `transparent` gemischt; die Datenfarbe als `currentColor` bzw. die
+  übergebene Serienfarbe); `getTextStyleCss` und `getPaintCss` nutzen
+  ihn. ECharts bekommt dieselben Farben über `resolveColor(value,
+seriesColor)`; die
   Adapter-Helper (`createTextStyleOption`, `createStrokeStyleOption`,
   `createFillOption`, `createPaintColor`, …) brauchen dafür kein Theme.
 - `ChartTheme` (`charts/echarts/chartTheme.ts`) trägt nur den Style
