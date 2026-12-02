@@ -9,20 +9,19 @@ import DataTableFilterControl from './DataTableFilterControl'
 
 import type { LucideIcon } from 'lucide-react'
 import type { DataField, FieldProfile, SemanticRole } from '@/datasets/types'
+import type { QueryFilter, SortDirection } from '@/queries/types'
 import type { HistogramBar } from '@/shared/ui/display/MiniHistogram'
-import type { TableFilter } from './tableApi'
-import type { SortDirection } from './types'
 
 // ===== TYPES =================================================================
 type DataTableColumnHeaderProps = {
   datasetId: string | null
   field: DataField
-  filter: TableFilter | null
+  filter: QueryFilter | null
   profileField: FieldProfile | null
   rowCount: number
   semanticRole: SemanticRole | null
   sortDirection: SortDirection | null
-  onFilterChange: (filter: TableFilter | null) => void
+  onFilterChange: (filter: QueryFilter | null) => void
   onSort: () => void
 }
 

@@ -3,7 +3,7 @@ import pytest
 
 from app.datasets.models import DatasetSummary
 from app.queries import table_query
-from app.queries.models import TableQueryRequest, TableSort, ValuesChartFilter
+from app.queries.models import TableQueryRequest, TableSort, ValuesFilter
 
 
 # ===== TABLE =================================================================
@@ -49,9 +49,7 @@ def test_table_puts_missing_values_last(
 def test_table_pages_after_filtering(sales_frame: pl.DataFrame) -> None:
     """Offset and limit apply to the filtered rows, the count to all."""
     query = TableQueryRequest(
-        filters=[
-            ValuesChartFilter(kind="values", field="category", values=["A"])
-        ],
+        filters=[ValuesFilter(kind="values", field="category", values=["A"])],
         limit=1,
         offset=1,
     )

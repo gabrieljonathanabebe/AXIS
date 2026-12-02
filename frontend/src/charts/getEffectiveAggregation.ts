@@ -1,7 +1,8 @@
 import { AGGREGATION_LABELS } from './aggregations'
 
 import type { DataField } from '@/datasets/types'
-import type { Aggregation, ChartDataSpec } from './types'
+import type { Aggregation } from '@/queries/types'
+import type { ChartDataSpec } from './types'
 
 // An aggregated chart with only X set counts the rows per X value.
 export function getValueField(data: ChartDataSpec): string | undefined {

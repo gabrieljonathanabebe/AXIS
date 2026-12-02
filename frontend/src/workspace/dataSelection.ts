@@ -3,8 +3,8 @@ import { formatNumber } from '@/shared/format/formatNumber'
 import { DEFAULT_DATE_FORMAT } from '@/shared/format/valueFormats'
 import { toIsoDate } from '@/shared/timeGrain'
 
-import type { ChartFilter } from '@/charts/chartsApi'
 import type { DataRow, DataValue } from '@/datasets/types'
+import type { QueryFilter } from '@/queries/types'
 import type { DataSelection, SelectionFilter } from './types'
 
 // ===== HELPERS ===============================================================
@@ -13,7 +13,7 @@ import type { DataSelection, SelectionFilter } from './types'
  * @param filter Filter of the selection.
  * @returns The query filter; values as text, a date range without grain.
  */
-function toQueryFilter(filter: SelectionFilter): ChartFilter {
+function toQueryFilter(filter: SelectionFilter): QueryFilter {
   if (filter.kind === 'range') {
     return filter
   }
@@ -44,7 +44,7 @@ function toRowDate(value: DataValue | undefined): string | null {
 /** Filters of a selection as chart and card queries expect them. */
 export function getSelectionQueryFilters(
   selection: DataSelection | null,
-): ChartFilter[] {
+): QueryFilter[] {
   return selection ? selection.filters.map(toQueryFilter) : []
 }
 

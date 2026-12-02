@@ -6,7 +6,7 @@ from app.queries import card_query
 from app.queries.models import (
     CardQueryRequest,
     GroupAggregation,
-    ValuesChartFilter,
+    ValuesFilter,
 )
 
 
@@ -25,9 +25,7 @@ def test_card_follows_the_selection(sales_frame: pl.DataFrame) -> None:
     query = CardQueryRequest(
         field="revenue",
         aggregation=GroupAggregation.SUM,
-        filters=[
-            ValuesChartFilter(kind="values", field="country", values=["DE"])
-        ],
+        filters=[ValuesFilter(kind="values", field="country", values=["DE"])],
     )
 
     result = card_query.build_card_query_result(sales_frame, query)
@@ -42,9 +40,7 @@ def test_card_without_matching_rows_has_no_mean(
     query = CardQueryRequest(
         field="revenue",
         aggregation=GroupAggregation.MEAN,
-        filters=[
-            ValuesChartFilter(kind="values", field="country", values=["IT"])
-        ],
+        filters=[ValuesFilter(kind="values", field="country", values=["IT"])],
     )
 
     result = card_query.build_card_query_result(sales_frame, query)

@@ -27,7 +27,7 @@ function createState(): WorkspaceState {
     aggregation: 'mean',
     encoding: { x: 'country', y: 'revenue' },
     limit: { kind: 'top', count: 5 },
-    sort: { by: 'category', order: 'asc' },
+    sort: { by: 'category', direction: 'asc' },
     timeGrain: 'month',
   }
   return { ...initialWorkspaceState, objects: [chart] }
@@ -62,7 +62,7 @@ describe('chart/setType', () => {
       aggregation: 'none',
       encoding: {},
       limit: { kind: 'top', count: 5 },
-      sort: { by: 'category', order: 'asc' },
+      sort: { by: 'category', direction: 'asc' },
       timeGrain: 'month',
     })
   })
@@ -72,7 +72,7 @@ describe('chart/setType', () => {
     expect(getChart(state).spec.data).toMatchObject({
       aggregation: 'sum',
       limit: { kind: 'top', count: 5 },
-      sort: { by: 'category', order: 'asc' },
+      sort: { by: 'category', direction: 'asc' },
       timeGrain: 'month',
     })
   })

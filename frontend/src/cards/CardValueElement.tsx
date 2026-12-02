@@ -6,7 +6,7 @@ import NumberFormatGroup from '@/shared/ui/groups/NumberFormatGroup'
 import TextGroup from '@/shared/ui/groups/TextGroup'
 import Row from '@/shared/ui/rows/Row'
 
-import type { GroupAggregation } from '@/charts/types'
+import type { GroupAggregation } from '@/queries/types'
 import type { CardValueAppearance } from './types'
 
 // ===== TYPES =================================================================

@@ -1,7 +1,7 @@
 import { useQuery } from '@/shared/useQuery'
 import { fetchCardQuery } from './cardsApi'
 
-import type { ChartFilter } from '@/charts/chartsApi'
+import type { QueryFilter } from '@/queries/types'
 import type { Query } from '@/shared/useQuery'
 import type { CardQueryResult } from './cardsApi'
 import type { CardDataSpec } from './types'
@@ -18,7 +18,7 @@ import type { CardDataSpec } from './types'
 export function useCardQuery(
   datasetId: string | null,
   data: CardDataSpec,
-  filters: ChartFilter[],
+  filters: QueryFilter[],
 ): Query<CardQueryResult> {
   return useQuery({
     errorMessage: 'Card query failed.',

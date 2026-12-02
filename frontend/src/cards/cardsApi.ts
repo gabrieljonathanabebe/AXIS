@@ -1,17 +1,8 @@
 import { postJson } from '@/shared/api/client'
 
-import type { ChartFilter } from '@/charts/chartsApi'
-import type { GroupAggregation } from '@/charts/types'
+import type { CardQueryRequest, CardQueryResult } from '@/shared/api/schema'
 
-export type CardQueryRequest = {
-  aggregation: GroupAggregation
-  field: string | null
-  filters: ChartFilter[]
-}
-
-export type CardQueryResult = {
-  value: number | null
-}
+export type { CardQueryResult } from '@/shared/api/schema'
 
 /**
  * Loads the aggregated value of a card.

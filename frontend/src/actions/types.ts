@@ -1,4 +1,5 @@
-import type { Aggregation, ChartEncoding, ChartType } from '@/charts/types'
+import type { ChartEncoding, ChartType } from '@/charts/types'
+import type { Aggregation } from '@/queries/types'
 import type { WorkspaceAction } from '@/workspace/types'
 
 // ===== ACTIONS ===============================================================

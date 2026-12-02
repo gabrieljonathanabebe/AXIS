@@ -1,11 +1,6 @@
 import type { DataField, FieldProfile, SemanticRole } from '@/datasets/types'
 
-export type SortDirection = 'asc' | 'desc'
-
-export type TableSort = {
-  direction: SortDirection
-  fieldName: string
-}
+export type { TableSort } from '@/shared/api/schema'
 
 /** A table column with its profile and current (possibly overridden) role. */
 export type DataTableColumn = {

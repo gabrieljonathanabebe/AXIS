@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { fetchTableQuery } from './tableApi'
 
 import type { DataRow } from '@/datasets/types'
-import type { TableFilter, TableQueryResult } from './tableApi'
+import type { QueryFilter } from '@/queries/types'
+import type { TableQueryResult } from './tableApi'
 import type { TableSort } from './types'
 
 // ===== TYPES =================================================================
@@ -37,14 +38,14 @@ const emptyState: TableRowsState = {
 function fetchRowsPage(
   datasetId: string,
   sort: TableSort | null,
-  filters: TableFilter[],
+  filters: QueryFilter[],
   offset: number,
 ): Promise<TableQueryResult> {
   return fetchTableQuery(datasetId, {
     filters,
     limit: PAGE_SIZE,
     offset,
-    sort: sort ? { direction: sort.direction, field: sort.fieldName } : null,
+    sort,
   })
 }
 
@@ -54,7 +55,7 @@ function fetchRowsPage(
 export function useTableRows(
   datasetId: string | null,
   sort: TableSort | null,
-  filters: TableFilter[],
+  filters: QueryFilter[],
 ): TableRows {
   const [state, setState] = useState<TableRowsState>(emptyState)
   const [isLoadingMore, setIsLoadingMore] = useState(false)

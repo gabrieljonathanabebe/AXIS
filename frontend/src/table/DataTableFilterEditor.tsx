@@ -13,17 +13,17 @@ import type {
   FieldStatistics,
   SemanticRole,
 } from '@/datasets/types'
+import type { QueryFilter } from '@/queries/types'
 import type { CheckListOption } from '@/shared/ui/controls/CheckList'
-import type { TableFilter } from './tableApi'
 
 // ===== TYPES =================================================================
 export type DataTableFilterEditorProps = {
   datasetId: string | null
   fieldName: string
-  filter: TableFilter | null
+  filter: QueryFilter | null
   profileField: FieldProfile | null
   semanticRole: SemanticRole | null
-  onFilterChange: (filter: TableFilter | null) => void
+  onFilterChange: (filter: QueryFilter | null) => void
 }
 
 type FilterFormProps = Omit<DataTableFilterEditorProps, 'semanticRole'>
@@ -32,7 +32,7 @@ type FilterFormProps = Omit<DataTableFilterEditorProps, 'semanticRole'>
 function createValuesFilter(
   field: string,
   values: string[],
-): TableFilter | null {
+): QueryFilter | null {
   return values.length > 0 ? { field, kind: 'values', values } : null
 }
 

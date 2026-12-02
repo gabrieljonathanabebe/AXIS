@@ -1,7 +1,7 @@
 import { formatDate } from '@/shared/format/formatDate'
 import { formatNumber } from '@/shared/format/formatNumber'
 
-import type { TableFilter } from './tableApi'
+import type { QueryFilter } from '@/queries/types'
 
 // ===== FUNCTIONS =============================================================
 // A range with one open bound reads as a single comparison.
@@ -19,7 +19,7 @@ function formatBounds(
   return `${field} ${lower}–${upper}`
 }
 
-export function formatTableFilter(filter: TableFilter): string {
+export function formatTableFilter(filter: QueryFilter): string {
   const { field } = filter
   if (filter.kind === 'values') {
     const shown = filter.values.slice(0, 2).join(', ')
@@ -42,10 +42,10 @@ export function formatTableFilter(filter: TableFilter): string {
 
 // One filter per field; `null` removes the field's filter.
 export function setFieldFilter(
-  filters: TableFilter[],
+  filters: QueryFilter[],
   fieldName: string,
-  filter: TableFilter | null,
-): TableFilter[] {
+  filter: QueryFilter | null,
+): QueryFilter[] {
   const otherFilters = filters.filter((item) => item.field !== fieldName)
   return filter ? [...otherFilters, filter] : otherFilters
 }

@@ -1,62 +1,26 @@
 import { postJson } from '@/shared/api/client'
 
-import type { DataRow } from '@/datasets/types'
-import type { TimeGrain } from '@/shared/format/valueFormats'
-import type { ChartLimit, ChartSort, GroupAggregation } from './types'
+import type {
+  ChartQueryRequest,
+  ChartQueryResult,
+  PointsQueryRequest,
+  PointsQueryResult,
+} from '@/shared/api/schema'
 
-export type ChartFilter =
-  | {
-      kind: 'values'
-      field: string
-      values: string[]
-    }
-  | {
-      kind: 'range'
-      field: string
-      min: number | null
-      max: number | null
-    }
-  | {
-      kind: 'date_range'
-      field: string
-      start: string | null
-      end: string | null
-    }
+export type {
+  ChartQueryPoint,
+  ChartQueryRequest,
+  ChartQueryResult,
+  PointsQueryRequest,
+  PointsQueryResult,
+} from '@/shared/api/schema'
 
-export type ChartQueryRequest = {
-  aggregation: GroupAggregation
-  categories: (string | null)[] | null
-  color: string | null
-  color_aggregation: GroupAggregation | null
-  series: string | null
-  filters: ChartFilter[]
-  limit: ChartLimit | null
-  sort: ChartSort | null
-  time_grain: TimeGrain | null
-  x: string
-  y: string
-}
-
-export type ChartQueryPoint = {
-  color_value: number | null
-  series: string | null
-  value: number | null
-  x: string | null
-}
-
-export type ChartQueryResult = {
-  points: ChartQueryPoint[]
-}
-
-export type PointsQueryRequest = {
-  fields: string[]
-}
-
-export type PointsQueryResult = {
-  rows: DataRow[]
-  total_count: number
-}
-
+/**
+ * Loads the groups of an aggregated chart.
+ * @param datasetId Dataset the chart reads from.
+ * @param query Encoding, aggregations, filters and order of the chart.
+ * @returns One point per group.
+ */
 export function fetchChartQuery(
   datasetId: string,
   query: ChartQueryRequest,
@@ -64,6 +28,12 @@ export function fetchChartQuery(
   return postJson<ChartQueryResult>(`/datasets/${datasetId}/chart-query`, query)
 }
 
+/**
+ * Loads the single rows of a scatter chart.
+ * @param datasetId Dataset the chart reads from.
+ * @param query Fields to load.
+ * @returns The rows, sampled if large, and the row count of the dataset.
+ */
 export function fetchPointsQuery(
   datasetId: string,
   query: PointsQueryRequest,

@@ -18,13 +18,9 @@ import {
 
 import type { LucideIcon } from 'lucide-react'
 import type { SemanticRole } from '@/datasets/types'
+import type { Aggregation } from '@/queries/types'
 import type { OptionItem } from '@/shared/optionItem'
-import type {
-  Aggregation,
-  ChartEncoding,
-  ChartType,
-  LabelPosition,
-} from './types'
+import type { ChartEncoding, ChartType, LabelPosition } from './types'
 
 // ===== TYPES =================================================================
 

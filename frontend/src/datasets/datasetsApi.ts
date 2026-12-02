@@ -1,15 +1,10 @@
 import { get, post } from '@/shared/api/client'
 
-import type { DataField, DatasetProfile } from './types'
+import type { DatasetProfile, DatasetSummary } from '@/shared/api/schema'
+
+export type { DatasetSummary } from '@/shared/api/schema'
 
 export const DEMO_DATASET_ID = 'demo'
-
-export type DatasetSummary = {
-  id: string
-  name: string
-  row_count: number
-  fields: DataField[]
-}
 
 export function uploadDataset(file: File): Promise<DatasetSummary> {
   const formData = new FormData()

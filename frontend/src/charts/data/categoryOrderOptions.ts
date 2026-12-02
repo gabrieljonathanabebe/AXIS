@@ -3,7 +3,7 @@ import type { OptionItem } from '@/shared/optionItem'
 
 // ===== TYPES =================================================================
 /** Choice in the sort row, e.g. "value-desc" for Value ↓. */
-export type SortChoice = `${ChartSort['by']}-${ChartSort['order']}`
+export type SortChoice = `${ChartSort['by']}-${ChartSort['direction']}`
 
 /** Choice in the show row: all categories, or e.g. "top-5". */
 export type LimitChoice = 'all' | `${ChartLimit['kind']}-${number}`
@@ -36,14 +36,17 @@ function getLimitLabel({ count, kind }: ChartLimit): string {
 
 // ===== FUNCTIONS =============================================================
 /** Choice of the sort row for a sort of the spec. */
-export function toSortChoice({ by, order }: ChartSort): SortChoice {
-  return `${by}-${order}`
+export function toSortChoice({ by, direction }: ChartSort): SortChoice {
+  return `${by}-${direction}`
 }
 
 /** Sort of the spec for a choice of the sort row. */
 export function fromSortChoice(choice: SortChoice): ChartSort {
-  const [by, order] = choice.split('-') as [ChartSort['by'], ChartSort['order']]
-  return { by, order }
+  const [by, direction] = choice.split('-') as [
+    ChartSort['by'],
+    ChartSort['direction'],
+  ]
+  return { by, direction }
 }
 
 /** Choice of the show row for a limit of the spec; null shows all. */

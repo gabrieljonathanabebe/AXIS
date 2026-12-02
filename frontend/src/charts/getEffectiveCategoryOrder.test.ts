@@ -42,7 +42,7 @@ function createData(
     aggregation: 'sum',
     colorAggregation: 'mean',
     timeGrain: null,
-    sort: { by: 'category', order: 'asc' },
+    sort: { by: 'category', direction: 'asc' },
     limit: { kind: 'top', count: 5 },
     ...patch,
   }
@@ -52,7 +52,7 @@ describe('getEffectiveCategoryOrder', () => {
   it('takes sort and limit of the spec for a text X', () => {
     expect(getEffectiveCategoryOrder(createData('country'), fields)).toEqual({
       limit: { kind: 'top', count: 5 },
-      sort: { by: 'category', order: 'asc' },
+      sort: { by: 'category', direction: 'asc' },
     })
   })
 

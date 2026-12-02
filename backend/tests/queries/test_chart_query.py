@@ -11,7 +11,7 @@ from app.queries.models import (
     ChartSort,
     DateRangeFilter,
     GroupAggregation,
-    ValuesChartFilter,
+    ValuesFilter,
 )
 
 
@@ -79,9 +79,7 @@ def test_filters_apply_before_aggregation(sales_frame: pl.DataFrame) -> None:
         x="category",
         y="revenue",
         aggregation=GroupAggregation.SUM,
-        filters=[
-            ValuesChartFilter(kind="values", field="country", values=["DE"])
-        ],
+        filters=[ValuesFilter(kind="values", field="country", values=["DE"])],
     )
 
     result = chart_query.build_chart_query_result(sales_frame, query)
@@ -277,10 +275,10 @@ def test_date_range_filter_keeps_the_whole_period() -> None:
 @pytest.mark.parametrize(
     ("sort", "expected"),
     [
-        (ChartSort(by="value", order="desc"), ["US", "DE", "FR"]),
-        (ChartSort(by="value", order="asc"), ["FR", "DE", "US"]),
-        (ChartSort(by="category", order="asc"), ["DE", "FR", "US"]),
-        (ChartSort(by="category", order="desc"), ["US", "FR", "DE"]),
+        (ChartSort(by="value", direction="desc"), ["US", "DE", "FR"]),
+        (ChartSort(by="value", direction="asc"), ["FR", "DE", "US"]),
+        (ChartSort(by="category", direction="asc"), ["DE", "FR", "US"]),
+        (ChartSort(by="category", direction="desc"), ["US", "FR", "DE"]),
     ],
 )
 def test_sort_orders_categories_by_value_or_name(
@@ -313,7 +311,7 @@ def test_sort_by_name_ignores_case_and_puts_no_category_last() -> None:
         x="country",
         y="revenue",
         aggregation=GroupAggregation.SUM,
-        sort=ChartSort(by="category", order="desc"),
+        sort=ChartSort(by="category", direction="desc"),
     )
 
     result = chart_query.build_chart_query_result(frame, query)
@@ -375,7 +373,7 @@ def test_bottom_with_series_sorted_by_value_ascending(
         y="revenue",
         series="category",
         aggregation=GroupAggregation.SUM,
-        sort=ChartSort(by="value", order="asc"),
+        sort=ChartSort(by="value", direction="asc"),
         limit=ChartLimit(kind="bottom", count=2),
     )
 
@@ -419,9 +417,7 @@ def test_categories_keep_selection_and_order_under_a_filter(
         y="revenue",
         aggregation=GroupAggregation.SUM,
         categories=["FR", "DE", "US"],
-        filters=[
-            ValuesChartFilter(kind="values", field="category", values=["B"])
-        ],
+        filters=[ValuesFilter(kind="values", field="category", values=["B"])],
     )
 
     result = chart_query.build_chart_query_result(sales_frame, query)
@@ -467,7 +463,7 @@ def test_boolean_category_matches_its_values_filter() -> None:
     highlight = query.model_copy(
         update={
             "filters": [
-                ValuesChartFilter(
+                ValuesFilter(
                     kind="values",
                     field="is_result",
                     values=[selected],
@@ -492,7 +488,7 @@ def test_boolean_category_matches_its_values_filter() -> None:
                 x="year",
                 y="revenue",
                 aggregation=GroupAggregation.SUM,
-                sort=ChartSort(by="value", order="desc"),
+                sort=ChartSort(by="value", direction="desc"),
             ),
             "Category order needs a text or boolean X",
         ),
@@ -561,7 +557,7 @@ def test_values_filter_null_text_misses_rows_without_value() -> None:
         y="revenue",
         aggregation=GroupAggregation.SUM,
         filters=[
-            ValuesChartFilter(kind="values", field="country", values=["null"])
+            ValuesFilter(kind="values", field="country", values=["null"])
         ],
     )
 

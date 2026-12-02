@@ -42,7 +42,7 @@ function createData(
     aggregation: 'sum',
     colorAggregation: 'mean',
     timeGrain: null,
-    sort: { by: 'value', order: 'desc' },
+    sort: { by: 'value', direction: 'desc' },
     limit: null,
     ...patch,
   }

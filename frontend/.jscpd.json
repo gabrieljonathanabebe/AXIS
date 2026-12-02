@@ -1,6 +1,6 @@
 {
   "path": ["src", "../backend/app"],
   "format": ["typescript", "tsx", "python", "css"],
-  "ignore": ["**/__pycache__/**"],
+  "ignore": ["**/__pycache__/**", "**/shared/api/schema.ts"],
   "reporters": ["console"]
 }

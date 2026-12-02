@@ -1,9 +1,9 @@
-import type { GroupAggregation } from '@/charts/types'
 import type {
   ContainerFormatElement,
   DashboardObjectBase,
   ObjectTitleAppearance,
 } from '@/objects/types'
+import type { GroupAggregation } from '@/queries/types'
 import type { NumberFormat } from '@/shared/format/valueFormats'
 import type { TextStyle } from '@/shared/textStyle'
 

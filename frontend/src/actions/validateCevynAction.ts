@@ -6,8 +6,9 @@ import {
 import { findChart } from '@/objects/findChart'
 
 import type { EncodingKey } from '@/charts/chartDefinitions'
-import type { Aggregation, ChartEncoding, ChartType } from '@/charts/types'
+import type { ChartEncoding, ChartType } from '@/charts/types'
 import type { Dataset } from '@/datasets/types'
+import type { Aggregation } from '@/queries/types'
 import type { WorkspaceState } from '@/workspace/types'
 import type { CevynAction } from './types'
 

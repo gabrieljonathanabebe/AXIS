@@ -65,12 +65,12 @@ describe('workspaceHistory, current grouping of quick edits', () => {
       {
         type: 'chart/updateCategoryOrder',
         chartId: 'chart',
-        patch: { sort: { by: 'category', order: 'asc' } },
+        patch: { sort: { by: 'category', direction: 'asc' } },
       },
       {
         type: 'chart/updateCategoryOrder',
         chartId: 'chart',
-        patch: { sort: { by: 'category', order: 'desc' } },
+        patch: { sort: { by: 'category', direction: 'desc' } },
       },
     ])
     expect(history.past).toHaveLength(2)

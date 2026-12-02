@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "api:types": "uv run --directory ../backend python -m scripts.export_openapi | openapi-typescript --root-types --root-types-no-schema-prefix -o src/shared/api/schema.ts && prettier --write src/shared/api/schema.ts",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "check:boundaries": "eslint --config eslint.boundaries.config.js src",
@@ -45,6 +46,7 @@
     "jscpd": "^5.4.3",
     "knip": "^6.47.0",
     "madge": "^8.0.0",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.9.7",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.67.0",
@@ -53,6 +55,9 @@
   },
   "overrides": {
     "madge": {
+      "typescript": "$typescript"
+    },
+    "openapi-typescript": {
       "typescript": "$typescript"
     }
   }

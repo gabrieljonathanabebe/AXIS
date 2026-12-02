@@ -1,30 +1,19 @@
 import { get, postJson } from '@/shared/api/client'
 
-import type { ChartFilter } from '@/charts/chartsApi'
-import type { DataRow, ValueCount } from '@/datasets/types'
-import type { SortDirection } from './types'
+import type {
+  FieldValues,
+  TableQueryRequest,
+  TableQueryResult,
+} from '@/shared/api/schema'
 
-// Table only; charts filter with ChartFilter. Dates are ISO strings.
-export type TableFilter = ChartFilter
+export type { FieldValues, TableQueryResult } from '@/shared/api/schema'
 
-export type TableQueryRequest = {
-  filters: TableFilter[]
-  limit: number
-  offset: number
-  sort: TableQuerySort | null
-}
-
-export type TableQueryResult = {
-  offset: number
-  rows: DataRow[]
-  total_count: number
-}
-
-export type TableQuerySort = {
-  direction: SortDirection
-  field: string
-}
-
+/**
+ * Loads one page of filtered and sorted table rows.
+ * @param datasetId Dataset the table shows.
+ * @param query Filters, sort and page of the table.
+ * @returns The rows of the page and the row count after filtering.
+ */
 export function fetchTableQuery(
   datasetId: string,
   query: TableQueryRequest,
@@ -32,12 +21,13 @@ export function fetchTableQuery(
   return postJson<TableQueryResult>(`/datasets/${datasetId}/table-query`, query)
 }
 
-export type FieldValues = {
-  field: string
-  total_count: number
-  values: ValueCount[]
-}
-
+/**
+ * Loads the most frequent values of a field for the values filter.
+ * @param datasetId Dataset the field belongs to.
+ * @param fieldName Field whose values are listed.
+ * @param search Text the values contain; empty lists all.
+ * @returns At most 100 values and the count of all matching values.
+ */
 export function fetchFieldValues(
   datasetId: string,
   fieldName: string,

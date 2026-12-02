@@ -1,4 +1,7 @@
+import type { TimeGrain } from '@/shared/api/schema'
 import type { NumberStyle } from './formatNumber'
+
+export type { TimeGrain } from '@/shared/api/schema'
 
 // ===== TYPES =================================================================
 export type CurrencyCode = 'EUR' | 'USD' | 'GBP' | 'JPY'
@@ -40,9 +43,6 @@ export type NumberFormat = {
   style: ValueFormat
   suffix: string
 }
-
-/** Step in which dates are grouped, from the finest to the coarsest. */
-export type TimeGrain = 'day' | 'week' | 'month' | 'quarter' | 'year'
 
 /** How a number is shown; auto lets the place that shows it decide. */
 export type ValueFormat = 'auto' | NumberStyle

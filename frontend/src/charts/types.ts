@@ -8,6 +8,11 @@ import type {
   ObjectTitleAppearance,
   SetContainer,
 } from '@/objects/types'
+import type {
+  Aggregation,
+  GroupAggregation,
+  SortDirection,
+} from '@/queries/types'
 import type { ColorValue } from '@/shared/colorValue'
 import type { Effect } from '@/shared/effect'
 import type { Fill } from '@/shared/fill'
@@ -75,12 +80,6 @@ export type ChartFormatProps = {
   fields: DataField[]
   style: DashboardStyle
 }
-
-// ===== AGGREGATION ===========================================================
-export type Aggregation =
-  'none' | 'sum' | 'mean' | 'median' | 'min' | 'max' | 'count'
-
-export type GroupAggregation = Exclude<Aggregation, 'none'>
 
 // ===== AXIS ==================================================================
 export type AxisAppearance = {
@@ -222,7 +221,7 @@ export type ChartMarkKey = keyof Pick<
 /** Order of the categories: by their total value or by their name. */
 export type ChartSort = {
   by: 'value' | 'category'
-  order: 'asc' | 'desc'
+  direction: SortDirection
 }
 
 export type ChartSpec = {

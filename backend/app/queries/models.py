@@ -1,8 +1,8 @@
 from datetime import date
 from enum import StrEnum
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, WithJsonSchema
 
 from app.datasets.models import TimeGrain, ValueCount
 
@@ -19,8 +19,16 @@ class GroupAggregation(StrEnum):
     COUNT = "count"
 
 
+# ===== SORT ==================================================================
+class SortDirection(StrEnum):
+    """Direction of a sort: ascending or descending."""
+
+    ASC = "asc"
+    DESC = "desc"
+
+
 # ===== FILTERS ===============================================================
-class ValuesChartFilter(BaseModel):
+class ValuesFilter(BaseModel):
     """Keep rows whose field, as text, is one of the values."""
 
     kind: Literal["values"]
@@ -28,13 +36,13 @@ class ValuesChartFilter(BaseModel):
     values: list[str]
 
 
-class RangeChartFilter(BaseModel):
+class RangeFilter(BaseModel):
     """Keep rows whose numeric field lies in the range; None is open."""
 
     kind: Literal["range"]
     field: str
-    min: float | None = None
-    max: float | None = None
+    min: float | None
+    max: float | None
 
 
 class DateRangeFilter(BaseModel):
@@ -42,12 +50,11 @@ class DateRangeFilter(BaseModel):
 
     kind: Literal["date_range"]
     field: str
-    start: date | None = None
-    end: date | None = None
+    start: date | None
+    end: date | None
 
 
-ChartFilter = ValuesChartFilter | RangeChartFilter | DateRangeFilter
-TableFilter = ChartFilter
+QueryFilter = ValuesFilter | RangeFilter | DateRangeFilter
 
 
 # ===== CHART QUERY ===========================================================
@@ -55,7 +62,7 @@ class ChartSort(BaseModel):
     """Order of the categories: by their total value or by their name."""
 
     by: Literal["value", "category"]
-    order: Literal["asc", "desc"]
+    direction: SortDirection
 
 
 class ChartLimit(BaseModel):
@@ -74,7 +81,7 @@ class ChartQueryRequest(BaseModel):
     color: str | None = None
     color_aggregation: GroupAggregation | None = None
     aggregation: GroupAggregation
-    filters: list[ChartFilter] = []
+    filters: list[QueryFilter] = []
     time_grain: TimeGrain | None = None
     sort: ChartSort | None = None
     limit: ChartLimit | None = None
@@ -87,13 +94,34 @@ class ChartQueryPoint(BaseModel):
     x: str | None
     series: str | None
     value: float | None
-    color_value: float | None = None
+    color_value: float | None
 
 
 class ChartQueryResult(BaseModel):
     """All groups of an aggregated chart."""
 
     points: list[ChartQueryPoint]
+
+
+# ===== ROWS ==================================================================
+# A row as the dataset holds it. Dates leave as ISO text, so the schema names
+# only the JSON types; values are not validated again.
+DataRow = Annotated[
+    dict[str, Any],
+    WithJsonSchema(
+        {
+            "type": "object",
+            "additionalProperties": {
+                "anyOf": [
+                    {"type": "string"},
+                    {"type": "number"},
+                    {"type": "boolean"},
+                    {"type": "null"},
+                ]
+            },
+        }
+    ),
+]
 
 
 # ===== POINTS QUERY ==========================================================
@@ -106,7 +134,7 @@ class PointsQueryRequest(BaseModel):
 class PointsQueryResult(BaseModel):
     """Single rows for a scatter chart and the dataset row count."""
 
-    rows: list[dict[str, Any]]
+    rows: list[DataRow]
     total_count: int
 
 
@@ -116,7 +144,7 @@ class CardQueryRequest(BaseModel):
 
     field: str | None = None
     aggregation: GroupAggregation
-    filters: list[ChartFilter] = []
+    filters: list[QueryFilter] = []
 
 
 class CardQueryResult(BaseModel):
@@ -129,14 +157,14 @@ class CardQueryResult(BaseModel):
 class TableSort(BaseModel):
     """Sort field and direction of the table."""
 
-    direction: Literal["asc", "desc"]
+    direction: SortDirection
     field: str
 
 
 class TableQueryRequest(BaseModel):
     """Filters, sort and page of the table."""
 
-    filters: list[TableFilter] = []
+    filters: list[QueryFilter] = []
     limit: int = 100
     offset: int = 0
     sort: TableSort | None = None
@@ -146,7 +174,7 @@ class TableQueryResult(BaseModel):
     """One page of table rows and the row count after filtering."""
 
     offset: int
-    rows: list[dict[str, Any]]
+    rows: list[DataRow]
     total_count: int
 
 

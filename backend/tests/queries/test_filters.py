@@ -3,13 +3,13 @@ import pytest
 
 from app.datasets.models import DatasetSummary
 from app.queries import filters
-from app.queries.models import RangeChartFilter, ValuesChartFilter
+from app.queries.models import RangeFilter, ValuesFilter
 
 
 # ===== APPLY =================================================================
 def test_values_filter_keeps_matching_rows(sales_frame: pl.DataFrame) -> None:
     """A values filter keeps the rows whose field is one of the values."""
-    items = [ValuesChartFilter(kind="values", field="country", values=["US"])]
+    items = [ValuesFilter(kind="values", field="country", values=["US"])]
 
     result = filters.apply_filters(sales_frame, items)
 
@@ -20,7 +20,7 @@ def test_values_filter_matches_numbers_as_text(
     sales_frame: pl.DataFrame,
 ) -> None:
     """Numbers are compared as text, as the frontend sends them."""
-    items = [ValuesChartFilter(kind="values", field="year", values=["2021"])]
+    items = [ValuesFilter(kind="values", field="year", values=["2021"])]
 
     result = filters.apply_filters(sales_frame, items)
 
@@ -43,7 +43,7 @@ def test_range_filter_keeps_values_within_bounds(
 ) -> None:
     """A range includes its bounds; a missing bound leaves that side open."""
     items = [
-        RangeChartFilter(
+        RangeFilter(
             kind="range",
             field="revenue",
             min=minimum,
@@ -59,8 +59,8 @@ def test_range_filter_keeps_values_within_bounds(
 def test_filters_combine_with_and(sales_frame: pl.DataFrame) -> None:
     """Every filter must match, e.g. country US and revenue from 15."""
     items = [
-        ValuesChartFilter(kind="values", field="country", values=["US"]),
-        RangeChartFilter(kind="range", field="revenue", min=15.0),
+        ValuesFilter(kind="values", field="country", values=["US"]),
+        RangeFilter(kind="range", field="revenue", min=15.0, max=None),
     ]
 
     result = filters.apply_filters(sales_frame, items)
@@ -73,22 +73,22 @@ def test_filters_combine_with_and(sales_frame: pl.DataFrame) -> None:
     ("item", "message"),
     [
         (
-            ValuesChartFilter(kind="values", field="city", values=["Rome"]),
+            ValuesFilter(kind="values", field="city", values=["Rome"]),
             "Unknown field",
         ),
         (
-            RangeChartFilter(kind="range", field="country", min=1.0),
+            RangeFilter(kind="range", field="country", min=1.0, max=None),
             "numeric field",
         ),
         (
-            RangeChartFilter(kind="range", field="revenue"),
+            RangeFilter(kind="range", field="revenue", min=None, max=None),
             "min or max",
         ),
     ],
 )
 def test_validate_filters_rejects_invalid_filters(
     sales_summary: DatasetSummary,
-    item: ValuesChartFilter | RangeChartFilter,
+    item: ValuesFilter | RangeFilter,
     message: str,
 ) -> None:
     """Unknown fields, ranges on text and ranges without bounds fail."""

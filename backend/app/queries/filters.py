@@ -5,8 +5,8 @@ import polars as pl
 from app.datasets.models import DatasetSummary, PhysicalType
 from app.queries.models import (
     DateRangeFilter,
-    RangeChartFilter,
-    TableFilter,
+    QueryFilter,
+    RangeFilter,
 )
 
 
@@ -31,7 +31,7 @@ def build_bounds_expression(
     return column.is_between(lower, upper)
 
 
-def build_filter_expression(item: TableFilter) -> pl.Expr:
+def build_filter_expression(item: QueryFilter) -> pl.Expr:
     """
     Turn one filter into a Polars condition.
     Args:
@@ -40,7 +40,7 @@ def build_filter_expression(item: TableFilter) -> pl.Expr:
     Returns:
         A boolean expression for frame.filter.
     """
-    if isinstance(item, RangeChartFilter):
+    if isinstance(item, RangeFilter):
         return build_bounds_expression(pl.col(item.field), item.min, item.max)
     if isinstance(item, DateRangeFilter):
         column = pl.col(item.field).cast(pl.Date)
@@ -50,7 +50,7 @@ def build_filter_expression(item: TableFilter) -> pl.Expr:
 
 def apply_filters(
     frame: pl.DataFrame,
-    items: Sequence[TableFilter],
+    items: Sequence[QueryFilter],
 ) -> pl.DataFrame:
     """
     Keep only the rows that match every filter.
@@ -67,7 +67,7 @@ def apply_filters(
 
 def validate_filters(
     summary: DatasetSummary,
-    items: Sequence[TableFilter],
+    items: Sequence[QueryFilter],
 ) -> None:
     """
     Check that every filter targets a known field of a fitting type.
@@ -83,7 +83,7 @@ def validate_filters(
         if item.field not in fields:
             raise ValueError(f"Unknown field: {item.field}")
         physical_type = fields[item.field].physical_type
-        if isinstance(item, RangeChartFilter):
+        if isinstance(item, RangeFilter):
             if item.min is None and item.max is None:
                 raise ValueError("Range filters need a min or max.")
             if physical_type not in (PhysicalType.INTEGER, PhysicalType.FLOAT):

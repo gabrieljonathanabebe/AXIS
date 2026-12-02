@@ -5,12 +5,12 @@ import Button from '@/shared/ui/primitives/Button'
 import Chip from '@/shared/ui/primitives/Chip'
 import { formatTableFilter } from './tableFilters'
 
-import type { TableFilter } from './tableApi'
+import type { QueryFilter } from '@/queries/types'
 
 // ===== TYPES =================================================================
 type DataTableToolbarProps = {
   datasetRowCount: number | null
-  filters: TableFilter[]
+  filters: QueryFilter[]
   matchingRowCount: number | null
   onClearFilters: () => void
   onRemoveFilter: (fieldName: string) => void

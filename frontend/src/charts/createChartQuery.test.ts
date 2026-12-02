@@ -22,7 +22,7 @@ function createQuery(
     filters: [],
     limit: { kind: 'top', count: 2 },
     series: 'segment',
-    sort: { by: 'value', order: 'desc' },
+    sort: { by: 'value', direction: 'desc' },
     time_grain: null,
     x: 'country',
     y: 'revenue',

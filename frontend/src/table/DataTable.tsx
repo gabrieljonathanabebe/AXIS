@@ -16,8 +16,8 @@ import type {
   DatasetProfile,
   SemanticRoleOverrides,
 } from '@/datasets/types'
+import type { QueryFilter } from '@/queries/types'
 import type { EmptyStateProps } from '@/shared/ui/display/EmptyState'
-import type { TableFilter } from './tableApi'
 import type { DataTableColumn, TableSort } from './types'
 import type { TableRows } from './useTableRows'
 
@@ -61,14 +61,11 @@ function createColumns(
 }
 
 // Cycles ascending → descending → unsorted.
-function getNextSort(
-  sort: TableSort | null,
-  fieldName: string,
-): TableSort | null {
-  if (sort?.fieldName !== fieldName) {
-    return { direction: 'asc', fieldName }
+function getNextSort(sort: TableSort | null, field: string): TableSort | null {
+  if (sort?.field !== field) {
+    return { direction: 'asc', field }
   }
-  return sort.direction === 'asc' ? { direction: 'desc', fieldName } : null
+  return sort.direction === 'asc' ? { direction: 'desc', field } : null
 }
 
 function getTableStatus(
@@ -117,7 +114,7 @@ function DataTable({
   const columns = createColumns(dataset, profile, semanticRoleOverrides)
   const rowCount = profile?.row_count ?? 0
   const [sort, setSort] = useState<TableSort | null>(null)
-  const [filters, setFilters] = useState<TableFilter[]>([])
+  const [filters, setFilters] = useState<QueryFilter[]>([])
   const tableRows = useTableRows(datasetId, sort, filters)
   const status = getTableStatus(tableRows, filters.length > 0)
   const scrollRef = useRef<HTMLDivElement | null>(null)
@@ -137,7 +134,7 @@ function DataTable({
     scrollRef.current?.scrollTo({ top: 0 })
   }
 
-  function changeFilters(nextFilters: TableFilter[]): void {
+  function changeFilters(nextFilters: QueryFilter[]): void {
     setFilters(nextFilters)
     scrollToTop()
   }
@@ -198,9 +195,7 @@ function DataTable({
                     filter={filters.find((item) => item.field === name) ?? null}
                     key={name}
                     rowCount={rowCount}
-                    sortDirection={
-                      sort?.fieldName === name ? sort.direction : null
-                    }
+                    sortDirection={sort?.field === name ? sort.direction : null}
                     onFilterChange={(filter) => {
                       changeFilters(setFieldFilter(filters, name, filter))
                     }}

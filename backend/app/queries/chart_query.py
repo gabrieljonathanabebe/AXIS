@@ -28,7 +28,7 @@ TRUNCATE_EVERY: dict[TimeGrain, str] = {
     TimeGrain.YEAR: "1y",
 }
 
-DEFAULT_SORT = ChartSort(by="value", order="desc")
+DEFAULT_SORT = ChartSort(by="value", direction="desc")
 
 
 def build_aggregation_expression(
@@ -159,7 +159,7 @@ def sort_categories(
     first_position = pl.int_range(pl.len()).min().over("x")
     return frame.sort(
         [key, first_position],
-        descending=[sort.order == "desc", False],
+        descending=[sort.direction == "desc", False],
         maintain_order=True,
         nulls_last=True,
     )
