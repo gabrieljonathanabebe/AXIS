@@ -17,7 +17,10 @@ import { getColorScaleRange } from '@/charts/getColorScaleRange'
 import { getValueLabel } from '@/charts/getEffectiveAggregation'
 import { getEffectiveTimeGrain } from '@/charts/getEffectiveTimeGrain'
 import { getNumericDomain } from '@/charts/getNumericDomain'
-import { getRowSelection, isRowInSelection } from '@/workspace/dataSelection'
+import {
+  getRowSelection,
+  isRowInSelection,
+} from '@/queries/selection/dataSelection'
 
 import type { ScatterSeriesOption } from 'echarts'
 import type { ChartAppearanceSpec, ScatterSizeRange } from '@/charts/types'

@@ -5,7 +5,7 @@ import { toIsoDate } from '@/shared/timeGrain'
 
 import type { DataRow, DataValue } from '@/datasets/types'
 import type { QueryFilter } from '@/queries/types'
-import type { DataSelection, SelectionFilter } from './types'
+import type { DataSelection, SelectionFilter } from '@/workspace/types'
 
 // ===== HELPERS ===============================================================
 /**

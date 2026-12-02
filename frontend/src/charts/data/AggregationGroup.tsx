@@ -1,8 +1,4 @@
 import {
-  getAggregationOptions,
-  GROUP_AGGREGATIONS,
-} from '@/charts/aggregations'
-import {
   getChartDefinition,
   hasAggregatedColor,
 } from '@/charts/chartDefinitions'
@@ -10,6 +6,10 @@ import {
   getEffectiveAggregation,
   isCountOnly,
 } from '@/charts/getEffectiveAggregation'
+import {
+  getAggregationOptions,
+  GROUP_AGGREGATIONS,
+} from '@/queries/aggregations'
 import SelectControl from '@/shared/ui/controls/SelectControl'
 import Group from '@/shared/ui/groups/Group'
 import Row from '@/shared/ui/rows/Row'

@@ -1,4 +1,4 @@
-import { AGGREGATION_LABELS } from './aggregations'
+import { AGGREGATION_LABELS } from '@/queries/aggregations'
 
 import type { DataField } from '@/datasets/types'
 import type { Aggregation } from '@/queries/types'

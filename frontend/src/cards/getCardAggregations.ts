@@ -1,4 +1,4 @@
-import { GROUP_AGGREGATIONS } from '@/charts/aggregations'
+import { GROUP_AGGREGATIONS } from '@/queries/aggregations'
 
 import type { DataField } from '@/datasets/types'
 import type { GroupAggregation } from '@/queries/types'

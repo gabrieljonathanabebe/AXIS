@@ -1,4 +1,4 @@
-import { getSelectionQueryFilters } from '@/workspace/dataSelection'
+import { getSelectionQueryFilters } from '@/queries/selection/dataSelection'
 import { hasAggregatedColor, isPointsChartType } from './chartDefinitions'
 import {
   getEffectiveAggregation,

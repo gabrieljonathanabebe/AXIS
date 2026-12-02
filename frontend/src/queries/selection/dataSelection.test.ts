@@ -5,7 +5,7 @@ import {
   matchesSelectionFilter,
 } from './dataSelection'
 
-import type { SelectionFilter } from './types'
+import type { SelectionFilter } from '@/workspace/types'
 
 const emptyCountry: SelectionFilter = {
   kind: 'values',

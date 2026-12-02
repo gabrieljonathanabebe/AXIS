@@ -1,4 +1,4 @@
-import { getAggregationOptions } from '@/charts/aggregations'
+import { getAggregationOptions } from '@/queries/aggregations'
 import SelectControl from '@/shared/ui/controls/SelectControl'
 import { createParts } from '@/shared/ui/groups/createParts'
 import Group from '@/shared/ui/groups/Group'

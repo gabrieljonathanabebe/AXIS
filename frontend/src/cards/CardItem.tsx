@@ -1,14 +1,14 @@
 import { getRectInFrame } from '@/objects/elementRect'
 import {
+  formatSelectionLabel,
+  getSelectionQueryFilters,
+} from '@/queries/selection/dataSelection'
+import {
   createNumberFormatter,
   formatCompactNumber,
 } from '@/shared/format/formatNumber'
 import { getTextStyleCss } from '@/shared/textStyle'
 import EditableText from '@/shared/ui/EditableText'
-import {
-  formatSelectionLabel,
-  getSelectionQueryFilters,
-} from '@/workspace/dataSelection'
 import DropSlot from '@/workspace/DropSlot'
 import { getDefaultCardTitle } from './getCardTitle'
 import { useCardQuery } from './useCardQuery'

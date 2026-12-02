@@ -1,6 +1,6 @@
 import { ArrowDownToLine, ArrowUpToLine, Ban, Hash, Sigma } from 'lucide-react'
 
-import { XBar, XTilde } from './chartIcons'
+import { XBar, XTilde } from '@/charts/chartIcons'
 
 import type { LucideIcon } from 'lucide-react'
 import type { Aggregation, GroupAggregation } from '@/queries/types'

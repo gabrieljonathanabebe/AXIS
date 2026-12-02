@@ -3,12 +3,12 @@ import {
   isPointsChartType,
 } from '@/charts/chartDefinitions'
 import { getEffectiveTimeGrain } from '@/charts/getEffectiveTimeGrain'
+import { formatSelectionLabel } from '@/queries/selection/dataSelection'
 import {
   createNumberFormatter,
   formatNumber,
   resolveNumberFormat,
 } from '@/shared/format/formatNumber'
-import { formatSelectionLabel } from '@/workspace/dataSelection'
 import { HIGHLIGHT_SERIES_PREFIX } from './content/selectionStyle'
 import {
   createAxisDateFormatter,
