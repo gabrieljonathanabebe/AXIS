@@ -26,11 +26,11 @@ import type {
   ObjectFormatElement,
   ObjectLayout,
 } from '@/objects/types'
+import type { DataSelection } from '@/queries/selection/types'
 import type { GridDelta } from './chartLayout'
 import type {
   CanvasActions,
   DashboardAnimation,
-  DataSelection,
   DragPayload,
   DropTarget,
   ObjectLayoutMode,

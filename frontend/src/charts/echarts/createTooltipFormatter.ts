@@ -17,8 +17,8 @@ import {
 
 import type { ChartSpec, ChartType } from '@/charts/types'
 import type { DataField } from '@/datasets/types'
+import type { DataSelection } from '@/queries/selection/types'
 import type { NumberFormatter } from '@/shared/format/formatNumber'
-import type { DataSelection } from '@/workspace/types'
 
 type TooltipValue = string | number | null | undefined
 

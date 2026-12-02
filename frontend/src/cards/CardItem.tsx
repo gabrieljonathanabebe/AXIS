@@ -15,7 +15,8 @@ import { useCardQuery } from './useCardQuery'
 
 import type { DataField } from '@/datasets/types'
 import type { ShowFormatHint } from '@/objects/ObjectFrame'
-import type { CanvasActions, DataSelection } from '@/workspace/types'
+import type { DataSelection } from '@/queries/selection/types'
+import type { CanvasActions } from '@/workspace/types'
 import type {
   CardFormatElement,
   CardInstance,

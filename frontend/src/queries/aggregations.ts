@@ -1,14 +1,38 @@
-import { ArrowDownToLine, ArrowUpToLine, Ban, Hash, Sigma } from 'lucide-react'
+import {
+  ArrowDownToLine,
+  ArrowUpToLine,
+  Ban,
+  createLucideIcon,
+  Hash,
+  Sigma,
+} from 'lucide-react'
 
-import { XBar, XTilde } from '@/charts/chartIcons'
-
-import type { LucideIcon } from 'lucide-react'
-import type { Aggregation, GroupAggregation } from '@/queries/types'
+import type { IconNode, LucideIcon } from 'lucide-react'
 import type { OptionItem } from '@/shared/optionItem'
+import type { Aggregation, GroupAggregation } from './types'
+
+// ===== ICONS =================================================================
+/** Letter x, the variable that the mean and median icons mark. */
+const variableGlyph: IconNode[number] = [
+  'path',
+  { d: 'M7 10l10 10M17 10 7 20', key: 'variable' },
+]
+
+/** x̄, the symbol of the mean. */
+const XBar = createLucideIcon('x-bar', [
+  variableGlyph,
+  ['path', { d: 'M7 5h10', key: 'bar' }],
+])
+
+/** x̃, the symbol of the median. */
+const XTilde = createLucideIcon('x-tilde', [
+  variableGlyph,
+  ['path', { d: 'M7 6c1.5-1.5 3.5-1.5 5 0s3.5 1.5 5 0', key: 'tilde' }],
+])
 
 // ===== CONSTANTS =============================================================
 /** Display name of each aggregation, shared by selects and titles. */
-export const AGGREGATION_LABELS: Record<Aggregation, string> = {
+const AGGREGATION_LABELS: Record<Aggregation, string> = {
   count: 'Count',
   max: 'Max',
   mean: 'Mean',
@@ -53,4 +77,19 @@ export function getAggregationOptions<TAggregation extends Aggregation>(
     label: AGGREGATION_LABELS[value],
     value,
   }))
+}
+
+/**
+ * Names an aggregated value after its aggregation and field.
+ * @param field Field the value comes from.
+ * @param aggregation Aggregation that is actually applied.
+ * @returns E.g. "Sum of profit"; unaggregated values keep the field name.
+ */
+export function getAggregatedLabel(
+  field: string,
+  aggregation: Aggregation,
+): string {
+  return aggregation === 'none'
+    ? field
+    : `${AGGREGATION_LABELS[aggregation]} of ${field}`
 }

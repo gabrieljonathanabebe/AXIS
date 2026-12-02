@@ -11,13 +11,14 @@ import type {
   ChartType,
 } from '@/charts/types'
 import type { StyleRecipe } from '@/dashboardStyle/types'
-import type { DataField, DataValue } from '@/datasets/types'
+import type { DataField } from '@/datasets/types'
 import type { ObjectPickerOption } from '@/objects/objectDefinitions'
 import type {
   DashboardObject,
   ObjectContainer,
   ObjectLayout,
 } from '@/objects/types'
+import type { DataSelection } from '@/queries/selection/types'
 import type { Fill } from '@/shared/fill'
 import type { TimeGrain } from '@/shared/format/valueFormats'
 import type { Layout } from '@/shared/layout'
@@ -188,32 +189,6 @@ export type WorkspaceHistoryAction =
   | {
       type: 'history/undo'
     }
-
-// ===== SELECTION =============================================================
-export type SelectionFilter =
-  | {
-      kind: 'values'
-      field: string
-      values: DataValue[]
-    }
-  | {
-      kind: 'range'
-      field: string
-      min: number
-      max: number
-    }
-  | {
-      kind: 'date_range'
-      field: string
-      start: string
-      end: string
-      grain: TimeGrain
-    }
-
-export type DataSelection = {
-  sourceChartId: string
-  filters: SelectionFilter[]
-}
 
 // ===== DASHBOARD =============================================================
 /** Speed curve of an animation. */

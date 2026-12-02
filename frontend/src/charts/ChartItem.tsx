@@ -13,11 +13,8 @@ import type { CSSProperties } from 'react'
 import type { DashboardStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
 import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
-import type {
-  CanvasActions,
-  DashboardAnimation,
-  DataSelection,
-} from '@/workspace/types'
+import type { DataSelection } from '@/queries/selection/types'
+import type { CanvasActions, DashboardAnimation } from '@/workspace/types'
 import type { AxisTitleEdit, ChartFormatElement, ChartInstance } from './types'
 
 type ChartItemProps = {

@@ -6,7 +6,7 @@ import { getPeriodEnd } from '@/shared/timeGrain'
 import type { ECElementEvent } from 'echarts'
 import type { ChartInstance } from '@/charts/types'
 import type { DataField } from '@/datasets/types'
-import type { DataSelection, SelectionFilter } from '@/workspace/types'
+import type { DataSelection, SelectionFilter } from '@/queries/selection/types'
 
 // ===== TYPES =================================================================
 type BrushEndEvent = {

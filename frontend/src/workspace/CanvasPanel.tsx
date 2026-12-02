@@ -14,7 +14,8 @@ import type { WorkspaceCommands } from '@/app/types'
 import type { DashboardStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
 import type { DashboardObject, FormatTarget } from '@/objects/types'
-import type { CanvasActions, DashboardSpec, DataSelection } from './types'
+import type { DataSelection } from '@/queries/selection/types'
+import type { CanvasActions, DashboardSpec } from './types'
 
 type CanvasPanelProps = {
   actions: CanvasActions

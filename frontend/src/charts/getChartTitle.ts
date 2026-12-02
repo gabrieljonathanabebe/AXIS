@@ -1,5 +1,6 @@
+import { getAggregatedLabel } from '@/queries/aggregations'
 import { hasAggregatedColor, isPointsChartType } from './chartDefinitions'
-import { getAggregatedLabel, getValueLabel } from './getEffectiveAggregation'
+import { getValueLabel } from './getEffectiveAggregation'
 import { getEffectiveTimeGrain } from './getEffectiveTimeGrain'
 
 import type { DataField } from '@/datasets/types'

@@ -4,7 +4,7 @@ import { isPointsChartType } from '@/charts/chartDefinitions'
 
 import type { BrushComponentOption, ECharts } from 'echarts'
 import type { ChartInstance, ChartType } from '@/charts/types'
-import type { DataSelection } from '@/workspace/types'
+import type { DataSelection } from '@/queries/selection/types'
 import type { ChartTheme } from './chartTheme'
 
 // ===== HELPERS ===============================================================

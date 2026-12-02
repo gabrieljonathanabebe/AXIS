@@ -23,11 +23,11 @@ import type {
   ObjectLayout,
   ObjectTemplate,
 } from '@/objects/types'
+import type { DataSelection } from '@/queries/selection/types'
 import type {
   CanvasActions,
   DashboardLayout,
   DashboardSpec,
-  DataSelection,
   WorkspaceAction,
 } from './types'
 

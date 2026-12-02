@@ -8,7 +8,7 @@ import { getEffectiveCategoryOrder } from './getEffectiveCategoryOrder'
 import { getEffectiveTimeGrain } from './getEffectiveTimeGrain'
 
 import type { DataField } from '@/datasets/types'
-import type { DataSelection } from '@/workspace/types'
+import type { DataSelection } from '@/queries/selection/types'
 import type {
   ChartQueryRequest,
   ChartQueryResult,

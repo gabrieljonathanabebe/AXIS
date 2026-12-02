@@ -20,11 +20,11 @@ import type {
   ReactNode,
 } from 'react'
 import type { WorkspaceCommands } from '@/app/types'
+import type { DataSelection } from '@/queries/selection/types'
 import type { SurfaceStyle } from '@/shared/surface'
 import type { GridDelta } from '@/workspace/chartLayout'
 import type {
   CanvasActions,
-  DataSelection,
   DragPayload,
   ObjectLayoutMode,
 } from '@/workspace/types'

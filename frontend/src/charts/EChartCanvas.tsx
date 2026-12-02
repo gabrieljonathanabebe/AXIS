@@ -43,11 +43,8 @@ import type { DashboardStyle } from '@/dashboardStyle/types'
 import type { DataRow, Dataset } from '@/datasets/types'
 import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
 import type { ElementRect } from '@/objects/types'
-import type {
-  CanvasActions,
-  DashboardAnimation,
-  DataSelection,
-} from '@/workspace/types'
+import type { DataSelection } from '@/queries/selection/types'
+import type { CanvasActions, DashboardAnimation } from '@/workspace/types'
 import type { AxisTitleEdit, ChartFormatElement, ChartInstance } from './types'
 
 // Stable empty list, so non-scatter charts do not re-render the option.

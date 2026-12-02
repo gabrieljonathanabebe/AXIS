@@ -1,4 +1,4 @@
-import { AGGREGATION_LABELS } from '@/queries/aggregations'
+import { getAggregatedLabel } from '@/queries/aggregations'
 
 import type { DataField } from '@/datasets/types'
 import type { Aggregation } from '@/queries/types'
@@ -27,21 +27,6 @@ export function getEffectiveAggregation(
   fields: DataField[],
 ): Aggregation {
   return isCountOnly(data, fields) ? 'count' : data.aggregation
-}
-
-/**
- * Names an aggregated value after its aggregation and field.
- * @param field Field the value comes from.
- * @param aggregation Aggregation that is actually applied.
- * @returns E.g. "Sum of profit"; unaggregated values keep the field name.
- */
-export function getAggregatedLabel(
-  field: string,
-  aggregation: Aggregation,
-): string {
-  return aggregation === 'none'
-    ? field
-    : `${AGGREGATION_LABELS[aggregation]} of ${field}`
 }
 
 // Names the value axis after what is drawn, e.g. "Count of country".

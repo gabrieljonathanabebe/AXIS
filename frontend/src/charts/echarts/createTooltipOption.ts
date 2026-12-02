@@ -7,7 +7,7 @@ import { createTooltipFormatter } from './createTooltipFormatter'
 import type { TooltipComponentOption } from 'echarts'
 import type { ChartSpec, ChartType } from '@/charts/types'
 import type { DataField } from '@/datasets/types'
-import type { DataSelection } from '@/workspace/types'
+import type { DataSelection } from '@/queries/selection/types'
 
 // ===== TYPES =================================================================
 type CreateTooltipOptionsParams = {
