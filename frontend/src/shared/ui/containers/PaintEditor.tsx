@@ -126,14 +126,9 @@ function PaintEditor({
     const stopsGroup = (
       <GradientStopsGroup
         label={label}
-        renderColorEditor={(value, onChange) =>
-          hasPaintChoice(value, stopOptions) ? (
-            <PaintEditor
-              label={`${label} stop`}
-              options={stopOptions}
-              value={value}
-              onChange={onChange}
-            />
+        renderColorEditor={(stopColor) =>
+          hasPaintChoice(stopColor.value, stopOptions) ? (
+            <PaintEditor {...stopColor} options={stopOptions} />
           ) : null
         }
         value={paint.stops}

@@ -2,19 +2,16 @@ import { ArrowDownToLine, ArrowUpToLine } from 'lucide-react'
 
 import { getCategoricalPalettes } from '@/charts/colorPalettes'
 import { getColorEncodingMode } from '@/charts/getColorEncodingMode'
-import {
-  createLinearPaint,
-  createSolidPaint,
-  getPaintColor,
-  SOLID_PAINT_OPTIONS,
-} from '@/shared/paint'
+import { createLinearPaint, SOLID_PAINT_OPTIONS } from '@/shared/paint'
 import Editor from '@/shared/ui/containers/Editor'
 import PaintEditor from '@/shared/ui/containers/PaintEditor'
 import NumberControl from '@/shared/ui/controls/NumberControl'
 import PaintControl from '@/shared/ui/controls/PaintControl'
 import SelectControl from '@/shared/ui/controls/SelectControl'
+import { createParts } from '@/shared/ui/groups/createParts'
 import GradientStopsGroup from '@/shared/ui/groups/GradientStopsGroup'
 import Group from '@/shared/ui/groups/Group'
+import { toSolidPaintPart } from '@/shared/ui/groups/paintParts'
 import Row from '@/shared/ui/rows/Row'
 import {
   getPaletteOptions,
@@ -24,12 +21,7 @@ import {
 } from './paletteOptions'
 
 import type { ReactNode } from 'react'
-import type {
-  ChartFormatProps,
-  DataColor,
-  DataColorScale,
-} from '@/charts/types'
-import type { Paint } from '@/shared/paint'
+import type { ChartFormatProps } from '@/charts/types'
 
 // ===== COMPONENT =============================================================
 /**
@@ -41,71 +33,47 @@ import type { Paint } from '@/shared/paint'
  */
 function DataColorGroup({ actions, chart, fields, style }: ChartFormatProps) {
   // ===== LOCAL CONSTANTS =====================================================
-  const { dataColor } = chart.spec.appearance
-  const { scale } = dataColor
   const mode = getColorEncodingMode(
     chart.type,
     chart.spec.data.encoding,
     fields,
   )
+  const part = createParts({
+    label: 'Data color',
+    value: chart.spec.appearance.dataColor,
+    onChange: (value) => actions.setAppearance('dataColor', value),
+  })
+  const scale = createParts(part('scale'))
+  const [min, max, stops] = [scale('min'), scale('max'), scale('stops')]
 
   // ===== FUNCTIONS ===========================================================
-  /**
-   * Saves changed parts of the data color, e.g. its palette.
-   * @param changes Changed parts.
-   */
-  function setDataColor(changes: Partial<DataColor>): void {
-    actions.setAppearance('dataColor', { ...dataColor, ...changes })
-  }
-
-  /**
-   * Saves changed fields of the color scale, e.g. its minimum.
-   * @param changes Changed fields.
-   */
-  function setScale(changes: Partial<DataColorScale>): void {
-    setDataColor({ scale: { ...scale, ...changes } })
-  }
-
-  /**
-   * Saves the one color from its solid paint.
-   * @param paint Changed paint of the color.
-   */
-  function setColorPaint(paint: Paint): void {
-    setDataColor({ color: getPaintColor(paint) })
-  }
-
   /**
    * Control of the data color by the color encoding.
    * @returns A paint control, the palette select or the scale.
    */
   function getControl(): ReactNode {
     if (mode === 'constant') {
-      const paint = createSolidPaint(dataColor.color)
+      const color = toSolidPaintPart(part('color'))
       return (
-        <PaintControl label="Data color" value={paint} onChange={setColorPaint}>
-          <PaintEditor
-            label="Data color"
-            options={SOLID_PAINT_OPTIONS}
-            value={paint}
-            onChange={setColorPaint}
-          />
+        <PaintControl {...color}>
+          <PaintEditor {...color} options={SOLID_PAINT_OPTIONS} />
         </PaintControl>
       )
     }
     if (mode === 'categorical') {
       const palettes = getCategoricalPalettes(style)
-      const { palette } = dataColor
+      const palette = part('palette')
       return (
         <SelectControl
           label="Categorical color palette"
           options={getPaletteOptions(palettes)}
           placeholder="Custom"
           renderOption={(option) => renderPaletteOption(option, palettes)}
-          value={toPaletteName(palette.colors, palettes)}
+          value={toPaletteName(palette.value.colors, palettes)}
           onChange={(name) => {
             const colors = toPaletteColors(name, palettes)
             if (colors) {
-              setDataColor({ palette: { ...palette, colors } })
+              palette.onChange({ ...palette.value, colors })
             }
           }}
         />
@@ -115,7 +83,7 @@ function DataColorGroup({ actions, chart, fields, style }: ChartFormatProps) {
       <PaintControl
         label="Color scale"
         name="Scale"
-        value={createLinearPaint(scale.stops)}
+        value={createLinearPaint(stops.value)}
       >
         <Editor title="Color scale">
           <Group title="Range">
@@ -123,31 +91,25 @@ function DataColorGroup({ actions, chart, fields, style }: ChartFormatProps) {
               <NumberControl
                 icon={<ArrowDownToLine size={14} />}
                 label="Color scale minimum"
-                value={scale.min}
-                onAuto={() => setScale({ min: null })}
-                onValueChange={(min) => setScale({ min })}
+                value={min.value}
+                onAuto={() => min.onChange(null)}
+                onValueChange={min.onChange}
               />
               <NumberControl
                 icon={<ArrowUpToLine size={14} />}
                 label="Color scale maximum"
-                value={scale.max}
-                onAuto={() => setScale({ max: null })}
-                onValueChange={(max) => setScale({ max })}
+                value={max.value}
+                onAuto={() => max.onChange(null)}
+                onValueChange={max.onChange}
               />
             </Row>
           </Group>
           <GradientStopsGroup
+            {...stops}
             label="Color scale"
-            renderColorEditor={(value, onChange) => (
-              <PaintEditor
-                label="Color scale stop"
-                options={SOLID_PAINT_OPTIONS}
-                value={value}
-                onChange={onChange}
-              />
+            renderColorEditor={(stopColor) => (
+              <PaintEditor {...stopColor} options={SOLID_PAINT_OPTIONS} />
             )}
-            value={scale.stops}
-            onChange={(stops) => setScale({ stops })}
           />
         </Editor>
       </PaintControl>

@@ -13,18 +13,27 @@ import tseslint from 'typescript-eslint'
 // ===== LAYERS ================================================================
 /**
  * Layers of shared/ui from bottom to top; each may import the layers
- * before it. Display and the Editor frame sit outside the chain.
+ * before it. Display, the Editor frame and the content editors sit
+ * outside the chain.
  */
 const UI_LAYERS = ['primitives', 'controls', 'rows', 'groups', 'containers']
 
 /** What every layer of shared/ui may import besides the layers below. */
 const UI_BASE = ['shared', 'display', 'editorFrame']
 
+/**
+ * Layers that may put a content editor (`…Editor`, e.g. `PaintEditor`)
+ * into the popover of their control: a popover starts a new hierarchy, so
+ * this is no import upward. Controls never may, or rings would form.
+ */
+const EDITOR_HOSTS = ['rows', 'groups', 'containers']
+
 /** All of shared, the UI layers included. */
 const SHARED = [
   'shared',
   'display',
   'editorFrame',
+  'editors',
   ...UI_LAYERS,
   'tiles',
   'uiViews',
@@ -63,8 +72,13 @@ export default defineConfig([
             allow('shared', ['shared']),
             allow('display', ['shared', 'display']),
             ...UI_LAYERS.map((layer, index) =>
-              allow(layer, [...UI_BASE, ...UI_LAYERS.slice(0, index + 1)]),
+              allow(layer, [
+                ...UI_BASE,
+                ...UI_LAYERS.slice(0, index + 1),
+                ...(EDITOR_HOSTS.includes(layer) ? ['editors'] : []),
+              ]),
             ),
+            allow('editors', [...UI_BASE, ...UI_LAYERS, 'editors']),
             allow('editorFrame', [...UI_BASE, 'primitives', 'groups']),
             allow('tiles', [...UI_BASE, 'tiles']),
             allow('uiViews', [...UI_BASE, ...UI_LAYERS, 'uiViews']),
@@ -89,6 +103,11 @@ export default defineConfig([
           mode: 'full',
           pattern: 'src/shared/ui/containers/Editor.tsx',
           type: 'editorFrame',
+        },
+        {
+          mode: 'full',
+          pattern: 'src/shared/ui/containers/*Editor.tsx',
+          type: 'editors',
         },
         { pattern: 'src/shared/ui/display', type: 'display' },
         { pattern: 'src/shared/ui/primitives', type: 'primitives' },

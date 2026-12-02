@@ -2,10 +2,8 @@ import { Blend } from 'lucide-react'
 import { useState } from 'react'
 
 import {
-  createSolidPaint,
   getAddedStopPosition,
   getGradientStopAt,
-  getPaintColor,
   getSortedStops,
   placeGradientStop,
 } from '@/shared/paint'
@@ -14,17 +12,16 @@ import NumberControl from '../controls/NumberControl'
 import PaintControl from '../controls/PaintControl'
 import Row from '../rows/Row'
 import Group from './Group'
+import { toSolidPaintPart } from './paintParts'
 
 import type { ReactNode } from 'react'
 import type { GradientStop, Paint } from '@/shared/paint'
+import type { Part } from './createParts'
 
 // ===== TYPES =================================================================
 type GradientStopsGroupProps = {
   label: string
-  renderColorEditor: (
-    value: Paint,
-    onChange: (value: Paint) => void,
-  ) => ReactNode
+  renderColorEditor: (color: Part<Paint>) => ReactNode
   value: GradientStop[]
   onChange: (value: GradientStop[]) => void
 }
@@ -109,15 +106,11 @@ function GradientStopsGroup({
    */
   function renderStopRow(stop: GradientStop, index: number): ReactNode {
     const stopLabel = `${label} stop ${index + 1}`
-    const paint = createSolidPaint(stop.color)
-
-    /**
-     * Saves the color of the stop from its solid paint.
-     * @param nextPaint Changed paint of the stop color.
-     */
-    function setPaint(nextPaint: Paint): void {
-      changeStop(index, { ...stop, color: getPaintColor(nextPaint) })
-    }
+    const color = toSolidPaintPart({
+      label: `${stopLabel} color`,
+      value: stop.color,
+      onChange: (nextColor) => changeStop(index, { ...stop, color: nextColor }),
+    })
 
     return (
       <Row
@@ -139,13 +132,7 @@ function GradientStopsGroup({
           value={stop.position}
           onValueChange={(position) => changeStop(index, { ...stop, position })}
         />
-        <PaintControl
-          label={`${stopLabel} color`}
-          value={paint}
-          onChange={setPaint}
-        >
-          {renderColorEditor(paint, setPaint)}
-        </PaintControl>
+        <PaintControl {...color}>{renderColorEditor(color)}</PaintControl>
         <NumberControl
           icon={<Blend size={14} />}
           label={`${stopLabel} opacity`}

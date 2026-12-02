@@ -1,11 +1,14 @@
 import { Blend, CircleDashed, Scaling } from 'lucide-react'
 
 import { createEffect } from '@/shared/effect'
-import ColorControl from '../controls/ColorControl'
+import { SOLID_PAINT_OPTIONS } from '@/shared/paint'
 import NumberControl from '../controls/NumberControl'
 import SelectControl from '../controls/SelectControl'
 import Group from '../groups/Group'
+import { toFillPart } from '../groups/paintParts'
+import PaintRow from '../rows/PaintRow'
 import Row from '../rows/Row'
+import Editor from './Editor'
 
 import type { ReactNode } from 'react'
 import type { AnyEffect } from '@/shared/effect'
@@ -30,9 +33,10 @@ const MAX_SHADOW_OFFSET = 40
 
 // ===== COMPONENT =============================================================
 /**
- * Editor of one effect: the kind select as its title, then the values of
- * the kind, e.g. offset, blur and color of a shadow or the intensity of a
- * glow. A new kind starts with its default values.
+ * Editor of one effect in its own `Editor` frame: the kind select as its
+ * title, then the values of the kind, e.g. offset, blur and color of a
+ * shadow or the intensity of a glow. A new kind starts with its default
+ * values.
  * @param props Offered kinds, name of the effect, widest blur of the
  *   place, effect and handler.
  */
@@ -144,20 +148,10 @@ function EffectEditor({
               </Row>
             </Group>
             <Group title="Color">
-              <Row>
-                <ColorControl
-                  label={label}
-                  value={value.color}
-                  onChange={(color) => onChange({ ...value, color })}
-                />
-                <NumberControl
-                  icon={<Blend size={14} />}
-                  label={`${label} opacity`}
-                  unit="fraction"
-                  value={value.opacity}
-                  onValueChange={(opacity) => onChange({ ...value, opacity })}
-                />
-              </Row>
+              <PaintRow
+                {...toFillPart({ label, value, onChange })}
+                options={SOLID_PAINT_OPTIONS}
+              />
             </Group>
           </>
         )
@@ -165,7 +159,7 @@ function EffectEditor({
   }
 
   return (
-    <>
+    <Editor>
       <SelectControl
         label={`${label} kind`}
         options={kinds}
@@ -178,7 +172,7 @@ function EffectEditor({
         }}
       />
       {getValues()}
-    </>
+    </Editor>
   )
 }
 

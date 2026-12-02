@@ -6,6 +6,7 @@ import {
   formatNumber,
 } from '@/shared/format/formatNumber'
 import { CURRENCY_OPTIONS } from '@/shared/format/valueFormats'
+import Editor from '../containers/Editor'
 import DetailsControl from '../controls/DetailsControl'
 import NumberControl from '../controls/NumberControl'
 import SegmentedControl from '../controls/SegmentedControl'
@@ -190,22 +191,24 @@ function NumberFormatGroup({
             label={`${label} prefix and suffix`}
             text={getPreview(value)}
           >
-            <Row label="Prefix">
-              <TextInput
-                label={`${label} prefix`}
-                placeholder="None"
-                value={value.prefix}
-                onValueChange={(prefix) => onChange({ ...value, prefix })}
-              />
-            </Row>
-            <Row label="Suffix">
-              <TextInput
-                label={`${label} suffix`}
-                placeholder="None"
-                value={value.suffix}
-                onValueChange={(suffix) => onChange({ ...value, suffix })}
-              />
-            </Row>
+            <Editor>
+              <Row label="Prefix">
+                <TextInput
+                  label={`${label} prefix`}
+                  placeholder="None"
+                  value={value.prefix}
+                  onValueChange={(prefix) => onChange({ ...value, prefix })}
+                />
+              </Row>
+              <Row label="Suffix">
+                <TextInput
+                  label={`${label} suffix`}
+                  placeholder="None"
+                  value={value.suffix}
+                  onValueChange={(suffix) => onChange({ ...value, suffix })}
+                />
+              </Row>
+            </Editor>
           </DetailsControl>
         </Row>
       ) : null}

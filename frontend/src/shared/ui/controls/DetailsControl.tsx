@@ -1,4 +1,3 @@
-import Editor from '../containers/Editor'
 import Popover from '../primitives/Popover'
 import SwatchButton from '../primitives/SwatchButton'
 
@@ -15,10 +14,11 @@ type DetailsControlProps = {
 
 // ===== COMPONENT =============================================================
 /**
- * Control whose icon opens details, built like the control of a gradient: the
+ * Control whose icon opens details, built like the control of a paint: the
  * icon in place of the swatch, a short text next to it, e.g. the kind of
- * an effect or a preview of a number format. `fitsContent` gives the
- * details the width of their rows.
+ * an effect or a preview of a number format. The details come as an
+ * editor that renders its own `Editor` frame; loose rows are wrapped by
+ * their caller. `fitsContent` gives the details the width of their rows.
  * @param props Name for screen readers, icon, text, details and their
  *   width.
  */
@@ -44,7 +44,7 @@ function DetailsControl({
           />
         )}
       >
-        <Editor>{children}</Editor>
+        {children}
       </Popover>
       <span className="swatch-control-name">{text}</span>
     </div>

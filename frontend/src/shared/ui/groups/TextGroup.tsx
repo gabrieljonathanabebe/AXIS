@@ -1,18 +1,22 @@
 import { ALargeSmall } from 'lucide-react'
 
+import { SOLID_PAINT_OPTIONS } from '@/shared/paint'
 import { getTextFaceCss } from '@/shared/textStyle'
-import ColorControl from '../controls/ColorControl'
+import PaintEditor from '../containers/PaintEditor'
 import NumberControl from '../controls/NumberControl'
+import PaintControl from '../controls/PaintControl'
 import SegmentedControl from '../controls/SegmentedControl'
 import SelectControl from '../controls/SelectControl'
 import Row from '../rows/Row'
 import { ALIGNMENT_OPTIONS } from './alignmentOptions'
+import { createParts } from './createParts'
 import {
   FONT_FACE_OPTIONS,
   fromFontFaceKey,
   toFontFaceKey,
 } from './fontFaceOptions'
 import Group from './Group'
+import { toSolidPaintPart } from './paintParts'
 
 import type { ReactNode } from 'react'
 import type { HorizontalAlignment } from '@/shared/layout'
@@ -59,6 +63,9 @@ function TextGroup({
   visibility,
   onChange,
 }: TextGroupProps) {
+  const color = toSolidPaintPart(
+    createParts({ label, value, onChange })('color'),
+  )
   return (
     <Group group={group} title={title} visibility={visibility}>
       {children}
@@ -85,11 +92,9 @@ function TextGroup({
         />
       </Row>
       <Row>
-        <ColorControl
-          label={label}
-          value={value.color}
-          onChange={(color) => onChange({ ...value, color })}
-        />
+        <PaintControl {...color}>
+          <PaintEditor {...color} options={SOLID_PAINT_OPTIONS} />
+        </PaintControl>
         {alignment ? (
           <SegmentedControl
             iconOnly

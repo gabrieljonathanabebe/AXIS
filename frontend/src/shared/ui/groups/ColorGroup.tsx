@@ -1,13 +1,12 @@
 import { use } from 'react'
 import { HexColorInput, HexColorPicker } from 'react-colorful'
 
-import { normalizeHex } from '@/shared/colorValue'
 import {
-  getChoiceKey,
-  getSwatchColor,
-  joinColorPresets,
-  SharedColorPresets,
-} from '../controls/colorPresets'
+  getColorCss,
+  getColorValueKey,
+  normalizeHex,
+} from '@/shared/colorValue'
+import { joinColorPresets, SharedColorPresets } from '../controls/colorPresets'
 import SwatchButton from '../primitives/SwatchButton'
 import Group from './Group'
 
@@ -15,11 +14,11 @@ import type { ColorValue } from '@/shared/colorValue'
 import type { ColorPreset } from '../controls/colorPresets'
 
 // ===== TYPES =================================================================
-type ColorGroupProps<TPreset extends string = never> = {
+type ColorGroupProps = {
   label: string
-  presets: ColorPreset<TPreset>[]
-  value: ColorValue | NoInfer<TPreset>
-  onChange: (value: ColorValue | NoInfer<TPreset>) => void
+  presets: ColorPreset[]
+  value: ColorValue
+  onChange: (value: ColorValue) => void
 }
 
 // ===== CONSTANTS =============================================================
@@ -34,18 +33,11 @@ const DEFAULT_PICKER_COLOR = '#8B5CF6'
  * of a solid paint in its editor.
  * @param props Name, swatches, color and its handler.
  */
-function ColorGroup<TPreset extends string = never>({
-  label,
-  presets,
-  value,
-  onChange,
-}: ColorGroupProps<TPreset>) {
+function ColorGroup({ label, presets, value, onChange }: ColorGroupProps) {
   const allPresets = joinColorPresets(use(SharedColorPresets), presets)
-  const valueKey = getChoiceKey(value)
+  const valueKey = getColorValueKey(value)
   const pickerColor =
-    typeof value !== 'string' && value.kind === 'custom'
-      ? normalizeHex(value.color)
-      : DEFAULT_PICKER_COLOR
+    value.kind === 'custom' ? normalizeHex(value.color) : DEFAULT_PICKER_COLOR
 
   /**
    * Selects a color from the area or the hex field.
@@ -65,14 +57,13 @@ function ColorGroup<TPreset extends string = never>({
             aria-label={`${label} presets`}
           >
             {allPresets.map((preset) => {
-              const presetKey = getChoiceKey(preset.value)
+              const presetKey = getColorValueKey(preset.value)
               return (
                 <SwatchButton
                   key={presetKey}
                   role="radio"
                   aria-checked={presetKey === valueKey}
-                  color={getSwatchColor(preset.value)}
-                  fill={preset.fill}
+                  color={getColorCss(preset.value)}
                   icon={preset.icon ? <preset.icon size={14} /> : undefined}
                   label={preset.label}
                   onClick={() => onChange(preset.value)}

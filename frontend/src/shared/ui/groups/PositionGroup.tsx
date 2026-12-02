@@ -1,6 +1,7 @@
 import { PanelBottom, PanelLeft, PanelRight, PanelTop } from 'lucide-react'
 
 import { getPositionLabel, getSideOrientation, isSide } from '@/shared/layout'
+import Editor from '../containers/Editor'
 import DetailsControl from '../controls/DetailsControl'
 import SegmentedControl from '../controls/SegmentedControl'
 import BoxRow from '../rows/BoxRow'
@@ -119,17 +120,19 @@ function PositionGroup<TPosition extends PartialPosition>({
             label={`${label} position`}
             text={getPositionLabel(side, alignment)}
           >
-            <SegmentedControl
-              className="position-grid"
-              columns={3}
-              label={`${label} position`}
-              options={getPositionOptions(hasAlignment)}
-              renderOption={renderPositionMark}
-              value={toPositionKey({ alignment, side })}
-              onValueChange={(key) => {
-                changePosition(toPosition(key, hasAlignment))
-              }}
-            />
+            <Editor>
+              <SegmentedControl
+                className="position-grid"
+                columns={3}
+                label={`${label} position`}
+                options={getPositionOptions(hasAlignment)}
+                renderOption={renderPositionMark}
+                value={toPositionKey({ alignment, side })}
+                onValueChange={(key) => {
+                  changePosition(toPosition(key, hasAlignment))
+                }}
+              />
+            </Editor>
           </DetailsControl>
         </Row>
       ) : null}

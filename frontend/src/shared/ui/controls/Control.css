@@ -16,3 +16,42 @@
   border-color: var(--color-accent);
   box-shadow: var(--shadow-accent);
 }
+
+/* A swatch or icon with a short text next to it, e.g. the hex value of a
+   paint or the kind of an effect. */
+.swatch-control {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  height: var(--control-height-sm);
+  padding-inline: var(--space-1);
+}
+
+.swatch-control-hex,
+.swatch-control-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--control-font-size, var(--font-size-xs));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swatch-control-hex {
+  width: 100%;
+  padding: 0;
+  text-transform: uppercase;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+/* While its picker or editor is open, the control keeps its focus look,
+   since the focus moves into the popover outside of it. */
+.swatch-control:has(.swatch-button[aria-expanded='true']) {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-accent);
+}

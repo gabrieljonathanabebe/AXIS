@@ -767,7 +767,7 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
 | Ebene     | Endung                         | Basis                                  | Was die Basis festlegt                                                                                                                                                                             | Beispiele                                                                                                    | Ordner in `shared/ui/` |
 | --------- | ------------------------------ | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------- |
 | Container | `…Panel`                       | `Panel`                                | Rand, Kopf, Einklappen                                                                                                                                                                             | `FormatPanel`, `BuildPanel`                                                                                  | `containers/`          |
-| Container | `…Editor`                      | `Editor`                               | Inhalt eines Popovers: Abstand, Kopf; setzt die Gruppenebene zurück, Gruppen darin beginnen oben                                                                                                   | `PaintEditor`, `ColorEditor`                                                                                 | `containers/`          |
+| Container | `…Editor`                      | `Editor`                               | Inhalt eines Popovers: Abstand, Kopf; setzt die Gruppenebene zurück, Gruppen darin beginnen oben                                                                                                   | `PaintEditor`, `EffectEditor`                                                                                | `containers/`          |
 | Element   | `…Element`                     | –                                      | kein Markup: listet die Groups eines Eintrags der Auswahl im Format-Panel                                                                                                                          | `LegendElement`, `ContainerElement`                                                                          | – (in der Domäne)      |
 | Group     | `…Group`                       | `Group`                                | Titel, Auge, ＋, Einklappen, Icon in der Icon-Spalte, ausgeblendet nur die Überschrift, Ziel für Fokus und Scrollen                                                                                | `ZoomGroup`, `StrokeGroup`                                                                                   | `groups/`              |
 | Row       | `…Row`                         | `Row`                                  | Raster `1fr 1fr 24px`, Paar oder breit nach Zahl der Controls, optional Label, Minus oder Zahnrad in der Icon-Spalte                                                                               | `PaintRow`, `BoxRow`                                                                                         | `rows/`                |
@@ -879,21 +879,28 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
 - **Optik als Klasse, Verhalten als Komponente:** Controls haben keine
   Basis-Komponente; ihr Rahmen ist die Klasse `.control-frame`, Swatch
   mit Text die Klasse `.swatch-control`.
-- **Auslöser, Aufklappen und Inhalt getrennt:** Zahnrad oder Swatch ist
-  ein Button, das Aufklappen ein `Popover`, der Inhalt ein `Editor`; ein
-  Control setzt sie zusammen, das Zahnrad einer Zeile setzt die `Row`
-  über `details` selbst zusammen. Das Popover hält den Offen-Zustand
+- **Auslöser, Aufklappen und Inhalt getrennt:** Swatch oder Icon ist ein
+  Button, das Aufklappen ein `Popover`, der Inhalt ein `Editor`; ein
+  Control setzt Button und Popover zusammen, den Inhalt bekommt es als
+  `children`. Das Popover hält den Offen-Zustand
   selbst (von außen steuerbar, z. B. für einen Editor, der nach dem
   Hinzufügen offen sein soll) und gibt das Schließen per Context an den
   Editor; Kopf und Schließen-X gehören zum Editor.
-- **Ein Popover beginnt eine neue Hierarchie:** Über ein Popover darf
-  jede Ebene einen Editor öffnen. Sie importiert dafür nur den leeren
-  Rahmen `Editor`; den fachlichen Inhalt (z. B. `PaintEditor`) reicht der
-  Aufrufer herein, er wird nie importiert. Sonst entstehen Ringe, z. B.
-  `PaintControl` → `PaintEditor` → Stopp-Zeile → `PaintControl`.
+- **Ein Popover beginnt eine neue Hierarchie:** Der Inhalt eines
+  Popovers ist wieder ein Container mit eigenen Groups, Rows und Controls,
+  wie ein Bild im Bild. Die Ebene über dem Control (Row oder Group) setzt
+  ihn ein, z. B. `<PaintControl><PaintEditor /></PaintControl>`; das ist
+  kein Import nach oben, sondern der Anfang der neuen Hierarchie. Ein
+  Control importiert nie einen fachlichen Editor, sonst entstehen Ringe,
+  z. B. `PaintControl` → `PaintEditor` → Stopp-Zeile → `PaintControl`.
+  Die Grenzprüfung kennt die fachlichen Editoren als eigenen Typ
+  (`editors`), den Rows, Groups und Container importieren dürfen.
 - **Eine Komponente rendert nur ihre eigene Ebene:** Ein `…Group`
-  rendert seine `Group` selbst; ein Aufrufer legt nie eine `Group` um
-  eine Komponente herum, und ein Element rendert nie eine.
+  rendert seine `Group` selbst, ein `…Editor` seinen `Editor`; ein
+  Aufrufer legt nie eine `Group` oder einen `Editor` um eine Komponente
+  herum, und ein Element rendert nie eine `Group`. Lose Inhalte ohne
+  eigenen Editor, z. B. Präfix und Suffix eines Zahlenformats, wickelt
+  ihr Autor selbst in `Editor`.
 - **Keine Plural-Ebenen:** Was in der Auswahl steht, ist ein Element;
   wiederverwendet wird immer eine ganze Group (z. B. `TextGroup`), nie
   ein Bündel von Zeilen oder Gruppen. Die Reihenfolge der Groups folgt
