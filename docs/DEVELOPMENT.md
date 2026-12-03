@@ -787,7 +787,7 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
 | Container | `…Panel`                       | `Panel`                                | Rand, Kopf, Einklappen                                                                                                                                                                             | `FormatPanel`, `BuildPanel`                                                                                  | `containers/`          |
 | Container | `…Editor`                      | `Editor`                               | Inhalt eines Popovers: Abstand, Kopf; setzt die Gruppenebene zurück, Gruppen darin beginnen oben                                                                                                   | `PaintEditor`, `EffectEditor`                                                                                | `containers/`          |
 | Element   | `…Element`                     | –                                      | kein Markup: listet die Groups eines Eintrags der Auswahl im Format-Panel                                                                                                                          | `LegendElement`, `ContainerElement`                                                                          | – (in der Domäne)      |
-| Group     | `…Group`                       | `Group`                                | Titel, Auge, ＋, Einklappen, Icon in der Icon-Spalte, ausgeblendet nur die Überschrift, Ziel für Fokus und Scrollen                                                                                | `ZoomGroup`, `StrokeGroup`                                                                                   | `groups/`              |
+| Group     | `…Group`                       | `Group`                                | Titel, Auge, ＋, Einklappen, Icon in der Icon-Spalte, ausgeblendet nur die Überschrift, Ziel für Fokus und Scrollen                                                                                | `BorderGroup`, `StrokeGroup`                                                                                 | `groups/`              |
 | Row       | `…Row`                         | `Row`                                  | Raster `1fr 1fr 24px`, Paar oder breit nach Zahl der Controls, optional Label, Minus oder Zahnrad in der Icon-Spalte                                                                               | `PaintRow`, `BoxRow`                                                                                         | `rows/`                |
 | Control   | `…Control`                     | keine Komponente, nur `.control-frame` | verknüpft Primitives zu einem bearbeiteten Wert                                                                                                                                                    | `PaintControl`, `SelectControl`, `SegmentedControl`, `NumberControl`                                         | `controls/`            |
 | Primitive | Basis oder `…Button`, `…Input` | `Button`, `Input`, `Popover`           | `Button`: Optik, Arten (Text, Icon, Kachel, Swatch, Chip), Fläche (auch ohne, `ghost`) und `pressed`; `Input`: natives Eingabefeld, Modus live oder übernehmen; `Popover`: Auslöser und Aufklappen | `IconButton`, `SwatchButton`, `SelectButton`, `Chip`, `TextInput` (auch inline), `NumberInput`, `SelectMenu` | `primitives/`          |
@@ -866,9 +866,10 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
 - **Kleine Group im Element:** Eine Group mit einer Zeile, die nur ein
   Element braucht, darf direkt im Element stehen
   (`<Group title="Function"><Row>…</Row></Group>`), z. B. „Function“ der
-  Card oder „Behavior“ des Tooltips. Eine eigene Datei lohnt sich erst
-  mit eigener Logik oder dem zweiten Gebrauch (C7), z. B.
-  `LegendInteractionGroup`.
+  Card, „Behavior“ des Tooltips, „Zoom“ der X-Achse oder „Interaction“
+  der Legende. Eigene Logik wird eine reine Funktion mit Test daneben
+  (C4, z. B. `toggleZoomWay`, `applyLegendClickChoice`); eine eigene
+  Datei für die Group lohnt sich erst mit dem zweiten Gebrauch (C7).
 - **Hülle nur mit Fachwissen:** Eine Hülle um eine gemeinsame Group in
   ihrer Domäne bleibt, wenn sie Fachwissen trägt: welches Feld der Spec
   sie liest (z. B. ein Objekt mit `visible` und `textStyle` → Auge und

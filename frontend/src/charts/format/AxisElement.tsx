@@ -1,9 +1,14 @@
+import { Mouse, PanelBottom } from 'lucide-react'
+
 import { createParts } from '@/shared/ui/groups/createParts'
 import { getVisibility } from '@/shared/ui/groups/getVisibility'
+import Group from '@/shared/ui/groups/Group'
 import StrokeGroup from '@/shared/ui/groups/StrokeGroup'
 import TitleGroup from '@/shared/ui/groups/TitleGroup'
+import Button from '@/shared/ui/primitives/Button'
+import Row from '@/shared/ui/rows/Row'
 import AxisLabelsGroup from './AxisLabelsGroup'
-import ZoomGroup from './ZoomGroup'
+import { isZoomWayOn, toggleZoomWay } from './zoomWays'
 
 import type { DateAxis } from '@/charts/getEffectiveTimeGrain'
 import type { AxisAppearance, ChartInteractionSpec } from '@/charts/types'
@@ -72,7 +77,30 @@ function AxisElement({
         label="Grid"
         visibility={getVisibility(part('gridLines'))}
       />
-      {zoom ? <ZoomGroup {...zoom} /> : null}
+      {zoom ? (
+        <Group title="Zoom">
+          <Row>
+            <Button
+              pressed={isZoomWayOn(zoom.value, 'inside')}
+              size="sm"
+              title="Zoom with mouse wheel or trackpad, drag to pan"
+              onClick={() => zoom.onChange(toggleZoomWay(zoom.value, 'inside'))}
+            >
+              <Mouse size={14} />
+              Scroll
+            </Button>
+            <Button
+              pressed={isZoomWayOn(zoom.value, 'slider')}
+              size="sm"
+              title="Show a zoom slider below the chart"
+              onClick={() => zoom.onChange(toggleZoomWay(zoom.value, 'slider'))}
+            >
+              <PanelBottom size={14} />
+              Slider
+            </Button>
+          </Row>
+        </Group>
+      ) : null}
     </>
   )
 }
