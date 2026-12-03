@@ -1663,8 +1663,8 @@ Aktuelle Actions:
   `object/updateLayout` (adressiert über `objectId`);
 - Inhalt eines Charts: `chart/setType`, `chart/updateAggregation`,
   `chart/updateCategoryOrder` (Sort und Show), `chart/updateTimeGrain`,
-  `chart/updateEncoding`, `chart/updateAppearance`,
-  `chart/updateMarkAppearance`, `chart/updateInteraction` (adressiert
+  `chart/updateEncoding`, `chart/updateAppearance` (auch die Marks, je
+  Mark ganz über `createParts`), `chart/updateInteraction` (adressiert
   über `chartId`);
 - `dashboard/update` (Name, Animation), `dashboard/updateLayout`;
 - `selection/set`, `selection/clear`.

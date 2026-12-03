@@ -1,9 +1,11 @@
 import { Donut } from 'lucide-react'
 
 import NumberControl from '@/shared/ui/controls/NumberControl'
+import BorderGroup from '@/shared/ui/groups/BorderGroup'
+import { createParts } from '@/shared/ui/groups/createParts'
 import Group from '@/shared/ui/groups/Group'
 import Row from '@/shared/ui/rows/Row'
-import { getFilledMarkGroups } from './sharedMarkGroups'
+import { getEffectGroup, getFillGroup } from './sharedMarkGroups'
 
 import type { MarkGroups, MarkGroupsProps } from './sharedMarkGroups'
 
@@ -14,11 +16,20 @@ import type { MarkGroups, MarkGroupsProps } from './sharedMarkGroups'
  * @param props Chart, its actions and whether a color scale colors it.
  * @returns The groups by place.
  */
-export function getPieMarkGroups(props: MarkGroupsProps): MarkGroups {
-  const { actions, chart } = props
+export function getPieMarkGroups({
+  actions,
+  chart,
+  isScaled,
+}: MarkGroupsProps): MarkGroups {
   const { pie } = chart.spec.appearance
+  const part = createParts({
+    label: 'Segment',
+    value: pie,
+    onChange: (value) => actions.setAppearance('pie', value),
+  })
   return {
-    ...getFilledMarkGroups(props, 'pie', 'Segment'),
+    effect: getEffectGroup(part('effect')),
+    fill: getFillGroup(part('fill'), isScaled),
     shape:
       chart.type === 'donut' ? (
         <Group title="Shape">
@@ -31,12 +42,11 @@ export function getPieMarkGroups(props: MarkGroupsProps): MarkGroups {
               step={2}
               unit="percent"
               value={pie.innerRadius}
-              onValueChange={(innerRadius) => {
-                actions.setChartAppearance('pie', 'innerRadius', innerRadius)
-              }}
+              onValueChange={part('innerRadius').onChange}
             />
           </Row>
         </Group>
       ) : null,
+    stroke: <BorderGroup {...part('border')} />,
   }
 }

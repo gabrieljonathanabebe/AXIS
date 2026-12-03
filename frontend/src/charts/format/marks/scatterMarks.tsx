@@ -10,9 +10,11 @@ import {
 
 import NumberControl from '@/shared/ui/controls/NumberControl'
 import SegmentedControl from '@/shared/ui/controls/SegmentedControl'
+import BorderGroup from '@/shared/ui/groups/BorderGroup'
+import { createParts } from '@/shared/ui/groups/createParts'
 import Group from '@/shared/ui/groups/Group'
 import Row from '@/shared/ui/rows/Row'
-import { getFilledMarkGroups } from './sharedMarkGroups'
+import { getEffectGroup, getFillGroup } from './sharedMarkGroups'
 
 import type { ScatterSymbol } from '@/charts/types'
 import type { OptionItem } from '@/shared/optionItem'
@@ -34,12 +36,22 @@ const scatterSymbolOptions = [
  * @param props Chart, its actions and whether a color scale colors it.
  * @returns The groups by place.
  */
-export function getScatterMarkGroups(props: MarkGroupsProps): MarkGroups {
-  const { actions, chart } = props
+export function getScatterMarkGroups({
+  actions,
+  chart,
+  isScaled,
+}: MarkGroupsProps): MarkGroups {
   const { scatter } = chart.spec.appearance
   const sizeField = chart.spec.data.encoding.size
+  const part = createParts({
+    label: 'Point',
+    value: scatter,
+    onChange: (value) => actions.setAppearance('scatter', value),
+  })
+  const sizeRange = createParts(part('sizeRange'))
   return {
-    ...getFilledMarkGroups(props, 'scatter', 'Point'),
+    effect: getEffectGroup(part('effect')),
+    fill: getFillGroup(part('fill'), isScaled),
     shape: (
       <Group title="Shape">
         <Row>
@@ -48,9 +60,7 @@ export function getScatterMarkGroups(props: MarkGroupsProps): MarkGroups {
             label="Scatter symbol"
             options={scatterSymbolOptions}
             value={scatter.symbol}
-            onValueChange={(symbol) => {
-              actions.setChartAppearance('scatter', 'symbol', symbol)
-            }}
+            onValueChange={part('symbol').onChange}
           />
           {sizeField ? null : (
             <NumberControl
@@ -60,9 +70,7 @@ export function getScatterMarkGroups(props: MarkGroupsProps): MarkGroups {
               min={4}
               unit="px"
               value={scatter.pointSize}
-              onValueChange={(pointSize) => {
-                actions.setChartAppearance('scatter', 'pointSize', pointSize)
-              }}
+              onValueChange={part('pointSize').onChange}
             />
           )}
         </Row>
@@ -75,12 +83,7 @@ export function getScatterMarkGroups(props: MarkGroupsProps): MarkGroups {
               min={2}
               unit="px"
               value={scatter.sizeRange.min}
-              onValueChange={(min) => {
-                actions.setChartAppearance('scatter', 'sizeRange', {
-                  ...scatter.sizeRange,
-                  min,
-                })
-              }}
+              onValueChange={sizeRange('min').onChange}
             />
             <NumberControl
               icon={<ArrowUpToLine size={14} />}
@@ -89,16 +92,12 @@ export function getScatterMarkGroups(props: MarkGroupsProps): MarkGroups {
               min={scatter.sizeRange.min}
               unit="px"
               value={scatter.sizeRange.max}
-              onValueChange={(max) => {
-                actions.setChartAppearance('scatter', 'sizeRange', {
-                  ...scatter.sizeRange,
-                  max,
-                })
-              }}
+              onValueChange={sizeRange('max').onChange}
             />
           </Row>
         ) : null}
       </Group>
     ),
+    stroke: <BorderGroup {...part('border')} />,
   }
 }

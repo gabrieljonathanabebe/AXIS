@@ -6,13 +6,13 @@ import {
 } from 'lucide-react'
 
 import SegmentedControl from '@/shared/ui/controls/SegmentedControl'
+import { createParts } from '@/shared/ui/groups/createParts'
 import Group from '@/shared/ui/groups/Group'
 import StrokeGroup from '@/shared/ui/groups/StrokeGroup'
-import PaintRow from '@/shared/ui/rows/PaintRow'
 import Row from '@/shared/ui/rows/Row'
 import {
   getEffectGroup,
-  getFillPaintOptions,
+  getFillGroup,
   SCALED_MARK_PAINT_OPTIONS,
 } from './sharedMarkGroups'
 
@@ -55,52 +55,27 @@ export function getLineMarkGroups({
   isScaled,
 }: MarkGroupsProps): MarkGroups {
   const { line } = chart.spec.appearance
+  const part = createParts({
+    label: 'Line',
+    value: line,
+    onChange: (value) => actions.setAppearance('line', value),
+  })
   return {
-    stroke: (
-      <StrokeGroup
-        label="Line"
-        options={isScaled ? SCALED_MARK_PAINT_OPTIONS : LINE_PAINT_OPTIONS}
-        title="Line"
-        value={line.stroke}
-        onChange={(stroke) => {
-          actions.setChartAppearance('line', 'stroke', stroke)
-        }}
-      />
-    ),
-    effect: getEffectGroup('Line', line.effect, (effect) => {
-      actions.setChartAppearance('line', 'effect', effect)
+    effect: getEffectGroup(part('effect')),
+    fill: getFillGroup({ ...part('area'), label: 'Area' }, isScaled, {
+      title: 'Area',
+      visibility: {
+        visible: line.areaFill,
+        onChange: part('areaFill').onChange,
+      },
     }),
-    fill: (
-      <Group
-        title="Area"
-        visibility={{
-          visible: line.areaFill,
-          onChange: (areaFill) => {
-            actions.setChartAppearance('line', 'areaFill', areaFill)
-          },
-        }}
-      >
-        <PaintRow
-          label="Area fill"
-          options={getFillPaintOptions(isScaled)}
-          value={line.area}
-          onChange={(area) => {
-            actions.setChartAppearance('line', 'area', area)
-          }}
-        />
-      </Group>
-    ),
     points: (
       <Group
         title="Points"
         visibility={{
           visible: line.points !== 'off',
           onChange: (visible) => {
-            actions.setChartAppearance(
-              'line',
-              'points',
-              visible ? 'auto' : 'off',
-            )
+            part('points').onChange(visible ? 'auto' : 'off')
           },
         }}
       >
@@ -109,9 +84,7 @@ export function getLineMarkGroups({
             label="Line points"
             options={linePointsOptions}
             value={line.points}
-            onValueChange={(points) => {
-              actions.setChartAppearance('line', 'points', points)
-            }}
+            onValueChange={part('points').onChange}
           />
         </Row>
       </Group>
@@ -124,11 +97,18 @@ export function getLineMarkGroups({
             options={lineCurveOptions}
             value={line.smooth ? 'smooth' : 'straight'}
             onValueChange={(curve) => {
-              actions.setChartAppearance('line', 'smooth', curve === 'smooth')
+              part('smooth').onChange(curve === 'smooth')
             }}
           />
         </Row>
       </Group>
+    ),
+    stroke: (
+      <StrokeGroup
+        options={isScaled ? SCALED_MARK_PAINT_OPTIONS : LINE_PAINT_OPTIONS}
+        title="Line"
+        {...part('stroke')}
+      />
     ),
   }
 }

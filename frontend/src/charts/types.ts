@@ -43,15 +43,6 @@ export type SetInteraction = <TKey extends keyof ChartInteractionSpec>(
   value: ChartInteractionSpec[TKey],
 ) => void
 
-export type SetChartAppearance = <
-  TChartKey extends ChartMarkKey,
-  TOptionKey extends keyof ChartAppearanceSpec[TChartKey],
->(
-  chartKey: TChartKey,
-  optionKey: TOptionKey,
-  value: ChartAppearanceSpec[TChartKey][TOptionKey],
-) => void
-
 export type SetChartType = (type: ChartType) => void
 
 export type SetEncodingField = (
@@ -64,7 +55,6 @@ export type ChartActions = {
   setAggregation: SetAggregation
   setAppearance: SetAppearance
   setCategoryOrder: (patch: Partial<ChartCategoryOrder>) => void
-  setChartAppearance: SetChartAppearance
   setChartType: SetChartType
   setContainer: SetContainer
   setEncodingField: SetEncodingField
@@ -212,11 +202,6 @@ export type ChartLimit = {
   kind: 'top' | 'bottom'
   count: number
 }
-
-export type ChartMarkKey = keyof Pick<
-  ChartAppearanceSpec,
-  'bar' | 'line' | 'pie' | 'scatter'
->
 
 /** Order of the categories: by their total value or by their name. */
 export type ChartSort = {

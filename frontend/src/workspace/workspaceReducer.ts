@@ -249,20 +249,6 @@ export function workspaceReducer(
           interaction: { ...chart.spec.interaction, ...action.patch },
         },
       }))
-    case 'chart/updateMarkAppearance':
-      return updateChart(state, action.chartId, (chart) => ({
-        ...chart,
-        spec: {
-          ...chart.spec,
-          appearance: {
-            ...chart.spec.appearance,
-            [action.mark]: {
-              ...chart.spec.appearance[action.mark],
-              ...action.patch,
-            },
-          },
-        },
-      }))
     case 'chart/updateTimeGrain':
       return updateChart(state, action.chartId, (chart) => ({
         ...chart,

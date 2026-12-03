@@ -51,13 +51,6 @@ function getCoalesceKey(action: WorkspaceAction): string | null {
         action.chartId,
         ...Object.keys(action.patch).sort(),
       ].join(':')
-    case 'chart/updateMarkAppearance':
-      return [
-        action.type,
-        action.chartId,
-        action.mark,
-        ...Object.keys(action.patch).sort(),
-      ].join(':')
     case 'dashboard/update':
     case 'dashboard/updateLayout':
       return [action.type, ...Object.keys(action.patch).sort()].join(':')

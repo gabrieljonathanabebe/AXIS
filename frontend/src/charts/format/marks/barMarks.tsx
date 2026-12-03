@@ -1,9 +1,11 @@
 import { SquareRoundCorner, UnfoldHorizontal } from 'lucide-react'
 
 import NumberControl from '@/shared/ui/controls/NumberControl'
+import BorderGroup from '@/shared/ui/groups/BorderGroup'
+import { createParts } from '@/shared/ui/groups/createParts'
 import Group from '@/shared/ui/groups/Group'
 import Row from '@/shared/ui/rows/Row'
-import { getFilledMarkGroups } from './sharedMarkGroups'
+import { getEffectGroup, getFillGroup } from './sharedMarkGroups'
 
 import type { MarkGroups, MarkGroupsProps } from './sharedMarkGroups'
 
@@ -14,11 +16,20 @@ import type { MarkGroups, MarkGroupsProps } from './sharedMarkGroups'
  * @param props Chart, its actions and whether a color scale colors it.
  * @returns The groups by place.
  */
-export function getBarMarkGroups(props: MarkGroupsProps): MarkGroups {
-  const { actions, chart } = props
+export function getBarMarkGroups({
+  actions,
+  chart,
+  isScaled,
+}: MarkGroupsProps): MarkGroups {
   const { bar } = chart.spec.appearance
+  const part = createParts({
+    label: 'Bar',
+    value: bar,
+    onChange: (value) => actions.setAppearance('bar', value),
+  })
   return {
-    ...getFilledMarkGroups(props, 'bar', 'Bar'),
+    effect: getEffectGroup(part('effect')),
+    fill: getFillGroup(part('fill'), isScaled),
     shape: (
       <Group title="Shape">
         <Row>
@@ -30,9 +41,7 @@ export function getBarMarkGroups(props: MarkGroupsProps): MarkGroups {
             step={2}
             unit="px"
             value={bar.barWidth}
-            onValueChange={(barWidth) => {
-              actions.setChartAppearance('bar', 'barWidth', barWidth)
-            }}
+            onValueChange={part('barWidth').onChange}
           />
           <NumberControl
             icon={<SquareRoundCorner size={14} />}
@@ -41,12 +50,11 @@ export function getBarMarkGroups(props: MarkGroupsProps): MarkGroups {
             min={0}
             unit="px"
             value={bar.borderRadius}
-            onValueChange={(borderRadius) => {
-              actions.setChartAppearance('bar', 'borderRadius', borderRadius)
-            }}
+            onValueChange={part('borderRadius').onChange}
           />
         </Row>
       </Group>
     ),
+    stroke: <BorderGroup {...part('border')} />,
   }
 }

@@ -52,14 +52,6 @@ export function createChartActions({
         patch,
       }))
     },
-    setChartAppearance: (mark, optionKey, value) => {
-      dispatchForChart((chartId) => ({
-        type: 'chart/updateMarkAppearance',
-        chartId,
-        mark,
-        patch: { [optionKey]: value },
-      }))
-    },
     setChartType: (type) => {
       dispatchForChart((chartId) => ({
         type: 'chart/setType',

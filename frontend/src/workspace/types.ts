@@ -6,7 +6,6 @@ import type {
   ChartDataSpec,
   ChartEncoding,
   ChartInteractionSpec,
-  ChartMarkKey,
   ChartSpec,
   ChartType,
 } from '@/charts/types'
@@ -69,12 +68,6 @@ export type WorkspaceAction =
       type: 'chart/updateInteraction'
       chartId: string
       patch: Partial<ChartInteractionSpec>
-    }
-  | {
-      type: 'chart/updateMarkAppearance'
-      chartId: string
-      mark: ChartMarkKey
-      patch: Partial<ChartAppearanceSpec[ChartMarkKey]>
     }
   | {
       type: 'chart/updateTimeGrain'

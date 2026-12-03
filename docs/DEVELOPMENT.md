@@ -845,9 +845,10 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
   ihren Teil mit `{...part('position')}`: Label, Wert und ein
   `onChange`, das das ganze Objekt mit dem geänderten Teil speichert. Ein
   Unterobjekt teilt sich wieder auf (`createParts(part('surface'))`), ein
-  falscher Schlüssel ist ein Typfehler. Am Aufruf stehen zuerst feste
-  Props (`maxGap`, `renderer`, `group`), dann der Teil, danach, was
-  abweicht (`label="Legend text"`), und das Auge
+  falscher Schlüssel ist ein Typfehler. Die Mark-Dateien in
+  `charts/format/marks/` lesen ihre Mark ebenso (`part('fill')`). Am
+  Aufruf stehen zuerst feste Props (`maxGap`, `renderer`, `group`), dann
+  der Teil, danach, was abweicht (`label="Legend text"`), und das Auge
   (`visibility={getVisibility(part('title'))}`). Ein `createParts` je
   Objekt der Spec mit eigenem Speicherweg, z. B. beim Tooltip Optik und
   Verhalten. Ein Element zeigt alle Groups seines Eintrags, auch die aus

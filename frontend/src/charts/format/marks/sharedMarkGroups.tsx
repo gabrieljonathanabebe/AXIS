@@ -1,20 +1,16 @@
 import { isMarkEffect } from '@/shared/effect'
 import { PAINT_TYPES } from '@/shared/paint'
-import BorderGroup from '@/shared/ui/groups/BorderGroup'
 import EffectsGroup from '@/shared/ui/groups/EffectsGroup'
 import Group from '@/shared/ui/groups/Group'
 import PaintRow from '@/shared/ui/rows/PaintRow'
 
 import type { ReactNode } from 'react'
-import type {
-  ChartAppearanceSpec,
-  ChartFormatProps,
-  ChartMarkKey,
-} from '@/charts/types'
+import type { ChartFormatProps } from '@/charts/types'
 import type { Effect, MarkEffect } from '@/shared/effect'
 import type { Fill } from '@/shared/fill'
 import type { PaintOptions } from '@/shared/paint'
-import type { StrokeAppearance } from '@/shared/strokeStyle'
+import type { Part } from '@/shared/ui/groups/createParts'
+import type { GroupHeadProps } from '@/shared/ui/groups/Group'
 
 // ===== TYPES =================================================================
 /** One place of the marks element, e.g. its fill. */
@@ -38,16 +34,6 @@ export type MarkGroups = Partial<Record<MarkGroupKey, ReactNode>>
 export type MarkGroupsProps = Pick<ChartFormatProps, 'actions' | 'chart'> & {
   isScaled: boolean
 }
-
-/** Parts of a filled shape with a border. */
-type FilledMark = { border: StrokeAppearance; effect: Effect; fill: Fill }
-
-/** Marks that are filled shapes with a border, e.g. bars; a line is not. */
-type FilledMarkKey = {
-  [TKey in ChartMarkKey]: ChartAppearanceSpec[TKey] extends FilledMark
-    ? TKey
-    : never
-}[ChartMarkKey]
 
 // ===== CONSTANTS =============================================================
 /**
@@ -76,28 +62,42 @@ const MAX_MARK_EFFECT_BLUR = 40
 
 // ===== FUNCTIONS =============================================================
 /**
- * Colors and types the fill of a mark or the area of a line allows.
+ * Fill group of a mark or the area of a line, always in the data color;
+ * under a continuous color scale only solid.
+ * @param part Name of the mark, its fill and handler, e.g. `part('fill')`.
  * @param isScaled Whether a continuous color scale colors the marks.
- * @returns Only the data color under a scale, else every type.
+ * @param head Other title and eye, e.g. for the area of a line.
+ * @returns The fill group.
  */
-export function getFillPaintOptions(isScaled: boolean): PaintOptions {
-  return isScaled ? SCALED_MARK_PAINT_OPTIONS : MARK_FILL_PAINT_OPTIONS
+export function getFillGroup(
+  { label, value, onChange }: Part<Fill>,
+  isScaled: boolean,
+  head: Pick<GroupHeadProps, 'title' | 'visibility'> = {},
+): ReactNode {
+  return (
+    <Group title={head.title ?? 'Fill'} visibility={head.visibility}>
+      <PaintRow
+        label={`${label} fill`}
+        options={isScaled ? SCALED_MARK_PAINT_OPTIONS : MARK_FILL_PAINT_OPTIONS}
+        value={value}
+        onChange={onChange}
+      />
+    </Group>
+  )
 }
 
 /**
  * Effect group of one mark: without an effect only the plus in its
  * heading, which adds a glow, else the row of the effect. A mark has one
  * effect, so the group sees it as a list of none or one.
- * @param label Name of the mark for screen readers, e.g. "Bar".
- * @param effect Effect of the mark.
- * @param onChange Saves the changed effect.
+ * @param part Name of the mark, its effect and handler.
  * @returns The effect group.
  */
-export function getEffectGroup(
-  label: string,
-  effect: Effect,
-  onChange: (effect: Effect) => void,
-): ReactNode {
+export function getEffectGroup({
+  label,
+  value,
+  onChange,
+}: Part<Effect>): ReactNode {
   return (
     <EffectsGroup
       kinds={MARK_EFFECT_KINDS}
@@ -105,48 +105,10 @@ export function getEffectGroup(
       max={1}
       maxBlur={MAX_MARK_EFFECT_BLUR}
       title="Effect"
-      value={effect.kind === 'none' ? [] : [effect]}
+      value={value.kind === 'none' ? [] : [value]}
       onChange={(effects) => {
         onChange(effects.find(isMarkEffect) ?? { kind: 'none' })
       }}
     />
   )
-}
-
-/**
- * Fill, border and effect of a filled mark; points, bars and pie segments
- * share them.
- * @param props Chart, its actions and whether a color scale colors it.
- * @param mark Appearance key of the mark.
- * @param label Name of the mark for screen readers, e.g. "Bar".
- * @returns The fill, stroke and effect groups.
- */
-export function getFilledMarkGroups(
-  { actions, chart, isScaled }: MarkGroupsProps,
-  mark: FilledMarkKey,
-  label: string,
-): MarkGroups {
-  const { border, effect, fill } = chart.spec.appearance[mark]
-  return {
-    fill: (
-      <Group title="Fill">
-        <PaintRow
-          label={`${label} fill`}
-          options={getFillPaintOptions(isScaled)}
-          value={fill}
-          onChange={(value) => actions.setChartAppearance(mark, 'fill', value)}
-        />
-      </Group>
-    ),
-    effect: getEffectGroup(label, effect, (value) => {
-      actions.setChartAppearance(mark, 'effect', value)
-    }),
-    stroke: (
-      <BorderGroup
-        label={label}
-        value={border}
-        onChange={(value) => actions.setChartAppearance(mark, 'border', value)}
-      />
-    ),
-  }
 }
