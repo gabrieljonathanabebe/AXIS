@@ -31,7 +31,7 @@ import StrokeGroup from '@/shared/ui/groups/StrokeGroup'
 import PaintRow from '@/shared/ui/rows/PaintRow'
 import Row from '@/shared/ui/rows/Row'
 import DataColorGroup from './DataColorGroup'
-import LabelsGroup from './LabelsGroup'
+import LabelsGroup from './DataLabelsGroup'
 import TooltipGroup from './TooltipGroup'
 
 import type { ReactNode } from 'react'
