@@ -1,5 +1,3 @@
-import { Fragment } from 'react'
-
 import {
   getDefaultAxisTitle,
   getDefaultChartTitle,
@@ -15,7 +13,7 @@ import { getVisibility } from '@/shared/ui/groups/getVisibility'
 import AxisElement from './AxisElement'
 import ColorScaleElement from './ColorScaleElement'
 import LegendElement from './LegendElement'
-import { getMarkGroups, MARK_GROUP_ORDER } from './markGroups'
+import MarksElement from './marks/MarksElement'
 
 import type { ReactNode } from 'react'
 import type { ChartFormatElement, ChartFormatProps } from '@/charts/types'
@@ -91,12 +89,15 @@ function getFormatGroups(
           onChange={(value) => actions.setAppearance('legend', value)}
         />
       )
-    case 'marks': {
-      const markGroups = getMarkGroups({ actions, chart, fields, style })
-      return MARK_GROUP_ORDER.map((key) => (
-        <Fragment key={key}>{markGroups[key]}</Fragment>
-      ))
-    }
+    case 'marks':
+      return (
+        <MarksElement
+          actions={actions}
+          chart={chart}
+          fields={fields}
+          style={style}
+        />
+      )
     case 'title':
       return (
         <TitleElement

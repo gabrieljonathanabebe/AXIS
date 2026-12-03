@@ -511,7 +511,7 @@ Wenn der Nutzer den Anwendungscode selbst eingibt:
   `[createAxesOptions.ts:97](frontend/src/charts/echarts/createAxesOptions.ts#L97)`;
   wird ein bestehender Bereich ersetzt oder gelöscht, markieren Linktext
   und Anker den ganzen Bereich, z. B.
-  `[markGroups.tsx:149-165](frontend/src/charts/format/markGroups.tsx#L149-L165)`;
+  `[lineMarks.tsx:49-60](frontend/src/charts/format/marks/lineMarks.tsx#L49-L60)`;
   bei mehrdeutigen Dateinamen (z. B. `types.ts`) den Ordner im Linktext
   mitnennen;
 - neue Dateien ohne Zeilenanker und mit dem vollständigen Pfad ab

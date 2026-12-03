@@ -527,7 +527,7 @@ type PaintOptions = {
   Schalter am Editor: Flächen `SURFACE_PAINT_OPTIONS` (eigene Farben,
   alle Typen), Linien `STROKE_PAINT_OPTIONS` (eigene, Solid und
   Linear), eine Farbe `SOLID_PAINT_OPTIONS`; die Marks nur in der
-  Datenfarbe (`markGroups.tsx`: Fill und Area alle Typen, Line ohne
+  Datenfarbe (`charts/format/marks/`: Fill und Area alle Typen, Line ohne
   Radial, unter einer kontinuierlichen Farbskala nur Solid).
   `hasPaintChoice` sagt, ob es hinter dem Swatch etwas zu wählen gibt;
   die Datenfarbe allein hat nichts.
@@ -1183,9 +1183,11 @@ fields)` liefert nur die Panel-Elemente für das Dropdown: Container,
 - `ChartFormatPanel` beantwortet pro Panel-Element per `switch` zwei
   Fragen: `getFormatGroups` liefert die Gruppen untereinander,
   `getElementVisibility` das Auge im Kopf (Titel, Legende, Farbskala,
-  Achse). `getMarkGroups` (`charts/format/markGroups.tsx`) füllt die
-  festen Plätze aus `MARK_GROUP_ORDER`, zuletzt die Gruppen Labels
-  (`LabelsWidget`) und Tooltip (`TooltipWidget`); die Achse legt
+  Achse). `MarksElement` (`charts/format/marks/`) füllt die festen
+  Plätze aus `MARK_GROUP_ORDER`: die Groups des Charttyps aus der
+  Tabelle `chartTypeMarkGroups` (je Typ eine Datei, geteilt Fill, Border
+  und Effect in `sharedMarkGroups`), zuletzt Data Labels
+  (`DataLabelsGroup`) und Tooltip (`TooltipGroup`); die Achse legt
   `AxisWidget` mit `part="labels"` in ihre Gruppe Labels, die Card
   ihre Selection in Value. Diese Gruppen tragen `group`
   (`data-format-group`). Gruppen gehören zum Element, das sie
@@ -1389,8 +1391,9 @@ sind; Grundlage des Empty State im Chart).
 Ein neuer Charttyp braucht damit einen Eintrag in `chartDefinitions`,
 einen Content-Builder in der Registry (siehe Abschnitt 6) und ggf.
 eigene Mark-Appearance. Wo sich ein Typ tatsächlich anders darstellt,
-bleibt die Abfrage bewusst am Typnamen: Mark-Gruppen in
-`getChartTypeGroups` (`charts/format/markGroups.tsx`), die Line-Series in
+bleibt die Abfrage bewusst am Typnamen: Mark-Gruppen je Typ in der
+Tabelle `chartTypeMarkGroups` (`charts/format/marks/MarksElement.tsx`,
+je Typ eine Datei), die Line-Series in
 `createAggregatedSeriesOption`
 und der Donut-Radius. Ein neuer Wert für `dataMode` oder `coordinates`
 (z. B. für Histogram oder Radar) erweitert die Union und die

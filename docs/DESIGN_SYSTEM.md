@@ -670,8 +670,9 @@ alles: Nur ihr Balken ist ein Kasten (Shape, Border); Title, Labels und
 Ticks sind Unterelemente wie an der Achse.
 
 Marks haben feste Plätze in `MARK_GROUP_ORDER`
-(`charts/format/markGroups.tsx`), der einzigen Stelle mit ihrer
-Reihenfolge; `getMarkGroups` füllt sie pro Charttyp:
+(`charts/format/marks/MarksElement.tsx`), der einzigen Stelle mit ihrer
+Reihenfolge; die Tabelle `chartTypeMarkGroups` füllt sie pro Charttyp
+(je Typ eine Datei, z. B. `barMarks.tsx`):
 
 | Platz      | Scatter                                    | Line                   | Bar           | Pie / Donut          |
 | ---------- | ------------------------------------------ | ---------------------- | ------------- | -------------------- |
