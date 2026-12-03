@@ -5,14 +5,14 @@ import {
 import { createColorValue } from '@/shared/colorValue'
 import { DEFAULT_NUMBER_FORMAT } from '@/shared/format/valueFormats'
 
-import type { DashboardStyle } from '@/dashboardStyle/types'
+import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
 import type { ObjectLayout } from '@/objects/objectBase'
 import type { CardDataSpec, CardInstance, CardSpec } from './types'
 
 type CreateCardInstanceParams = {
   layout: ObjectLayout
-  style: DashboardStyle
+  style: ResolvedStyle
   id?: string
 }
 
@@ -21,7 +21,7 @@ type CreateCardInstanceParams = {
  * @param style Current dashboard style, source of the text colors.
  * @returns Spec of a new card.
  */
-export function createDefaultCardSpec(style: DashboardStyle): CardSpec {
+export function createDefaultCardSpec(style: ResolvedStyle): CardSpec {
   return {
     data: {
       field: null,

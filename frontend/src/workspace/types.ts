@@ -13,7 +13,7 @@ import type { DashboardCanvas, StyleRecipe } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
 import type { ObjectContainer, ObjectLayout } from '@/objects/objectBase'
 import type { ObjectPickerOption } from '@/objects/objectDefinitions'
-import type { DashboardObject } from '@/objects/types'
+import type { ObjectInstance } from '@/objects/types'
 import type { DataSelection } from '@/queries/selection/types'
 import type { TimeGrain } from '@/shared/format/valueFormats'
 import type { Layout } from '@/shared/layout'
@@ -21,7 +21,7 @@ import type { Layout } from '@/shared/layout'
 // ===== STATE =================================================================
 export type WorkspaceState = {
   dashboard: DashboardSpec
-  objects: DashboardObject[]
+  objects: ObjectInstance[]
   selectedObjectId: string | null
   selection: DataSelection | null
 }
@@ -86,7 +86,7 @@ export type WorkspaceAction =
     }
   | {
       type: 'object/add'
-      object: DashboardObject
+      object: ObjectInstance
     }
   | {
       type: 'object/duplicate'

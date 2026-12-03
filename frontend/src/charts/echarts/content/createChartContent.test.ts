@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { createDefaultChartSpec } from '@/charts/createChartInstance'
-import { createDashboardStyle } from '@/dashboardStyle/createDashboardStyle'
+import { resolveStyle } from '@/dashboardStyle/resolveStyle'
 import { GRAPHITE } from '@/dashboardStyle/styleRecipes'
 import { createChartContent } from './createChartContent'
 
@@ -10,7 +10,7 @@ import type { DataField } from '@/datasets/types'
 import type { ChartContentContext } from './chartContentTypes'
 
 // ===== HELPERS ===============================================================
-const style = createDashboardStyle(GRAPHITE)
+const style = resolveStyle(GRAPHITE)
 
 const fields: DataField[] = [
   {

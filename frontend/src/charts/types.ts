@@ -1,9 +1,9 @@
-import type { DashboardStyle } from '@/dashboardStyle/types'
+import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
 import type {
   ContainerFormatElement,
-  DashboardObjectBase,
   ElementRect,
+  ObjectBase,
   ObjectLayout,
   ObjectTitleAppearance,
   SetContainer,
@@ -68,7 +68,7 @@ export type ChartFormatProps = {
   actions: ChartActions
   chart: ChartInstance
   fields: DataField[]
-  style: DashboardStyle
+  style: ResolvedStyle
 }
 
 // ===== AXIS ==================================================================
@@ -172,7 +172,7 @@ export type ChartFormatElement =
   | 'yAxisLabels'
 
 /** A chart on the canvas: the shared object fields plus its content. */
-export type ChartInstance = DashboardObjectBase & {
+export type ChartInstance = ObjectBase & {
   kind: 'chart'
   type: ChartType
   spec: ChartSpec

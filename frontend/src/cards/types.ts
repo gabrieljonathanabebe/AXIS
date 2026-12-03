@@ -1,6 +1,6 @@
 import type {
   ContainerFormatElement,
-  DashboardObjectBase,
+  ObjectBase,
   ObjectTitleAppearance,
 } from '@/objects/objectBase'
 import type { GroupAggregation } from '@/queries/types'
@@ -8,7 +8,7 @@ import type { NumberFormat } from '@/shared/format/valueFormats'
 import type { TextStyle } from '@/shared/textStyle'
 
 // ===== OBJECT ================================================================
-export type CardInstance = DashboardObjectBase & {
+export type CardInstance = ObjectBase & {
   kind: 'card'
   spec: CardSpec
 }

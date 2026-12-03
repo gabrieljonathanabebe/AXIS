@@ -9,7 +9,7 @@ import type {
   CanvasGlow,
   ColorScheme,
   DashboardCanvas,
-  DashboardStyle,
+  ResolvedStyle,
   StyleColors,
   StyleRecipe,
 } from './types'
@@ -164,7 +164,7 @@ function createTooltip(recipe: StyleRecipe, colors: StyleColors): Surface {
  * @param recipe Few values the style is made of.
  * @returns Canvas, container, role colors, palette, dimming and tooltip.
  */
-export function createDashboardStyle(recipe: StyleRecipe): DashboardStyle {
+export function resolveStyle(recipe: StyleRecipe): ResolvedStyle {
   const colors: StyleColors = {
     ...SCHEME_COLORS[recipe.scheme],
     accent: recipe.accent,

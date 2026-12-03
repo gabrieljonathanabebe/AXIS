@@ -1,7 +1,7 @@
 import { getFillsCss } from '@/shared/fill'
 import { getSurfaceStyle } from '@/shared/surface'
 import SurfaceLayers from '@/shared/ui/display/SurfaceLayers'
-import { createDashboardStyle } from './createDashboardStyle'
+import { resolveStyle } from './resolveStyle'
 
 import type { CSSProperties, ReactNode } from 'react'
 import type { Surface } from '@/shared/surface'
@@ -66,7 +66,7 @@ function PreviewContainer({
  * @param props Recipe of the style.
  */
 function StylePreview({ recipe }: StylePreviewProps) {
-  const style = createDashboardStyle(recipe)
+  const style = resolveStyle(recipe)
   const surface = { ...style.container, borderRadius: PREVIEW_RADIUS }
   const previewStyle: StylePreviewStyle = {
     '--style-preview-accent': style.colors.accent,

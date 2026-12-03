@@ -14,7 +14,7 @@ import {
   isRadialChartType,
 } from './chartDefinitions'
 
-import type { DashboardStyle } from '@/dashboardStyle/types'
+import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { ObjectLayout } from '@/objects/objectBase'
 import type { StrokeAppearance } from '@/shared/strokeStyle'
 import type { Surface } from '@/shared/surface'
@@ -36,7 +36,7 @@ function createChartTextStyle(color: string): TextStyle {
 }
 
 /** Default gridlines; each axis draws its own. */
-function createGridLines(style: DashboardStyle): StrokeAppearance {
+function createGridLines(style: ResolvedStyle): StrokeAppearance {
   return {
     stroke: {
       lineStyle: 'solid',
@@ -49,7 +49,7 @@ function createGridLines(style: DashboardStyle): StrokeAppearance {
 }
 
 /** Default axis line; each axis draws its own. */
-function createAxisLine(style: DashboardStyle): StrokeAppearance {
+function createAxisLine(style: ResolvedStyle): StrokeAppearance {
   return {
     stroke: {
       lineStyle: 'solid',
@@ -66,7 +66,7 @@ function createAxisLine(style: DashboardStyle): StrokeAppearance {
  * or a bar: hidden, 1 px in the border color of the style, so showing it
  * takes that color.
  */
-function createBorder(style: DashboardStyle): StrokeAppearance {
+function createBorder(style: ResolvedStyle): StrokeAppearance {
   return {
     stroke: {
       lineStyle: 'solid',
@@ -82,7 +82,7 @@ function createBorder(style: DashboardStyle): StrokeAppearance {
  * Default surface of a box in the chart, e.g. the legend: no fill and a
  * hidden border, so the box looks as before.
  */
-function createBoxSurface(style: DashboardStyle): Surface {
+function createBoxSurface(style: ResolvedStyle): Surface {
   return {
     background: [],
     border: createBorder(style),
@@ -94,7 +94,7 @@ function createBoxSurface(style: DashboardStyle): Surface {
 type CreateChartInstanceParams = {
   type: ChartType
   layout: ObjectLayout
-  style: DashboardStyle
+  style: ResolvedStyle
   id?: string
 }
 
@@ -106,7 +106,7 @@ type CreateChartInstanceParams = {
  */
 export function createDefaultChartSpec(
   type: ChartType,
-  style: DashboardStyle,
+  style: ResolvedStyle,
 ): ChartSpec {
   const definition = getChartDefinition(type)
   const isRadialChart = isRadialChartType(type)

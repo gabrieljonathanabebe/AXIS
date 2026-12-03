@@ -4,7 +4,7 @@ import {
   createChartInstance,
   createDefaultChartSpec,
 } from '@/charts/createChartInstance'
-import { createDashboardStyle } from '@/dashboardStyle/createDashboardStyle'
+import { resolveStyle } from '@/dashboardStyle/resolveStyle'
 import { GRAPHITE } from '@/dashboardStyle/styleRecipes'
 import { initialWorkspaceState, workspaceReducer } from './workspaceReducer'
 
@@ -12,7 +12,7 @@ import type { ChartInstance, ChartType } from '@/charts/types'
 import type { WorkspaceState } from './types'
 
 // ===== HELPERS ===============================================================
-const style = createDashboardStyle(GRAPHITE)
+const style = resolveStyle(GRAPHITE)
 
 /** Workspace with one bar chart of mean revenue by country, top 5 A–Z. */
 function createState(): WorkspaceState {

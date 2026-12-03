@@ -7,9 +7,9 @@ import type {
 
 // ===== OBJECT ================================================================
 /** Everything placed on the dashboard canvas, told apart by `kind`. */
-export type DashboardObject = ChartInstance | CardInstance
+export type ObjectInstance = ChartInstance | CardInstance
 
-export type DashboardObjectKind = DashboardObject['kind']
+export type ObjectKind = ObjectInstance['kind']
 
 /** What a picker option adds; the new object gets the defaults of its kind. */
 export type ObjectTemplate =

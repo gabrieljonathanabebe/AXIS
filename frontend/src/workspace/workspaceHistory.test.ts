@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { createChartInstance } from '@/charts/createChartInstance'
-import { createDashboardStyle } from '@/dashboardStyle/createDashboardStyle'
+import { resolveStyle } from '@/dashboardStyle/resolveStyle'
 import { GRAPHITE } from '@/dashboardStyle/styleRecipes'
 import {
   initialWorkspaceHistory,
@@ -17,7 +17,7 @@ function createHistory(): WorkspaceHistoryState {
   const chart = createChartInstance({
     id: 'chart',
     layout: { height: 8, width: 12, x: 0, y: 0 },
-    style: createDashboardStyle(GRAPHITE),
+    style: resolveStyle(GRAPHITE),
     type: 'bar',
   })
   return {

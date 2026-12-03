@@ -40,7 +40,7 @@ import { useDocumentTheme } from './useDocumentTheme'
 import { usePointsQuery } from './usePointsQuery'
 
 import type { ECElementEvent, ECharts, ElementEvent } from 'echarts'
-import type { DashboardStyle } from '@/dashboardStyle/types'
+import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataRow, Dataset } from '@/datasets/types'
 import type { ElementRect } from '@/objects/objectBase'
 import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
@@ -67,7 +67,7 @@ type EChartCanvasProps = {
   onHoverAxisTitle: (edit: AxisTitleEdit | null) => void
   onHoverElement: ShowFormatHint
   selection: DataSelection | null
-  style: DashboardStyle
+  style: ResolvedStyle
 }
 
 /**

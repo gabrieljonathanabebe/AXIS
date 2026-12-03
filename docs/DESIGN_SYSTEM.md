@@ -146,7 +146,7 @@ Electric Blue ist keine Datenfarbe. Blau bedeutet in Cevyn Zustand
 auf jedem Chart lesbar bleiben. Die Standardfarben der Daten kommen
 deshalb aus dem Dashboard-Style: eine geteilte Palette aus Teal, Orange,
 Violett, Amber und Magenta in einer dunklen und einer hellen Variante
-(`DATA_PALETTES` in `dashboardStyle/createDashboardStyle.ts`). Die erste
+(`DATA_PALETTES` in `dashboardStyle/resolveStyle.ts`). Die erste
 Farbe ist die Standard-Markfarbe (`dataColor.color`), in der
 Paletten-Auswahl heißt sie „Style“. Die Palette ist für Farbsehschwächen
 auf dunkler Fläche geprüft; in der hellen Variante ist Amber auf

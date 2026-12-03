@@ -4,7 +4,7 @@ import type { TextStyle } from '@/shared/textStyle'
 
 // ===== OBJECT ================================================================
 /** Fields every dashboard object has, whatever its content. */
-export type DashboardObjectBase = {
+export type ObjectBase = {
   id: string
   layout: ObjectLayout
   container: ObjectContainer

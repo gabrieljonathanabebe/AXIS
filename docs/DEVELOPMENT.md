@@ -957,26 +957,37 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
 Erste Einträge; neue Begriffe kommen hinzu, sobald zwei Namen für
 dasselbe auffallen (C2).
 
-| Begriff         | Bedeutung                                                                                            | nicht                                        |
-| --------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Gruppe (Group)  | Abschnitt mit Titel im Format- oder Build-Panel, auch einklappbar                                    | Widget, Section                              |
-| Control         | verknüpft Primitives zu einem bearbeiteten Wert in einer Zeile                                       | Field, Input                                 |
-| Input           | natives Eingabefeld für Text oder Zahl (Primitive)                                                   | Field, Control                               |
-| Primitive       | `Button`, `Input` oder `Popover` und ihre Varianten; kleinste Ebene, nur was man klickt oder tippt   | Atom                                         |
-| Anzeige         | nicht klickbarer Baustein außerhalb der Ebenen, z. B. `EmptyState` (`shared/ui/display/`)            | Primitive, Feedback                          |
-| Element         | formatierbarer Teil eines Objekts, ein Eintrag der Auswahl im Format-Panel (Marks, Legende, Achse …) | Section, Groups                              |
-| Details         | Inhalt hinter einem Auslöser (Zahnrad oder Zusammenfassung), immer ein `Editor`                      | Settings, Options                            |
-| Field           | Spalte eines Datasets (`Field`, im Frontend `DataField`); nur in dieser Bedeutung                    | Column, Control                              |
-| Tile            | Kachel, z. B. im Profil oder in der Auswahl der Charttypen                                           | Widget, Card                                 |
-| Card            | Objekttyp mit einem aggregierten Wert                                                                | Tile                                         |
-| grain           | Zeitraster (Tag, Woche, Monat, Quartal, Jahr)                                                        | granularity                                  |
-| direction       | Sortierrichtung `asc` bzw. `desc` (`SortDirection`)                                                  | order                                        |
-| QueryFilter     | Filter einer Query: `ValuesFilter`, `RangeFilter` oder `DateRangeFilter`, für alle Objektarten       | ChartFilter, TableFilter                     |
-| leere Kategorie | ein Wert ohne Kategorie; ein Name an einer Stelle, wird im Refactoring festgelegt                    | `''`, `(empty)`, `No category` nebeneinander |
-| OptionItem      | Daten einer Option (Wert, Text, optional Icon), `shared/optionItem.ts`                               | Choice                                       |
-| OptionLabel     | Anzeige einer Option: Icon und Text (`shared/ui/display/`)                                           | OptionContent                                |
-| Data Labels     | Werte an den Marks, z. B. die Zahl über einem Balken (`DataLabelsGroup`)                             | Labels                                       |
-| Achsen-Labels   | Ticks an einer Achse oder der Farbskala mit ihrem Text (`AxisLabelsGroup`)                           | Labels, Data Labels                          |
+| Begriff           | Bedeutung                                                                                                                      | nicht                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| Gruppe (Group)    | Abschnitt mit Titel im Format- oder Build-Panel, auch einklappbar                                                              | Widget, Section                              |
+| Control           | verknüpft Primitives zu einem bearbeiteten Wert in einer Zeile                                                                 | Field, Input                                 |
+| Input             | natives Eingabefeld für Text oder Zahl (Primitive)                                                                             | Field, Control                               |
+| Primitive         | `Button`, `Input` oder `Popover` und ihre Varianten; kleinste Ebene, nur was man klickt oder tippt                             | Atom                                         |
+| Anzeige           | nicht klickbarer Baustein außerhalb der Ebenen, z. B. `EmptyState` (`shared/ui/display/`)                                      | Primitive, Feedback                          |
+| Element           | formatierbarer Teil eines Objekts, ein Eintrag der Auswahl im Format-Panel (Marks, Legende, Achse …)                           | Section, Groups                              |
+| Details           | Inhalt hinter einem Auslöser (Zahnrad oder Zusammenfassung), immer ein `Editor`                                                | Settings, Options                            |
+| Field             | Spalte eines Datasets (`Field`, im Frontend `DataField`); nur in dieser Bedeutung                                              | Column, Control                              |
+| Tile              | Kachel, z. B. im Profil oder in der Auswahl der Charttypen                                                                     | Widget, Card                                 |
+| Card              | Objekttyp mit einem aggregierten Wert                                                                                          | Tile                                         |
+| grain             | Zeitraster (Tag, Woche, Monat, Quartal, Jahr)                                                                                  | granularity                                  |
+| direction         | Sortierrichtung `asc` bzw. `desc` (`SortDirection`)                                                                            | order                                        |
+| QueryFilter       | Filter einer Query: `ValuesFilter`, `RangeFilter` oder `DateRangeFilter`, für alle Objektarten                                 | ChartFilter, TableFilter                     |
+| leere Kategorie   | ein Wert ohne Kategorie; ein Name an einer Stelle, wird im Refactoring festgelegt                                              | `''`, `(empty)`, `No category` nebeneinander |
+| OptionItem        | Daten einer Option (Wert, Text, optional Icon), `shared/optionItem.ts`                                                         | Choice                                       |
+| OptionLabel       | Anzeige einer Option: Icon und Text (`shared/ui/display/`)                                                                     | OptionContent                                |
+| Data Labels       | Werte an den Marks, z. B. die Zahl über einem Balken (`DataLabelsGroup`)                                                       | Labels                                       |
+| Achsen-Labels     | Ticks an einer Achse oder der Farbskala mit ihrem Text (`AxisLabelsGroup`)                                                     | Labels, Data Labels                          |
+| Workspace         | Arbeitsumgebung der App: Panels, Canvas, Auswahl und Undo (`WorkspaceState`, `useChartWorkspace`)                              | Editor, App                                  |
+| Dashboard         | das Dokument (später gespeichert und geteilt): Name, Style-Rezept, Canvas, Animation und seine Objekte (`DashboardSpec`)       | Report, Board                                |
+| Canvas            | Fläche des Dashboards, auf der die Objekte im Raster liegen (`DashboardCanvas`)                                                | Board, Stage                                 |
+| Objekt            | alles, was auf der Canvas liegt, z. B. Chart oder Card (`ObjectInstance`, Art `ObjectKind`)                                    | Widget, Item, Dashboard Object               |
+| Style-Rezept      | die wenigen Werte, aus denen ein Style entsteht: Akzent, Grundton, Material, Schema, Canvas (`StyleRecipe`, steht in der Spec) | Theme, Preset                                |
+| aufgelöster Style | alle Werte, die aus einem Rezept folgen (`ResolvedStyle`, von `resolveStyle`); abgeleitet, nicht gespeichert                   | Dashboard Style, Theme                       |
+
+Präfixe: `Object…` steht für ein Objekt auf der Canvas (`ObjectInstance`,
+`ObjectBase`, `ObjectKind`, `ObjectFrame`), `Dashboard…` für das
+Dokument als Ganzes (`DashboardSpec`, `DashboardCanvas`,
+`DashboardFormatPanel`). Ein Objekt heißt nie `Dashboard…`.
 
 ### Werkzeuge
 

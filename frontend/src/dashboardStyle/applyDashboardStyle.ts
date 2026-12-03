@@ -1,11 +1,11 @@
 import { createDefaultCardSpec } from '@/cards/createCardInstance'
 import { createDefaultChartSpec } from '@/charts/createChartInstance'
-import { createDashboardStyle } from './createDashboardStyle'
+import { resolveStyle } from './resolveStyle'
 import { takeStyleColors } from './takeStyleColors'
 
-import type { DashboardObject } from '@/objects/types'
+import type { ObjectInstance } from '@/objects/types'
 import type { WorkspaceAction, WorkspaceState } from '@/workspace/types'
-import type { DashboardStyle, StyleRecipe } from './types'
+import type { ResolvedStyle, StyleRecipe } from './types'
 
 // ===== HELPERS ===============================================================
 /**
@@ -17,8 +17,8 @@ import type { DashboardStyle, StyleRecipe } from './types'
  * @returns Container action and appearance action of the object.
  */
 function createObjectStyleActions(
-  object: DashboardObject,
-  style: DashboardStyle,
+  object: ObjectInstance,
+  style: ResolvedStyle,
 ): WorkspaceAction[] {
   const containerAction: WorkspaceAction = {
     type: 'object/updateContainer',
@@ -71,7 +71,7 @@ export function createApplyStyleActions(
   state: WorkspaceState,
   recipe: StyleRecipe,
 ): WorkspaceAction[] {
-  const style = createDashboardStyle(recipe)
+  const style = resolveStyle(recipe)
   return [
     {
       type: 'dashboard/update',

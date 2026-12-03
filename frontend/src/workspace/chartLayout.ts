@@ -1,5 +1,5 @@
 import type { ObjectLayout, ObjectSize } from '@/objects/objectBase'
-import type { DashboardObject } from '@/objects/types'
+import type { ObjectInstance } from '@/objects/types'
 import type { NumberBounds } from '@/shared/layout'
 
 // ===== TYPES =================================================================
@@ -34,8 +34,8 @@ function clamp(value: number, min: number, max: number): number {
 
 /** Sorts objects top to bottom, then left to right. */
 function compareReadingOrder(
-  first: DashboardObject,
-  second: DashboardObject,
+  first: ObjectInstance,
+  second: ObjectInstance,
 ): number {
   return first.layout.y - second.layout.y || first.layout.x - second.layout.x
 }
@@ -48,7 +48,7 @@ function compareReadingOrder(
  * @returns A layout that overlaps no object.
  */
 export function findFreeLayout(
-  objects: DashboardObject[],
+  objects: ObjectInstance[],
   size: ObjectSize,
 ): ObjectLayout {
   const width = Math.min(size.width, CHART_GRID.columns)
@@ -72,7 +72,7 @@ export function findFreeLayout(
  * @returns The next object in reading order, else the previous one, or null.
  */
 export function findNeighborObjectId(
-  objects: DashboardObject[],
+  objects: ObjectInstance[],
   objectId: string,
 ): string | null {
   const ordered = [...objects].sort(compareReadingOrder)

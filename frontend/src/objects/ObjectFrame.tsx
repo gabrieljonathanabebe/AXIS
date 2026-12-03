@@ -29,7 +29,7 @@ import type {
   ObjectLayoutMode,
 } from '@/workspace/types'
 import type { ElementRect } from './objectBase'
-import type { DashboardObject, ObjectFormatElement } from './types'
+import type { ObjectFormatElement, ObjectInstance } from './types'
 
 // ===== TYPES =================================================================
 /**
@@ -73,7 +73,7 @@ type ObjectFrameProps = {
   formattedElement: ObjectFormatElement | null
   isSelected: boolean
   label: string
-  object: DashboardObject
+  object: ObjectInstance
   selection: DataSelection | null
   style: CSSProperties
   onFormatElement: (element: ObjectFormatElement) => void

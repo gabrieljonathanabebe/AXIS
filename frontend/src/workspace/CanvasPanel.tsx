@@ -11,9 +11,9 @@ import ChartGrid from './ChartGrid'
 import type { CSSProperties } from 'react'
 import type { AskCevynState } from '@/ai/useAskCevyn'
 import type { WorkspaceCommands } from '@/app/types'
-import type { DashboardStyle } from '@/dashboardStyle/types'
+import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
-import type { DashboardObject, FormatTarget } from '@/objects/types'
+import type { FormatTarget, ObjectInstance } from '@/objects/types'
 import type { DataSelection } from '@/queries/selection/types'
 import type { CanvasActions, DashboardSpec } from './types'
 
@@ -26,11 +26,11 @@ type CanvasPanelProps = {
   datasetId: string | null
   draggedField: DataField | null
   formatTarget: FormatTarget | null
-  objects: DashboardObject[]
+  objects: ObjectInstance[]
   recoverFocus?: boolean
   selectedObjectId: string | null
   selection: DataSelection | null
-  style: DashboardStyle
+  style: ResolvedStyle
   onAskCevyn: (prompt: string) => void
   onFormatElement: (target: FormatTarget) => void
   onRenameDashboard: (name: string) => void

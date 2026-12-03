@@ -2,7 +2,7 @@ import { getCardTitle } from '@/cards/getCardTitle'
 import { getChartTitle } from '@/charts/getChartTitle'
 
 import type { DataField } from '@/datasets/types'
-import type { DashboardObject } from './types'
+import type { ObjectInstance } from './types'
 
 /**
  * Names an object on the canvas for screen readers, after its title.
@@ -11,7 +11,7 @@ import type { DashboardObject } from './types'
  * @returns The title the object shows.
  */
 export function getObjectLabel(
-  object: DashboardObject,
+  object: ObjectInstance,
   fields: DataField[],
 ): string {
   switch (object.kind) {

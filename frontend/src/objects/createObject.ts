@@ -3,8 +3,8 @@ import { createChartInstance } from '@/charts/createChartInstance'
 import { findFreeLayout } from '@/workspace/chartLayout'
 import { getObjectDefinition } from './objectDefinitions'
 
-import type { DashboardStyle } from '@/dashboardStyle/types'
-import type { DashboardObject, ObjectTemplate } from './types'
+import type { ResolvedStyle } from '@/dashboardStyle/types'
+import type { ObjectInstance, ObjectTemplate } from './types'
 
 /**
  * Creates the object a picker option stands for, in the first free spot.
@@ -15,9 +15,9 @@ import type { DashboardObject, ObjectTemplate } from './types'
  */
 export function createObject(
   template: ObjectTemplate,
-  objects: DashboardObject[],
-  style: DashboardStyle,
-): DashboardObject {
+  objects: ObjectInstance[],
+  style: ResolvedStyle,
+): ObjectInstance {
   const { defaultSize } = getObjectDefinition(template.kind)
   const layout = findFreeLayout(objects, defaultSize)
   switch (template.kind) {

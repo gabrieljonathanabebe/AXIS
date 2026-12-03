@@ -1,6 +1,6 @@
 import { createColorValue } from '@/shared/colorValue'
 
-import type { DashboardStyle } from '@/dashboardStyle/types'
+import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { ObjectContainer, ObjectTitleAppearance } from './objectBase'
 
 // ===== FUNCTIONS =============================================================
@@ -11,7 +11,7 @@ import type { ObjectContainer, ObjectTitleAppearance } from './objectBase'
  * @returns Visible empty title.
  */
 export function createDefaultTitle(
-  style: DashboardStyle,
+  style: ResolvedStyle,
 ): ObjectTitleAppearance {
   return {
     alignment: 'start',
@@ -32,7 +32,7 @@ export function createDefaultTitle(
  * @param style Current dashboard style.
  * @returns Container of a new object.
  */
-export function createDefaultContainer(style: DashboardStyle): ObjectContainer {
+export function createDefaultContainer(style: ResolvedStyle): ObjectContainer {
   return {
     ...style.container,
     borderRadius: 24,

@@ -17,7 +17,7 @@ export type StyleMaterial = 'frosted' | 'glass' | 'solid'
 export type CanvasGlow = RadialShape & { color: string }
 
 /**
- * Few values a dashboard style is made of; `createDashboardStyle` turns
+ * Few values a dashboard style is made of; `resolveStyle` turns
  * them into all values. Colors are hex colors.
  */
 export type StyleRecipe = {
@@ -55,7 +55,7 @@ export type StyleColors = {
  * surface as written into the spec, role colors and palette for the
  * defaults of new objects, dimming for every chart.
  */
-export type DashboardStyle = {
+export type ResolvedStyle = {
   canvas: DashboardCanvas
   colors: StyleColors
   container: Pick<ObjectContainer, 'background' | 'border' | 'effects'>

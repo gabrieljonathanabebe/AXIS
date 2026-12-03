@@ -10,7 +10,7 @@ import EncodingDropSlots from './EncodingDropSlots'
 import { getDefaultAxisTitle, getDefaultChartTitle } from './getChartTitle'
 
 import type { CSSProperties } from 'react'
-import type { DashboardStyle } from '@/dashboardStyle/types'
+import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
 import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
 import type { DataSelection } from '@/queries/selection/types'
@@ -26,7 +26,7 @@ type ChartItemProps = {
   draggedField: DataField | null
   formattedElement: ChartFormatElement | null
   selection: DataSelection | null
-  style: DashboardStyle
+  style: ResolvedStyle
   onFormatFocus: ShowFormatFocus
   onFormatHint: ShowFormatHint
 }

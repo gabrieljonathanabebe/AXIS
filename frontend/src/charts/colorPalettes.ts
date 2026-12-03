@@ -1,6 +1,6 @@
 import { createColorValue } from '@/shared/colorValue'
 
-import type { DashboardStyle } from '@/dashboardStyle/types'
+import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { ColorValue } from '@/shared/colorValue'
 
 export type CategoricalColorPalette = {
@@ -58,7 +58,7 @@ const presetPalettes = [
  * @returns Style palette and presets.
  */
 export function getCategoricalPalettes(
-  style: DashboardStyle,
+  style: ResolvedStyle,
 ): CategoricalColorPalette[] {
   return [
     { colors: style.palette.map(createColorValue), label: 'Style' },

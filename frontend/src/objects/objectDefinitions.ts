@@ -4,7 +4,7 @@ import { chartDefinitionList } from '@/charts/chartDefinitions'
 
 import type { LucideIcon } from 'lucide-react'
 import type { ObjectSize } from './objectBase'
-import type { DashboardObjectKind, ObjectTemplate } from './types'
+import type { ObjectKind, ObjectTemplate } from './types'
 
 // ===== TYPES =================================================================
 /** Section of the Build panel picker that a kind of object belongs to. */
@@ -29,7 +29,7 @@ export type ObjectPickerOption = {
 export type ObjectDefinition = {
   defaultSize: ObjectSize
   group: ObjectGroup
-  kind: DashboardObjectKind
+  kind: ObjectKind
   label: string
   minSize: ObjectSize
   options: ObjectPickerOption[]
@@ -65,7 +65,7 @@ export const objectDefinitions = {
       },
     ],
   },
-} satisfies Record<DashboardObjectKind, ObjectDefinition>
+} satisfies Record<ObjectKind, ObjectDefinition>
 
 export const objectGroups: ObjectGroupDefinition[] = [
   { group: 'charts', icon: ChartColumn, title: 'Charts' },
@@ -74,9 +74,7 @@ export const objectGroups: ObjectGroupDefinition[] = [
 
 // ===== FUNCTIONS =============================================================
 /** Looks up what the canvas knows about a kind of object. */
-export function getObjectDefinition(
-  kind: DashboardObjectKind,
-): ObjectDefinition {
+export function getObjectDefinition(kind: ObjectKind): ObjectDefinition {
   return objectDefinitions[kind]
 }
 

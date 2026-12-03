@@ -10,10 +10,10 @@ import type { ColorValue } from '@/shared/colorValue'
 import type { SurfaceEffect } from '@/shared/effect'
 import type { GradientStop, Paint } from '@/shared/paint'
 import type { StrokeAppearance } from '@/shared/strokeStyle'
-import type { DashboardStyle, StyleColors, StyleRecipe } from './types'
+import type { ResolvedStyle, StyleColors, StyleRecipe } from './types'
 
 // ===== TYPES =================================================================
-type StyleContainer = DashboardStyle['container']
+type StyleContainer = ResolvedStyle['container']
 
 // ===== CONSTANTS =============================================================
 /** Angle of material gradients: 127° in CSS, light from the top left. */

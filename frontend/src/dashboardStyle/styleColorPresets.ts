@@ -1,7 +1,7 @@
 import { createColorValue } from '@/shared/colorValue'
 
 import type { ColorPreset } from '@/shared/ui/controls/colorPresets'
-import type { DashboardStyle } from './types'
+import type { ResolvedStyle } from './types'
 
 /**
  * Swatches of the style colors that every color picker offers first:
@@ -10,7 +10,7 @@ import type { DashboardStyle } from './types'
  * @param style Current dashboard style.
  * @returns Swatches in the order of the picker.
  */
-export function createStyleColorPresets(style: DashboardStyle): ColorPreset[] {
+export function createStyleColorPresets(style: ResolvedStyle): ColorPreset[] {
   return [
     { label: 'Text', value: createColorValue(style.colors.text) },
     { label: 'Muted', value: createColorValue(style.colors.textMuted) },

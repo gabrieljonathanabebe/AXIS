@@ -1,5 +1,5 @@
 import { getChartDefinition } from '@/charts/chartDefinitions'
-import { createDashboardStyle } from '@/dashboardStyle/createDashboardStyle'
+import { resolveStyle } from '@/dashboardStyle/resolveStyle'
 import { GRAPHITE } from '@/dashboardStyle/styleRecipes'
 import { findFreeLayout, findNeighborObjectId } from './chartLayout'
 
@@ -10,7 +10,7 @@ import type {
   ChartSpec,
   ChartType,
 } from '@/charts/types'
-import type { DashboardObject } from '@/objects/types'
+import type { ObjectInstance } from '@/objects/types'
 import type {
   DashboardAnimation,
   WorkspaceAction,
@@ -22,7 +22,7 @@ type CardUpdater = (card: CardInstance) => CardInstance
 
 type ChartUpdater = (chart: ChartInstance) => ChartInstance
 
-type ObjectUpdater = (object: DashboardObject) => DashboardObject
+type ObjectUpdater = (object: ObjectInstance) => ObjectInstance
 
 // ===== CONSTANTS =============================================================
 /** Animation of a new dashboard, also added again by its plus. */
@@ -35,7 +35,7 @@ export const DASHBOARD_ANIMATION: DashboardAnimation = {
 export const initialWorkspaceState: WorkspaceState = {
   dashboard: {
     animation: DASHBOARD_ANIMATION,
-    canvas: createDashboardStyle(GRAPHITE).canvas,
+    canvas: resolveStyle(GRAPHITE).canvas,
     layout: {
       gap: 8,
     },
@@ -94,7 +94,7 @@ function duplicateObject(
   if (!source) {
     return state
   }
-  const duplicate: DashboardObject = {
+  const duplicate: ObjectInstance = {
     ...source,
     id: newObjectId,
     layout: findFreeLayout(state.objects, source.layout),

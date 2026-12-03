@@ -256,11 +256,11 @@ nach unten, Objekt-Domänen importieren nie voneinander.
   `aggregations.ts` (Namen, Icons und Optionen der Aggregationen,
   `getAggregatedLabel`) und `selection/` (`DataSelection`,
   `SelectionFilter` und ihre Bedeutung in `dataSelection.ts`).
-- Typen ohne Ringe: Die Basis aller Objekte (`DashboardObjectBase`,
+- Typen ohne Ringe: Die Basis aller Objekte (`ObjectBase`,
   `ObjectLayout`, `ObjectContainer`, `ObjectTitleAppearance`,
   `ElementRect` …) liegt in `objects/objectBase.ts` und kennt keine
   Objektart; `objects/types.ts` hält nur die Unions nach `kind`
-  (`DashboardObject`, `ObjectFormatElement`, `FormatTarget`). Charts und
+  (`ObjectInstance`, `ObjectFormatElement`, `FormatTarget`). Charts und
   Cards bauen auf der Basis auf, ohne die Union zu importieren.
 
 Laden von Backend-Daten: `shared/useQuery` kapselt das gemeinsame
@@ -704,7 +704,7 @@ type ColorScaleBar = Pick<Surface, 'border' | 'borderRadius'>
 - Der Tooltip hat sein Aussehen pro Chart in `appearance.tooltip`; sein
   Verhalten (an/aus, Trigger, Felder, Zahlenformat, Verzögerung) bleibt
   in `interaction.tooltip`. Der Default kommt aus
-  `DashboardStyle.tooltip` (eine `Surface`); `createTooltipOption` liest
+  `ResolvedStyle.tooltip` (eine `Surface`); `createTooltipOption` liest
   nur die Spec.
 
 Flächen in HTML (`SurfaceLayers` in `shared/ui/`, gemeinsam für
@@ -999,13 +999,13 @@ type StyleRecipe = {
 }
 ```
 
-`StyleRecipe` (Spec) → `createDashboardStyle` → `DashboardStyle` →
+`StyleRecipe` (Spec) → `resolveStyle` → `ResolvedStyle` →
 Default-Funktionen (neue Objekte), Anwenden, `ChartTheme` (Brush,
 Dimmen, Tooltip), Galerie und Schnellauswahl im Farbwähler.
 
-- `createDashboardStyle` ist rein; der Workspace leitet den Style per
+- `resolveStyle` ist rein; der Workspace leitet den Style per
   `useMemo` aus der Spec ab (`style` aus `useChartWorkspace`), damit die
-  Charts nur bei einem echten Wechsel neu zeichnen. `DashboardStyle`
+  Charts nur bei einem echten Wechsel neu zeichnen. `ResolvedStyle`
   enthält Canvas und Container in der Form der Spec, die Rollenfarben
   (`StyleColors`: `text`, `textMuted`, `axis`, `gridLine`, `border`,
   `inactive`, `accent`), die Datenpalette, `dimmedOpacity` und die
@@ -1465,7 +1465,7 @@ Override nicht veralten.
 
 ## 8. Dashboard-Objekte und Workspace State
 
-Alles auf der Canvas ist ein `DashboardObject` (`objects/types.ts`):
+Alles auf der Canvas ist eine `ObjectInstance` (`objects/types.ts`):
 eine Union über `kind` mit gemeinsamer Basis (`objects/objectBase.ts`). Inhalt, Layout und
 Container bleiben getrennt:
 
@@ -1484,31 +1484,31 @@ type ObjectContainer = {
   borderRadius: number
 }
 
-type DashboardObjectBase = {
+type ObjectBase = {
   id: string
   layout: ObjectLayout
   container: ObjectContainer
 }
 
 // charts/types.ts
-type ChartInstance = DashboardObjectBase & {
+type ChartInstance = ObjectBase & {
   kind: 'chart'
   type: ChartType
   spec: ChartSpec
 }
 
 // cards/types.ts
-type CardInstance = DashboardObjectBase & {
+type CardInstance = ObjectBase & {
   kind: 'card'
   spec: CardSpec // data: field + aggregation, appearance: title + value
 }
 
-type DashboardObject = ChartInstance | CardInstance // später | Table | …
+type ObjectInstance = ChartInstance | CardInstance // später | Table | …
 ```
 
 - Jede Domäne definiert ihre Variante aus der Basis (`ChartInstance` in
   `charts/`, `CardInstance` in `cards/`), `objects/types.ts` sammelt sie
-  zur Union. `DashboardObjectKind` leitet sich aus der Union ab. Die
+  zur Union. `ObjectKind` leitet sich aus der Union ab. Die
   Basis importiert keine Objektart, sonst entstünde ein Ring.
 - Eine Card zeigt einen auf einen Wert reduzierten Wert. Ob Zahl oder
   später Text, folgt aus der Reduktion des Felds, nicht aus einer
@@ -1554,7 +1554,7 @@ die Datenauswahl:
 ```text
 WorkspaceState
 ├── dashboard: DashboardSpec
-├── objects: DashboardObject[]
+├── objects: ObjectInstance[]
 ├── selectedObjectId: string | null
 └── selection: DataSelection | null
 ```
@@ -2542,7 +2542,7 @@ Project
 ├── LightTransformation[]
 ├── CalculatedField[]
 ├── Metric[]
-├── DashboardObject[]
+├── ObjectInstance[]
 ├── Dashboard[]
 ├── SharedFilter[]
 └── SelectionState

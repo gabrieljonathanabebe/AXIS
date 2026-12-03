@@ -6,7 +6,7 @@ import {
 import { getPanelElement } from './formatPanelElement'
 
 import type { DataField } from '@/datasets/types'
-import type { DashboardObject, ObjectFormatElement } from './types'
+import type { ObjectFormatElement, ObjectInstance } from './types'
 
 // ===== FUNCTION ==============================================================
 /**
@@ -20,7 +20,7 @@ import type { DashboardObject, ObjectFormatElement } from './types'
  * @returns The element to show.
  */
 export function resolveFormatElement(
-  object: DashboardObject,
+  object: ObjectInstance,
   element: ObjectFormatElement,
   fields: DataField[],
 ): ObjectFormatElement {

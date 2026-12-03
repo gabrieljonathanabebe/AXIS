@@ -17,14 +17,14 @@ import {
 import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/core'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import type { WorkspaceCommands } from '@/app/types'
-import type { DashboardStyle } from '@/dashboardStyle/types'
+import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
 import type { ObjectLayout } from '@/objects/objectBase'
 import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
 import type {
-  DashboardObject,
   FormatTarget,
   ObjectFormatElement,
+  ObjectInstance,
 } from '@/objects/types'
 import type { DataSelection } from '@/queries/selection/types'
 import type { GridDelta } from './chartLayout'
@@ -47,10 +47,10 @@ type ChartGridProps = {
   gap: number
   draggedField: DataField | null
   formatTarget: FormatTarget | null
-  objects: DashboardObject[]
+  objects: ObjectInstance[]
   selectedObjectId: string | null
   selection: DataSelection | null
-  style: DashboardStyle
+  style: ResolvedStyle
   onFormatElement: (target: FormatTarget) => void
 }
 
@@ -115,7 +115,7 @@ function isSamePreview(
  * @returns The layout the object would get on release.
  */
 function getDraggedLayout(
-  object: DashboardObject,
+  object: ObjectInstance,
   mode: ObjectLayoutMode,
   delta: GridDelta,
 ): ObjectLayout {
@@ -216,7 +216,7 @@ function ChartGrid({
    * @returns The chart or card.
    */
   function renderContent(
-    object: DashboardObject,
+    object: ObjectInstance,
     formattedElement: ObjectFormatElement | null,
     showFormatHint: ShowFormatHint,
     showFormatFocus: ShowFormatFocus,

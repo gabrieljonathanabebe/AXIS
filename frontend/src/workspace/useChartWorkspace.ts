@@ -3,7 +3,7 @@ import { useEffect, useMemo, useReducer } from 'react'
 import { parseCevynActions } from '@/actions/parseCevynActions'
 import { translateCevynActions } from '@/actions/translateCevynActions'
 import { createApplyStyleActions } from '@/dashboardStyle/applyDashboardStyle'
-import { createDashboardStyle } from '@/dashboardStyle/createDashboardStyle'
+import { resolveStyle } from '@/dashboardStyle/resolveStyle'
 import { STYLE_RECIPES } from '@/dashboardStyle/styleRecipes'
 import { createObject } from '@/objects/createObject'
 import { findChart } from '@/objects/findChart'
@@ -48,7 +48,7 @@ export function useChartWorkspace({
   )
   const { dashboard, objects, selectedObjectId, selection } = history.present
   const style = useMemo(() => {
-    return createDashboardStyle(dashboard.style)
+    return resolveStyle(dashboard.style)
   }, [dashboard.style])
   const canRedo = history.future.length > 0
   const canUndo = history.past.length > 0
