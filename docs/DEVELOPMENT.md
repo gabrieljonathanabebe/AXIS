@@ -973,6 +973,8 @@ dasselbe auffallen (C2).
 | leere Kategorie | ein Wert ohne Kategorie; ein Name an einer Stelle, wird im Refactoring festgelegt                    | `''`, `(empty)`, `No category` nebeneinander |
 | OptionItem      | Daten einer Option (Wert, Text, optional Icon), `shared/optionItem.ts`                               | Choice                                       |
 | OptionLabel     | Anzeige einer Option: Icon und Text (`shared/ui/display/`)                                           | OptionContent                                |
+| Data Labels     | Werte an den Marks, z. B. die Zahl über einem Balken (`DataLabelsGroup`)                             | Labels                                       |
+| Achsen-Labels   | Ticks an einer Achse oder der Farbskala mit ihrem Text (`AxisLabelsGroup`)                           | Labels, Data Labels                          |
 
 ### Werkzeuge
 

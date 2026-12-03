@@ -31,7 +31,7 @@ import StrokeGroup from '@/shared/ui/groups/StrokeGroup'
 import PaintRow from '@/shared/ui/rows/PaintRow'
 import Row from '@/shared/ui/rows/Row'
 import DataColorGroup from './DataColorGroup'
-import LabelsGroup from './DataLabelsGroup'
+import DataLabelsGroup from './DataLabelsGroup'
 import TooltipGroup from './TooltipGroup'
 
 import type { ReactNode } from 'react'
@@ -452,7 +452,7 @@ export function getMarkGroups(formatProps: ChartFormatProps): MarkGroups {
     ...getChartTypeGroups(formatProps, isScaled),
     dataColor: <DataColorGroup {...formatProps} />,
     labels: (
-      <LabelsGroup
+      <DataLabelsGroup
         isRadial={isRadial}
         positions={getChartDefinition(chart.type).labelPositions}
         value={labels}

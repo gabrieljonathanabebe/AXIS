@@ -9,7 +9,7 @@ import type { LabelPosition, LabelsAppearance } from '@/charts/types'
 import type { OptionItem } from '@/shared/optionItem'
 
 // ===== TYPES =================================================================
-type LabelsGroupProps = {
+type DataLabelsGroupProps = {
   isRadial?: boolean
   onChange: (value: LabelsAppearance) => void
   positions: OptionItem<LabelPosition>[]
@@ -24,12 +24,12 @@ type LabelsGroupProps = {
  * and inside for pie segments; radial charts label percentages, so they
  * have no number format.
  */
-function LabelsGroup({
+function DataLabelsGroup({
   isRadial = false,
   onChange,
   positions,
   value,
-}: LabelsGroupProps) {
+}: DataLabelsGroupProps) {
   const part = createParts({ label: 'Label', value, onChange })
 
   return (
@@ -45,4 +45,4 @@ function LabelsGroup({
   )
 }
 
-export default LabelsGroup
+export default DataLabelsGroup
