@@ -325,6 +325,12 @@ beheben oder im Abschluss begründen; bestehende Befunde nicht nebenbei
 beheben, sondern nur im Slice, der dafür vorgesehen ist. Der Abschluss
 nennt die Zahlen vorher und nachher, wenn sie sich geändert haben.
 
+Lösch-Scan: Der Skill `/deletion-scan` (`.claude/skills/deletion-scan/`)
+nutzt diese Berichte und sucht darüber hinaus doppelte Wege und
+Funktionen, die fürs Alpha nicht nötig sind. Er legt eine Liste zur
+Freigabe vor und löscht erst danach, je Ebene ein Commit. Aufruf nur
+ausdrücklich, z. B. zwischen zwei Schritten oder am Ende eines Teils.
+
 Bei der Arbeit in Vertical Slices werden diese Befehle einmalig
 am Ende des vollständigen Slices ausgeführt, nicht nach jedem einzelnen
 Implementierungsblock.
