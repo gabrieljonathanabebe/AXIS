@@ -25,13 +25,6 @@
   color: var(--canvas-text-muted);
 }
 
-.chart-drop-preview {
-  background: var(--color-accent-soft);
-  border: var(--border-width-thin) dashed var(--color-border-accent);
-  border-radius: var(--radius-lg);
-  pointer-events: none;
-}
-
 /* Neutral area around the page: the toolbar as a compact bar on top and
    a margin around the page, so its edge always shows. */
 .canvas-panel {

@@ -8,7 +8,7 @@ import { formatKeyLabel, isFormatClick } from '@/shared/platform'
 import { getSurfaceStyle } from '@/shared/surface'
 import SurfaceLayers from '@/shared/ui/display/SurfaceLayers'
 import { useIsFormatKeyHeld } from '@/shared/useIsFormatKeyHeld'
-import { moveLayout, resizeLayout } from '@/workspace/chartLayout'
+import { movePlace, resizePlace } from '@/workspace/chartLayout'
 import { getRectInFrame, getRectStyle } from './elementRect'
 import { getObjectDefinition } from './objectDefinitions'
 
@@ -117,7 +117,7 @@ const CLICK_TOLERANCE = 6
  * legend only while its entries toggle.
  */
 const dataActionElements: ReadonlySet<ObjectFormatElement> = new Set([
-  'labels',
+  'dataLabels',
   'marks',
 ])
 
@@ -126,7 +126,7 @@ const formatRegionLabels: Record<ObjectFormatElement, string> = {
   colorScaleLabels: 'Format color scale labels',
   colorScaleTitle: 'Format color scale title',
   container: 'Format container',
-  labels: 'Format data labels',
+  dataLabels: 'Format data labels',
   legend: 'Format legend',
   marks: 'Format marks',
   selectionLabel: 'Format selection label',
@@ -340,15 +340,15 @@ function ObjectFrame({
     const delta = arrowKeyDeltas[event.key]
     if (delta) {
       event.preventDefault()
-      const layout = event.shiftKey
-        ? resizeLayout(
-            object.layout,
+      const place = event.shiftKey
+        ? resizePlace(
+            container,
             delta,
             { bottom: true, left: false, right: true, top: false },
             definition.minSize,
           )
-        : moveLayout(object.layout, delta)
-      actions.updateObjectLayout(object.id, layout)
+        : movePlace(container, delta)
+      actions.updateObjectContainer(object.id, place)
       return
     }
 

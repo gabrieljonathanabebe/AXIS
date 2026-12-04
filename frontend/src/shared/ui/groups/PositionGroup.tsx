@@ -1,12 +1,12 @@
 import { PanelBottom, PanelLeft, PanelRight, PanelTop } from 'lucide-react'
 
-import { getPositionLabel, getSideOrientation, isSide } from '@/shared/layout'
+import { getPositionLabel, getSideOrientation, isSide } from '@/shared/position'
 import Editor from '../containers/Editor'
 import DetailsControl from '../controls/DetailsControl'
 import SegmentedControl from '../controls/SegmentedControl'
-import BoxRow from '../rows/BoxRow'
 import Row from '../rows/Row'
 import Group from './Group'
+import { renderNumberFields } from './numberFields'
 import {
   getPositionOptions,
   toPosition,
@@ -14,20 +14,25 @@ import {
 } from './positionOptions'
 
 import type { LucideIcon } from 'lucide-react'
-import type { PartialPosition, Side } from '@/shared/layout'
 import type { OptionItem } from '@/shared/optionItem'
-import type { LayoutBox } from '../rows/BoxRow'
+import type { PartialPosition, Side } from '@/shared/position'
+import type { NumberBounds } from '../primitives/inputDraft'
 import type { GroupHeadProps } from './Group'
+import type { NumberField } from './numberFields'
 import type { PositionKey } from './positionOptions'
 
 // ===== TYPES =================================================================
+/** Fields of a point, e.g. of a container on the grid. */
+type PointKey = 'x' | 'y'
+
 /** Sides the position allows, e.g. the four sides of a legend. */
 type PositionSide<TPosition extends PartialPosition> = NonNullable<
   TPosition['side']
 >
 
 type PositionGroupProps<TPosition extends PartialPosition> = GroupHeadProps & {
-  box?: LayoutBox
+  /** Bounds of X | Y, e.g. inside the grid. */
+  bounds?: Partial<Record<PointKey, NumberBounds>>
   label: string
   sides?: OptionItem<PositionSide<TPosition>>[]
   value?: TPosition
@@ -35,6 +40,15 @@ type PositionGroupProps<TPosition extends PartialPosition> = GroupHeadProps & {
 }
 
 // ===== CONSTANTS =============================================================
+/**
+ * The point fields of `Position` and how they show; side and alignment
+ * share the grid of places instead. X | Y take the unit of the element.
+ */
+const pointFields = {
+  x: { icon: 'X', name: 'x position', step: 1 },
+  y: { icon: 'Y', name: 'y position', step: 1 },
+} satisfies Record<PointKey, NumberField>
+
 const sideOptions = [
   { label: 'Top', value: 'top' },
   { label: 'Bottom', value: 'bottom' },
@@ -69,18 +83,19 @@ function renderPositionMark(option: OptionItem<PositionKey>) {
 
 // ===== COMPONENT =============================================================
 /**
- * Rows of the Position group: where an element sits in its parent. A box
- * shows X | Y with the unit and bounds of the element, e.g. grid cells of
- * a container, which has no position of its own. An element at all four
+ * Rows of the Position group: where an element sits in its parent. A
+ * point shows X | Y with the bounds of the caller, e.g. grid cells of a
+ * container. An element at all four
  * sides gets a field that names its place and opens a grid of places
  * around the plot: all eight with an alignment, e.g. of a legend, the
  * cross of the four sides without, e.g. of a color scale. Other sides are
  * an icon group with icon and word, e.g. of the data labels. A single side
  * needs no control.
- * @param props Heading, box, name, allowed sides, position and handler.
+ * @param props Heading, bounds of X | Y, name, allowed sides, position
+ *   and handler.
  */
 function PositionGroup<TPosition extends PartialPosition>({
-  box,
+  bounds = {},
   group,
   label,
   sides = sideOptions as OptionItem<PositionSide<TPosition>>[],
@@ -109,9 +124,19 @@ function PositionGroup<TPosition extends PartialPosition>({
       onChange({ ...value, ...patch })
     }
   }
+
+  const pointControls = renderNumberFields({
+    bounds,
+    fields: pointFields,
+    keys: ['x', 'y'],
+    label,
+    value,
+    onChange: changePosition,
+  })
+
   return (
     <Group group={group} title={title} visibility={visibility}>
-      {box ? <BoxRow box={box} fields={['x', 'y']} label={label} /> : null}
+      {pointControls.length > 0 ? <Row>{pointControls}</Row> : null}
       {showsGrid && SideIcon ? (
         <Row>
           <DetailsControl

@@ -34,7 +34,7 @@ const MARK_GROUP_ORDER = [
   'stroke',
   'effect',
   'points',
-  'labels',
+  'dataLabels',
   'tooltip',
 ] satisfies MarkGroupKey[]
 
@@ -63,12 +63,12 @@ function MarksElement(formatProps: ChartFormatProps) {
   const groups: MarkGroups = {
     ...chartTypeMarkGroups[chart.type]({ actions, chart, isScaled }),
     dataColor: <DataColorGroup {...formatProps} />,
-    labels: (
+    dataLabels: (
       <DataLabelsGroup
         isRadial={isRadial}
-        positions={getChartDefinition(chart.type).labelPositions}
-        value={chart.spec.appearance.labels}
-        onChange={(value) => actions.setAppearance('labels', value)}
+        positions={getChartDefinition(chart.type).dataLabelPositions}
+        value={chart.spec.appearance.dataLabels}
+        onChange={(value) => actions.setAppearance('dataLabels', value)}
       />
     ),
     tooltip: (

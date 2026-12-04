@@ -67,7 +67,10 @@ function PreviewContainer({
  */
 function StylePreview({ recipe }: StylePreviewProps) {
   const style = resolveStyle(recipe)
-  const surface = { ...style.container, borderRadius: PREVIEW_RADIUS }
+  const surface = {
+    ...style.container,
+    shape: { borderRadius: PREVIEW_RADIUS },
+  }
   const previewStyle: StylePreviewStyle = {
     '--style-preview-accent': style.colors.accent,
     '--style-preview-canvas': getFillsCss(style.canvas.background),

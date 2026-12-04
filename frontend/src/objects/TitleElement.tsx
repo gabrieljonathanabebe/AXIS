@@ -1,11 +1,11 @@
 import TitleGroup from '@/shared/ui/groups/TitleGroup'
 
-import type { ObjectTitleAppearance } from './objectBase'
+import type { Title } from '@/shared/title'
 
 type TitleElementProps = {
   defaultTitle?: string
-  value: ObjectTitleAppearance
-  onChange: (value: ObjectTitleAppearance) => void
+  value: Title
+  onChange: (value: Title) => void
 }
 
 /**
@@ -15,10 +15,6 @@ type TitleElementProps = {
 function TitleElement({ defaultTitle, value, onChange }: TitleElementProps) {
   return (
     <TitleGroup
-      alignment={{
-        value: value.alignment,
-        onChange: (alignment) => onChange({ ...value, alignment }),
-      }}
       defaultTitle={defaultTitle}
       label="Title"
       maxFontSize={20}

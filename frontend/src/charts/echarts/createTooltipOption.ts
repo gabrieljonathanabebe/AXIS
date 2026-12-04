@@ -35,7 +35,8 @@ export function createTooltipOption({
   valueLabel,
 }: CreateTooltipOptionsParams): TooltipComponentOption {
   const { tooltip } = spec.interaction
-  const { layout, surface, textStyle } = spec.appearance.tooltip
+  const { tooltip: tooltipAppearance } = spec.appearance
+  const { layout, textStyle } = tooltipAppearance
   const textColor = getColorCss(textStyle.color)
   return {
     appendTo: 'body',
@@ -45,7 +46,7 @@ export function createTooltipOption({
       `--chart-tooltip-gap: ${layout.gap}px`,
       `--chart-tooltip-text: ${textColor}`,
       `--chart-tooltip-value-weight: ${FONT_WEIGHT_VALUES[textStyle.fontWeight]}`,
-      getSurfaceCssText(surface),
+      getSurfaceCssText(tooltipAppearance),
     ].join(';'),
     formatter: createTooltipFormatter({
       chartType,

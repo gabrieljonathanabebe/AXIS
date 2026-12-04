@@ -1,15 +1,29 @@
-import type { ObjectLayout, ObjectSize } from '@/objects/objectBase'
+import type {
+  ObjectContainer,
+  ObjectPlace,
+  ObjectPosition,
+  ObjectSize,
+} from '@/objects/objectBase'
 import type { ObjectInstance } from '@/objects/types'
-import type { NumberBounds } from '@/shared/layout'
+import type { NumberBounds } from '@/shared/ui/primitives/inputDraft'
 
 // ===== TYPES =================================================================
-export type GridDelta = Pick<ObjectLayout, 'x' | 'y'>
+export type GridDelta = ObjectPosition
+
+/** The parts of a container that moving and resizing change. */
+export type ContainerPlace = Pick<ObjectContainer, 'layout' | 'position'>
 
 export type ResizeEdges = {
   bottom: boolean
   left: boolean
   right: boolean
   top: boolean
+}
+
+/** Bounds of X | Y and W | H, one record per group of the container. */
+export type PlaceBounds = {
+  layout: Record<keyof ObjectSize, NumberBounds>
+  position: Record<keyof ObjectPosition, NumberBounds>
 }
 
 // ===== CONSTANTS =============================================================
@@ -19,12 +33,12 @@ export const CHART_GRID = {
 }
 
 // ===== HELPERS ===============================================================
-function isOverlapping(first: ObjectLayout, second: ObjectLayout): boolean {
+function isOverlapping(first: ObjectPlace, second: ObjectPlace): boolean {
   return (
-    first.x < second.x + second.width &&
-    second.x < first.x + first.width &&
-    first.y < second.y + second.height &&
-    second.y < first.y + first.height
+    first.position.x < second.position.x + second.layout.width &&
+    second.position.x < first.position.x + first.layout.width &&
+    first.position.y < second.position.y + second.layout.height &&
+    second.position.y < first.position.y + first.layout.height
   )
 }
 
@@ -37,7 +51,11 @@ function compareReadingOrder(
   first: ObjectInstance,
   second: ObjectInstance,
 ): number {
-  return first.layout.y - second.layout.y || first.layout.x - second.layout.x
+  const firstPosition = first.container.position
+  const secondPosition = second.container.position
+  return (
+    firstPosition.y - secondPosition.y || firstPosition.x - secondPosition.x
+  )
 }
 
 // ===== FUNCTIONS =============================================================
@@ -45,21 +63,24 @@ function compareReadingOrder(
  * Finds the first free spot for an object, row by row from the top left.
  * @param objects Objects already on the canvas.
  * @param size Size of the new object.
- * @returns A layout that overlaps no object.
+ * @returns The place of the new object, overlapping no other.
  */
-export function findFreeLayout(
+export function findFreePlace(
   objects: ObjectInstance[],
   size: ObjectSize,
-): ObjectLayout {
-  const width = Math.min(size.width, CHART_GRID.columns)
+): ObjectPlace {
+  const layout = {
+    height: size.height,
+    width: Math.min(size.width, CHART_GRID.columns),
+  }
   for (let y = 0; ; y += 1) {
-    for (let x = 0; x + width <= CHART_GRID.columns; x += 1) {
-      const layout = { height: size.height, width, x, y }
+    for (let x = 0; x + layout.width <= CHART_GRID.columns; x += 1) {
+      const place = { layout, position: { x, y } }
       const isFree = objects.every((object) => {
-        return !isOverlapping(object.layout, layout)
+        return !isOverlapping(object.container, place)
       })
       if (isFree) {
-        return layout
+        return place
       }
     }
   }
@@ -84,67 +105,79 @@ export function findNeighborObjectId(
 }
 
 /**
- * Bounds of each layout field, the same as when dragging: inside the grid
+ * Bounds of X | Y and W | H, the same as when dragging: inside the grid
  * columns, open downwards and not below the minimum size.
- * @param layout Current layout.
+ * @param place Current position and size.
  * @param minSize Smallest size the object may get.
- * @returns Smallest and largest value of x, y, width and height.
+ * @returns Smallest and largest value of x and y, width and height.
  */
-export function getLayoutBounds(
-  layout: ObjectLayout,
+export function getPlaceBounds(
+  { layout, position }: ObjectPlace,
   minSize: ObjectSize,
-): Record<keyof ObjectLayout, NumberBounds> {
+): PlaceBounds {
   return {
-    height: { min: minSize.height },
-    width: { max: CHART_GRID.columns - layout.x, min: minSize.width },
-    x: { max: CHART_GRID.columns - layout.width, min: 0 },
-    y: { min: 0 },
-  }
-}
-
-/** Moves a layout by grid cells without leaving the grid. */
-export function moveLayout(
-  layout: ObjectLayout,
-  delta: GridDelta,
-): ObjectLayout {
-  return {
-    ...layout,
-    x: clamp(layout.x + delta.x, 0, CHART_GRID.columns - layout.width),
-    y: Math.max(layout.y + delta.y, 0),
+    layout: {
+      height: { min: minSize.height },
+      width: { max: CHART_GRID.columns - position.x, min: minSize.width },
+    },
+    position: {
+      x: { max: CHART_GRID.columns - layout.width, min: 0 },
+      y: { min: 0 },
+    },
   }
 }
 
 /**
- * Resizes a layout by moving the given edges, down to the minimum size.
- * @param layout Current layout.
+ * Moves a container by grid cells without leaving the grid.
+ * @param place Position and layout of the container.
+ * @param delta Change in grid cells.
+ * @returns The moved position with the layout unchanged.
+ */
+export function movePlace(
+  { layout, position }: ContainerPlace,
+  delta: GridDelta,
+): ContainerPlace {
+  return {
+    layout,
+    position: {
+      x: clamp(position.x + delta.x, 0, CHART_GRID.columns - layout.width),
+      y: Math.max(position.y + delta.y, 0),
+    },
+  }
+}
+
+/**
+ * Resizes a container by moving the given edges, down to the minimum
+ * size; the padding stays.
+ * @param place Position and layout of the container.
  * @param delta Change in grid cells.
  * @param edges Edges that follow the change.
  * @param minSize Smallest size the object may get.
- * @returns The resized layout, without leaving the grid.
+ * @returns The resized position and layout, without leaving the grid.
  */
-export function resizeLayout(
-  layout: ObjectLayout,
+export function resizePlace(
+  { layout, position }: ContainerPlace,
   delta: GridDelta,
   edges: ResizeEdges,
   minSize: ObjectSize,
-): ObjectLayout {
-  const right = layout.x + layout.width
-  const bottom = layout.y + layout.height
+): ContainerPlace {
+  const right = position.x + layout.width
+  const bottom = position.y + layout.height
   const x = edges.left
-    ? clamp(layout.x + delta.x, 0, right - minSize.width)
-    : layout.x
+    ? clamp(position.x + delta.x, 0, right - minSize.width)
+    : position.x
   const y = edges.top
-    ? clamp(layout.y + delta.y, 0, bottom - minSize.height)
-    : layout.y
+    ? clamp(position.y + delta.y, 0, bottom - minSize.height)
+    : position.y
   const width = edges.right
     ? clamp(
         layout.width + delta.x,
         minSize.width,
-        CHART_GRID.columns - layout.x,
+        CHART_GRID.columns - position.x,
       )
     : right - x
   const height = edges.bottom
     ? Math.max(layout.height + delta.y, minSize.height)
     : bottom - y
-  return { height, width, x, y }
+  return { layout: { ...layout, height, width }, position: { x, y } }
 }

@@ -11,12 +11,12 @@ import type {
 } from '@/charts/types'
 import type { DashboardCanvas, StyleRecipe } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
-import type { ObjectContainer, ObjectLayout } from '@/objects/objectBase'
-import type { ObjectPickerOption } from '@/objects/objectDefinitions'
+import type { ObjectContainer } from '@/objects/objectBase'
 import type { ObjectInstance } from '@/objects/types'
 import type { DataSelection } from '@/queries/selection/types'
 import type { TimeGrain } from '@/shared/format/valueFormats'
 import type { Layout } from '@/shared/layout'
+import type { Title } from '@/shared/title'
 
 // ===== STATE =================================================================
 export type WorkspaceState = {
@@ -107,9 +107,9 @@ export type WorkspaceAction =
       patch: Partial<ObjectContainer>
     }
   | {
-      type: 'object/updateLayout'
+      type: 'object/updateTitle'
       objectId: string
-      patch: Partial<ObjectLayout>
+      patch: Partial<Title>
     }
   | {
       type: 'selection/clear'
@@ -144,7 +144,7 @@ export type CanvasActions = {
     objectId: string,
     patch: Partial<ObjectContainer>,
   ) => void
-  updateObjectLayout: (objectId: string, layout: ObjectLayout) => void
+  updateObjectTitle: (objectId: string, patch: Partial<Title>) => void
 }
 
 // ===== HISTORY ===============================================================
@@ -217,17 +217,10 @@ export type DragPayload =
       mode: ObjectLayoutMode
       objectId: string
     }
-  | {
-      kind: 'object-option'
-      option: ObjectPickerOption
-    }
 
 export type ActiveDrag = DragPayload | null
 
 export type DropTarget =
-  | {
-      kind: 'canvas'
-    }
   | {
       kind: 'card'
       cardId: string

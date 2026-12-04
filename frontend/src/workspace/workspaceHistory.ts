@@ -55,7 +55,7 @@ function getCoalesceKey(action: WorkspaceAction): string | null {
     case 'dashboard/updateLayout':
       return [action.type, ...Object.keys(action.patch).sort()].join(':')
     case 'object/updateContainer':
-    case 'object/updateLayout':
+    case 'object/updateTitle':
       return [
         action.type,
         action.objectId,

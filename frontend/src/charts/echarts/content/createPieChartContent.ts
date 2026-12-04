@@ -28,7 +28,7 @@ export function createPieChartContent(
   // ===== CONSTANTS ===========================================================
   const { chartType, dataset, highlightResult, queryResult, selection, spec } =
     context
-  const label = createSeriesLabelOption(spec.appearance.labels)
+  const label = createSeriesLabelOption(spec.appearance.dataLabels)
   const { pie } = spec.appearance
   const palette = resolvePalette(spec.appearance.dataColor.palette.colors)
   const basePoints = queryResult?.points ?? []
@@ -69,7 +69,7 @@ export function createPieChartContent(
       ...label,
       formatter: '{d}%',
       position:
-        spec.appearance.labels.position.side === 'inside'
+        spec.appearance.dataLabels.position.side === 'inside'
           ? 'inside'
           : 'outside',
     },

@@ -4,21 +4,22 @@ import NumberControl from '../controls/NumberControl'
 import Row from '../rows/Row'
 import Group from './Group'
 
+import type { SurfaceShape } from '@/shared/surface'
 import type { GroupHeadProps } from './Group'
 
 // ===== TYPES =================================================================
 type ShapeGroupProps = GroupHeadProps & {
   label: string
-  value: number
-  onChange: (value: number) => void
+  value: SurfaceShape
+  onChange: (value: SurfaceShape) => void
 }
 
 // ===== COMPONENT =============================================================
 /**
- * Shape group of a box: its corner radius, e.g. of a legend or the bar of
- * a color scale. Marks have shapes of their own, e.g. the symbol of a
- * point.
- * @param props Heading, name, radius and handler.
+ * Shape group of a box: its corner radius, e.g. of a container, a legend
+ * or the bar of a color scale. Marks have shapes of their own, e.g. the
+ * symbol of a point.
+ * @param props Heading, name, shape and handler.
  */
 function ShapeGroup({
   group,
@@ -38,8 +39,10 @@ function ShapeGroup({
           min={0}
           step={2}
           unit="px"
-          value={value}
-          onValueChange={onChange}
+          value={value.borderRadius}
+          onValueChange={(borderRadius) => {
+            onChange({ ...value, borderRadius })
+          }}
         />
       </Row>
     </Group>

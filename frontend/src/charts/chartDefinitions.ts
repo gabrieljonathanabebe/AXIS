@@ -20,7 +20,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { SemanticRole } from '@/datasets/types'
 import type { Aggregation } from '@/queries/types'
 import type { OptionItem } from '@/shared/optionItem'
-import type { ChartEncoding, ChartType, LabelPosition } from './types'
+import type { ChartEncoding, ChartType, DataLabelPosition } from './types'
 
 // ===== TYPES =================================================================
 
@@ -31,7 +31,7 @@ export type ChartDataMode = 'aggregated' | 'points'
 export type ChartDefinition = {
   type: ChartType
   label: string
-  labelPositions: OptionItem<LabelPosition>[]
+  dataLabelPositions: OptionItem<DataLabelPosition>[]
   icon: LucideIcon
   coordinates: ChartCoordinates
   dataMode: ChartDataMode
@@ -71,29 +71,29 @@ const radialEncodings = [
 ] satisfies EncodingDefinition[]
 
 /** Label places on points, e.g. of a line or scatter chart. */
-const pointLabelPositions = [
+const pointDataLabelPositions = [
   { icon: PointLabelTop, label: 'Top', value: 'top' },
   { icon: PointLabelRight, label: 'Right', value: 'right' },
   { icon: PointLabelInside, label: 'Inside', value: 'inside' },
-] satisfies OptionItem<LabelPosition>[]
+] satisfies OptionItem<DataLabelPosition>[]
 
 /** Label places on bars: above the bar or inside it. */
-const barLabelPositions = [
+const barDataLabelPositions = [
   { icon: BarLabelTop, label: 'Top', value: 'top' },
   { icon: BarLabelInside, label: 'Inside', value: 'inside' },
-] satisfies OptionItem<LabelPosition>[]
+] satisfies OptionItem<DataLabelPosition>[]
 
 /** Label places on pie segments; `right` stands for outside. */
-const sliceLabelPositions = [
+const sliceDataLabelPositions = [
   { icon: SliceLabelOutside, label: 'Outside', value: 'right' },
   { icon: SliceLabelInside, label: 'Inside', value: 'inside' },
-] satisfies OptionItem<LabelPosition>[]
+] satisfies OptionItem<DataLabelPosition>[]
 
 export const chartDefinitions = {
   scatter: {
     type: 'scatter',
     label: 'Scatter',
-    labelPositions: pointLabelPositions,
+    dataLabelPositions: pointDataLabelPositions,
     icon: ChartScatter,
     coordinates: 'cartesian',
     dataMode: 'points',
@@ -133,7 +133,7 @@ export const chartDefinitions = {
   line: {
     type: 'line',
     label: 'Line',
-    labelPositions: pointLabelPositions,
+    dataLabelPositions: pointDataLabelPositions,
     icon: ChartLine,
     coordinates: 'cartesian',
     dataMode: 'aggregated',
@@ -166,7 +166,7 @@ export const chartDefinitions = {
   bar: {
     type: 'bar',
     label: 'Bar',
-    labelPositions: barLabelPositions,
+    dataLabelPositions: barDataLabelPositions,
     coordinates: 'cartesian',
     dataMode: 'aggregated',
     icon: ChartColumn,
@@ -210,7 +210,7 @@ export const chartDefinitions = {
     encodings: radialEncodings,
     icon: ChartPie,
     label: 'Pie',
-    labelPositions: sliceLabelPositions,
+    dataLabelPositions: sliceDataLabelPositions,
     supportedAggregations: ['sum', 'mean', 'median', 'min', 'max', 'count'],
     type: 'pie',
   },
@@ -221,7 +221,7 @@ export const chartDefinitions = {
     encodings: radialEncodings,
     icon: Donut,
     label: 'Donut',
-    labelPositions: sliceLabelPositions,
+    dataLabelPositions: sliceDataLabelPositions,
     supportedAggregations: ['sum', 'mean', 'median', 'min', 'max', 'count'],
     type: 'donut',
   },

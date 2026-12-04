@@ -3,7 +3,7 @@ import SelectControl from '@/shared/ui/controls/SelectControl'
 import { createParts } from '@/shared/ui/groups/createParts'
 import Group from '@/shared/ui/groups/Group'
 import NumberFormatGroup from '@/shared/ui/groups/NumberFormatGroup'
-import TextGroup from '@/shared/ui/groups/TextGroup'
+import TextStyleGroup from '@/shared/ui/groups/TextStyleGroup'
 import Row from '@/shared/ui/rows/Row'
 
 import type { GroupAggregation } from '@/queries/types'
@@ -45,7 +45,11 @@ function CardValueElement({
           />
         </Row>
       </Group>
-      <TextGroup maxFontSize={96} minFontSize={16} {...part('textStyle')} />
+      <TextStyleGroup
+        maxFontSize={96}
+        minFontSize={16}
+        {...part('textStyle')}
+      />
       <NumberFormatGroup {...part('numberFormat')} />
     </>
   )

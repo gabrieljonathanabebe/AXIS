@@ -1,6 +1,6 @@
 import { createCardInstance } from '@/cards/createCardInstance'
 import { createChartInstance } from '@/charts/createChartInstance'
-import { findFreeLayout } from '@/workspace/chartLayout'
+import { findFreePlace } from '@/workspace/chartLayout'
 import { getObjectDefinition } from './objectDefinitions'
 
 import type { ResolvedStyle } from '@/dashboardStyle/types'
@@ -19,11 +19,11 @@ export function createObject(
   style: ResolvedStyle,
 ): ObjectInstance {
   const { defaultSize } = getObjectDefinition(template.kind)
-  const layout = findFreeLayout(objects, defaultSize)
+  const place = findFreePlace(objects, defaultSize)
   switch (template.kind) {
     case 'chart':
-      return createChartInstance({ layout, style, type: template.chartType })
+      return createChartInstance({ place, style, type: template.chartType })
     case 'card':
-      return createCardInstance({ layout, style })
+      return createCardInstance({ place, style })
   }
 }

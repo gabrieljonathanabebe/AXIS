@@ -498,8 +498,8 @@ FIELDS
 - `ObjectPicker`: Icon-Raster aus `getGroupPickerOptions(group)` (Charts
   aus `chartDefinitionList`, Card mit `RectangleHorizontal`); Icon in
   Akzentfarbe, kleines Label.
-- Kachel und Drag-Overlay rendern denselben Inhalt
-  (`ObjectOptionContent`).
+- Eine Kachel legt ihr Objekt per Klick an; Ziehen auf die Canvas
+  gibt es nicht mehr.
 - „More“ (`showMore`) ist ein deaktivierter Platzhalter für weitere
   Charttypen, nur in der Section Charts, und kein Eintrag der Registry.
   Geplant: „More“ als Popover mit Suche (siehe `ROADMAP.md`).
@@ -717,14 +717,14 @@ LAYOUT
   Layout-Wert, jede zeigt nur ihre Felder. `alignment` mit einer Seite
   (Legende) ist die Lage an dieser Seite und gehört zur Position, ohne
   Seite ist es die Ausrichtung des Inhalts im Layout.
-- Einheit und Grenzen von X | Y und W | H kommen vom Element als Props:
-  Chart und Card rechnen in Grid-Zellen, begrenzt wie beim Ziehen
-  (`getLayoutBounds` neben `moveLayout` und `resizeLayout`); Formen und
-  Textfelder später in Pixeln, ohne Umbau der Zeilen. Beide Gruppen
-  nutzen dieselbe Zahlenzeile (`BoxRow`).
+- Einheit und Grenzen von X | Y und W | H kommen vom Element als Props
+  (`unit`, `bounds`): Chart und Card rechnen in Grid-Zellen, begrenzt
+  wie beim Ziehen (`getPlaceBounds` neben `movePlace` und
+  `resizePlace`); Formen und Textfelder später in Pixeln, ohne Umbau der
+  Zeilen. Beide Gruppen bauen ihre Zahlenfelder aus einer Feldtabelle
+  (`renderNumberFields`, 9p).
 - X, Y, W und H stehen als Buchstaben im Icon-Platz des Felds, wie in
-  Figma. Zellen zeigen keine Einheit im Feld; sie steht im Namen
-  („Container width in grid cells“). Die Icon-Spalte der W|H-Zeile
+  Figma. Zellen zeigen keine Einheit. Die Icon-Spalte der W|H-Zeile
   bleibt frei für ein späteres Seitenverhältnis-Schloss.
 - Die Richtung folgt aus der Position (`getSideOrientation`): oben oder
   unten horizontal, links oder rechts vertikal, bei Legende und
@@ -732,10 +732,9 @@ LAYOUT
 - W | H der Farbskala gelten für ihren Balken. Die Spec speichert Länge
   und Dicke (`colorScale.size`); welche davon W und welche H ist, folgt
   aus der Seite, so behält eine verschobene Skala ihre Form.
-- X | Y und W | H bleiben `ObjectLayout`, Padding bleibt
-  `container.layout`. Seit Teil 5 des Refactorings trennt die Spec
-  Position (`position`) und Anordnung (`layout`) (`ARCHITECTURE.md`,
-  „Kasten-Modell“).
+- Beim Container stehen X | Y in `container.position`, W | H und Padding
+  in `container.layout`; ein Element = ein Teil der Spec, eine Group =
+  ein Unterteil (`ARCHITECTURE.md`, „Kasten-Modell“).
 
 Welches Element was bekommt:
 
@@ -786,7 +785,7 @@ in `DEVELOPMENT.md` §21).
   hat kein Auge, sondern ＋/− oder Toggles in der Zeile (Regel 1 unter
   „Kompakte Controls“).
 - Jede gemeinsame Group ist ein ganzer Abschnitt mit `value` und
-  `onChange` (`TextGroup`, `NumberFormatGroup`, `LayoutGroup`,
+  `onChange` (`TextStyleGroup`, `NumberFormatGroup`, `LayoutGroup`,
   `PositionGroup`, `ShapeGroup`, `StrokeGroup`, `BackgroundGroup`,
   `EffectsGroup`); ein Element gibt jeder ihren Teil mit
   `createParts` (`{...part('textStyle')}`). Teile aus `interaction`
@@ -950,13 +949,13 @@ ANIMATION                      ＋
   als Beispiel; Auto zeigt, was es wählt („Auto · Mar 2025“).
 - **Zahlenpaare** in einer Zeile: Size range (⤓ min | ⤒ max), Bar width
   | Radius, Ticks | Rotation der Achsenlabels, X | Y und W | H von Chart
-  und Card (`BoxRow`, 9p).
+  und Card (Feldtabelle, 9p).
 - **Icon-Gruppen** (`SegmentedControl`) zeigen Icon und Wort
   (`OptionLabel`, siehe 9s). Nur Icons, die das Ergebnis zeigen,
   stehen allein (Ausrichtung, Strichstil, Scatter-Symbole, Seiten als
   Pfeile).
 - **Position von Legende und Farbskala** als Positionsfeld, das ein
-  das Positionsraster öffnet (siehe 9r); **Positionen der Datenlabels** je Charttyp aus `labelPositions` der Registry mit
+  das Positionsraster öffnet (siehe 9r); **Positionen der Datenlabels** je Charttyp aus `dataLabelPositions` der Registry mit
   eigenen Icons (`charts/chartIcons.ts`) und Wort (Top | Right |
   Inside).
 
@@ -1069,7 +1068,7 @@ kontinuierlich  [▓▒░ Scale         ]      PaintControl, Popover: Range + S
 | Details hinter ⚙                       | `Row` mit `details` (9h)                             |
 | Icon und Text, die Details öffnen      | `DetailsControl` (9h)                                |
 | 3×3-Raster                             | `SegmentedControl` mit `columns` (9r)                |
-| Zahlenzeile X \| Y bzw. W \| H         | `BoxRow` mit `LayoutBox` (9p)                        |
+| Zahlenzeile X \| Y bzw. W \| H         | Feldtabelle mit `renderNumberFields` (9p)            |
 
 Die Bausteine liefern weiter nur Zeilen; nur deren Inhalt ist kompakt,
 dadurch wirkt eine Änderung auf alle Elemente gleichzeitig.
@@ -1334,9 +1333,11 @@ Feld (`PaintRow`).
 
 Die Ausrichtung ist ein `SegmentedControl` mit `iconOnly` und den
 Optionen `ALIGNMENT_OPTIONS` (`shared/ui/groups/alignmentOptions.ts`):
-`HorizontalAlignment` (`start | center | end`, aus `shared/layout.ts`)
-mit Ausrichtungs-Icons, das Wort bleibt Name und Tooltip. Sie wird für
-Titel- und Legend-Ausrichtung verwendet. Ausrichtungen im
+`Alignment` (`start | center | end`, aus `shared/alignment.ts`)
+mit Ausrichtungs-Icons, das Wort bleibt Name und Tooltip. Sie steht in
+der `TextStyleGroup`, wenn der Text eine Ausrichtung hat
+(`textStyle.textAlign`, heute der Objekttitel). Die Lage der Legende an
+ihrer Seite (`position.alignment`) wählt das Positionsraster (9r). Ausrichtungen im
 Domain Model verwenden immer `start | center | end`, nicht
 `left | right`.
 
@@ -1549,9 +1550,9 @@ Props, nicht über Sonderkomponenten:
   ECharts-Canvas ist dann per `visibility` ausgeblendet, damit leere
   Achsen oder der Pie-Ring den Hinweis nicht überdecken.
 
-## 9j. TextGroup
+## 9j. TextStyleGroup
 
-`TextGroup` ist die eine Group für das Aussehen eines Textes
+`TextStyleGroup` ist die eine Group für das Aussehen eines Textes
 (`TextStyle`). Eigene Zeilen davor gehen als `children` hinein, z. B.
 der Text eines Achsentitels:
 
@@ -1561,9 +1562,10 @@ der Text eines Achsentitels:
   bleiben im Modell getrennt (`fontWeight`, `fontStyle`), die Zuordnung
   steht in `fontFaceOptions.ts`.
 - Zeile 2: Color (`PaintControl` mit `PaintEditor`, nur Solid, über
-  `toSolidPaintPart`) | Ausrichtung (`SegmentedControl`,
-  `iconOnly`), wenn das Element sie über `alignment` anbietet (Titel),
-  sonst ist die Farbe breit
+  `toSolidPaintPart`) | Ausrichtung (`SegmentedControl`, `iconOnly`),
+  wenn der Wert `textAlign` hat (Objekttitel), sonst ist die Farbe
+  breit. Texte, die ECharts setzt, haben keins
+  (`Omit<TextStyle, 'textAlign'>`)
 - `label` benennt die Controls für Screenreader, z. B. „Legend text“
   → „Legend text color“
 - `minFontSize`/`maxFontSize` begrenzen die Größe (Standard 9–28), z. B.
@@ -1571,13 +1573,18 @@ der Text eines Achsentitels:
 - der Picker der Color-Zeile zeigt die Farben des Styles (siehe 9);
   einen Default gibt es nicht
 
-Keine Varianten über Flags: Was ein Element zusätzlich braucht, ist eine
-eigene Zeile in der Group oder ein optionaler Teil wie `alignment`.
+Keine Varianten über Flags: Die Group zeigt die Felder, die ihr Wert
+hat; was ein Element zusätzlich braucht, ist eine eigene Zeile davor.
+
+`TitleGroup` ist ihre Variante für einen Titel (`Title`: `text`,
+`textStyle`, `visible`): zuerst der Text mit dem Standardtitel als
+Platzhalter, dann die `TextStyleGroup`. Ein leerer Text wird `null`
+(`toTitleText`) und zeigt wieder den Standard.
 
 ## 9k. StrokeGroup
 
 `StrokeGroup` ist die Group für das Aussehen einer Linie oder eines
-Umrisses (`StrokeStyle`), nach demselben Muster wie `TextGroup`: eine
+Umrisses (`StrokeStyle`), nach demselben Muster wie `TextStyleGroup`: eine
 ganze Group mit `value` und `onChange`, `label` für Screenreader, `title`
 für ihre Bedeutung (Border, Line, Gridlines, Ticks).
 
@@ -1612,10 +1619,11 @@ entspricht.
 
 Vorhandene Bausteine:
 
-- `TextStyle` mit `TextGroup` (siehe 9j)
+- `TextStyle` mit `TextStyleGroup` (siehe 9j), als Titel `Title` mit
+  `TitleGroup`: Objekt (`object.title`), Achsen und Farbskala
 - `StrokeStyle` mit `StrokeGroup` (siehe 9k), mit Auge als
   `StrokeAppearance` (`visible`, `stroke`) und `BorderGroup`: Ränder
-  der Kästen (`surface.border`, `container.border`, `bar.border` der
+  der Kästen (`container.border`, `legend.border`, `bar.border` der
   Farbskala), Rahmen der Marks (`bar.border`, `scatter.border`,
   `pie.border`), Achsenlinie und Gridlines (`xAxis.line`,
   `xAxis.gridLines`) und Ticks der Farbskala (`colorScale.ticks`);
@@ -1639,18 +1647,19 @@ Vorhandene Bausteine:
   aus Gruppen Shape (Radius), Background (`BackgroundGroup`), Border
   (`BorderGroup`) und Effects (`SurfaceEffect[]` mit
   `EffectsGroup`: Schatten, Innenschatten, Background Blur
-  und Korn); am Container (`container.background`, `.border`,
-  `.borderRadius`, `.effects`), an der Legende (`legend.surface`), am
-  Tooltip (`tooltip.surface`, Renderer `css`) und in Teilen am Balken
-  der Farbskala (`colorScale.bar`: Radius und Rand)
+  und Korn); flach in den Teil gemischt (`Surface & {…}`, keine Ebene
+  `surface`): am Container (`container.shape`, `.background`, `.border`,
+  `.effects`), an der Legende (`legend.shape` usw.), am Tooltip
+  (`tooltip.shape` usw., Renderer `css`) und in Teilen am Balken der
+  Farbskala (`colorScale.bar`: `shape` und `border`)
 - `Position` mit `PositionGroup` und `Layout` mit `LayoutGroup` (siehe
-  9p): Container (`container.layout`, dazu X | Y und W | H aus
-  `ObjectLayout`), Dashboard (`dashboard.layout`), Legende
+  9p): Container (`container.position` X | Y, `container.layout` W | H
+  und Padding), Dashboard (`dashboard.layout`), Legende
   (`legend.position`, `legend.layout`), Farbskala
   (`colorScale.position`, dazu W | H aus `colorScale.size`), Tooltip
-  (`tooltip.layout`) und Datenlabels (`labels.position`); die
-  Ausrichtung des Titels (`title.alignment`) steht beim Text
-  (`TextGroup`)
+  (`tooltip.layout`) und Datenlabels (`dataLabels.position`); die
+  Ausrichtung des Titels (`title.textStyle.textAlign`) steht beim Text
+  (`TextStyleGroup`)
 
 Schatten von Marks und Container teilen `Shadow` und seine Gruppen im
 `EffectEditor`.
@@ -1702,11 +1711,11 @@ Dashboard
 
 Objekt (Chart und Card)
 
-| Teil               | Form   | Ist                                                                       | Soll              | Status |
-| ------------------ | ------ | ------------------------------------------------------------------------- | ----------------- | ------ |
-| Container          | Fläche | `container.background`, `.border`, `.layout`, `.borderRadius`, `.effects` | –                 | ✓      |
-| Titel              | Text   | `title.textStyle`, `.alignment`                                           | –                 | ✓      |
-| Position und Größe | –      | `layout` (`x`, `y`, `width`, `height`), nur per Ziehen und Tastatur       | Felder X, Y, W, H | ○      |
+| Teil               | Form   | Ist                                                                        | Soll | Status |
+| ------------------ | ------ | -------------------------------------------------------------------------- | ---- | ------ |
+| Container          | Fläche | `container.shape`, `.background`, `.border`, `.layout.padding`, `.effects` | –    | ✓      |
+| Titel              | Text   | `title.text`, `.textStyle` (mit `textAlign`), `.visible`                   | –    | ✓      |
+| Position und Größe | –      | `container.position` (`x`, `y`), `container.layout` (`width`, `height`)    | –    | ✓      |
 
 Chart
 
@@ -1718,11 +1727,11 @@ Chart
 | Achsenlinie        | Linie        | `xAxis.line.visible`, `.stroke`                                              | –                        | ✓         |
 | Gridlines          | Linie        | `xAxis.gridLines.stroke`                                                     | –                        | ✓         |
 | Legende            | Text         | `legend.textStyle`, `.position`                                              | –                        | ✓         |
-| Legende            | Fläche       | `legend.surface`, `.layout.padding`                                          | –                        | ✓         |
-| Datenlabels        | Text + Zahl  | `labels.textStyle`, `.numberFormat`, `.position`                             | Label-Box (Fill, Stroke) | ✓, später |
+| Legende            | Fläche       | `legend.shape`, `.background`, `.border`, `.effects`, `.layout.padding`      | –                        | ✓         |
+| Datenlabels        | Text + Zahl  | `dataLabels.textStyle`, `.numberFormat`, `.position`                         | Label-Box (Fill, Stroke) | ✓, später |
 | Tooltip            | Zahl         | `interaction.tooltip.numberFormat`                                           | –                        | ✓         |
 | Tooltip            | Datum        | Überschrift folgt `xAxis.labels.dateFormat`                                  | –                        | ✓         |
-| Tooltip            | Text, Fläche | `tooltip.textStyle`, `.surface`, `.layout`                                   | –                        | ✓         |
+| Tooltip            | Text, Fläche | `tooltip.textStyle`, `.shape`, `.background`, `.border`, `.layout`           | –                        | ✓         |
 | Farbskala          | Fläche       | `dataColor.scale` (Stopps, Min, Max), `colorScale.bar`, `.size`, `.position` | –                        | ✓         |
 | Farbskala          | Text + Zahl  | `colorScale.title`, `.labels` (`textStyle`, `numberFormat`, `tickCount`)     | –                        | ✓         |
 | Farbskala          | Linie        | `colorScale.ticks.visible`, `.stroke`                                        | –                        | ✓         |
@@ -1885,31 +1894,39 @@ X | Y (Buchstaben als Icon, −40 bis 40 px), Blur und Color als
 `PaintRow` (Farbe | Deckkraft, über `toFillPart`). Die Werte ändern nur
 ihre Felder, `kind` bleibt beim Ändern erhalten.
 
-## 9p. PositionGroup, LayoutGroup und BoxRow
+## 9p. PositionGroup, LayoutGroup und Feldtabellen
 
 Die Groups Position und Layout (siehe „Position und Layout“ in 6), mit
 `label` für Screenreader („Legend position“). Jede liest ihr eigenes
 Unterobjekt (`position`, `layout`) und zeigt nur die Felder, die es hat.
 
-- `PositionGroup`: X | Y aus `box`; ein Element an allen vier Seiten
+- `PositionGroup`: X | Y, wenn die Position einen Punkt hat
+  (Container); ein Element an allen vier Seiten
   bekommt ein Positionsfeld (`DetailsControl` mit `fitsContent` über
   die ganze Zeile): Icon der Seite (`PanelTop` usw.) und ihr Name
   (`getPositionLabel`, z. B. „Bottom left“, links und rechts nur die
   Seite). Es öffnet das Positionsraster (siehe 9r), mit Alignment das
   ganze Raster (Legende), ohne das Kreuz (Farbskala). Sonst eine
   Icon-Gruppe über die ganze Zeile, eingeschränkt über `sides`, z. B.
-  die `labelPositions` der Registry mit Icon und Wort; eine einzige
+  die `dataLabelPositions` der Registry mit Icon und Wort; eine einzige
   Seite braucht kein Control
-- `LayoutGroup`: W | H aus `box`, dann Gap (Icon `Space`) | Padding
-  (Icon `Fullscreen`; beide `NumberControl`, Schritt 2, Grenzen über
-  `maxGap` und `maxPadding`); hat das Element nur eins davon, ist es
-  breit, ohne beide fällt die Zeile weg
-- `BoxRow`: eine Zeile Kasten-Felder (`fields`, z. B. `x`, `y` bzw.
-  `width`, `height`) aus einem `LayoutBox`: Werte, Grenzen je Feld
-  (`NumberBounds`), Einheit (`unit` im Feld, `unitName` im Namen) und
-  `onChange` mit dem geänderten Feld als Patch. Buchstaben X, Y, W, H im
-  Icon-Platz; die Farbskala rechnet ihre Länge und Dicke in W | H um
-  (`colorScaleBox.ts`)
+- `LayoutGroup`: W | H, dann Gap (Icon `Space`) | Padding (Icon
+  `Fullscreen`; beide Schritt 2, px); hat das Element nur eins davon,
+  ist es breit, ohne beide fällt die Zeile weg
+- Feldtabelle: Jede der beiden Groups beschreibt ihre Zahlenfelder in
+  einer Tabelle (`layoutFields`, `pointFields`, je Feld ein
+  `NumberField`: Icon, Name, Grenzen, Schritt, optional eine feste
+  Einheit), geprüft mit `satisfies Record<…, NumberField>`, sodass ein
+  neues Feld im Typ ohne Eintrag ein Typfehler ist.
+  `renderNumberFields` (`shared/ui/groups/numberFields.tsx`) baut daraus
+  eine Zeile `NumberControl`s, lässt Felder weg, die der Wert nicht hat,
+  legt die `bounds` des Aufrufers über die der Tabelle und gibt das
+  geänderte Feld als Patch zurück. Felder ohne eigene Einheit (W, H, X,
+  Y) nehmen die `unit` des Elements, z. B. px der Farbskala; Grid-Zellen
+  haben keine. Buchstaben X, Y, W, H im Icon-Platz
+- Die Farbskala rechnet ihre Länge und Dicke in W | H um und gibt der
+  `LayoutGroup` einen fertigen Teil (`createSizeLayout` in
+  `colorScaleSize.ts`)
 
 ## 9q. PaintRow, PaintControl, PaintEditor und Stopps
 
@@ -2128,7 +2145,8 @@ neben dem Canvas:
   Blätter-Pfeile
 - Pie und Donut sitzen mittig im Rest des Canvas; ihre Legend steht per
   Default rechts, Prozent-Labels innerhalb der Segmente
-- Fläche: Die Legend ist ein Kasten (`legend.surface`, `SurfaceLayers`)
+- Fläche: Die Legend ist ein Kasten (Teile der `Surface` flach in
+  `legend`, `SurfaceLayers`)
   mit Padding; standardmäßig ohne Füllung, mit ausgeblendetem Rand,
   Radius 8 und Padding 8, damit runde Ecken keine Einträge anschneiden.
   Die Einträge scrollen in einem inneren Element, so bleiben Fläche
@@ -2523,13 +2541,9 @@ kommuniziert:
 
 Drop Targets tragen ihre Bedeutung als typisiertes `DropTarget`.
 
-Optionen aus dem `ObjectPicker` werden auf das `ChartGrid` gezogen,
-auch wenn die Canvas leer ist; der `EmptyState` liegt dann nur als
-Hinweis darüber und ist kein Drop Target. Während des Drags zeigt ein
-gestrichelter Platzhalter (`chart-drop-preview`) Größe und Position des
-neuen Objekts. Er nutzt dieselbe Berechnung wie das Einfügen
-(`findFreeLayout` mit der `defaultSize` des Objekttyps aus
-`objectDefinitions`).
+Objekte entstehen per Klick im `ObjectPicker`, nicht per Ziehen; das
+neue Objekt bekommt den ersten freien Platz (`findFreePlace` mit der
+`defaultSize` des Objekttyps aus `objectDefinitions`).
 
 Felder werden auf Drop-Slots gezogen. `DropSlot` (`workspace/`) ist der
 gemeinsame Slot (Label, Hinweis, Text, `useDroppable`); Charts zeigen

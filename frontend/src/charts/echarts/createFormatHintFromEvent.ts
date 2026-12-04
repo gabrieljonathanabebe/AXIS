@@ -45,7 +45,7 @@ export function createFormatHintFromEvent(
   if (event.componentType === 'series') {
     const label = target.parent
     return label?.type === 'text'
-      ? { element: 'labels', rect: getElementRect(label) }
+      ? { element: 'dataLabels', rect: getElementRect(label) }
       : { element: 'marks', rect: getElementRect(target) }
   }
   return null

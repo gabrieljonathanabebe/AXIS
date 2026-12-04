@@ -760,6 +760,7 @@ um.
 | C8  | **Defaults so früh wie möglich:** Ein Prop, der an jeder Aufrufstelle gleich wäre, setzt die Komponente selbst; Aufrufe übergeben nur, was sich unterscheidet.                                                                                                           | Prüffrage im Review                                              |
 | M1  | **Einordnen vs. beschreiben:** Was Verhalten steuert, gehört an die Entität (z. B. `Field` mit Typ, Rolle, `native_grain`); was nur angezeigt wird, in ein eigenes Unterobjekt (`statistics`).                                                                           | Prüffrage im Review                                              |
 | M2  | **Spec-Regeln für alles, was gespeichert wird:** Unterobjekte für Zusammengehöriges, `kind`-Unions, `null` heißt abgeleitet (wo nichts abzuleiten ist, heißt es „nicht gesetzt“, nie beides an einem Feld), `visible` statt Breite 0, gemeinsame Bausteine statt Kopien. | Prüffrage im Review, Prüfung der Spec vor der Persistenz         |
+| M3  | **Spec wie das Panel:** Ein Element im Format-Panel ist ein Teil der Spec, eine Group ein Baustein darin; ihr Schlüssel heißt wie die Group (`position`, `layout`, `shape`, `textStyle`). Bausteine kommen flach hinein (`Surface & {…}`), ohne Ebene `surface`.         | Prüffrage: Hat jede Group genau einen Schlüssel?                 |
 | P1  | **Jede Regel hat eine Prüfung;** was sich automatisch prüfen lässt, prüft die CI.                                                                                                                                                                                        | CI                                                               |
 
 ### Ebenen und Namensgrammatik im Frontend
@@ -788,7 +789,7 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
 | Container | `…Editor`                      | `Editor`                               | Inhalt eines Popovers: Abstand, Kopf; setzt die Gruppenebene zurück, Gruppen darin beginnen oben                                                                                                   | `PaintEditor`, `EffectEditor`                                                                                | `containers/`          |
 | Element   | `…Element`                     | –                                      | kein Markup: listet die Groups eines Eintrags der Auswahl im Format-Panel                                                                                                                          | `LegendElement`, `ContainerElement`                                                                          | – (in der Domäne)      |
 | Group     | `…Group`                       | `Group`                                | Titel, Auge, ＋, Einklappen, Icon in der Icon-Spalte, ausgeblendet nur die Überschrift, Ziel für Fokus und Scrollen                                                                                | `BorderGroup`, `StrokeGroup`                                                                                 | `groups/`              |
-| Row       | `…Row`                         | `Row`                                  | Raster `1fr 1fr 24px`, Paar oder breit nach Zahl der Controls, optional Label, Minus oder Zahnrad in der Icon-Spalte                                                                               | `PaintRow`, `BoxRow`                                                                                         | `rows/`                |
+| Row       | `…Row`                         | `Row`                                  | Raster `1fr 1fr 24px`, Paar oder breit nach Zahl der Controls, optional Label, Minus oder Zahnrad in der Icon-Spalte                                                                               | `PaintRow`, `DateFormatRow`                                                                                  | `rows/`                |
 | Control   | `…Control`                     | keine Komponente, nur `.control-frame` | verknüpft Primitives zu einem bearbeiteten Wert                                                                                                                                                    | `PaintControl`, `SelectControl`, `SegmentedControl`, `NumberControl`                                         | `controls/`            |
 | Primitive | Basis oder `…Button`, `…Input` | `Button`, `Input`, `Popover`           | `Button`: Optik, Arten (Text, Icon, Kachel, Swatch, Chip), Fläche (auch ohne, `ghost`) und `pressed`; `Input`: natives Eingabefeld, Modus live oder übernehmen; `Popover`: Auslöser und Aufklappen | `IconButton`, `SwatchButton`, `SelectButton`, `Chip`, `TextInput` (auch inline), `NumberInput`, `SelectMenu` | `primitives/`          |
 | außerhalb | `…Tile`                        | `Tile`                                 | Kachel außerhalb der Panels, z. B. im Profil                                                                                                                                                       | `StatTile`, `DatasetTile`                                                                                    | `tiles/`               |
@@ -835,19 +836,24 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
   selbst und hat immer dieselbe Form: `value` (ihr Teil der Spec) und
   `onChange` (gibt nur diesen Teil zurück). Ihren Titel kennt sie selbst;
   `title` bekommt sie nur, wenn sie mit anderer Bedeutung auftaucht, z. B.
-  `StrokeGroup` als „Border“ oder `TextGroup` als „Selection“. Das Auge
+  `StrokeGroup` als „Border“ oder `TextStyleGroup` als „Selection“. Das Auge
   kommt ausdrücklich über `visibility={getVisibility(…)}`; eigene Zeilen
   davor gehen als `children` hinein, z. B. der Text eines Achsentitels
   (`GroupHeadProps` in `Group.tsx`). Ein Element liest sich so als Liste
   seiner Groups, eine pro Zeile, in der Reihenfolge des Panels.
+- **Eine Group zeigt, was ihr Wert hat:** Felder, die einem Teil fehlen,
+  zeigt sie nicht, statt einer Prop je Feld, z. B. W | H nur beim
+  Container, die Ausrichtung nur bei einem Text mit `textAlign`.
+  Zahlenfelder stehen in einer Feldtabelle der Group (`layoutFields`,
+  `pointFields`, `renderNumberFields`).
 - **Teile mit `createParts`:** Ein Element holt seine Teile einmal oben
   mit `createParts({ label, value, onChange })` und gibt jeder Group
   ihren Teil mit `{...part('position')}`: Label, Wert und ein
   `onChange`, das das ganze Objekt mit dem geänderten Teil speichert. Ein
-  Unterobjekt teilt sich wieder auf (`createParts(part('surface'))`), ein
+  Unterobjekt teilt sich wieder auf (`createParts(part('line'))`), ein
   falscher Schlüssel ist ein Typfehler. Die Mark-Dateien in
   `charts/format/marks/` lesen ihre Mark ebenso (`part('fill')`). Am
-  Aufruf stehen zuerst feste Props (`maxGap`, `renderer`, `group`), dann
+  Aufruf stehen zuerst feste Props (`bounds`, `renderer`, `group`), dann
   der Teil, danach, was abweicht (`label="Legend text"`), und das Auge
   (`visibility={getVisibility(part('title'))}`). Ein `createParts` je
   Objekt der Spec mit eigenem Speicherweg, z. B. beim Tooltip Optik und
@@ -856,7 +862,7 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
   eigenes Prop `{ value, onChange }`, z. B. `zoom` der X-Achse oder
   `interaction` der Legende, und das Panel ruft nur Elemente auf. Was
   umgerechnet wird, bekommt seine Props ausdrücklich, z. B.
-  `box` der Farbskala aus `createSizeBox`. Controls in einer Group
+  `layout` der Farbskala aus `createSizeLayout`. Controls in einer Group
   verdrahten ihren Wert weiter direkt (`onValueChange`).
 - **Keine halben Zeilen:** Eine `Row` ohne Label ist ein Paar (zwei
   Controls nebeneinander) oder breit (ein Control über beide
@@ -883,15 +889,15 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
   kein eigenes Markup und ist keine eigene Ebene, wie `IconButton` →
   `Button`. Beispiele: `BorderGroup` → `StrokeGroup` (Titel „Border“,
   Auge aus `visible`, Verlauf aus dem Renderer), `CardSelectionGroup` und
-  `TitleGroup` → `TextGroup`. Ändert eine Variante die Art des Werts,
+  `TitleGroup` → `TextStyleGroup`. Ändert eine Variante die Art des Werts,
   wird sie eine eigene Komponente statt einer Prop `kind` der Basis.
 - **Was jede Ebene enthält:**
 
-  | Ebene   | darin steht                                | eigene Komponente, wenn …                                                                                                                                                                          |
-  | ------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | Element | nur Groups, eine pro Zeile                 | – (streng)                                                                                                                                                                                         |
-  | Group   | `<Row>`s untereinander, direkt geschrieben | eine Zeile kommt in zwei Groups vor (`PaintRow`, `BoxRow`), hat eigene Logik (`DateFormatRow` rechnet Vorlagen aus dem Grain) oder ist ein Listeneintrag (`EffectRow`, `GradientStopRow`) → `…Row` |
-  | Row     | nur Controls nebeneinander                 | mehrere Primitives werden zu einem Wert verdrahtet → `…Control`                                                                                                                                    |
+  | Ebene   | darin steht                                | eigene Komponente, wenn …                                                                                                                                                                |
+  | ------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Element | nur Groups, eine pro Zeile                 | – (streng)                                                                                                                                                                               |
+  | Group   | `<Row>`s untereinander, direkt geschrieben | eine Zeile kommt in zwei Groups vor (`PaintRow`), hat eigene Logik (`DateFormatRow` rechnet Vorlagen aus dem Grain) oder ist ein Listeneintrag (`EffectRow`, `GradientStopRow`) → `…Row` |
+  | Row     | nur Controls nebeneinander                 | mehrere Primitives werden zu einem Wert verdrahtet → `…Control`                                                                                                                          |
 
   Eine Zeile, die nur Controls einer Group verdrahtet, bleibt direkt in
   der Group (C7).
@@ -928,7 +934,7 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
   eigenen Editor, z. B. Präfix und Suffix eines Zahlenformats, wickelt
   ihr Autor selbst in `Editor`.
 - **Keine Plural-Ebenen:** Was in der Auswahl steht, ist ein Element;
-  wiederverwendet wird immer eine ganze Group (z. B. `TextGroup`), nie
+  wiederverwendet wird immer eine ganze Group (z. B. `TextStyleGroup`), nie
   ein Bündel von Zeilen oder Gruppen. Die Reihenfolge der Groups folgt
   der festen Reihenfolge in `DESIGN_SYSTEM.md`.
 - **Eine `Group` in einer `Group` wird Untergruppe:** Sie erkennt das
@@ -975,7 +981,8 @@ dasselbe auffallen (C2).
 | leere Kategorie   | ein Wert ohne Kategorie; ein Name an einer Stelle, wird im Refactoring festgelegt                                              | `''`, `(empty)`, `No category` nebeneinander |
 | OptionItem        | Daten einer Option (Wert, Text, optional Icon), `shared/optionItem.ts`                                                         | Choice                                       |
 | OptionLabel       | Anzeige einer Option: Icon und Text (`shared/ui/display/`)                                                                     | OptionContent                                |
-| Data Labels       | Werte an den Marks, z. B. die Zahl über einem Balken (`DataLabelsGroup`)                                                       | Labels                                       |
+| Data Labels       | Werte an den Marks, z. B. die Zahl über einem Balken (Spec `dataLabels`, `DataLabelsGroup`)                                    | Labels                                       |
+| Baustein          | Werttyp in `shared/` ohne Domänenwissen, aus dem Teile der Spec bestehen (`TextStyle`, `Surface`, `Layout`, `Title`)           | Style, Token                                 |
 | Achsen-Labels     | Ticks an einer Achse oder der Farbskala mit ihrem Text (`AxisLabelsGroup`)                                                     | Labels, Data Labels                          |
 | Workspace         | Arbeitsumgebung der App: Panels, Canvas, Auswahl und Undo (`WorkspaceState`, `useChartWorkspace`)                              | Editor, App                                  |
 | Dashboard         | das Dokument (später gespeichert und geteilt): Name, Style-Rezept, Canvas, Animation und seine Objekte (`DashboardSpec`)       | Report, Board                                |

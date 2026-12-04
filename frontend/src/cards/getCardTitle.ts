@@ -17,11 +17,8 @@ export function getDefaultCardTitle({
 /**
  * Returns the title a card shows.
  * @param card Card whose title is shown.
- * @returns The typed title, or the default title while it is empty.
+ * @returns The own title, or the default title without one.
  */
 export function getCardTitle(card: CardInstance): string {
-  return (
-    card.spec.appearance.title.text.trim() ||
-    getDefaultCardTitle(card.spec.data)
-  )
+  return card.title.text ?? getDefaultCardTitle(card.spec.data)
 }

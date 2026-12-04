@@ -15,7 +15,7 @@ import {
 } from './chartDefinitions'
 
 import type { ResolvedStyle } from '@/dashboardStyle/types'
-import type { ObjectLayout } from '@/objects/objectBase'
+import type { ObjectPlace } from '@/objects/objectBase'
 import type { StrokeAppearance } from '@/shared/strokeStyle'
 import type { Surface } from '@/shared/surface'
 import type { TextStyle } from '@/shared/textStyle'
@@ -26,7 +26,7 @@ import type { ChartInstance, ChartSpec, ChartType } from './types'
  * @param color Hex color of the role the text takes.
  * @returns Text style in that color.
  */
-function createChartTextStyle(color: string): TextStyle {
+function createChartTextStyle(color: string): Omit<TextStyle, 'textAlign'> {
   return {
     color: createColorValue(color),
     fontSize: 12,
@@ -86,14 +86,14 @@ function createBoxSurface(style: ResolvedStyle): Surface {
   return {
     background: [],
     border: createBorder(style),
-    borderRadius: 8,
     effects: [],
+    shape: { borderRadius: 8 },
   }
 }
 
 type CreateChartInstanceParams = {
   type: ChartType
-  layout: ObjectLayout
+  place: ObjectPlace
   style: ResolvedStyle
   id?: string
 }
@@ -146,8 +146,8 @@ export function createDefaultChartSpec(
         visible: true,
         position: { alignment: 'center', side: 'right' },
         size: { length: 200, thickness: 20 },
-        bar: { border: createBorder(style), borderRadius: 0 },
-        title: { text: '', textStyle: axisTextStyle, visible: true },
+        bar: { border: createBorder(style), shape: { borderRadius: 0 } },
+        title: { text: null, textStyle: axisTextStyle, visible: true },
         labels: {
           numberFormat: { ...DEFAULT_NUMBER_FORMAT, compact: true },
           textStyle: axisTextStyle,
@@ -156,10 +156,9 @@ export function createDefaultChartSpec(
         },
         ticks: { ...axisLine, visible: false },
       },
-      title: createDefaultTitle(style),
       xAxis: {
         visible: true,
-        title: { text: '', textStyle: axisTextStyle, visible: true },
+        title: { text: null, textStyle: axisTextStyle, visible: true },
         min: null,
         max: null,
         gridLines: gridLines,
@@ -175,7 +174,7 @@ export function createDefaultChartSpec(
       },
       yAxis: {
         visible: true,
-        title: { text: '', textStyle: axisTextStyle, visible: true },
+        title: { text: null, textStyle: axisTextStyle, visible: true },
         min: null,
         max: null,
         gridLines: gridLines,
@@ -202,9 +201,9 @@ export function createDefaultChartSpec(
         itemWidth: 24,
         itemHeight: 14,
         inactiveColor: createColorValue(style.colors.inactive),
-        surface: createBoxSurface(style),
+        ...createBoxSurface(style),
       },
-      labels: {
+      dataLabels: {
         numberFormat: DEFAULT_NUMBER_FORMAT,
         visible: isRadialChart,
         position: {
@@ -254,7 +253,7 @@ export function createDefaultChartSpec(
       },
       tooltip: {
         layout: { gap: 4, padding: 10 },
-        surface: style.tooltip,
+        ...style.tooltip,
         textStyle: { ...textStyle, fontSize: 13 },
       },
     },
@@ -280,13 +279,14 @@ export function createDefaultChartSpec(
 }
 
 /**
- * Creates a chart object with the default spec and container of its type.
- * @param params Chart type, layout, current style and an optional ID.
+ * Creates a chart object with the default spec, container and title.
+ * @param params Chart type, place on the grid, current style and an
+ *   optional ID.
  * @returns A new chart in the current style.
  */
 export function createChartInstance({
   type,
-  layout,
+  place,
   style,
   id = crypto.randomUUID(),
 }: CreateChartInstanceParams): ChartInstance {
@@ -295,7 +295,7 @@ export function createChartInstance({
     kind: 'chart',
     type,
     spec: createDefaultChartSpec(type, style),
-    layout,
-    container: createDefaultContainer(style),
+    container: createDefaultContainer(style, place),
+    title: createDefaultTitle(style),
   }
 }

@@ -4,7 +4,7 @@ import { showsDateLabels } from '@/charts/getEffectiveTimeGrain'
 import NumberControl from '@/shared/ui/controls/NumberControl'
 import Group from '@/shared/ui/groups/Group'
 import NumberFormatGroup from '@/shared/ui/groups/NumberFormatGroup'
-import TextGroup from '@/shared/ui/groups/TextGroup'
+import TextStyleGroup from '@/shared/ui/groups/TextStyleGroup'
 import Row from '@/shared/ui/rows/Row'
 
 import type { DateAxis } from '@/charts/getEffectiveTimeGrain'
@@ -92,7 +92,7 @@ function AxisLabelsGroup<TLabels extends AxisLabelsParts>({
           )}
         </Row>
       </Group>
-      <TextGroup
+      <TextStyleGroup
         label={`${label} label`}
         value={value.textStyle}
         onChange={(textStyle) => onChange({ ...value, textStyle })}

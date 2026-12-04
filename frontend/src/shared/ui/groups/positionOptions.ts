@@ -1,7 +1,8 @@
-import { getPositionLabel, getSideOrientation } from '@/shared/layout'
+import { getPositionLabel, getSideOrientation } from '@/shared/position'
 
-import type { HorizontalAlignment, Position, Side } from '@/shared/layout'
+import type { Alignment } from '@/shared/alignment'
 import type { OptionItem } from '@/shared/optionItem'
+import type { Position, Side } from '@/shared/position'
 
 // ===== TYPES =================================================================
 /** Side and place along it, e.g. a legend at the top, centered. */
@@ -9,7 +10,7 @@ export type GridPosition = Partial<Pick<Position, 'alignment'>> &
   Pick<Position, 'side'>
 
 /** Value of one cell: a whole side, or top or bottom with an alignment. */
-export type PositionKey = Side | `${'bottom' | 'top'}-${HorizontalAlignment}`
+export type PositionKey = Side | `${'bottom' | 'top'}-${Alignment}`
 
 // ===== CONSTANTS =============================================================
 /**
@@ -17,7 +18,7 @@ export type PositionKey = Side | `${'bottom' | 'top'}-${HorizontalAlignment}`
  * the middle. Top and bottom offer start, center and end, left and right
  * only their middle.
  */
-const GRID_CELLS: (Position | null)[] = [
+const GRID_CELLS: (Required<GridPosition> | null)[] = [
   { alignment: 'start', side: 'top' },
   { alignment: 'center', side: 'top' },
   { alignment: 'end', side: 'top' },
@@ -55,10 +56,7 @@ export function toPosition(
   key: PositionKey,
   withAlignment: boolean,
 ): GridPosition {
-  const [side, alignment = 'center'] = key.split('-') as [
-    Side,
-    HorizontalAlignment?,
-  ]
+  const [side, alignment = 'center'] = key.split('-') as [Side, Alignment?]
   return withAlignment ? { alignment, side } : { side }
 }
 

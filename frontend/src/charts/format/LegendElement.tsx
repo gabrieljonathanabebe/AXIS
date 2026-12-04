@@ -9,7 +9,7 @@ import Group from '@/shared/ui/groups/Group'
 import LayoutGroup from '@/shared/ui/groups/LayoutGroup'
 import PositionGroup from '@/shared/ui/groups/PositionGroup'
 import ShapeGroup from '@/shared/ui/groups/ShapeGroup'
-import TextGroup from '@/shared/ui/groups/TextGroup'
+import TextStyleGroup from '@/shared/ui/groups/TextStyleGroup'
 import Row from '@/shared/ui/rows/Row'
 import { applyLegendClickChoice, getLegendClickChoice } from './legendClick'
 
@@ -45,17 +45,16 @@ const legendClickOptions = [
  */
 function LegendElement({ interaction, value, onChange }: LegendElementProps) {
   const part = createParts({ label: 'Legend', value, onChange })
-  const surface = createParts(part('surface'))
 
   return (
     <>
       <PositionGroup {...part('position')} />
-      <LayoutGroup maxGap={40} {...part('layout')} />
-      <ShapeGroup {...surface('borderRadius')} />
-      <TextGroup {...part('textStyle')} label="Legend text" />
-      <BackgroundGroup {...surface('background')} />
-      <BorderGroup {...surface('border')} />
-      <EffectsGroup {...surface('effects')} />
+      <LayoutGroup bounds={{ gap: { max: 40 } }} {...part('layout')} />
+      <ShapeGroup {...part('shape')} />
+      <TextStyleGroup {...part('textStyle')} label="Legend text" />
+      <BackgroundGroup {...part('background')} />
+      <BorderGroup {...part('border')} />
+      <EffectsGroup {...part('effects')} />
       <Group title="Interaction">
         <Row>
           <SegmentedControl

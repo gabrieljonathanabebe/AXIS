@@ -18,7 +18,7 @@ const style = resolveStyle(GRAPHITE)
 function createState(): WorkspaceState {
   const chart = createChartInstance({
     id: 'chart',
-    layout: { height: 8, width: 12, x: 0, y: 0 },
+    place: { layout: { height: 8, width: 12 }, position: { x: 0, y: 0 } },
     style,
     type: 'bar',
   })
@@ -90,5 +90,17 @@ describe('chart/updateEncoding', () => {
       x: 'country',
       y: 'revenue',
     })
+  })
+})
+
+describe('object/updateTitle', () => {
+  it('changes only the given parts of the title', () => {
+    const { title } = getChart(createState())
+    const state = workspaceReducer(createState(), {
+      type: 'object/updateTitle',
+      objectId: 'chart',
+      patch: { text: 'Revenue' },
+    })
+    expect(getChart(state).title).toEqual({ ...title, text: 'Revenue' })
   })
 })

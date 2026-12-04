@@ -1,75 +1,41 @@
 import BackgroundGroup from '@/shared/ui/groups/BackgroundGroup'
 import BorderGroup from '@/shared/ui/groups/BorderGroup'
+import { createParts } from '@/shared/ui/groups/createParts'
 import EffectsGroup from '@/shared/ui/groups/EffectsGroup'
 import LayoutGroup from '@/shared/ui/groups/LayoutGroup'
 import PositionGroup from '@/shared/ui/groups/PositionGroup'
 import ShapeGroup from '@/shared/ui/groups/ShapeGroup'
-import { getLayoutBounds } from '@/workspace/chartLayout'
+import { getPlaceBounds } from '@/workspace/chartLayout'
 
-import type { LayoutBox } from '@/shared/ui/rows/BoxRow'
-import type {
-  ObjectContainer,
-  ObjectLayout,
-  ObjectSize,
-  SetContainer,
-} from './objectBase'
+import type { Part } from '@/shared/ui/groups/createParts'
+import type { ObjectContainer, ObjectSize } from './objectBase'
 
-type ContainerElementProps = {
-  layout: ObjectLayout
+type ContainerElementProps = Part<ObjectContainer> & {
   minSize: ObjectSize
-  value: ObjectContainer
-  onChange: SetContainer
-  onLayoutChange: (layout: ObjectLayout) => void
 }
 
 /**
  * Groups of a container in the fixed order Position → Layout → Shape →
- * Fill → Stroke → Effects: position, size and padding, then corners,
- * background, border and effects of its surface. Position and size are
- * grid cells, limited like dragging.
+ * Background → Border → Effects, one per part of the container. X | Y
+ * and W | H are grid cells, limited like dragging.
+ * @param props Name, container, its handler and the smallest size.
  */
 function ContainerElement({
-  layout,
+  label,
   minSize,
   value,
   onChange,
-  onLayoutChange,
 }: ContainerElementProps) {
-  const box: LayoutBox = {
-    bounds: getLayoutBounds(layout, minSize),
-    unitName: 'grid cells',
-    value: layout,
-    onChange: (patch) => onLayoutChange({ ...layout, ...patch }),
-  }
+  const part = createParts({ label, value, onChange })
+  const bounds = getPlaceBounds(value, minSize)
   return (
     <>
-      <PositionGroup box={box} label="Container" />
-      <LayoutGroup
-        box={box}
-        label="Container"
-        value={value.layout}
-        onChange={(layout) => onChange('layout', layout)}
-      />
-      <ShapeGroup
-        label="Container"
-        value={value.borderRadius}
-        onChange={(borderRadius) => onChange('borderRadius', borderRadius)}
-      />
-      <BackgroundGroup
-        label="Container"
-        value={value.background}
-        onChange={(background) => onChange('background', background)}
-      />
-      <BorderGroup
-        label="Container"
-        value={value.border}
-        onChange={(border) => onChange('border', border)}
-      />
-      <EffectsGroup
-        label="Container"
-        value={value.effects}
-        onChange={(effects) => onChange('effects', effects)}
-      />
+      <PositionGroup bounds={bounds.position} {...part('position')} />
+      <LayoutGroup bounds={bounds.layout} {...part('layout')} />
+      <ShapeGroup {...part('shape')} />
+      <BackgroundGroup {...part('background')} />
+      <BorderGroup {...part('border')} />
+      <EffectsGroup {...part('effects')} />
     </>
   )
 }

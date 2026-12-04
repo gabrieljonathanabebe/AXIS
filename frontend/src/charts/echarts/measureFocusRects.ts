@@ -163,7 +163,7 @@ export function measureFocusRects(
 ): ElementRect[] | null {
   const chart = instance as unknown as ChartInternals
   switch (element) {
-    case 'labels':
+    case 'dataLabels':
       return measureParts(chart, getLabelElements(chart))
     case 'marks':
       return measureParts(chart, getMarkElements(chart))

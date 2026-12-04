@@ -1,7 +1,7 @@
 import type {
   ContainerFormatElement,
   ObjectBase,
-  ObjectTitleAppearance,
+  TitleFormatElement,
 } from '@/objects/objectBase'
 import type { GroupAggregation } from '@/queries/types'
 import type { NumberFormat } from '@/shared/format/valueFormats'
@@ -29,21 +29,20 @@ export type CardDataSpec = {
 /** Formatting per card element; a trend or histogram adds its own entry. */
 export type CardAppearanceSpec = {
   selectionLabel: CardSelectionLabelAppearance
-  title: ObjectTitleAppearance
   value: CardValueAppearance
 }
 
 /** Label below the value that names the selection it is filtered by. */
 export type CardSelectionLabelAppearance = {
-  textStyle: TextStyle
+  textStyle: Omit<TextStyle, 'textAlign'>
   visible: boolean
 }
 
 export type CardValueAppearance = {
   numberFormat: NumberFormat
-  textStyle: TextStyle
+  textStyle: Omit<TextStyle, 'textAlign'>
 }
 
 // ===== FORMAT ================================================================
 export type CardFormatElement =
-  ContainerFormatElement | keyof CardAppearanceSpec
+  ContainerFormatElement | TitleFormatElement | keyof CardAppearanceSpec

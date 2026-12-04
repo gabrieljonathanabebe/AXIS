@@ -16,7 +16,7 @@ import type { WorkspaceAction, WorkspaceHistoryState } from './types'
 function createHistory(): WorkspaceHistoryState {
   const chart = createChartInstance({
     id: 'chart',
-    layout: { height: 8, width: 12, x: 0, y: 0 },
+    place: { layout: { height: 8, width: 12 }, position: { x: 0, y: 0 } },
     style: resolveStyle(GRAPHITE),
     type: 'bar',
   })

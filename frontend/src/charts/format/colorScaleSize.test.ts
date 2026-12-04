@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
-import { toBoxSize, toSideSize } from './colorScaleBox'
+import { toLayoutSize, toSideSize } from './colorScaleSize'
 
-describe('toBoxSize', () => {
+describe('toLayoutSize', () => {
   it('shows the length as W at the top or bottom', () => {
-    expect(toBoxSize({ across: 12, along: 200 }, 'bottom')).toEqual({
+    expect(toLayoutSize({ across: 12, along: 200 }, 'bottom')).toEqual({
       height: 12,
       width: 200,
     })
   })
 
   it('shows the length as H at the left or right', () => {
-    expect(toBoxSize({ across: 12, along: 200 }, 'right')).toEqual({
+    expect(toLayoutSize({ across: 12, along: 200 }, 'right')).toEqual({
       height: 200,
       width: 12,
     })
@@ -33,8 +33,8 @@ describe('toSideSize', () => {
     })
   })
 
-  it('turns a box back into the same size', () => {
+  it('turns W | H back into the same size', () => {
     const size = { across: 12, along: 200 }
-    expect(toSideSize(toBoxSize(size, 'left'), 'left')).toEqual(size)
+    expect(toSideSize(toLayoutSize(size, 'left'), 'left')).toEqual(size)
   })
 })

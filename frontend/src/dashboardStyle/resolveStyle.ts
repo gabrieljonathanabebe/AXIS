@@ -149,11 +149,11 @@ function createTooltip(recipe: StyleRecipe, colors: StyleColors): Surface {
       },
       visible: true,
     },
-    borderRadius: 18,
     effects: [
       { blur: 18, kind: 'backgroundBlur' },
       { ...shadow, kind: 'shadow' },
     ],
+    shape: { borderRadius: 18 },
   }
 }
 

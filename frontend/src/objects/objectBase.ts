@@ -1,47 +1,43 @@
-import type { HorizontalAlignment, Layout } from '@/shared/layout'
+import type { Layout } from '@/shared/layout'
+import type { Position } from '@/shared/position'
 import type { Surface } from '@/shared/surface'
-import type { TextStyle } from '@/shared/textStyle'
+import type { Title } from '@/shared/title'
 
 // ===== OBJECT ================================================================
-/** Fields every dashboard object has, whatever its content. */
+/** Fields every object has, whatever its content. */
 export type ObjectBase = {
   id: string
-  layout: ObjectLayout
   container: ObjectContainer
+  /** Title above the content; charts and cards share it. */
+  title: Title
 }
-
-// ===== LAYOUT ================================================================
-/** Position and size of an object on the canvas grid, in grid cells. */
-export type ObjectLayout = {
-  x: number
-  y: number
-  width: number
-  height: number
-}
-
-/** Width and height of an object, in grid cells. */
-export type ObjectSize = Pick<ObjectLayout, 'height' | 'width'>
 
 // ===== CONTAINER =============================================================
-/** Formatting of the container around an object's content: surface and padding. */
-export type ObjectContainer = Surface & {
-  layout: Pick<Layout, 'padding'>
+/** Where an object sits on the canvas grid, in grid cells. */
+export type ObjectPosition = Pick<Position, 'x' | 'y'>
+
+/** Width and height of an object, in grid cells. */
+export type ObjectSize = Pick<Layout, 'height' | 'width'>
+
+/** Size in grid cells and the padding around the content in pixels. */
+export type ObjectLayout = Pick<Layout, 'height' | 'padding' | 'width'>
+
+/**
+ * Where an object sits and how large it is: its container without
+ * surface and padding, all a drag or a free spot needs.
+ */
+export type ObjectPlace = {
+  layout: ObjectSize
+  position: ObjectPosition
 }
 
-/** Changes one property of a container, e.g. its border. */
-export type SetContainer = <TKey extends keyof ObjectContainer>(
-  key: TKey,
-  value: ObjectContainer[TKey],
-) => void
-
-// ===== TITLE =================================================================
-/** Title above the content of an object; charts and cards share it. */
-export type ObjectTitleAppearance = {
-  /** How the text stands in the title, e.g. at the start. */
-  alignment: HorizontalAlignment
-  text: string
-  textStyle: TextStyle
-  visible: boolean
+/**
+ * The box around an object's content, one part per group of its panel:
+ * position, layout, then shape, background, border and effects.
+ */
+export type ObjectContainer = Surface & {
+  layout: ObjectLayout
+  position: ObjectPosition
 }
 
 // ===== ELEMENTS ==============================================================
@@ -56,3 +52,6 @@ export type ElementRect = {
 // ===== FORMAT ================================================================
 /** The object as a whole, its container; chosen by a click on free space. */
 export type ContainerFormatElement = 'container'
+
+/** Title of the object, above its content. */
+export type TitleFormatElement = 'title'

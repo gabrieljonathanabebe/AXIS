@@ -18,7 +18,9 @@ type TextStyleOption = {
  * @param style Text style of one chart element.
  * @returns Color, size, slant and numeric weight for ECharts.
  */
-export function createTextStyleOption(style: TextStyle): TextStyleOption {
+export function createTextStyleOption(
+  style: Omit<TextStyle, 'textAlign'>,
+): TextStyleOption {
   return {
     color: resolveColor(style.color),
     fontSize: style.fontSize,

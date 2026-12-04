@@ -136,7 +136,7 @@ function EChartCanvas({
   const legendInteraction = chart.spec.interaction.legend
   const { colorScale, dataColor } = chart.spec.appearance
   const colorScaleTitle =
-    colorScale.title.text.trim() || getDefaultColorScaleTitle(chart)
+    colorScale.title.text ?? getDefaultColorScaleTitle(chart)
   const colorRange = getColorScaleRange({
     chartType: chart.type,
     dataset,

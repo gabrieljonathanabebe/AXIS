@@ -11,7 +11,7 @@ const chartFormatElements: readonly ObjectFormatElement[] = [
   'colorScaleLabels',
   'colorScaleTitle',
   'container',
-  'labels',
+  'dataLabels',
   'legend',
   'marks',
   'title',

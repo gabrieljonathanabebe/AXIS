@@ -1,40 +1,73 @@
 import { Fullscreen, Space } from 'lucide-react'
 
-import NumberControl from '../controls/NumberControl'
-import BoxRow from '../rows/BoxRow'
 import Row from '../rows/Row'
 import Group from './Group'
+import { renderNumberFields } from './numberFields'
 
-import type { PartialLayout } from '@/shared/layout'
-import type { LayoutBox } from '../rows/BoxRow'
+import type { Layout, PartialLayout } from '@/shared/layout'
+import type { NumberUnit } from '../controls/numberUnits'
+import type { NumberBounds } from '../primitives/inputDraft'
 import type { GroupHeadProps } from './Group'
+import type { NumberField } from './numberFields'
 
 // ===== TYPES =================================================================
 type LayoutGroupProps<TLayout extends PartialLayout> = GroupHeadProps & {
-  box?: LayoutBox
+  /** Bounds of single fields, e.g. W | H inside the grid. */
+  bounds?: Partial<Record<keyof Layout, NumberBounds>>
   label: string
-  maxGap?: number
-  maxPadding?: number
+  /** Unit of the element for W | H, e.g. px; grid cells have none. */
+  unit?: NumberUnit
   value?: TLayout
   onChange?: (value: TLayout) => void
 }
+
+// ===== CONSTANTS =============================================================
+/**
+ * Every field of `Layout` and how it shows; a new field in the type is a
+ * type error here until it gets its control. W | H have no unit of their
+ * own, they take the one of the element.
+ */
+const layoutFields = {
+  gap: {
+    icon: <Space size={14} />,
+    max: 48,
+    min: 0,
+    name: 'gap',
+    step: 2,
+    unit: 'px',
+  },
+  height: { icon: 'H', name: 'height', step: 1 },
+  padding: {
+    icon: <Fullscreen size={14} />,
+    max: 64,
+    min: 0,
+    name: 'padding',
+    step: 2,
+    unit: 'px',
+  },
+  width: { icon: 'W', name: 'width', step: 1 },
+} satisfies Record<keyof Layout, NumberField>
+
+/** Rows of the group in their fixed order: size, then spacing. */
+const layoutRows: (keyof Layout)[][] = [
+  ['width', 'height'],
+  ['gap', 'padding'],
+]
 
 // ===== COMPONENT =============================================================
 /**
  * Layout group: how large an element is and how it spaces its content, in
  * a fixed order: W | H, then gap | padding. Shows only the fields the
- * layout has, e.g. only padding for a container; `box` adds W | H with the
- * unit and bounds of the element, e.g. of a color scale, which has no
- * layout of its own.
- * @param props Heading, box, name, bounds, layout and handler.
+ * layout has, e.g. only gap and padding for a legend; the caller adds
+ * bounds and the unit of the element, e.g. px of a color scale.
+ * @param props Heading, bounds, name, unit, layout and handler.
  */
 function LayoutGroup<TLayout extends PartialLayout>({
-  box,
+  bounds = {},
   group,
   label,
-  maxGap = 48,
-  maxPadding = 64,
   title = 'Layout',
+  unit,
   value,
   visibility,
   onChange,
@@ -49,40 +82,22 @@ function LayoutGroup<TLayout extends PartialLayout>({
     }
   }
 
-  const hasSpacing = value?.gap !== undefined || value?.padding !== undefined
   return (
     <Group group={group} title={title} visibility={visibility}>
-      {box ? (
-        <BoxRow box={box} fields={['width', 'height']} label={label} />
-      ) : null}
-      {hasSpacing ? (
-        <Row>
-          {value?.gap !== undefined ? (
-            <NumberControl
-              icon={<Space size={14} />}
-              label={`${label} gap`}
-              max={maxGap}
-              min={0}
-              step={2}
-              unit="px"
-              value={value.gap}
-              onValueChange={(gap) => changeLayout({ gap })}
-            />
-          ) : null}
-          {value?.padding !== undefined ? (
-            <NumberControl
-              icon={<Fullscreen size={14} />}
-              label={`${label} padding`}
-              max={maxPadding}
-              min={0}
-              step={2}
-              unit="px"
-              value={value.padding}
-              onValueChange={(padding) => changeLayout({ padding })}
-            />
-          ) : null}
-        </Row>
-      ) : null}
+      {layoutRows.map((keys) => {
+        const controls = renderNumberFields({
+          bounds,
+          fields: layoutFields,
+          keys,
+          label,
+          unit,
+          value,
+          onChange: changeLayout,
+        })
+        return controls.length > 0 ? (
+          <Row key={keys.join('-')}>{controls}</Row>
+        ) : null
+      })}
     </Group>
   )
 }

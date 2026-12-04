@@ -1,13 +1,14 @@
-import { getSideOrientation } from '@/shared/layout'
+import { getSideOrientation } from '@/shared/position'
 
 import type { ColorScaleAppearance } from '@/charts/types'
-import type { Side } from '@/shared/layout'
+import type { Side } from '@/shared/position'
+import type { NumberUnit } from '@/shared/ui/controls/numberUnits'
 import type { Part } from '@/shared/ui/groups/createParts'
-import type { LayoutBox } from '@/shared/ui/rows/BoxRow'
+import type { NumberBounds } from '@/shared/ui/primitives/inputDraft'
 
 // ===== TYPES =================================================================
 /** Width and height of the bar, as the Layout group shows them. */
-type BoxSize<T> = { height: T; width: T }
+type LayoutSize<T> = { height: T; width: T }
 
 /** Size of the bar along its side and across it, as the spec keeps it. */
 type SideSize<T> = { across: T; along: T }
@@ -27,24 +28,24 @@ const SIZE_BOUNDS = {
  * @param side Side the bar stands at.
  * @returns Width and height of the bar.
  */
-export function toBoxSize<T>(
+export function toLayoutSize<T>(
   { across, along }: SideSize<T>,
   side: Side,
-): BoxSize<T> {
+): LayoutSize<T> {
   return getSideOrientation(side) === 'vertical'
     ? { height: along, width: across }
     : { height: across, width: along }
 }
 
 /**
- * Size along and across the side from W | H, the reverse of `toBoxSize`;
- * a field the box lacks stays empty.
- * @param box Width and height, e.g. only the changed width.
+ * Size along and across the side from W | H, the reverse of `toLayoutSize`;
+ * a field the layout lacks stays empty.
+ * @param size Width and height, e.g. only the changed width.
  * @param side Side the bar stands at.
  * @returns Size along and across the side.
  */
 export function toSideSize<T>(
-  { height, width }: Partial<BoxSize<T>>,
+  { height, width }: Partial<LayoutSize<T>>,
   side: Side,
 ): Partial<SideSize<T>> {
   return getSideOrientation(side) === 'vertical'
@@ -53,24 +54,26 @@ export function toSideSize<T>(
 }
 
 /**
- * W | H of the bar of a color scale for the Layout group. The spec keeps
- * length and thickness, so a moved scale keeps its shape.
+ * Layout part of the bar of a color scale: W | H from its length and
+ * thickness. The spec keeps those, so a moved scale keeps its shape.
  * @param part Color scale with its handler.
- * @returns Box with width, height, bounds and unit of the bar.
+ * @returns Bounds, name, unit, width, height and a handler.
  */
-export function createSizeBox({
+export function createSizeLayout({
   value,
   onChange,
-}: Pick<Part<ColorScaleAppearance>, 'value' | 'onChange'>): LayoutBox {
+}: Pick<Part<ColorScaleAppearance>, 'value' | 'onChange'>): Part<
+  LayoutSize<number>
+> & { bounds: LayoutSize<NumberBounds>; unit: NumberUnit } {
   const { side } = value.position
   const { length, thickness } = value.size
   return {
-    bounds: toBoxSize(SIZE_BOUNDS, side),
+    bounds: toLayoutSize(SIZE_BOUNDS, side),
+    label: 'Color scale',
     unit: 'px',
-    unitName: 'pixels',
-    value: toBoxSize({ across: thickness, along: length }, side),
-    onChange: (patch) => {
-      const { across = thickness, along = length } = toSideSize(patch, side)
+    value: toLayoutSize({ across: thickness, along: length }, side),
+    onChange: (size) => {
+      const { across = thickness, along = length } = toSideSize(size, side)
       onChange({ ...value, size: { length: along, thickness: across } })
     },
   }

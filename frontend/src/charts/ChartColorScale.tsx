@@ -1,16 +1,16 @@
 import { getRectInFrame } from '@/objects/elementRect'
 import { getColorCss } from '@/shared/colorValue'
 import { createNumberFormatter } from '@/shared/format/formatNumber'
-import { getSideOrientation } from '@/shared/layout'
 import { getGradientStopsCss, getPaintColor } from '@/shared/paint'
+import { getSideOrientation } from '@/shared/position'
 import { getTextStyleCss } from '@/shared/textStyle'
 import SurfaceBorder from '@/shared/ui/display/SurfaceBorder'
 import { getColorScaleTicks } from './getColorScaleTicks'
 
 import type { CSSProperties, PointerEvent } from 'react'
 import type { ShowFormatHint } from '@/objects/ObjectFrame'
-import type { Side } from '@/shared/layout'
 import type { GradientStop } from '@/shared/paint'
+import type { Side } from '@/shared/position'
 import type { NumericDomain } from './getNumericDomain'
 import type { ChartFormatElement, ColorScaleAppearance } from './types'
 
@@ -102,7 +102,7 @@ function ChartColorScale({
       }
   const barStyle: CSSProperties = {
     background: `linear-gradient(${isVertical ? 'to top' : 'to right'}, ${getGradientStopsCss(stops)})`,
-    borderRadius: scale.bar.borderRadius,
+    borderRadius: scale.bar.shape.borderRadius,
   }
   const { stroke } = scale.ticks
   const ticksStyle: TicksStyle = {
@@ -163,7 +163,7 @@ function ChartColorScale({
           >
             {scale.bar.border.visible ? (
               <SurfaceBorder
-                radius={scale.bar.borderRadius}
+                radius={scale.bar.shape.borderRadius}
                 stroke={scale.bar.border.stroke}
               />
             ) : null}

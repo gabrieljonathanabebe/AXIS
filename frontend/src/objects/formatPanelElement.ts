@@ -10,7 +10,7 @@ import type { ObjectFormatElement } from './types'
 const formatGroups = [
   { element: 'colorScaleLabels', parent: 'colorScale' },
   { element: 'colorScaleTitle', parent: 'colorScale' },
-  { element: 'labels', parent: 'marks' },
+  { element: 'dataLabels', parent: 'marks' },
   { element: 'selectionLabel', parent: 'value' },
   { element: 'tooltip', parent: 'marks' },
   { element: 'xAxisLabels', parent: 'xAxis' },

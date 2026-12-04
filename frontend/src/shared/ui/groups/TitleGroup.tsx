@@ -1,23 +1,23 @@
+import { toTitleText } from '@/shared/title'
 import TextInput from '../primitives/TextInput'
 import Row from '../rows/Row'
-import TextGroup from './TextGroup'
+import TextStyleGroup from './TextStyleGroup'
 
-import type { TextStyle } from '@/shared/textStyle'
+import type { PartialTextStyle } from '@/shared/textStyle'
+import type { Title } from '@/shared/title'
 import type { GroupHeadProps } from './Group'
-import type { TextAlignment } from './TextGroup'
 
 // ===== TYPES =================================================================
-/** What a title needs: its text and how it looks, e.g. of an axis. */
-type TitleParts = {
-  text: string
-  textStyle: TextStyle
-}
+/**
+ * What a title needs: its text and how it looks, with alignment for an
+ * object, without for an axis.
+ */
+type TitleParts = Pick<Title, 'text'> & { textStyle: PartialTextStyle }
 
 type TitleGroupProps<TTitle extends TitleParts> = Pick<
   GroupHeadProps,
   'group' | 'visibility'
 > & {
-  alignment?: TextAlignment
   /** Title shown while the text is empty, e.g. the name of the field. */
   defaultTitle?: string
   label: string
@@ -30,15 +30,15 @@ type TitleGroupProps<TTitle extends TitleParts> = Pick<
 // ===== COMPONENT =============================================================
 /**
  * Title group of an axis, the color scale or an object, a variant of
- * `TextGroup`: first its text, whose placeholder is the default title, e.g.
- * the name of the field, then how it looks. An empty text shows the
- * default again. The eye comes through `visibility`, e.g. at an axis; an
- * object shows its title by the eye in the popover header.
- * @param props Element, eye, alignment, default title, name, font bounds,
- *   title and handler.
+ * `TextStyleGroup`: first its text, whose placeholder is the default
+ * title, e.g. the name of the field, then how it looks, with alignment if
+ * its text style has one. A blank text shows the default again. The eye
+ * comes through `visibility`, e.g. at an axis; an object shows its title
+ * by the eye in the popover header.
+ * @param props Element, eye, default title, name, font bounds, title and
+ *   handler.
  */
 function TitleGroup<TTitle extends TitleParts>({
-  alignment,
   defaultTitle,
   group,
   label,
@@ -49,8 +49,7 @@ function TitleGroup<TTitle extends TitleParts>({
   onChange,
 }: TitleGroupProps<TTitle>) {
   return (
-    <TextGroup
-      alignment={alignment}
+    <TextStyleGroup
       group={group}
       label={label}
       maxFontSize={maxFontSize}
@@ -64,11 +63,13 @@ function TitleGroup<TTitle extends TitleParts>({
         <TextInput
           label={label}
           placeholder={defaultTitle || 'Automatic'}
-          value={value.text}
-          onValueChange={(text) => onChange({ ...value, text })}
+          value={value.text ?? ''}
+          onValueChange={(text) => {
+            onChange({ ...value, text: toTitleText(text) })
+          }}
         />
       </Row>
-    </TextGroup>
+    </TextStyleGroup>
   )
 }
 

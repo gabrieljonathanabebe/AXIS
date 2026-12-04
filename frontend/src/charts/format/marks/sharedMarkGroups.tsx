@@ -16,9 +16,9 @@ import type { GroupHeadProps } from '@/shared/ui/groups/Group'
 /** One place of the marks element, e.g. its fill. */
 export type MarkGroupKey =
   | 'dataColor'
+  | 'dataLabels'
   | 'effect'
   | 'fill'
-  | 'labels'
   | 'points'
   | 'shape'
   | 'stroke'

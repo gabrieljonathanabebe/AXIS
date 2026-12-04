@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { createCardData } from '@/cards/createCardInstance'
 
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core'
-import type { ObjectTemplate } from '@/objects/types'
 import type {
   ActiveDrag,
   DragPayload,
@@ -25,13 +24,10 @@ function getDropTarget(event: DragEndEvent): DropTarget | null {
 
 // ===== HOOK ==================================================================
 /**
- * Drops picker options onto the canvas and fields onto chart encodings
- * and cards; moving and resizing objects is handled by ChartGrid.
+ * Drops fields onto chart encodings and cards; moving and resizing objects
+ * is handled by ChartGrid.
  */
-export function useWorkspaceDnd(
-  dispatch: (action: WorkspaceAction) => void,
-  addObject: (template: ObjectTemplate) => void,
-) {
+export function useWorkspaceDnd(dispatch: (action: WorkspaceAction) => void) {
   const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null)
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -45,15 +41,11 @@ export function useWorkspaceDnd(
     setActiveDrag(getDragPayload(event))
   }
 
-  /** Adds a dropped picker option or puts a dropped field on its target. */
+  /** Puts a dropped field on its target. */
   function handleDragEnd(event: DragEndEvent): void {
     const payload = getDragPayload(event)
     const target = getDropTarget(event)
     setActiveDrag(null)
-    if (payload?.kind === 'object-option' && target?.kind === 'canvas') {
-      addObject(payload.option.template)
-      return
-    }
     if (payload?.kind === 'field' && target?.kind === 'encoding') {
       dispatch({ type: 'object/select', objectId: target.chartId })
       dispatch({

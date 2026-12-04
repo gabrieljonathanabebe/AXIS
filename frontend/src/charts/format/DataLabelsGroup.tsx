@@ -3,17 +3,17 @@ import { getVisibility } from '@/shared/ui/groups/getVisibility'
 import Group from '@/shared/ui/groups/Group'
 import NumberFormatGroup from '@/shared/ui/groups/NumberFormatGroup'
 import PositionGroup from '@/shared/ui/groups/PositionGroup'
-import TextGroup from '@/shared/ui/groups/TextGroup'
+import TextStyleGroup from '@/shared/ui/groups/TextStyleGroup'
 
-import type { LabelPosition, LabelsAppearance } from '@/charts/types'
+import type { DataLabelPosition, DataLabelsAppearance } from '@/charts/types'
 import type { OptionItem } from '@/shared/optionItem'
 
 // ===== TYPES =================================================================
 type DataLabelsGroupProps = {
   isRadial?: boolean
-  onChange: (value: LabelsAppearance) => void
-  positions: OptionItem<LabelPosition>[]
-  value: LabelsAppearance
+  onChange: (value: DataLabelsAppearance) => void
+  positions: OptionItem<DataLabelPosition>[]
+  value: DataLabelsAppearance
 }
 
 // ===== COMPONENT =============================================================
@@ -34,12 +34,12 @@ function DataLabelsGroup({
 
   return (
     <Group
-      group="labels"
+      group="dataLabels"
       title="Labels"
       visibility={getVisibility({ value, onChange })}
     >
       <PositionGroup sides={positions} {...part('position')} />
-      <TextGroup {...part('textStyle')} />
+      <TextStyleGroup {...part('textStyle')} />
       {!isRadial ? <NumberFormatGroup {...part('numberFormat')} /> : null}
     </Group>
   )

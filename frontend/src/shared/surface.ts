@@ -9,15 +9,20 @@ import type { Fill } from './fill'
 import type { StrokeAppearance } from './strokeStyle'
 
 // ===== TYPES =================================================================
+/** Outline of a box: its corner radius, in pixels. */
+export type SurfaceShape = {
+  borderRadius: number
+}
+
 /**
- * Fill, border, corner radius and effects of a box, e.g. the container of
- * an object; layout and content belong to the box itself.
+ * Fill, border, shape and effects of a box, e.g. the container of an
+ * object; layout and content belong to the box itself.
  */
 export type Surface = {
   background: Fill[]
   border: StrokeAppearance
-  borderRadius: number
   effects: SurfaceEffect[]
+  shape: SurfaceShape
 }
 
 /**
@@ -93,7 +98,7 @@ export function getSurfaceStyle(surface: Surface): SurfaceStyle {
     '--surface-inner-shadow': getShadowsCss(innerShadows, true),
     '--surface-noise-opacity': noise?.opacity ?? 0,
     '--surface-noise-size': `${noise?.size ?? 0}px`,
-    '--surface-radius': `${surface.borderRadius}px`,
+    '--surface-radius': `${surface.shape.borderRadius}px`,
     '--surface-shadow': getShadowsCss(shadows),
   }
 }
@@ -122,7 +127,7 @@ export function getSurfaceCssText(surface: Surface): string {
     `backdrop-filter: blur(${backgroundBlur?.blur ?? 0}px)`,
     `background: ${getFillsCss(surface.background)}`,
     `border: ${borderCss}`,
-    `border-radius: ${surface.borderRadius}px`,
+    `border-radius: ${surface.shape.borderRadius}px`,
     `box-shadow: ${boxShadows.join(', ') || 'none'}`,
   ].join(';')
 }

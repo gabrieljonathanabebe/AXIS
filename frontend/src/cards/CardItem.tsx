@@ -8,6 +8,7 @@ import {
   formatCompactNumber,
 } from '@/shared/format/formatNumber'
 import { getTextStyleCss } from '@/shared/textStyle'
+import { toTitleText } from '@/shared/title'
 import EditableText from '@/shared/ui/EditableText'
 import DropSlot from '@/workspace/DropSlot'
 import { getDefaultCardTitle } from './getCardTitle'
@@ -84,7 +85,8 @@ function CardItem({
   selection,
   onFormatHint,
 }: CardItemProps) {
-  const { selectionLabel, title, value } = card.spec.appearance
+  const { selectionLabel, value } = card.spec.appearance
+  const { title } = card
   const query = useCardQuery(
     datasetId,
     card.spec.data,
@@ -122,22 +124,16 @@ function CardItem({
         {title.visible ? (
           <div
             className="card-item-title"
-            style={{
-              ...getTextStyleCss(title.textStyle),
-              textAlign: title.alignment,
-            }}
+            style={getTextStyleCss(title.textStyle)}
           >
             <EditableText
               formatElement="title"
               label="Card title"
               placeholder={getDefaultCardTitle(card.spec.data)}
-              value={title.text}
-              onCommit={(text) =>
-                actions.updateCardAppearance(card.id, 'title', {
-                  ...title,
-                  text,
-                })
-              }
+              value={title.text ?? ''}
+              onCommit={(text) => {
+                actions.updateObjectTitle(card.id, { text: toTitleText(text) })
+              }}
               onPointerEnter={(event) => showHint('title', event.currentTarget)}
               onPointerLeave={() => onFormatHint(null)}
             />

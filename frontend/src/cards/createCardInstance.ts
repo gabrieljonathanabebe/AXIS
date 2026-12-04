@@ -7,11 +7,11 @@ import { DEFAULT_NUMBER_FORMAT } from '@/shared/format/valueFormats'
 
 import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
-import type { ObjectLayout } from '@/objects/objectBase'
+import type { ObjectPlace } from '@/objects/objectBase'
 import type { CardDataSpec, CardInstance, CardSpec } from './types'
 
 type CreateCardInstanceParams = {
-  layout: ObjectLayout
+  place: ObjectPlace
   style: ResolvedStyle
   id?: string
 }
@@ -37,7 +37,6 @@ export function createDefaultCardSpec(style: ResolvedStyle): CardSpec {
         },
         visible: true,
       },
-      title: createDefaultTitle(style),
       value: {
         numberFormat: DEFAULT_NUMBER_FORMAT,
         textStyle: {
@@ -64,12 +63,12 @@ export function createCardData(field: DataField): CardDataSpec {
 }
 
 /**
- * Creates a card object with the default spec and the shared container.
- * @param params Layout, current style and an optional ID.
+ * Creates a card object with the default spec, container and title.
+ * @param params Place on the grid, current style and an optional ID.
  * @returns A new card in the current style.
  */
 export function createCardInstance({
-  layout,
+  place,
   style,
   id = crypto.randomUUID(),
 }: CreateCardInstanceParams): CardInstance {
@@ -77,7 +76,7 @@ export function createCardInstance({
     id,
     kind: 'card',
     spec: createDefaultCardSpec(style),
-    layout,
-    container: createDefaultContainer(style),
+    container: createDefaultContainer(style, place),
+    title: createDefaultTitle(style),
   }
 }

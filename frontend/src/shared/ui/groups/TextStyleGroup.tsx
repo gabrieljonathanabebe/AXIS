@@ -19,40 +19,31 @@ import Group from './Group'
 import { toSolidPaintPart } from './paintParts'
 
 import type { ReactNode } from 'react'
-import type { HorizontalAlignment } from '@/shared/layout'
-import type { TextStyle } from '@/shared/textStyle'
+import type { PartialTextStyle } from '@/shared/textStyle'
 import type { GroupHeadProps } from './Group'
 
 // ===== TYPES =================================================================
-/** Alignment of the text an element offers, e.g. of a title. */
-export type TextAlignment = {
-  value: HorizontalAlignment
-  onChange: (value: HorizontalAlignment) => void
-}
-
-type TextGroupProps = GroupHeadProps & {
-  alignment?: TextAlignment
+type TextStyleGroupProps<TStyle extends PartialTextStyle> = GroupHeadProps & {
   /** Rows before the text rows, e.g. the text of an axis title. */
   children?: ReactNode
   label: string
   maxFontSize?: number
   minFontSize?: number
-  value: TextStyle
-  onChange: (value: TextStyle) => void
+  value: TStyle
+  onChange: (value: TStyle) => void
 }
 
 // ===== COMPONENT =============================================================
 /**
- * Text group: face and size, then color and, if the element has one, its
- * alignment. The face sets weight and slant in one select, each option in
- * its own face, e.g. "Bold Italic". Rows of its own come first as
- * `children`, e.g. the text of an axis title; `title` names a text other
- * than the element's own, e.g. "Selection" below a card value.
- * @param props Heading, rows before, text style, its bounds and optional
- *   alignment.
+ * Text style group: face and size, then color and, if the text style has
+ * one, its alignment, e.g. of a title. The face sets weight and slant in
+ * one select, each option in its own face, e.g. "Bold Italic". Rows of
+ * its own come first as `children`, e.g. the text of an axis title;
+ * `title` names a text other than the element's own, e.g. "Selection"
+ * below a card value.
+ * @param props Heading, rows before, text style and its bounds.
  */
-function TextGroup({
-  alignment,
+function TextStyleGroup<TStyle extends PartialTextStyle>({
   children,
   group,
   label,
@@ -62,7 +53,7 @@ function TextGroup({
   value,
   visibility,
   onChange,
-}: TextGroupProps) {
+}: TextStyleGroupProps<TStyle>) {
   const color = toSolidPaintPart(
     createParts({ label, value, onChange })('color'),
   )
@@ -95,13 +86,13 @@ function TextGroup({
         <PaintControl {...color}>
           <PaintEditor {...color} options={SOLID_PAINT_OPTIONS} />
         </PaintControl>
-        {alignment ? (
+        {value.textAlign !== undefined ? (
           <SegmentedControl
             iconOnly
             label={`${label} alignment`}
             options={ALIGNMENT_OPTIONS}
-            value={alignment.value}
-            onValueChange={alignment.onChange}
+            value={value.textAlign}
+            onValueChange={(textAlign) => onChange({ ...value, textAlign })}
           />
         ) : null}
       </Row>
@@ -109,4 +100,4 @@ function TextGroup({
   )
 }
 
-export default TextGroup
+export default TextStyleGroup

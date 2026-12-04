@@ -257,8 +257,8 @@ nach unten, Objekt-Domänen importieren nie voneinander.
   `getAggregatedLabel`) und `selection/` (`DataSelection`,
   `SelectionFilter` und ihre Bedeutung in `dataSelection.ts`).
 - Typen ohne Ringe: Die Basis aller Objekte (`ObjectBase`,
-  `ObjectLayout`, `ObjectContainer`, `ObjectTitleAppearance`,
-  `ElementRect` …) liegt in `objects/objectBase.ts` und kennt keine
+  `ObjectContainer`, `ObjectPlace`, `ElementRect` …) liegt in
+  `objects/objectBase.ts` und kennt keine
   Objektart; `objects/types.ts` hält nur die Unions nach `kind`
   (`ObjectInstance`, `ObjectFormatElement`, `FormatTarget`). Charts und
   Cards bauen auf der Basis auf, ohne die Union zu importieren.
@@ -419,22 +419,31 @@ zusammen.
 
 ### Text-Formatierung
 
-Alle Texte auf der Canvas nutzen denselben Typ `TextStyle` aus
+Alle Texte auf der Canvas nutzen denselben Baustein `TextStyle` aus
 `src/shared/textStyle.ts` (`color`, `fontSize`, `fontStyle`,
-`fontWeight`). Jedes Text-Element trägt ihn als `textStyle`, auch der
-Achsentitel (`xAxis.title: { text, textStyle, visible }`,
-`AxisTitleAppearance` als `Pick` aus `ObjectTitleAppearance`);
-Ausrichtung und Position liegen im Baustein `layout` (siehe
-„Platzierung“), Rotation und Zahlenformat bleiben Felder des Elements.
+`fontWeight`, `textAlign`). Jedes Text-Element trägt ihn als
+`textStyle`. Texte ohne Ausrichtung nehmen `Omit<TextStyle,
+'textAlign'>`: alles, was ECharts setzt (Achsen, Legende, Data Labels,
+Tooltip), dazu vorerst Wert und Auswahl-Label der Card (Roadmap 3.15).
+`textAlign` richtet die Zeilen in ihrem Kasten aus; wo der Kasten
+sitzt, sagt seine Position (`Position.alignment`, siehe „Platzierung“).
+Beide teilen nur den Wertetyp `Alignment` (`shared/alignment.ts`): Ein
+Baustein importiert nur Bausteine, aus denen er besteht, darum liegt ein
+gemeinsamer Wertetyp in einer eigenen Datei. Rotation und Zahlenformat
+bleiben Felder des Elements.
 
 - ECharts-Texte (Achsen, Legende, Data Labels) übersetzt
   `createTextStyleOption` im Adapter; HTML-Texte (Titel, Card-Wert,
   Selection-Label) setzt `getTextStyleCss` als Inline-Style
 - `FONT_WEIGHT_VALUES` bildet `light | medium | bold` auf 200/500/800 ab,
   für CSS, ECharts und die Canvas-Messung der Legende
-- der Titel ist `ObjectTitleAppearance` in `objects/objectBase.ts`, weil
-  alle Objekttypen ihn teilen; seinen Standard erzeugt
-  `createDefaultTitle` in `objects/objectDefaults.ts`
+- ein Titel ist der Baustein `Title` (`shared/title.ts`: `text`,
+  `textStyle`, `visible`). Jedes Objekt trägt ihn als `object.title`;
+  Achsen und Farbskala nehmen `AxisTitleAppearance` (`Pick<Title, 'text'
+| 'visible'>` mit einem `textStyle` ohne Ausrichtung). `text: null`
+  heißt Standardtitel; `toTitleText` macht aus einem leeren Feld `null`,
+  Leser nehmen `title.text ?? Standard`. Den Titel eines neuen Objekts
+  erzeugt `createDefaultTitle` in `objects/objectDefaults.ts`
 - Sichtbarkeit eines dargestellten Elements heißt `visible`; `enabled`
   steht nur für Interaktion (Tooltip, Zoom, Animation, Legend-Auswahl)
 
@@ -660,26 +669,32 @@ Marks in ECharts:
 **Surface**
 
 Die Fläche eines Kastens ist ein eigener Baustein (`shared/surface.ts`),
-genau einmal für alle Kästen: der Container jedes Objekts, die Legende
-(`legend.surface`), der Tooltip (`tooltip.surface`) und in Teilen der
-Balken der Farbskala (`colorScale.bar`); später Textfelder.
+genau einmal für alle Kästen: der Container jedes Objekts, die Legende,
+der Tooltip und in Teilen der Balken der Farbskala (`colorScale.bar`);
+später Textfelder. Ihre Teile liegen flach im Element, eine Ebene
+`surface` gibt es in der Spec nicht: Jede Group liest einen Teil
+(Leitregel, `DEVELOPMENT.md` §21). `Surface` ist der Typ, den die
+Renderer bekommen (`getSurfaceStyle(legend)`, `SurfaceLayers`).
 
 ```ts
 type Surface = {
   background: Fill[]
   border: StrokeAppearance
-  borderRadius: number
   effects: SurfaceEffect[]
+  shape: SurfaceShape // { borderRadius }
 }
 
-type ObjectContainer = Surface & { layout: Pick<Layout, 'padding'> }
-type TooltipAppearance = {
+type ObjectContainer = Surface & {
+  layout: ObjectLayout
+  position: ObjectPosition
+}
+type LegendAppearance = Surface & { layout; position; textStyle; … }
+type TooltipAppearance = Surface & {
   layout: Pick<Layout, 'gap' | 'padding'>
-  surface: Surface
-  textStyle: TextStyle
+  textStyle: Omit<TextStyle, 'textAlign'>
 }
 // Balken der Farbskala: Füllung ist die Datenfarbe
-type ColorScaleBar = Pick<Surface, 'border' | 'borderRadius'>
+type ColorScaleBar = Pick<Surface, 'border' | 'shape'>
 ```
 
 - Namensregel: `Surface…` für die Fläche und ihre Teile
@@ -699,7 +714,7 @@ type ColorScaleBar = Pick<Surface, 'border' | 'borderRadius'>
   teilen `box-shadow`, Korn entfällt.
 - Jedes Element listet die Groups seiner Fläche selbst, nur für die
   Felder, die es hat, in der festen Reihenfolge: `ShapeGroup` (Radius),
-  `TextGroup`, `BackgroundGroup`, `BorderGroup`, `EffectsGroup`; der
+  `TextStyleGroup`, `BackgroundGroup`, `BorderGroup`, `EffectsGroup`; der
   Balken der Farbskala hat nur Shape und Border.
 - Der Tooltip hat sein Aussehen pro Chart in `appearance.tooltip`; sein
   Verhalten (an/aus, Trigger, Felder, Zahlenformat, Verzögerung) bleibt
@@ -747,25 +762,25 @@ Flächen in HTML (`SurfaceLayers` in `shared/ui/`, gemeinsam für
 
 ### Platzierung
 
-Wo ein Element sitzt, beschreibt `Position` (`side`, `alignment`), wie
-es seinen Inhalt verteilt, `Layout` (`gap`, `padding`); beide liegen in
-`src/shared/layout.ts`, dazu `HorizontalAlignment`, `Side` und
-`Orientation`. Jedes Element trägt nur die Felder, die es hat, als
-`Pick` in den Unterobjekten `position` und `layout`; die Seiten lassen
-sich über den Typparameter einschränken. Seit Teil 5 des Refactorings
-trennt auch die Spec beides (vorher ein `layout` für alles):
+Wo ein Element sitzt, beschreibt `Position` (`alignment`, `side`, `x`,
+`y`) in `src/shared/position.ts`, dazu `Side` und `Orientation`; wie
+groß es ist und wie es seinen Inhalt verteilt, `Layout` (`gap`,
+`height`, `padding`, `width`) in `src/shared/layout.ts`. Beide sind die
+eine Quelle ihrer Felder: Jedes Element trägt nur die Felder, die es
+hat, als `Pick` in den Unterobjekten `position` und `layout`; die
+Seiten lassen sich über den Typparameter einschränken.
 
-| Element     | `position`                              | `layout`                           |
-| ----------- | --------------------------------------- | ---------------------------------- |
-| Legende     | `Position`                              | `Layout`                           |
-| Farbskala   | `Position` (`colorScale.position`)      | –                                  |
-| Datenlabels | `Pick<Position<LabelPosition>, 'side'>` | –                                  |
-| Tooltip     | –                                       | `Pick<Layout, 'gap' \| 'padding'>` |
-| Container   | –                                       | `Pick<Layout, 'padding'>`          |
-| Dashboard   | –                                       | `Pick<Layout, 'gap'>`              |
+| Element     | `position`                                  | `layout`                                         |
+| ----------- | ------------------------------------------- | ------------------------------------------------ |
+| Legende     | `Pick<Position, 'alignment' \| 'side'>`     | `Pick<Layout, 'gap' \| 'padding'>`               |
+| Farbskala   | `Pick<Position, 'alignment' \| 'side'>`     | –                                                |
+| Data Labels | `Pick<Position<DataLabelPosition>, 'side'>` | –                                                |
+| Tooltip     | –                                           | `Pick<Layout, 'gap' \| 'padding'>`               |
+| Container   | `Pick<Position, 'x' \| 'y'>` (Grid-Zellen)  | `Pick<Layout, 'height' \| 'padding' \| 'width'>` |
+| Dashboard   | –                                           | `Pick<Layout, 'gap'>`                            |
 
 Der Titel hat weder Position noch Layout: seine Ausrichtung ist die des
-Texts (`title.alignment`, siehe „Kasten-Modell“).
+Texts (`title.textStyle.textAlign`, siehe „Kasten-Modell“).
 
 - `alignment` meint die Lage entlang der Seite, gemessen am Plot: Eine
   Legende unten mit `start` beginnt am Anfang des Plots. Links und
@@ -777,14 +792,14 @@ Texts (`title.alignment`, siehe „Kasten-Modell“).
 - ein neues Feld eines Elements erweitert sein `Pick`, kein neuer Typ;
   das bisherige Legendenfeld für den Überlauf heißt `overflow`
 - die Richtung an einer Seite folgt aus der Seite (`getSideOrientation`
-  in `shared/layout.ts`), links und rechts vertikal, oben und unten
+  in `shared/position.ts`), links und rechts vertikal, oben und unten
   horizontal; die Spec speichert keine Richtung (`orientation` der
   Farbskala ist mit 3.10a entfallen)
-- nicht zum Layout gehören Form (`borderRadius`, `barWidth`) und die
-  Grid-Position eines Objekts (`object.layout`, `ObjectLayout`); das
-  Format-Panel zeigt sie trotzdem in Position (X | Y) und Layout
-  (W | H), über `getLayoutBounds` begrenzt wie beim Ziehen und über die
-  bestehende Action `object/updateLayout`
+- nicht zum Layout gehört die Form (`shape.borderRadius`, `barWidth`)
+- Platz und Größe eines Objekts im Grid stehen im Container
+  (`container.position`, `container.layout`, in Grid-Zellen); Ziehen,
+  Tastatur und Format-Panel ändern sie über `object/updateContainer`,
+  begrenzt über `getPlaceBounds` (siehe „Canvas Layout“)
 
 **Kasten-Modell (in Arbeit)**
 
@@ -795,7 +810,7 @@ werden als Kasten beschrieben, wie Frames und Textebenen in Figma:
 | ---------------- | ------------------------------------- | -------------------------------- |
 | Position         | Wo sitzt der Kasten in seinem Eltern? | `position` (`side`, `alignment`) |
 | Anordnung        | Wie ordnet der Kasten seinen Inhalt?  | `layout` (`gap`, `padding`)      |
-| Text-Ausrichtung | Wie steht der Text im Kasten?         | `title.alignment`                |
+| Text-Ausrichtung | Wie steht der Text im Kasten?         | `textStyle.textAlign`            |
 
 - Ein Kasten trägt Position, Anordnung, Fläche (Fill, Stroke, Radius)
   und Text; die Gruppen des Format-Panels folgen schon dieser
@@ -814,12 +829,13 @@ werden als Kasten beschrieben, wie Frames und Textebenen in Figma:
 - Später: frei verschiebbare Kästen mit eigener Größe (Versatz bzw. x/y,
   Breite, Höhe, vertikale Ausrichtung), zusammen mit dem Text-Objekt.
 - Seit 3.4 steht die Text-Ausrichtung des Titels in der Oberfläche beim
-  Text, seit Teil 5 auch in der Spec (`title.alignment`).
+  Text, seit Teil 8 auch in der Spec beim Text
+  (`title.textStyle.textAlign`).
 - Das Format-Panel trennt Position (`PositionGroup`) und Anordnung samt
-  Größe (`LayoutGroup`) wie in Figma; jede liest ihr eigenes Unterobjekt.
-  X | Y und W | H eines Kastens ohne eigene Position bzw. ohne eigenes
-  Layout, z. B. Container oder Farbskala, zeigen die Groups nur über
-  `box`.
+  Größe (`LayoutGroup`) wie in Figma; jede liest ihr eigenes Unterobjekt
+  und zeigt genau die Felder, die es hat. Die Farbskala speichert ihre
+  Größe noch als `size` (`length`, `thickness`) und reicht sie über
+  `createSizeLayout` als W | H an die `LayoutGroup` (Teil 9: `layout`).
 
 ### Darstellung der Marks
 
@@ -1093,8 +1109,8 @@ Container-Eigenschaften erreichen ECharts nicht. Die Option setzt
 durchscheint.
 
 Der Charttitel wird als HTML-Header im `ChartItem` gerendert, nicht als
-ECharts-`title`. Er bleibt Teil der `ChartSpec`
-(`appearance.title`), weil er den Inhalt beschreibt. Der automatische
+ECharts-`title`. Er ist wie bei jedem Objekt `object.title` (Baustein
+`Title`), nicht Teil der `ChartSpec`. Der automatische
 Titel („Y by X“) wird in `src/charts/getChartTitle.ts` abgeleitet und
 von Header, Inline-Editing und `aria-label` gemeinsam genutzt. Dort
 liegt auch `getDefaultAxisTitle` (X: Feldname, Y: Value Label wie
@@ -1363,7 +1379,7 @@ Beschreibt Regeln eines Charttyps.
 Beispiele:
 
 - verfügbare Encodings;
-- Positionen der Datenlabels (`labelPositions`, als `OptionItem` mit
+- Positionen der Data Labels (`dataLabelPositions`, als `OptionItem` mit
   eigenem Icon aus `charts/chartIcons.ts`);
 - kompatible Semantic Roles;
 - verfügbare Format-Elemente und -Abschnitte (über `coordinates`);
@@ -1466,28 +1482,19 @@ Override nicht veralten.
 ## 8. Dashboard-Objekte und Workspace State
 
 Alles auf der Canvas ist eine `ObjectInstance` (`objects/types.ts`):
-eine Union über `kind` mit gemeinsamer Basis (`objects/objectBase.ts`). Inhalt, Layout und
-Container bleiben getrennt:
+eine Union über `kind` mit gemeinsamer Basis (`objects/objectBase.ts`).
+Inhalt, Container und Titel bleiben getrennt:
 
 ```ts
-type ObjectLayout = {
-  x: number
-  y: number
-  width: number
-  height: number
-}
-
-type ObjectContainer = {
-  background: Fill // Farbe und Deckkraft
-  border: StrokeStyle // width 0: kein Rahmen
-  layout: Pick<Layout, 'padding'>
-  borderRadius: number
+type ObjectContainer = Surface & {
+  layout: ObjectLayout // Pick<Layout, 'height' | 'padding' | 'width'>
+  position: ObjectPosition // Pick<Position, 'x' | 'y'>, Grid-Zellen
 }
 
 type ObjectBase = {
   id: string
-  layout: ObjectLayout
   container: ObjectContainer
+  title: Title // shared/title.ts
 }
 
 // charts/types.ts
@@ -1500,7 +1507,7 @@ type ChartInstance = ObjectBase & {
 // cards/types.ts
 type CardInstance = ObjectBase & {
   kind: 'card'
-  spec: CardSpec // data: field + aggregation, appearance: title + value
+  spec: CardSpec // data: field + aggregation, appearance: value + selection
 }
 
 type ObjectInstance = ChartInstance | CardInstance // später | Table | …
@@ -1512,9 +1519,11 @@ type ObjectInstance = ChartInstance | CardInstance // später | Table | …
   Basis importiert keine Objektart, sonst entstünde ein Ring.
 - Eine Card zeigt einen auf einen Wert reduzierten Wert. Ob Zahl oder
   später Text, folgt aus der Reduktion des Felds, nicht aus einer
-  Variante. `CardAppearanceSpec` hat einen Eintrag pro Element (`title`,
-  `value`); `CardFormatElement` leitet sich daraus ab, ein späterer
-  Trend oder ein Histogramm kommt als weiteres Element dazu.
+  Variante. `CardAppearanceSpec` hat einen Eintrag pro Element
+  (`value`, `selectionLabel`); `CardFormatElement` leitet sich daraus
+  ab, zusammen mit `container` und `title` aller Objekte
+  (`ContainerFormatElement`, `TitleFormatElement`). Ein späterer Trend
+  oder ein Histogramm kommt als weiteres Element dazu.
 - Ohne Feld zählt die Card die Zeilen („Count of rows“). Beim Drop
   eines Felds setzt `createCardData` die Aggregation aus der Semantic
   Role (Measure → `sum`, sonst `count`); `getCardAggregations` begrenzt
@@ -1526,13 +1535,13 @@ type ObjectInstance = ChartInstance | CardInstance // später | Table | …
   eine Liste `effects` (Standard leer, siehe „Effect“).
 - `findChart(objects, id)` (`objects/findChart.ts`) liefert ein Objekt
   nur, wenn es ein Chart ist. Code, der Chart-Inhalt braucht (Format-Panel,
-  Ask-Cevyn-Validierung, `chart/setTitle`), sucht darüber.
+  Ask-Cevyn-Validierung), sucht darüber.
 
 Die Objekt-Registry `objectDefinitions` (`objects/objectDefinitions.ts`)
 beschreibt pro `kind`, was die Canvas braucht, nach dem Vorbild von
 `chartDefinitions`:
 
-- `defaultSize` für Hinzufügen, Ask Cevyn und die Drop-Vorschau,
+- `defaultSize` für Hinzufügen und Ask Cevyn,
   `minSize` für das Verkleinern;
 - `label` als Name in Command- und Griff-Labels („Delete card“);
 - `group` als Section des Pickers (`objectGroups`: Charts,
@@ -1606,7 +1615,7 @@ keine Chart-Eigenschaft mehr (`ChartInteractionSpec` hat kein
 → `ChartItem` → `EChartCanvas` → `createEChartOption({ animation })`;
 erst der Adapter setzt `animation`, `animationDuration` und
 `animationEasing`. Spaltenzahl und Zeilenhöhe bleiben Konstanten
-(siehe Canvas Layout), damit bestehende `ObjectLayout`s ihre Bedeutung
+(siehe Canvas Layout), damit bestehende Container ihre Bedeutung
 behalten. Aktuell gibt es genau ein Dashboard, daher tragen
 Dashboard-Actions keine ID.
 
@@ -1659,8 +1668,9 @@ UI Event
 Aktuelle Actions:
 
 - Struktur jedes Objekts: `object/add`, `object/duplicate`,
-  `object/remove`, `object/select`, `object/updateContainer`,
-  `object/updateLayout` (adressiert über `objectId`);
+  `object/remove`, `object/select`, `object/updateContainer` (Platz,
+  Größe, Padding und Fläche), `object/updateTitle` (adressiert über
+  `objectId`);
 - Inhalt eines Charts: `chart/setType`, `chart/updateAggregation`,
   `chart/updateCategoryOrder` (Sort und Show), `chart/updateTimeGrain`,
   `chart/updateEncoding`, `chart/updateAppearance` (auch die Marks, je
@@ -1678,8 +1688,9 @@ selektiert, wählt `object/remove` das nächste Objekt in Lesereihenfolge
 (nach `y`, dann `x`) bzw. das vorherige aus (`findNeighborObjectId`).
 
 Format-Panel und Inline-Editing auf der Canvas verwenden dieselben
-Actions. Charttitel und Achsentitel werden z. B. im Panel und direkt
-im Chart über `chart/updateAppearance` geändert, der Dashboard-Name im
+Actions. Der Titel eines Objekts wird z. B. im Panel und direkt auf
+der Canvas über `object/updateTitle` geändert, ein Achsentitel über
+`chart/updateAppearance`, der Dashboard-Name im
 Canvas-Header über `dashboard/update`. Style, Gap, Background und
 Animation ändert `DashboardFormatPanel` über die `CanvasActions`
 `applyStyle`, `updateDashboardLayout` und `updateDashboard`.
@@ -1716,13 +1727,16 @@ gehen, bleiben `on…`-Props.
 | `CanvasActions` | `workspace/types.ts` | `useChartWorkspace`  | `CanvasPanel` → `ChartGrid` → `ObjectFrame` / `ChartItem` → `EChartCanvas` |
 
 - `ChartActions` bearbeiten den ausgewählten Chart und brauchen deshalb
-  keine `chartId`. Den Container ändern sie über
-  `object/updateContainer`.
+  keine `chartId`. Container und Titel ändern sie über
+  `object/updateContainer` und `object/updateTitle` (`setContainer`,
+  `setTitle`; entfallen mit dem gemeinsamen Format-Panel, Teil 8
+  Schritt 4.5).
 - Das Dashboard ändern `CanvasActions` (`updateDashboard`,
   `updateDashboardLayout`); Cards ihr Format ebenfalls über
   `CanvasActions`.
-- `CanvasActions` adressieren ihr Ziel explizit: `selectObject` und
-  `updateObjectLayout` das Objekt (aus dem Frame), `updateChartAppearance`
+- `CanvasActions` adressieren ihr Ziel explizit: `selectObject`,
+  `updateObjectContainer` und `updateObjectTitle` das Objekt (aus Frame,
+  Panel oder Inhalt), `updateChartAppearance`
   sowie Daten-Selection den Chart (aus dem Content).
 - Bewusst einzeln bleiben z. B. `onAskCevyn`, `onRenameDashboard` sowie
   `onEditAxisTitle` und `onHoverAxisTitle` (lokaler State in
@@ -1770,10 +1784,11 @@ unknown (JSON)
   Draft-Charts geprüft (z. B. nach `chart/setType` im selben Batch).
 - `translateCevynActions` übersetzt jede `CevynAction` in genau eine
   bestehende `WorkspaceAction` und ergänzt dabei, was der Reducer
-  braucht: IDs, freie Layouts und Defaults über `createChartInstance`
-  und `findFreeLayout` (Größe aus `objectDefinitions`), Default Specs über
-  `createDefaultChartSpec`, bestehende Titel-Einstellungen aus dem
-  Draft. Angegebene Werte überschreiben die Defaults. Jede übersetzte
+  braucht: IDs, freie Plätze und Defaults über `createChartInstance`
+  und `findFreePlace` (Größe aus `objectDefinitions`), Default Specs
+  über `createDefaultChartSpec`; `chart/setTitle` wird zu
+  `object/updateTitle`. Angegebene Werte überschreiben die Defaults.
+  Jede übersetzte
   Action wird auf den Draft-State angewendet.
 - Alles oder nichts: Ist eine Action ungültig, wird keine ausgeführt;
   das Ergebnis (`CevynActionResult`) enthält dann die Fehler mit Index.
@@ -1932,17 +1947,20 @@ useWorkspaceCommands
 
 ### Canvas Layout
 
-`ObjectLayout` wird in Grid-Zellen angegeben, nicht in Pixeln. Die
-Canvas verwendet ein 24-spaltiges Grid mit fester Zeilenhöhe
-(`src/workspace/chartLayout.ts`).
+Platz (`container.position`) und Größe (`container.layout.width`,
+`.height`) eines Objekts werden in Grid-Zellen angegeben, nicht in
+Pixeln. Die Canvas verwendet ein 24-spaltiges Grid mit fester
+Zeilenhöhe (`src/workspace/chartLayout.ts`). Die Raster-Helfer arbeiten
+auf `ObjectPlace` (`{ layout, position }`).
 
-- Neue und duplizierte Objekte werden auf der ersten freien Fläche
-  platziert (`findFreeLayout`, Standardgröße aus `objectDefinitions`).
-- Move und Resize sind reine Layout-Funktionen mit Grenzen für
-  Grid-Rand und Mindestgröße. Maus-Drag und Tastaturbedienung verwenden
-  dieselben Funktionen.
+- Neue und duplizierte Objekte werden auf dem ersten freien Platz
+  angelegt (`findFreePlace`, Standardgröße aus `objectDefinitions`).
+- Move und Resize sind reine Funktionen (`movePlace`, `resizePlace`)
+  mit Grenzen für Grid-Rand und Mindestgröße (`getPlaceBounds`);
+  `resizePlace` behält das Padding. Maus-Drag und Tastatur verwenden
+  dieselben Funktionen, das Format-Panel dieselben Grenzen.
 - Während eines Drags wird nur eine lokale Vorschau gerendert. Beim
-  Loslassen entsteht genau eine `object/updateLayout`-Action.
+  Loslassen entsteht genau eine `object/updateContainer`-Action.
 - Überlappende Objekte werden aktuell nicht automatisch aufgelöst.
 
 ### Drag and Drop
@@ -1950,14 +1968,14 @@ Canvas verwendet ein 24-spaltiges Grid mit fester Zeilenhöhe
 Drag Sources und Drop Targets beschreiben ihre Bedeutung über typisierte
 Daten statt über ID-Strings:
 
-- `DragPayload`: `field`, `object-option` (Option aus dem
-  `ObjectPicker` mit ihrem `ObjectTemplate`) oder `object-layout`
-  (Griff am `ObjectFrame` mit `objectId` und Modus);
-- `DropTarget`: `canvas` oder `encoding` mit `chartId` und
+- `DragPayload`: `field` oder `object-layout` (Griff am `ObjectFrame`
+  mit `objectId` und Modus);
+- `DropTarget`: `card` mit `cardId` oder `encoding` mit `chartId` und
   `encodingKey`.
 
-Ein Drop einer Option auf die Canvas ruft `addObject(template)` auf;
-die Drop-Vorschau nutzt die Standardgröße des gezogenen Typs.
+Objekte aus dem Picker entstehen nur per Klick (`addObject(template)`,
+am ersten freien Platz); Ziehen aus dem Picker gibt es seit Teil 8
+nicht mehr.
 
 Das gezogene Feld (`draggedField`) wird von `App` bis `ChartItem`
 gereicht. `EncodingDropSlots` bewertet jeden Slot über

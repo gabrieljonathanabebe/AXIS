@@ -1,5 +1,6 @@
 import { createDefaultCardSpec } from '@/cards/createCardInstance'
 import { createDefaultChartSpec } from '@/charts/createChartInstance'
+import { createDefaultTitle } from '@/objects/objectDefaults'
 import { resolveStyle } from './resolveStyle'
 import { takeStyleColors } from './takeStyleColors'
 
@@ -10,11 +11,11 @@ import type { ResolvedStyle, StyleRecipe } from './types'
 // ===== HELPERS ===============================================================
 /**
  * Restyles one object: its container completely from the material, the
- * colors of its content from the defaults its kind gets in the style; the
+ * colors of its title and content from the defaults in the style; the
  * surface of a chart tooltip, like a container, comes completely.
  * @param object Object on the canvas.
  * @param style Style to apply.
- * @returns Container action and appearance action of the object.
+ * @returns Container, title and appearance action of the object.
  */
 function createObjectStyleActions(
   object: ObjectInstance,
@@ -25,6 +26,11 @@ function createObjectStyleActions(
     objectId: object.id,
     patch: style.container,
   }
+  const titleAction: WorkspaceAction = {
+    type: 'object/updateTitle',
+    objectId: object.id,
+    patch: takeStyleColors(object.title, createDefaultTitle(style)),
+  }
   switch (object.kind) {
     case 'chart': {
       const appearance = takeStyleColors(
@@ -33,12 +39,13 @@ function createObjectStyleActions(
       )
       return [
         containerAction,
+        titleAction,
         {
           type: 'chart/updateAppearance',
           chartId: object.id,
           patch: {
             ...appearance,
-            tooltip: { ...appearance.tooltip, surface: style.tooltip },
+            tooltip: { ...appearance.tooltip, ...style.tooltip },
           },
         },
       ]
@@ -46,6 +53,7 @@ function createObjectStyleActions(
     case 'card':
       return [
         containerAction,
+        titleAction,
         {
           type: 'card/updateAppearance',
           cardId: object.id,

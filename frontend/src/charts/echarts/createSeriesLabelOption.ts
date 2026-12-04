@@ -5,7 +5,7 @@ import {
 import { createTextStyleOption } from './createTextStyleOption'
 
 import type { LineSeriesOption } from 'echarts'
-import type { ChartAppearanceSpec, LabelsAppearance } from '@/charts/types'
+import type { ChartAppearanceSpec, DataLabelsAppearance } from '@/charts/types'
 import type { NumberFormatter } from '@/shared/format/formatNumber'
 
 // ===== TYPES =================================================================
@@ -31,7 +31,7 @@ function getLabelValue(value: unknown): number | null {
  * @returns Label option of the series.
  */
 export function createSeriesLabelOption(
-  appearance: LabelsAppearance,
+  appearance: DataLabelsAppearance,
   formatValue?: NumberFormatter,
 ): SeriesLabelOption {
   return {
@@ -57,7 +57,7 @@ export function createLabelNumberFormatter(
 ): NumberFormatter {
   return createNumberFormatter(
     resolveNumberFormat(
-      appearance.labels.numberFormat,
+      appearance.dataLabels.numberFormat,
       appearance.yAxis.labels.numberFormat,
     ),
   )

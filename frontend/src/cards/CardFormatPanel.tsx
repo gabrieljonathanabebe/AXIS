@@ -50,25 +50,20 @@ function getFormatGroups(
     case 'container':
       return (
         <ContainerElement
-          layout={card.layout}
+          label="Container"
           minSize={getObjectDefinition(card.kind).minSize}
           value={card.container}
-          onChange={(key, value) =>
-            actions.updateObjectContainer(card.id, { [key]: value })
-          }
-          onLayoutChange={(layout) =>
-            actions.updateObjectLayout(card.id, layout)
-          }
+          onChange={(container) => {
+            actions.updateObjectContainer(card.id, container)
+          }}
         />
       )
     case 'title':
       return (
         <TitleElement
           defaultTitle={getDefaultCardTitle(data)}
-          value={appearance.title}
-          onChange={(value) =>
-            actions.updateCardAppearance(card.id, 'title', value)
-          }
+          value={card.title}
+          onChange={(title) => actions.updateObjectTitle(card.id, title)}
         />
       )
     case 'value':
@@ -109,13 +104,11 @@ function getElementVisibility(
   element: CardFormatElement,
   { actions, card }: CardFormatPanelProps,
 ): FormatVisibility | undefined {
-  const { title } = card.spec.appearance
   switch (element) {
     case 'title':
       return getVisibility({
-        value: title,
-        onChange: (value) =>
-          actions.updateCardAppearance(card.id, 'title', value),
+        value: card.title,
+        onChange: (title) => actions.updateObjectTitle(card.id, title),
       })
     default:
       return undefined

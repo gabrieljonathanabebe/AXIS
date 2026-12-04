@@ -4,9 +4,8 @@ import type {
   ContainerFormatElement,
   ElementRect,
   ObjectBase,
-  ObjectLayout,
-  ObjectTitleAppearance,
-  SetContainer,
+  ObjectContainer,
+  TitleFormatElement,
 } from '@/objects/objectBase'
 import type {
   Aggregation,
@@ -21,11 +20,13 @@ import type {
   NumberFormat,
   TimeGrain,
 } from '@/shared/format/valueFormats'
-import type { Layout, Position } from '@/shared/layout'
+import type { Layout } from '@/shared/layout'
 import type { GradientStop } from '@/shared/paint'
+import type { Position } from '@/shared/position'
 import type { StrokeAppearance, StrokeStyle } from '@/shared/strokeStyle'
 import type { Surface } from '@/shared/surface'
 import type { TextStyle } from '@/shared/textStyle'
+import type { Title } from '@/shared/title'
 
 // ===== ACTIONS ===============================================================
 export type SetAggregation = <TKey extends ChartAggregationKey>(
@@ -56,11 +57,11 @@ export type ChartActions = {
   setAppearance: SetAppearance
   setCategoryOrder: (patch: Partial<ChartCategoryOrder>) => void
   setChartType: SetChartType
-  setContainer: SetContainer
+  setContainer: (container: ObjectContainer) => void
   setEncodingField: SetEncodingField
   setInteraction: SetInteraction
-  setLayout: (layout: ObjectLayout) => void
   setTimeGrain: (timeGrain: TimeGrain | null) => void
+  setTitle: (title: Title) => void
 }
 
 /** What a chart format group needs: the chart, its fields and actions. */
@@ -86,16 +87,15 @@ export type AxisLabelsAppearance = {
   dateFormat: DateFormat
   numberFormat: NumberFormat
   rotation: number
-  textStyle: TextStyle
+  textStyle: Omit<TextStyle, 'textAlign'>
   tickCount: number | null
   valueType: AxisValueType
 }
 
 /** Title of an axis; text, style and visibility match the object title. */
-export type AxisTitleAppearance = Pick<
-  ObjectTitleAppearance,
-  'text' | 'textStyle' | 'visible'
->
+export type AxisTitleAppearance = Pick<Title, 'text' | 'visible'> & {
+  textStyle: Omit<TextStyle, 'textAlign'>
+}
 
 export type AxisTitleEdit = {
   axis: 'x' | 'y'
@@ -123,10 +123,9 @@ export type ChartAggregationKey = keyof Pick<
 export type ChartAppearanceSpec = {
   dataColor: DataColor
   colorScale: ColorScaleAppearance
-  title: ObjectTitleAppearance
   xAxis: AxisAppearance
   yAxis: AxisAppearance
-  labels: LabelsAppearance
+  dataLabels: DataLabelsAppearance
   legend: LegendAppearance
   scatter: ScatterAppearance
   line: LineAppearance
@@ -158,15 +157,13 @@ export type ChartEncoding = {
 
 /** Chart elements that can be formatted directly on the chart. */
 export type ChartFormatElement =
-  | keyof Pick<
-      ChartAppearanceSpec,
-      'labels' | 'legend' | 'title' | 'xAxis' | 'yAxis'
-    >
+  | keyof Pick<ChartAppearanceSpec, 'dataLabels' | 'legend' | 'xAxis' | 'yAxis'>
   | 'colorScale'
   | 'colorScaleLabels'
   | 'colorScaleTitle'
   | ContainerFormatElement
   | 'marks'
+  | TitleFormatElement
   | 'tooltip'
   | 'xAxisLabels'
   | 'yAxisLabels'
@@ -224,11 +221,11 @@ export type ChartType = 'scatter' | 'line' | 'bar' | 'pie' | 'donut'
  */
 export type ColorScaleAppearance = {
   visible: boolean
-  position: Position
+  position: Pick<Position, 'alignment' | 'side'>
   /** Size of the bar along its side and across it, in pixels. */
   size: { length: number; thickness: number }
   /** Corners and border of the bar; its fill is the data color. */
-  bar: Pick<Surface, 'border' | 'borderRadius'>
+  bar: Pick<Surface, 'border' | 'shape'>
   title: AxisTitleAppearance
   labels: ColorScaleLabelsAppearance
   ticks: StrokeAppearance
@@ -279,41 +276,43 @@ export type ColorScaleLabelsAppearance = Pick<
 // ===== INTERACTION ===========================================================
 /**
  * Look of the data tooltip: its padding and the gap between its rows, its
- * surface, drawn as CSS, and its text; the color and weight are those of
- * the values, the labels fade the color. What it shows and when is
- * interaction.
+ * surface parts, drawn as CSS, and its text; the color and weight are
+ * those of the values, the labels fade the color. What it shows and when
+ * is interaction.
  */
-export type TooltipAppearance = {
+export type TooltipAppearance = Surface & {
   layout: Pick<Layout, 'gap' | 'padding'>
-  surface: Surface
-  textStyle: TextStyle
+  textStyle: Omit<TextStyle, 'textAlign'>
 }
 
 export type TooltipTrigger = 'item' | 'axis'
 
 // ===== LABEL =================================================================
-export type LabelPosition = 'top' | 'right' | 'inside'
+export type DataLabelPosition = 'top' | 'right' | 'inside'
 
-export type LabelsAppearance = {
+export type DataLabelsAppearance = {
   visible: boolean
   numberFormat: NumberFormat
-  position: Pick<Position<LabelPosition>, 'side'>
-  textStyle: TextStyle
+  position: Pick<Position<DataLabelPosition>, 'side'>
+  textStyle: Omit<TextStyle, 'textAlign'>
 }
 
 // ===== LEGEND ================================================================
-export type LegendAppearance = {
+/**
+ * Look of the legend: where it sits, its spacing, its text and, like a
+ * container, the parts of its surface: shape, background, border, effects.
+ */
+export type LegendAppearance = Surface & {
   visible: boolean
-  layout: Layout
-  position: Position
+  layout: Pick<Layout, 'gap' | 'padding'>
+  position: Pick<Position, 'alignment' | 'side'>
   symbol: 'auto' | 'circle' | 'rect' | 'line'
-  textStyle: TextStyle
+  textStyle: Omit<TextStyle, 'textAlign'>
   /** Whether too many entries page by scrolling; `plain` shows all. */
   overflow: 'auto' | 'plain' | 'scroll'
   itemWidth: number
   itemHeight: 14
   inactiveColor: ColorValue
-  surface: Surface
 }
 
 export type LegendSelectionMode = 'multiple' | 'single'

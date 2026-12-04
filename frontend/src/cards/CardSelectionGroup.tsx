@@ -1,5 +1,5 @@
 import { getVisibility } from '@/shared/ui/groups/getVisibility'
-import TextGroup from '@/shared/ui/groups/TextGroup'
+import TextStyleGroup from '@/shared/ui/groups/TextStyleGroup'
 
 import type { CardSelectionLabelAppearance } from './types'
 
@@ -17,7 +17,7 @@ type CardSelectionGroupProps = {
  */
 function CardSelectionGroup({ value, onChange }: CardSelectionGroupProps) {
   return (
-    <TextGroup
+    <TextStyleGroup
       group="selectionLabel"
       label="Selection"
       title="Selection"

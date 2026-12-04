@@ -1,7 +1,7 @@
 import { getChartDefinition } from '@/charts/chartDefinitions'
 import { resolveStyle } from '@/dashboardStyle/resolveStyle'
 import { GRAPHITE } from '@/dashboardStyle/styleRecipes'
-import { findFreeLayout, findNeighborObjectId } from './chartLayout'
+import { findFreePlace, findNeighborObjectId } from './chartLayout'
 
 import type { CardInstance } from '@/cards/types'
 import type {
@@ -94,10 +94,12 @@ function duplicateObject(
   if (!source) {
     return state
   }
+  const { container } = source
+  const { position } = findFreePlace(state.objects, container.layout)
   const duplicate: ObjectInstance = {
     ...source,
+    container: { ...container, position },
     id: newObjectId,
-    layout: findFreeLayout(state.objects, source.layout),
   }
   return {
     ...state,
@@ -141,7 +143,7 @@ function setChartType(
 ): ChartInstance {
   const from = getChartDefinition(chart.type)
   const to = getChartDefinition(chartType)
-  // Legend and labels sit differently in cartesian and radial charts.
+  // Legend and data labels sit differently in cartesian and radial charts.
   const isCoordinatesChange = from.coordinates !== to.coordinates
   const isDataModeChange = from.dataMode !== to.dataMode
   const { appearance } = isCoordinatesChange ? defaultSpec : chart.spec
@@ -152,10 +154,10 @@ function setChartType(
       ...chart.spec,
       appearance: {
         ...chart.spec.appearance,
-        labels: {
-          ...chart.spec.appearance.labels,
-          visible: appearance.labels.visible,
-          position: defaultSpec.appearance.labels.position,
+        dataLabels: {
+          ...chart.spec.appearance.dataLabels,
+          visible: appearance.dataLabels.visible,
+          position: defaultSpec.appearance.dataLabels.position,
         },
         legend: {
           ...chart.spec.appearance.legend,
@@ -306,10 +308,10 @@ export function workspaceReducer(
         ...object,
         container: { ...object.container, ...action.patch },
       }))
-    case 'object/updateLayout':
+    case 'object/updateTitle':
       return updateObject(state, action.objectId, (object) => ({
         ...object,
-        layout: { ...object.layout, ...action.patch },
+        title: { ...object.title, ...action.patch },
       }))
     case 'selection/clear':
       return { ...state, selection: null }

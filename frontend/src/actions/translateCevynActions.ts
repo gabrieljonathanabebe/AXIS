@@ -3,9 +3,9 @@ import {
   createDefaultChartSpec,
 } from '@/charts/createChartInstance'
 import { resolveStyle } from '@/dashboardStyle/resolveStyle'
-import { findChart } from '@/objects/findChart'
 import { objectDefinitions } from '@/objects/objectDefinitions'
-import { findFreeLayout } from '@/workspace/chartLayout'
+import { toTitleText } from '@/shared/title'
+import { findFreePlace } from '@/workspace/chartLayout'
 import { workspaceReducer } from '@/workspace/workspaceReducer'
 import { validateCevynAction } from './validateCevynAction'
 
@@ -20,7 +20,7 @@ function createChart(
   state: WorkspaceState,
 ): WorkspaceAction {
   const chart = createChartInstance({
-    layout: findFreeLayout(state.objects, objectDefinitions.chart.defaultSize),
+    place: findFreePlace(state.objects, objectDefinitions.chart.defaultSize),
     style: resolveStyle(state.dashboard.style),
     type: action.chartType,
   })
@@ -51,16 +51,12 @@ function translateCevynAction(
       return createChart(action, state)
     case 'chart/remove':
       return { type: 'object/remove', objectId: action.chartId }
-    case 'chart/setTitle': {
-      // Existence is checked by validateCevynAction before translation.
-      const chart = findChart(state.objects, action.chartId)!
-      const { title } = chart.spec.appearance
+    case 'chart/setTitle':
       return {
-        type: 'chart/updateAppearance',
-        chartId: action.chartId,
-        patch: { title: { ...title, text: action.title, visible: true } },
+        type: 'object/updateTitle',
+        objectId: action.chartId,
+        patch: { text: toTitleText(action.title), visible: true },
       }
-    }
     case 'chart/setType':
       return {
         type: 'chart/setType',

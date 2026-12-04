@@ -1,5 +1,5 @@
-import { useDndContext, useDndMonitor, useDroppable } from '@dnd-kit/core'
-import { useState } from 'react'
+import { useDndMonitor } from '@dnd-kit/core'
+import { useRef, useState } from 'react'
 
 import CardItem from '@/cards/CardItem'
 import ChartItem from '@/charts/ChartItem'
@@ -7,19 +7,14 @@ import { isChartFormatElement } from '@/charts/getFormatElements'
 import { getObjectLabel } from '@/objects/getObjectLabel'
 import { getObjectDefinition } from '@/objects/objectDefinitions'
 import ObjectFrame from '@/objects/ObjectFrame'
-import {
-  CHART_GRID,
-  findFreeLayout,
-  moveLayout,
-  resizeLayout,
-} from './chartLayout'
+import { CHART_GRID, movePlace, resizePlace } from './chartLayout'
 
 import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/core'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import type { WorkspaceCommands } from '@/app/types'
 import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
-import type { ObjectLayout } from '@/objects/objectBase'
+import type { ObjectPlace } from '@/objects/objectBase'
 import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
 import type {
   FormatTarget,
@@ -27,12 +22,11 @@ import type {
   ObjectInstance,
 } from '@/objects/types'
 import type { DataSelection } from '@/queries/selection/types'
-import type { GridDelta } from './chartLayout'
+import type { ContainerPlace, GridDelta } from './chartLayout'
 import type {
   CanvasActions,
   DashboardAnimation,
   DragPayload,
-  DropTarget,
   ObjectLayoutMode,
 } from './types'
 
@@ -54,9 +48,10 @@ type ChartGridProps = {
   onFormatElement: (target: FormatTarget) => void
 }
 
-type LayoutPreview = {
-  layout: ObjectLayout
+/** Place a dragged object would get on release. */
+type PlacePreview = {
   objectId: string
+  place: ContainerPlace
 }
 
 // ===== CONSTANTS =============================================================
@@ -65,15 +60,11 @@ const gridStyle: CSSProperties = {
   gridTemplateColumns: `repeat(${CHART_GRID.columns}, minmax(0, 1fr))`,
 }
 
-const canvasTarget: DropTarget = {
-  kind: 'canvas',
-}
-
 // ===== HELPERS ===============================================================
-function getGridArea(layout: ObjectLayout): CSSProperties {
+function getGridArea({ layout, position }: ObjectPlace): CSSProperties {
   return {
-    gridColumn: `${layout.x + 1} / span ${layout.width}`,
-    gridRow: `${layout.y + 1} / span ${layout.height}`,
+    gridColumn: `${position.x + 1} / span ${layout.width}`,
+    gridRow: `${position.y + 1} / span ${layout.height}`,
   }
 }
 
@@ -95,35 +86,35 @@ function getGridStep(grid: HTMLElement): GridDelta {
 
 /** Compares two previews, so an unchanged drag step does not re-render. */
 function isSamePreview(
-  first: LayoutPreview | null,
-  second: LayoutPreview | null,
+  first: PlacePreview | null,
+  second: PlacePreview | null,
 ): boolean {
   return (
     first?.objectId === second?.objectId &&
-    first?.layout.x === second?.layout.x &&
-    first?.layout.y === second?.layout.y &&
-    first?.layout.width === second?.layout.width &&
-    first?.layout.height === second?.layout.height
+    first?.place.position.x === second?.place.position.x &&
+    first?.place.position.y === second?.place.position.y &&
+    first?.place.layout.width === second?.place.layout.width &&
+    first?.place.layout.height === second?.place.layout.height
   )
 }
 
 /**
- * Applies a handle drag to an object's layout.
+ * Applies a handle drag to an object's place on the grid.
  * @param object Dragged object; its kind sets the minimum size.
  * @param mode Whether the object moves or which edges it resizes.
  * @param delta Drag distance in grid cells.
- * @returns The layout the object would get on release.
+ * @returns The place the object would get on release.
  */
-function getDraggedLayout(
+function getDraggedPlace(
   object: ObjectInstance,
   mode: ObjectLayoutMode,
   delta: GridDelta,
-): ObjectLayout {
+): ContainerPlace {
   if (mode === 'move') {
-    return moveLayout(object.layout, delta)
+    return movePlace(object.container, delta)
   }
-  return resizeLayout(
-    object.layout,
+  return resizePlace(
+    object.container,
     delta,
     {
       bottom: mode.includes('s'),
@@ -152,57 +143,49 @@ function ChartGrid({
   style,
   onFormatElement,
 }: ChartGridProps) {
-  const [layoutPreview, setLayoutPreview] = useState<LayoutPreview | null>(null)
-  const { active } = useDndContext()
-  const activePayload: DragPayload | undefined = active?.data.current?.payload
-  const draggedOption =
-    activePayload?.kind === 'object-option' ? activePayload.option : null
-  const { isOver, node, setNodeRef } = useDroppable({
-    data: { target: canvasTarget },
-    disabled: !draggedOption,
-    id: 'chart-grid',
-  })
+  const [placePreview, setPlacePreview] = useState<PlacePreview | null>(null)
+  const gridRef = useRef<HTMLDivElement>(null)
 
   /**
-   * Turns a handle drag into the layout the object would get on release.
+   * Turns a handle drag into the place the object would get on release.
    * @param event Drag event with the pointer offset in pixels.
-   * @returns The object and its new layout, or null for other drags.
+   * @returns The object and its new place, or null for other drags.
    */
-  function getLayoutPreview(
+  function getPlacePreview(
     event: DragMoveEvent | DragEndEvent,
-  ): LayoutPreview | null {
+  ): PlacePreview | null {
     const payload: DragPayload | undefined = event.active.data.current?.payload
     const object = objects.find((object) => {
       return payload?.kind === 'object-layout' && object.id === payload.objectId
     })
-    if (payload?.kind !== 'object-layout' || !object || !node.current) {
+    if (payload?.kind !== 'object-layout' || !object || !gridRef.current) {
       return null
     }
-    const step = getGridStep(node.current)
+    const step = getGridStep(gridRef.current)
     const delta = {
       x: Math.round(event.delta.x / step.x),
       y: Math.round(event.delta.y / step.y),
     }
     return {
-      layout: getDraggedLayout(object, payload.mode, delta),
       objectId: object.id,
+      place: getDraggedPlace(object, payload.mode, delta),
     }
   }
 
   useDndMonitor({
     onDragCancel() {
-      setLayoutPreview(null)
+      setPlacePreview(null)
     },
     onDragEnd(event) {
-      const preview = getLayoutPreview(event)
-      setLayoutPreview(null)
+      const preview = getPlacePreview(event)
+      setPlacePreview(null)
       if (preview) {
-        actions.updateObjectLayout(preview.objectId, preview.layout)
+        actions.updateObjectContainer(preview.objectId, preview.place)
       }
     },
     onDragMove(event) {
-      const preview = getLayoutPreview(event)
-      setLayoutPreview((current) => {
+      const preview = getPlacePreview(event)
+      setPlacePreview((current) => {
         return isSamePreview(current, preview) ? current : preview
       })
     },
@@ -264,15 +247,15 @@ function ChartGrid({
   return (
     <div
       className="chart-grid"
-      ref={setNodeRef}
+      ref={gridRef}
       style={{ ...gridStyle, gap }}
       onPointerDown={handlePointerDown}
     >
       {objects.map((object) => {
-        const layout =
-          object.id === layoutPreview?.objectId
-            ? layoutPreview.layout
-            : object.layout
+        const place =
+          object.id === placePreview?.objectId
+            ? placePreview.place
+            : object.container
         const formattedElement =
           formatTarget?.objectId === object.id ? formatTarget.element : null
         return (
@@ -285,7 +268,7 @@ function ChartGrid({
             label={getObjectLabel(object, dataset.fields)}
             object={object}
             selection={selection}
-            style={getGridArea(layout)}
+            style={getGridArea(place)}
             onFormatElement={(element) =>
               onFormatElement({ element, objectId: object.id })
             }
@@ -301,17 +284,6 @@ function ChartGrid({
           </ObjectFrame>
         )
       })}
-      {isOver && draggedOption ? (
-        <div
-          className="chart-drop-preview"
-          style={getGridArea(
-            findFreeLayout(
-              objects,
-              getObjectDefinition(draggedOption.template.kind).defaultSize,
-            ),
-          )}
-        />
-      ) : null}
       {children}
     </div>
   )

@@ -60,11 +60,11 @@ export function createChartActions({
         defaultSpec: createDefaultChartSpec(type, style),
       }))
     },
-    setContainer: (key, value) => {
+    setContainer: (container) => {
       dispatchForChart((chartId) => ({
         type: 'object/updateContainer',
         objectId: chartId,
-        patch: { [key]: value },
+        patch: container,
       }))
     },
     setEncodingField: (encodingKey, fieldName) => {
@@ -81,18 +81,18 @@ export function createChartActions({
         patch: { [key]: value },
       }))
     },
-    setLayout: (layout) => {
-      dispatchForChart((chartId) => ({
-        type: 'object/updateLayout',
-        objectId: chartId,
-        patch: layout,
-      }))
-    },
     setTimeGrain: (timeGrain) => {
       dispatchForChart((chartId) => ({
         type: 'chart/updateTimeGrain',
         chartId,
         timeGrain,
+      }))
+    },
+    setTitle: (title) => {
+      dispatchForChart((chartId) => ({
+        type: 'object/updateTitle',
+        objectId: chartId,
+        patch: title,
       }))
     },
   }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { getRectInFrame } from '@/objects/elementRect'
 import { getTextStyleCss } from '@/shared/textStyle'
+import { toTitleText } from '@/shared/title'
 import EditableText from '@/shared/ui/EditableText'
 import TextInput from '@/shared/ui/primitives/TextInput'
 import { getChartDefinition } from './chartDefinitions'
@@ -57,7 +58,7 @@ function ChartItem({
 }: ChartItemProps) {
   const [axisTitleEdit, setAxisTitleEdit] = useState<AxisTitleEdit | null>(null)
   const definition = getChartDefinition(chart.type)
-  const title = chart.spec.appearance.title
+  const { title } = chart
 
   /** Remembers the hovered axis title as format hint. */
   function handleHoverAxisTitle(edit: AxisTitleEdit | null): void {
@@ -80,7 +81,7 @@ function ChartItem({
     const axisAppearance = chart.spec.appearance[axisKey]
     actions.updateChartAppearance(chart.id, axisKey, {
       ...axisAppearance,
-      title: { ...axisAppearance.title, text },
+      title: { ...axisAppearance.title, text: toTitleText(text) },
     })
   }
 
@@ -114,23 +115,17 @@ function ChartItem({
       {title.visible ? (
         <div
           className="chart-item-header"
-          style={{
-            ...getTextStyleCss(title.textStyle),
-            textAlign: title.alignment,
-          }}
+          style={getTextStyleCss(title.textStyle)}
         >
           <EditableText
             className="chart-item-title"
             formatElement="title"
             label="Chart title"
             placeholder={getDefaultChartTitle(chart, dataset.fields)}
-            value={title.text}
-            onCommit={(text) =>
-              actions.updateChartAppearance(chart.id, 'title', {
-                ...title,
-                text,
-              })
-            }
+            value={title.text ?? ''}
+            onCommit={(text) => {
+              actions.updateObjectTitle(chart.id, { text: toTitleText(text) })
+            }}
             onPointerEnter={(event) => showTitleHint(event.currentTarget)}
             onPointerLeave={() => onFormatHint(null)}
           />
@@ -147,7 +142,9 @@ function ChartItem({
             axisTitleEdit.axis,
           )}
           style={getAxisTitleInputStyle(axisTitleEdit)}
-          value={chart.spec.appearance[`${axisTitleEdit.axis}Axis`].title.text}
+          value={
+            chart.spec.appearance[`${axisTitleEdit.axis}Axis`].title.text ?? ''
+          }
           variant="inline"
           onClose={() => setAxisTitleEdit(null)}
           onValueChange={(text) => commitAxisTitle(axisTitleEdit.axis, text)}

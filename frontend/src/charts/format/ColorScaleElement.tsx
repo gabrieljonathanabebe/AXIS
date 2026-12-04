@@ -7,7 +7,7 @@ import ShapeGroup from '@/shared/ui/groups/ShapeGroup'
 import StrokeGroup from '@/shared/ui/groups/StrokeGroup'
 import TitleGroup from '@/shared/ui/groups/TitleGroup'
 import AxisLabelsGroup from './AxisLabelsGroup'
-import { createSizeBox } from './colorScaleBox'
+import { createSizeLayout } from './colorScaleSize'
 
 import type { ColorScaleAppearance } from '@/charts/types'
 
@@ -36,11 +36,8 @@ function ColorScaleElement({
   return (
     <>
       <PositionGroup {...part('position')} />
-      <LayoutGroup
-        box={createSizeBox({ value, onChange })}
-        label="Color scale"
-      />
-      <ShapeGroup {...bar('borderRadius')} />
+      <LayoutGroup {...createSizeLayout({ value, onChange })} />
+      <ShapeGroup {...bar('shape')} />
       <BorderGroup {...bar('border')} />
       <TitleGroup
         defaultTitle={defaultTitle}

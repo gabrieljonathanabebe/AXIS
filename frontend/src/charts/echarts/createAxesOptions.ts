@@ -37,7 +37,7 @@ type AxesOptions = {
  * @returns The name, or an empty one while the title is hidden.
  */
 function getAxisName(title: AxisTitleAppearance, fallback = ''): string {
-  return title.visible ? title.text.trim() || fallback : ''
+  return title.visible ? (title.text ?? fallback) : ''
 }
 
 function getCategoryLabelInterval(

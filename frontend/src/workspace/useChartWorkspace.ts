@@ -18,9 +18,10 @@ import type { CardAppearanceSpec, CardDataSpec } from '@/cards/types'
 import type { ChartAppearanceSpec } from '@/charts/types'
 import type { StyleRecipe } from '@/dashboardStyle/types'
 import type { Dataset } from '@/datasets/types'
-import type { ObjectContainer, ObjectLayout } from '@/objects/objectBase'
+import type { ObjectContainer } from '@/objects/objectBase'
 import type { ObjectTemplate } from '@/objects/types'
 import type { DataSelection } from '@/queries/selection/types'
+import type { Title } from '@/shared/title'
 import type {
   CanvasActions,
   DashboardLayout,
@@ -54,7 +55,7 @@ export function useChartWorkspace({
   const canUndo = history.past.length > 0
   const charts = objects.filter((object) => object.kind === 'chart')
   const selectedChart = findChart(objects, selectedObjectId)
-  const dnd = useWorkspaceDnd(dispatch, addObject)
+  const dnd = useWorkspaceDnd(dispatch)
 
   function dispatch(action: WorkspaceAction): void {
     dispatchHistory({ type: 'history/apply', action, timestamp: Date.now() })
@@ -176,7 +177,10 @@ export function useChartWorkspace({
     })
   }
 
-  /** Changes background, padding or corner radius of an object's container. */
+  /**
+   * Changes the container of an object: position and size, e.g. after a
+   * drag, padding or its surface.
+   */
   function updateObjectContainer(
     objectId: string,
     patch: Partial<ObjectContainer>,
@@ -184,9 +188,9 @@ export function useChartWorkspace({
     dispatch({ type: 'object/updateContainer', objectId, patch })
   }
 
-  /** Moves or resizes an object. */
-  function updateObjectLayout(objectId: string, layout: ObjectLayout): void {
-    dispatch({ type: 'object/updateLayout', objectId, patch: layout })
+  /** Changes the title of an object, e.g. its text or its alignment. */
+  function updateObjectTitle(objectId: string, patch: Partial<Title>): void {
+    dispatch({ type: 'object/updateTitle', objectId, patch })
   }
 
   /** Changes settings of the whole dashboard, e.g. the chart animation. */
@@ -216,7 +220,7 @@ export function useChartWorkspace({
     updateDashboard,
     updateDashboardLayout,
     updateObjectContainer,
-    updateObjectLayout,
+    updateObjectTitle,
   }
 
   return {

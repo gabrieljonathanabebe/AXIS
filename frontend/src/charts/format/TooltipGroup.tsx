@@ -9,7 +9,7 @@ import Group from '@/shared/ui/groups/Group'
 import LayoutGroup from '@/shared/ui/groups/LayoutGroup'
 import NumberFormatGroup from '@/shared/ui/groups/NumberFormatGroup'
 import ShapeGroup from '@/shared/ui/groups/ShapeGroup'
-import TextGroup from '@/shared/ui/groups/TextGroup'
+import TextStyleGroup from '@/shared/ui/groups/TextStyleGroup'
 import Row from '@/shared/ui/rows/Row'
 
 import type {
@@ -52,7 +52,6 @@ function TooltipGroup({
     value: appearance,
     onChange: onAppearanceChange,
   })
-  const surface = createParts(part('surface'))
   const interaction = createParts({ label: 'Tooltip', value, onChange })
 
   return (
@@ -64,12 +63,12 @@ function TooltipGroup({
         onChange: (enabled) => onChange({ ...value, enabled }),
       }}
     >
-      <LayoutGroup maxGap={24} {...part('layout')} />
-      <ShapeGroup {...surface('borderRadius')} />
-      <TextGroup {...part('textStyle')} label="Tooltip text" />
-      <BackgroundGroup {...surface('background')} />
-      <BorderGroup renderer="css" {...surface('border')} />
-      <EffectsGroup renderer="css" {...surface('effects')} />
+      <LayoutGroup bounds={{ gap: { max: 24 } }} {...part('layout')} />
+      <ShapeGroup {...part('shape')} />
+      <TextStyleGroup {...part('textStyle')} label="Tooltip text" />
+      <BackgroundGroup {...part('background')} />
+      <BorderGroup renderer="css" {...part('border')} />
+      <EffectsGroup renderer="css" {...part('effects')} />
       <NumberFormatGroup {...interaction('numberFormat')} />
       {showTrigger ? (
         <Group title="Behavior">

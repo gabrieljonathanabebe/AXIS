@@ -78,10 +78,10 @@ export function createAggregatedSeriesOption({
   // ===== CONSTANTS ===========================================================
   const label = {
     ...createSeriesLabelOption(
-      appearance.labels,
+      appearance.dataLabels,
       createLabelNumberFormatter(appearance),
     ),
-    show: opacity === undefined && appearance.labels.visible,
+    show: opacity === undefined && appearance.dataLabels.visible,
   }
   const id = isHighlight ? `${HIGHLIGHT_SERIES_PREFIX}${name ?? ''}` : undefined
   const glowColor = opacity === undefined ? color : undefined

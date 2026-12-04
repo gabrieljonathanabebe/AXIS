@@ -1,13 +1,14 @@
 import { getRectInFrame } from '@/objects/elementRect'
 import { getColorCss } from '@/shared/colorValue'
-import { getSideOrientation } from '@/shared/layout'
+import { getSideOrientation } from '@/shared/position'
 import { getSurfaceStyle } from '@/shared/surface'
 import { getTextStyleCss } from '@/shared/textStyle'
 import SurfaceLayers from '@/shared/ui/display/SurfaceLayers'
 
 import type { CSSProperties, ReactNode } from 'react'
 import type { ShowFormatHint } from '@/objects/ObjectFrame'
-import type { HorizontalAlignment, Side } from '@/shared/layout'
+import type { Alignment } from '@/shared/alignment'
+import type { Side } from '@/shared/position'
 import type { ChartInstance, LegendEntry } from './types'
 
 // ===== TYPES =================================================================
@@ -40,7 +41,7 @@ const ROW_ALIGNMENTS = {
   center: 'safe center',
   end: 'safe flex-end',
   start: 'flex-start',
-} satisfies Record<HorizontalAlignment, string>
+} satisfies Record<Alignment, string>
 
 // ===== HELPERS ===============================================================
 /**
@@ -98,7 +99,7 @@ function ChartLegend({
         paddingRight: plotInsets.right,
       }
   const bodyStyle: CSSProperties = {
-    ...getSurfaceStyle(legend.surface),
+    ...getSurfaceStyle(legend),
     ...getTextStyleCss(legend.textStyle),
     justifySelf: isVertical ? undefined : alignment,
     padding: legend.layout.padding,
@@ -184,7 +185,7 @@ function ChartLegend({
         onPointerEnter={(event) => showHint(event.currentTarget)}
         onPointerLeave={() => onHover(null)}
       >
-        <SurfaceLayers surface={legend.surface} />
+        <SurfaceLayers surface={legend} />
         <div
           className={`chart-legend-entries ${
             legend.overflow === 'plain' ? 'is-wrapping' : 'is-scrolling'

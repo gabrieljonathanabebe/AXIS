@@ -42,7 +42,7 @@ function SurfaceLayers({ children, surface }: SurfaceLayersProps) {
       {children}
       {surface.border.visible ? (
         <SurfaceBorder
-          radius={surface.borderRadius}
+          radius={surface.shape.borderRadius}
           stroke={surface.border.stroke}
         />
       ) : null}

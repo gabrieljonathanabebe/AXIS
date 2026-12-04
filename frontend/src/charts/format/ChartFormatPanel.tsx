@@ -34,7 +34,7 @@ const elementTitles: Record<ChartFormatElement, string> = {
   colorScaleLabels: 'Color Scale Labels',
   colorScaleTitle: 'Color Scale Title',
   container: 'Chart',
-  labels: 'Data Labels',
+  dataLabels: 'Data Labels',
   legend: 'Legend',
   marks: 'Marks',
   title: 'Title',
@@ -71,11 +71,10 @@ function getFormatGroups(
     case 'container':
       return (
         <ContainerElement
-          layout={chart.layout}
+          label="Container"
           minSize={getObjectDefinition(chart.kind).minSize}
           value={chart.container}
           onChange={actions.setContainer}
-          onLayoutChange={actions.setLayout}
         />
       )
     case 'legend':
@@ -102,8 +101,8 @@ function getFormatGroups(
       return (
         <TitleElement
           defaultTitle={getDefaultChartTitle(chart, fields)}
-          value={appearance.title}
-          onChange={(value) => actions.setAppearance('title', value)}
+          value={chart.title}
+          onChange={actions.setTitle}
         />
       )
     case 'xAxis':
@@ -147,13 +146,14 @@ function getElementVisibility(
   switch (element) {
     case 'colorScale':
     case 'legend':
-    case 'title':
     case 'xAxis':
     case 'yAxis':
       return getVisibility({
         value: chart.spec.appearance[element],
         onChange: (value) => actions.setAppearance(element, value),
       })
+    case 'title':
+      return getVisibility({ value: chart.title, onChange: actions.setTitle })
     default:
       return undefined
   }

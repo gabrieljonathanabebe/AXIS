@@ -2,7 +2,7 @@ import { isRadialChartType } from '@/charts/chartDefinitions'
 
 import type { GridComponentOption } from 'echarts'
 import type { ChartType } from '@/charts/types'
-import type { Side } from '@/shared/layout'
+import type { Side } from '@/shared/position'
 
 // ===== CONSTANTS =============================================================
 /** Room for axis labels and titles on each side of the plot. */

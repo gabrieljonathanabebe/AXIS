@@ -120,7 +120,7 @@ function createScatterSeries({
       ),
     },
     label: createSeriesLabelOption(
-      appearance.labels,
+      appearance.dataLabels,
       createLabelNumberFormatter(appearance),
     ),
     labelLayout: { hideOverlap: true },

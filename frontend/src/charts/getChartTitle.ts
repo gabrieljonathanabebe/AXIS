@@ -26,10 +26,7 @@ export function getChartTitle(
   chart: ChartInstance,
   fields: DataField[],
 ): string {
-  return (
-    chart.spec.appearance.title.text.trim() ||
-    getDefaultChartTitle(chart, fields)
-  )
+  return chart.title.text ?? getDefaultChartTitle(chart, fields)
 }
 
 // Mirrors the axis names in the ECharts adapter: x shows its field,
