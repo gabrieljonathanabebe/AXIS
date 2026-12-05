@@ -475,8 +475,9 @@ Teile:
      Dashboards (Charts folgen `prefers-reduced-motion`), Modi des
      Legendenklicks (ein Klick blendet die Serie aus) und Wahl des
      Tooltip-Auslösers (`tooltipTrigger` im Bauplan) entfallen,
-     `interaction` hält nur noch den Tooltip. Offen: `chart/updateData`,
-     Bauplan, Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
+     `interaction` hält nur noch den Tooltip. `chart/updateData` ersetzt
+     die Actions für Aggregation, Sortierung und Grain. Offen: Bauplan,
+     Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
      Ordnerstruktur, Optik-Runde
 9. Modelle:
    - Backend: ein Datensatz-Profil als einzige Quelle, die Summary wird

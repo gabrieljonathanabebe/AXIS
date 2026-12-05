@@ -1649,8 +1649,8 @@ Aktuelle Actions:
   `object/remove`, `object/select`, `object/updateContainer` (Platz,
   Größe, Padding und Fläche), `object/updateTitle` (adressiert über
   `objectId`);
-- Inhalt eines Charts: `chart/setType`, `chart/updateAggregation`,
-  `chart/updateCategoryOrder` (Sort und Show), `chart/updateTimeGrain`,
+- Inhalt eines Charts: `chart/setType`, `chart/updateData`
+  (Aggregation, Grain, Sort und Show, wie `card/updateData`),
   `chart/updateEncoding`, `chart/updateAppearance` (auch die Marks, je
   Mark ganz über `createParts`), `chart/updateInteraction` (adressiert
   über `chartId`);
@@ -1783,8 +1783,8 @@ unknown (JSON)
     die Aggregation nur zwischen aggregierten Typen (siehe „ChartSpec“);
   - `chart/updateEncoding` → `chart/updateEncoding`;
   - `chart/updateAggregation` (nur `aggregation`)
-    → `chart/updateAggregation`;
-  - `chart/setTitle` (Text) → `chart/updateAppearance`; schaltet den
+    → `chart/updateData`;
+  - `chart/setTitle` (Text) → `object/updateTitle`; schaltet den
     Titel ein;
   - `chart/remove` → `object/remove`.
 - Das Cevyn-Vokabular bleibt bewusst chart-bezogen (`chart/*`,
@@ -1890,10 +1890,12 @@ Regeln:
   Delete.
   Die Datenauswahl bleibt erhalten, solange ihr Quell-Chart existiert.
 - `update*`-Actions mit gleichem Coalesce-Key (Action-Typ, `objectId`
-  bzw. `chartId`, ggf. Mark, Patch-Keys) innerhalb von 500 ms werden zu einem
+  bzw. `chartId`, Patch-Keys) innerhalb von 500 ms werden zu einem
   Schritt zusammengefasst. Dadurch ergeben Scrubbing, Slider,
   Farbpicker, Pfeil-Nudges und Tippen in Textfeldern einen Schritt, ohne
-  dass die Controls Gesten melden.
+  dass die Controls Gesten melden. `chart/updateData` fasst nur
+  zusammen, wenn der Patch ausschließlich Aggregationen ändert; Grain,
+  Sort und Show bleiben je Änderung ein Schritt.
 - Die History ist auf 100 Schritte begrenzt und wird nicht persistiert.
 
 ### Commands

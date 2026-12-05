@@ -55,7 +55,7 @@ function AggregationGroup({ actions, chart, fields }: AggregationGroupProps) {
           options={activeOptions}
           value={getEffectiveAggregation(chart.spec.data, fields)}
           onChange={(aggregation) => {
-            actions.setAggregation('aggregation', aggregation)
+            actions.setData({ aggregation })
           }}
         />
       </Row>
@@ -66,7 +66,7 @@ function AggregationGroup({ actions, chart, fields }: AggregationGroupProps) {
             options={activeColorOptions}
             value={chart.spec.data.colorAggregation}
             onChange={(aggregation) => {
-              actions.setAggregation('colorAggregation', aggregation)
+              actions.setData({ colorAggregation: aggregation })
             }}
           />
         </Row>

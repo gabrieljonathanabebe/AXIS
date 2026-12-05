@@ -1,9 +1,7 @@
 import type { CardAppearanceSpec, CardDataSpec } from '@/cards/types'
 import type {
-  ChartAggregationKey,
   ChartAppearanceSpec,
-  ChartCategoryOrder,
-  ChartDataSpec,
+  ChartDataPatch,
   ChartEncoding,
   ChartInteractionSpec,
   ChartSpec,
@@ -14,7 +12,6 @@ import type { DataField } from '@/datasets/types'
 import type { ObjectContainer } from '@/objects/objectBase'
 import type { ObjectInstance } from '@/objects/types'
 import type { DataSelection } from '@/queries/selection/types'
-import type { TimeGrain } from '@/shared/format/valueFormats'
 import type { Layout } from '@/shared/layout'
 import type { Title } from '@/shared/title'
 
@@ -45,19 +42,14 @@ export type WorkspaceAction =
       defaultSpec: ChartSpec
     }
   | {
-      type: 'chart/updateAggregation'
-      chartId: string
-      patch: Partial<Pick<ChartDataSpec, ChartAggregationKey>>
-    }
-  | {
       type: 'chart/updateAppearance'
       chartId: string
       patch: Partial<ChartAppearanceSpec>
     }
   | {
-      type: 'chart/updateCategoryOrder'
+      type: 'chart/updateData'
       chartId: string
-      patch: Partial<ChartCategoryOrder>
+      patch: ChartDataPatch
     }
   | {
       type: 'chart/updateEncoding'
@@ -68,11 +60,6 @@ export type WorkspaceAction =
       type: 'chart/updateInteraction'
       chartId: string
       patch: Partial<ChartInteractionSpec>
-    }
-  | {
-      type: 'chart/updateTimeGrain'
-      chartId: string
-      timeGrain: TimeGrain | null
     }
   | {
       type: 'dashboard/update'

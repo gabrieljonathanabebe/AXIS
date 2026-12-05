@@ -1,5 +1,6 @@
 import { initialWorkspaceState, workspaceReducer } from './workspaceReducer'
 
+import type { ChartAggregationKey, ChartDataPatch } from '@/charts/types'
 import type {
   WorkspaceAction,
   WorkspaceHistoryAction,
@@ -11,6 +12,11 @@ import type {
 // ===== CONSTANTS =============================================================
 const COALESCE_WINDOW_MS = 500
 const HISTORY_LIMIT = 100
+
+const AGGREGATION_KEYS: ReadonlySet<string> = new Set([
+  'aggregation',
+  'colorAggregation',
+] satisfies ChartAggregationKey[])
 
 export const initialWorkspaceHistory: WorkspaceHistoryState = {
   future: [],
@@ -29,6 +35,16 @@ function isUndoableAction(action: WorkspaceAction): boolean {
 }
 
 /**
+ * Tells whether a data patch only changes aggregations; sort, limit and
+ * time grain keep an undo step per change.
+ * @param patch Change of the chart data.
+ * @returns True if every key is an aggregation.
+ */
+function isAggregationPatch(patch: ChartDataPatch): boolean {
+  return Object.keys(patch).every((key) => AGGREGATION_KEYS.has(key))
+}
+
+/**
  * Groups quick edits of the same value into one undo step.
  * @param action Action that was just applied.
  * @returns Type, target and patch keys, or null for actions never grouped.
@@ -42,7 +58,15 @@ function getCoalesceKey(action: WorkspaceAction): string | null {
         action.cardId,
         ...Object.keys(action.patch).sort(),
       ].join(':')
-    case 'chart/updateAggregation':
+    case 'chart/updateData':
+      if (!isAggregationPatch(action.patch)) {
+        return null
+      }
+      return [
+        action.type,
+        action.chartId,
+        ...Object.keys(action.patch).sort(),
+      ].join(':')
     case 'chart/updateAppearance':
     case 'chart/updateEncoding':
     case 'chart/updateInteraction':

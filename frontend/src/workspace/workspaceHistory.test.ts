@@ -47,12 +47,12 @@ describe('workspaceHistory, current grouping of quick edits', () => {
   it('groups quick aggregation changes into one undo step', () => {
     const history = applyQuickly([
       {
-        type: 'chart/updateAggregation',
+        type: 'chart/updateData',
         chartId: 'chart',
         patch: { aggregation: 'mean' },
       },
       {
-        type: 'chart/updateAggregation',
+        type: 'chart/updateData',
         chartId: 'chart',
         patch: { aggregation: 'max' },
       },
@@ -63,12 +63,12 @@ describe('workspaceHistory, current grouping of quick edits', () => {
   it('keeps each quick sort change as its own undo step', () => {
     const history = applyQuickly([
       {
-        type: 'chart/updateCategoryOrder',
+        type: 'chart/updateData',
         chartId: 'chart',
         patch: { sort: { by: 'category', direction: 'asc' } },
       },
       {
-        type: 'chart/updateCategoryOrder',
+        type: 'chart/updateData',
         chartId: 'chart',
         patch: { sort: { by: 'category', direction: 'desc' } },
       },
@@ -78,8 +78,38 @@ describe('workspaceHistory, current grouping of quick edits', () => {
 
   it('keeps each quick time grain change as its own undo step', () => {
     const history = applyQuickly([
-      { type: 'chart/updateTimeGrain', chartId: 'chart', timeGrain: 'month' },
-      { type: 'chart/updateTimeGrain', chartId: 'chart', timeGrain: 'year' },
+      {
+        type: 'chart/updateData',
+        chartId: 'chart',
+        patch: { timeGrain: 'month' },
+      },
+      {
+        type: 'chart/updateData',
+        chartId: 'chart',
+        patch: { timeGrain: 'year' },
+      },
+    ])
+    expect(history.past).toHaveLength(2)
+  })
+
+  it('keeps each quick change of aggregation and sort as its own step', () => {
+    const history = applyQuickly([
+      {
+        type: 'chart/updateData',
+        chartId: 'chart',
+        patch: {
+          aggregation: 'mean',
+          sort: { by: 'category', direction: 'asc' },
+        },
+      },
+      {
+        type: 'chart/updateData',
+        chartId: 'chart',
+        patch: {
+          aggregation: 'max',
+          sort: { by: 'category', direction: 'desc' },
+        },
+      },
     ])
     expect(history.past).toHaveLength(2)
   })

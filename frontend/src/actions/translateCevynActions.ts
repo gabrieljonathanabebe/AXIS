@@ -69,7 +69,7 @@ function translateCevynAction(
       }
     case 'chart/updateAggregation':
       return {
-        type: 'chart/updateAggregation',
+        type: 'chart/updateData',
         chartId: action.chartId,
         patch: { aggregation: action.aggregation },
       }

@@ -28,11 +28,6 @@ import type { TextStyle } from '@/shared/textStyle'
 import type { Title } from '@/shared/title'
 
 // ===== ACTIONS ===============================================================
-export type SetAggregation = <TKey extends ChartAggregationKey>(
-  key: TKey,
-  aggregation: ChartDataSpec[TKey],
-) => void
-
 export type SetAppearance = <TKey extends keyof ChartAppearanceSpec>(
   key: TKey,
   value: ChartAppearanceSpec[TKey],
@@ -52,14 +47,12 @@ export type SetEncodingField = (
 
 /** Everything the format popover and the Build panel change on a chart. */
 export type ChartActions = {
-  setAggregation: SetAggregation
   setAppearance: SetAppearance
-  setCategoryOrder: (patch: Partial<ChartCategoryOrder>) => void
   setChartType: SetChartType
   setContainer: (container: ObjectContainer) => void
+  setData: (patch: ChartDataPatch) => void
   setEncodingField: SetEncodingField
   setInteraction: SetInteraction
-  setTimeGrain: (timeGrain: TimeGrain | null) => void
   setTitle: (title: Title) => void
 }
 
@@ -139,6 +132,9 @@ export type ChartDataSpec = {
   sort: ChartSort
   limit: ChartLimit | null
 }
+
+/** Change of the data of a chart, except the encoding. */
+export type ChartDataPatch = Partial<Omit<ChartDataSpec, 'encoding'>>
 
 // Field names; roles and types are resolved from the dataset when read.
 export type ChartEncoding = {

@@ -31,25 +31,11 @@ export function createChartActions({
   }
 
   return {
-    setAggregation: (key, aggregation) => {
-      dispatchForChart((chartId) => ({
-        type: 'chart/updateAggregation',
-        chartId,
-        patch: { [key]: aggregation },
-      }))
-    },
     setAppearance: (key, value) => {
       dispatchForChart((chartId) => ({
         type: 'chart/updateAppearance',
         chartId,
         patch: { [key]: value },
-      }))
-    },
-    setCategoryOrder: (patch) => {
-      dispatchForChart((chartId) => ({
-        type: 'chart/updateCategoryOrder',
-        chartId,
-        patch,
       }))
     },
     setChartType: (type) => {
@@ -67,6 +53,13 @@ export function createChartActions({
         patch: container,
       }))
     },
+    setData: (patch) => {
+      dispatchForChart((chartId) => ({
+        type: 'chart/updateData',
+        chartId,
+        patch,
+      }))
+    },
     setEncodingField: (encodingKey, fieldName) => {
       dispatchForChart((chartId) => ({
         type: 'chart/updateEncoding',
@@ -79,13 +72,6 @@ export function createChartActions({
         type: 'chart/updateInteraction',
         chartId,
         patch: { [key]: value },
-      }))
-    },
-    setTimeGrain: (timeGrain) => {
-      dispatchForChart((chartId) => ({
-        type: 'chart/updateTimeGrain',
-        chartId,
-        timeGrain,
       }))
     },
     setTitle: (title) => {

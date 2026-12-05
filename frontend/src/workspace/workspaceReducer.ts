@@ -196,21 +196,20 @@ export function workspaceReducer(
       return updateChart(state, action.chartId, (chart) => {
         return setChartType(chart, action.chartType, action.defaultSpec)
       })
-    case 'chart/updateAggregation':
-    case 'chart/updateCategoryOrder':
-      return updateChart(state, action.chartId, (chart) => ({
-        ...chart,
-        spec: {
-          ...chart.spec,
-          data: { ...chart.spec.data, ...action.patch },
-        },
-      }))
     case 'chart/updateAppearance':
       return updateChart(state, action.chartId, (chart) => ({
         ...chart,
         spec: {
           ...chart.spec,
           appearance: { ...chart.spec.appearance, ...action.patch },
+        },
+      }))
+    case 'chart/updateData':
+      return updateChart(state, action.chartId, (chart) => ({
+        ...chart,
+        spec: {
+          ...chart.spec,
+          data: { ...chart.spec.data, ...action.patch },
         },
       }))
     case 'chart/updateEncoding':
@@ -230,14 +229,6 @@ export function workspaceReducer(
         spec: {
           ...chart.spec,
           interaction: { ...chart.spec.interaction, ...action.patch },
-        },
-      }))
-    case 'chart/updateTimeGrain':
-      return updateChart(state, action.chartId, (chart) => ({
-        ...chart,
-        spec: {
-          ...chart.spec,
-          data: { ...chart.spec.data, timeGrain: action.timeGrain },
         },
       }))
     case 'dashboard/update':

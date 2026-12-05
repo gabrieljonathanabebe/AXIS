@@ -105,7 +105,9 @@ function EncodingsGroup({ actions, chart, fields }: EncodingsGroupProps) {
                   options={grainOptions}
                   value={timeGrain ?? 'auto'}
                   onChange={(choice) => {
-                    actions.setTimeGrain(choice === 'auto' ? null : choice)
+                    actions.setData({
+                      timeGrain: choice === 'auto' ? null : choice,
+                    })
                   }}
                 />
               </Row>
@@ -118,7 +120,7 @@ function EncodingsGroup({ actions, chart, fields }: EncodingsGroupProps) {
                     options={SORT_OPTIONS}
                     value={toSortChoice(categoryOrder.sort)}
                     onChange={(choice) => {
-                      actions.setCategoryOrder({ sort: fromSortChoice(choice) })
+                      actions.setData({ sort: fromSortChoice(choice) })
                     }}
                   />
                 </Row>
@@ -128,9 +130,7 @@ function EncodingsGroup({ actions, chart, fields }: EncodingsGroupProps) {
                     options={getLimitOptions(categoryOrder.limit)}
                     value={toLimitChoice(categoryOrder.limit)}
                     onChange={(choice) => {
-                      actions.setCategoryOrder({
-                        limit: fromLimitChoice(choice),
-                      })
+                      actions.setData({ limit: fromLimitChoice(choice) })
                     }}
                   />
                 </Row>

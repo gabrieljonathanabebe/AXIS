@@ -538,7 +538,7 @@ Nicht jedes Field als große Card darstellen.
   passen; Auto schreibt `timeGrain: null`.
 - Eine eigene Zeile statt eines zweiten Selects neben dem Feld
   („date ▾ | Month ▾“), weil zwei Selects nebeneinander im Panel keinen
-  Platz haben. Undo über die Action `chart/updateTimeGrain`.
+  Platz haben. Undo über die Action `chart/updateData`.
 
 ### Sortierung und Top N am Encoding
 
@@ -558,7 +558,7 @@ Nicht jedes Field als große Card darstellen.
   `count` außerhalb der Vorlagen erscheint als eigene Option („Top 7“),
   damit ein späteres Eingabefeld die Spec nicht ändert.
 - Kein Details-Popover und kein Eingabefeld; das Build Panel wird später
-  als Ganzes umgebaut. Undo über die Action `chart/updateCategoryOrder`.
+  als Ganzes umgebaut. Undo über die Action `chart/updateData`.
 
 ## 6. Format-Panel
 
