@@ -263,10 +263,6 @@
   cursor: nesw-resize;
 }
 
-.chart-layout-handle:not(.chart-move-handle):hover {
-  background: var(--color-accent-soft);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .chart-item::after {
     animation: chart-item-enter 900ms ease-out;

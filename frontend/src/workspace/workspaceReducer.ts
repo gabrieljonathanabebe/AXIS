@@ -11,11 +11,7 @@ import type {
   ChartType,
 } from '@/charts/types'
 import type { ObjectInstance } from '@/objects/types'
-import type {
-  DashboardAnimation,
-  WorkspaceAction,
-  WorkspaceState,
-} from './types'
+import type { WorkspaceAction, WorkspaceState } from './types'
 
 // ===== TYPES =================================================================
 type CardUpdater = (card: CardInstance) => CardInstance
@@ -25,16 +21,8 @@ type ChartUpdater = (chart: ChartInstance) => ChartInstance
 type ObjectUpdater = (object: ObjectInstance) => ObjectInstance
 
 // ===== CONSTANTS =============================================================
-/** Animation of a new dashboard, also added again by its plus. */
-export const DASHBOARD_ANIMATION: DashboardAnimation = {
-  duration: 500,
-  easing: 'cubicOut',
-  enabled: true,
-}
-
 export const initialWorkspaceState: WorkspaceState = {
   dashboard: {
-    animation: DASHBOARD_ANIMATION,
     canvas: resolveStyle(GRAPHITE).canvas,
     layout: {
       gap: 8,
@@ -177,13 +165,6 @@ function setChartType(
           chart.type,
           chartType,
         ),
-      },
-      interaction: {
-        ...chart.spec.interaction,
-        tooltip: {
-          ...chart.spec.interaction.tooltip,
-          trigger: defaultSpec.interaction.tooltip.trigger,
-        },
       },
     },
   }

@@ -340,9 +340,9 @@ Canvas Panel = Arbeitsfläche (isEmbedded, isFilled, App-Theme)
   Schatten.
 - Einstellungen ohne eigenes Element auf der Canvas zeigt das
   Format-Panel, wenn nichts ausgewählt ist (`DashboardFormatPanel`):
-  Style (Galerie, siehe 9t), Gap, Background (Fill der Canvas) und
-  Animation (＋/−, Easing | Duration in einer Zeile). Ein Zahnrad gibt
-  es nicht. Der Name bleibt inline im Titel, eine Einstellung hat
+  Style (Galerie, siehe 9t), Gap und Background (Fill der Canvas). Ein
+  Zahnrad gibt es nicht. Charts animieren fest und nicht bei
+  `prefers-reduced-motion`; eine Einstellung dafür gibt es nicht. Der Name bleibt inline im Titel, eine Einstellung hat
   genau eine Heimat.
 - Der Titel ist auf 480 px begrenzt.
 
@@ -579,9 +579,6 @@ Chart“). Daten-Zuordnung steht im Build Panel („Chart data“).
 │ [⇕ Auto     ] [↻ 0°       ]           │
 │ ───────────────────────────────────── │
 │ GRIDLINES                          ⊘ │   aus: nur die Überschrift
-│ ───────────────────────────────────── │
-│ ZOOM                                  │
-│ [🖱 Scroll    ] [▭ Slider    ]         │   Verhalten als Toggles
 └───────────────────────────────────────┘
 ```
 
@@ -590,7 +587,7 @@ Chart“). Daten-Zuordnung steht im Build Panel („Chart data“).
   `ChartFormatPanel`, `CardFormatPanel` und `DashboardFormatPanel`
   nutzen dieselbe Hülle; es gibt keinen zweiten Inspector.
 - **Was es zeigt:** das gewählte Element des ausgewählten Objekts, ohne
-  Auswahl das Dashboard (Style, Layout, Background, Animation). Wechselt
+  Auswahl das Dashboard (Style, Layout, Background). Wechselt
   die Auswahl, bleibt das Element, wenn das neue Objekt es hat (z. B.
   Legende von Chart zu Chart), sonst zeigt es „Chart“ bzw. „Card“
   (`resolveFormatElement`).
@@ -643,16 +640,16 @@ Typografie-Details: Style ist die erste Gruppe des Dashboards.
 | Chart bzw. Card          | Position (X \| Y) · Layout (W \| H, Padding) · Shape (Radius) · Background · Border · Effects                          |
 | Title                    | Content (Text) · Text (mit Alignment)                                                                                  |
 | Marks                    | siehe Tabelle unten, zuletzt Labels und Tooltip                                                                        |
-| X Axis, Y Axis           | Title · Labels (Layout: Ticks, Rotation · Text · Format) · Line · Gridlines · Zoom (X)                                 |
-| Legend                   | Position (Feld mit Raster) · Layout (Gap, Padding) · Shape · Text · Background · Border · Effects · Interaction        |
+| X Axis, Y Axis           | Title · Labels (Layout: Ticks, Rotation · Text · Format) · Line · Gridlines                                            |
+| Legend                   | Position (Feld mit Raster) · Layout (Gap, Padding) · Shape · Text · Background · Border · Effects                      |
 | Color Scale              | Position (Feld mit Raster) · Layout (W \| H) · Shape · Border · Title · Labels (Layout: Ticks · Text · Format) · Ticks |
 | Card Value               | Function (Aggregation) · Text · Format · Selection (Text)                                                              |
-| Dashboard (ohne Auswahl) | Style · Layout (Gap) · Background · Animation                                                                          |
+| Dashboard (ohne Auswahl) | Style · Layout (Gap) · Background                                                                                      |
 
 Labels in Marks enthält Position, Text und Format (nicht bei
 Pie und Donut). Tooltip ist ein Kasten mit Layout (Gap, Padding) ·
-Shape · Text · Background · Border · Effects · Format · Behavior
-(Trigger; nicht bei Pie und Donut). Die Farbskala hat keine Fläche um
+Shape · Text · Background · Border · Effects · Format; was ihn
+auslöst, legt der Charttyp fest (`tooltipTrigger`). Die Farbskala hat keine Fläche um
 alles: Nur ihr Balken ist ein Kasten (Shape, Border); Title, Labels und
 Ticks sind Unterelemente wie an der Achse.
 
@@ -661,16 +658,16 @@ Marks haben feste Plätze in `MARK_GROUP_ORDER`
 Reihenfolge; die Tabelle `chartTypeMarkGroups` füllt sie pro Charttyp
 (je Typ eine Datei, z. B. `barMarks.tsx`):
 
-| Platz      | Scatter                                    | Line                   | Bar           | Pie / Donut          |
-| ---------- | ------------------------------------------ | ---------------------- | ------------- | -------------------- |
-| Data color | Fill mit Datenfarbe                        | Line mit Datenfarbe    | wie Scatter   | Fill mit Palette     |
-| Shape      | Symbol, Size bzw. Size range (Size-Feld)   | Straight \| Smooth     | Width, Radius | Inner radius (Donut) |
-| Fill       | –                                          | Area (Deckkraft, Auge) | –             | –                    |
-| Stroke     | Border                                     | –                      | Border        | Border               |
-| Effect     | Effect (＋/−)                              | Effect (＋/−)          | Effect (＋/−) | Effect (＋/−)        |
-| Points     | –                                          | Auto \| Always, Auge   | –             | –                    |
-| Labels     | Labels mit Auge, Layout, Text, Format      | wie Scatter            | wie Scatter   | ohne Format          |
-| Tooltip    | Tooltip mit Auge, Kasten, Format, Behavior | wie Scatter            | wie Scatter   | ohne Behavior        |
+| Platz      | Scatter                                  | Line                   | Bar           | Pie / Donut          |
+| ---------- | ---------------------------------------- | ---------------------- | ------------- | -------------------- |
+| Data color | Fill mit Datenfarbe                      | Line mit Datenfarbe    | wie Scatter   | Fill mit Palette     |
+| Shape      | Symbol, Size bzw. Size range (Size-Feld) | Straight \| Smooth     | Width, Radius | Inner radius (Donut) |
+| Fill       | –                                        | Area (Deckkraft, Auge) | –             | –                    |
+| Stroke     | Border                                   | –                      | Border        | Border               |
+| Effect     | Effect (＋/−)                            | Effect (＋/−)          | Effect (＋/−) | Effect (＋/−)        |
+| Points     | –                                        | Auto \| Always, Auge   | –             | –                    |
+| Labels     | Labels mit Auge, Layout, Text, Format    | wie Scatter            | wie Scatter   | ohne Format          |
+| Tooltip    | Tooltip mit Auge, Kasten, Format         | wie Scatter            | wie Scatter   | wie Scatter          |
 
 - Data color ist die Gruppe, die mit der Datenfarbe gezeichnet wird;
   siehe „Datenfarbe in der Farbzeile“ unter „Kompakte Controls“.
@@ -768,18 +765,16 @@ in `DEVELOPMENT.md` §21).
   verschieben. Aktionen einer Zeile, z. B. das ⚙ des Paints, stehen in
   deren eigener Icon-Spalte (`Row` mit `details` oder `remove`), nicht
   in der Überschrift.
-- Verhalten ohne sichtbaren Teil (Zoom, Legend Interaction, Animation)
-  hat kein Auge, sondern ＋/− oder Toggles in der Zeile (Regel 1 unter
+- Verhalten ohne sichtbaren Teil hat kein Auge, sondern ＋/− oder Toggles in der Zeile (Regel 1 unter
   „Kompakte Controls“).
 - Jede gemeinsame Group ist ein ganzer Abschnitt mit `value` und
   `onChange` (`TextStyleGroup`, `NumberFormatGroup`, `LayoutGroup`,
   `PositionGroup`, `ShapeGroup`, `StrokeGroup`, `BackgroundGroup`,
   `EffectsGroup`); ein Element gibt jeder ihren Teil mit
   `createParts` (`{...part('textStyle')}`). Teile aus `interaction`
-  kommen als eigenes Prop `{ value, onChange }`, z. B. `zoom` der
-  X-Achse oder der Klick der Legende.
-- `AxisElement` listet Title, Labels, Line, Gridlines und an der X-Achse
-  Zoom; die Farbskala nutzt dieselben `TitleGroup` und
+  holt die Group mit einem eigenen `createParts`, z. B. Auge und
+  Zahlenformat des Tooltips.
+- `AxisElement` listet Title, Labels, Line und Gridlines; die Farbskala nutzt dieselben `TitleGroup` und
   `AxisLabelsGroup`, ohne Drehung und Datum.
 - `StrokeGroup` ist die Gruppe eines Strichs (`StrokeStyle`): Ränder,
   Achsenlinie, Gridlines, Ticks und die Linie der Marks. Das Auge kommt
@@ -808,16 +803,14 @@ Controls.
   Element, auch den Tooltip); ausgeblendet zeigt die Gruppe nur ihre
   Überschrift.
 - **＋ / −:** eine Sache mit Art und Parametern, die als Ganzes da ist
-  oder nicht (Effect, Animation, später Referenzlinien). ＋ in der
-  Überschrift setzt einen frischen Standard (`createEffect('glow')`,
-  `DASHBOARD_ANIMATION`), − steht am Ende der Zeile; ohne Eintrag zeigt
+  oder nicht (Effect, später Referenzlinien). ＋ in der Überschrift
+  setzt einen frischen Standard (`createEffect('glow')`), − steht am Ende der Zeile; ohne Eintrag zeigt
   die Gruppe nur Überschrift und ＋.
 - **Verhalten mit mehreren Wegen:** Toggles mit Icon und Wort in der
-  Zeile; alle aus heißt aus (Zoom: Scroll | Slider, `enabled` folgt
-  `inside || slider`).
+  Zeile; alle aus heißt aus (derzeit ohne Nutzer, z. B. ein späterer
+  Zoom mit Scroll | Slider).
 - **Verhalten mit wenigen Modi:** eine Icon-Gruppe mit Wort, die „Off“
-  einschließt, als breite Zeile (Legend Interaction: Off | Multi |
-  Single, Off entspricht `enabled: false`).
+  einschließt, als breite Zeile (derzeit ohne Nutzer).
 - **Kein Pinsel in Gruppen:** Kleine Elemente sind Gruppen ihres
   Elternteils (Abschnitt 6), es gibt keinen Verweis auf ein anderes
   Element. Der Pinsel steht nur in der Canvas-Toolbar.
@@ -855,15 +848,6 @@ FORMAT
 
 POINTS                        👁
 [ ◌ Auto          |  ⊙ Always        ]
-
-ZOOM
-[🖱 Scroll     ]  [▭ Slider    ]
-
-INTERACTION
-[ ⊘ Off   |  ☑ Multi   |  ☑ Single  ]
-
-ANIMATION                      ＋
-[ Ease out ▾   ]  [⏱ 500 ms    ]   −
 ```
 
 - **Raster der Zeile** (`Row` ohne `label`, `.row-compact`): zwei
@@ -1047,7 +1031,7 @@ kontinuierlich  [▓▒░ Scale         ]      PaintControl, Popover: Range + S
 | Zahlenfeld mit Icon, Einheit und Auto  | `NumberControl` mit `icon`, `unit` und `onAuto` (8)  |
 | Winkel                                 | `NumberControl` mit `unit="degree"` (Pfeil als Icon) |
 | Farbzeile                              | `PaintRow` mit `PaintControl` und `PaintEditor` (9q) |
-| Toggle mit Icon und Wort               | `Button` mit `pressed` (Zoom)                        |
+| Toggle mit Icon und Wort               | `Button` mit `pressed`                               |
 | Icon und Wort einer Option             | `OptionItem.icon`, gezeigt von `OptionLabel` (9s)    |
 | Zeile auf dem Raster, Zeile ohne Label | `Row` ohne `label`, Breite aus der Zahl der Controls |
 | Auge und ＋ in der Überschrift         | `Group` mit `visibility` und `onAdd`                 |
@@ -1080,9 +1064,9 @@ Beispiele:
 Verwenden:
 
 - eine Sache mit Art und Parametern: ＋ in der Überschrift, − in der
-  Zeile (Effect, Animation)
+  Zeile (Effect)
 - mehrere unabhängige Wege eines Verhaltens: Toggles mit Icon und Wort
-  (`Button` mit `isActive`), alle aus heißt aus (Zoom: Scroll | Slider)
+  (`Button` mit `isActive`), alle aus heißt aus
 - eine An/Aus-Option, die zu einem Wert gehört: Option des Controls
   dieses Werts, kein Icon-Toggle (Kursiv im Schnitt „Bold Italic“)
 
@@ -1099,8 +1083,6 @@ Ergebnis zeigen, stehen allein.
 Beispiele:
 
 ```text
-Off | Multi | Single
-Item | Axis
 Auto | Always
 Straight | Smooth
 Top | Right | Inside
@@ -1169,7 +1151,6 @@ ebenfalls `NumberControl`, begrenzt über `min` und `max`; Winkel mit
 Beispiele:
 
 - Opacity (%), Point Size, Glow Intensity
-- Animation Duration (ms)
 - Rotation der Achsenlabels (°)
 
 ### Numerisches Intervall
@@ -1689,11 +1670,10 @@ der offenen Punkte steht in `ROADMAP.md`.
 
 Dashboard
 
-| Teil      | Form   | Ist                 | Soll                        | Status |
-| --------- | ------ | ------------------- | --------------------------- | ------ |
-| Canvas    | Fläche | `canvas.background` | –                           | ✓      |
-| Abstände  | –      | `layout.gap`        | zusätzlich `layout.padding` | ○      |
-| Animation | –      | `animation`         | –                           | ✓      |
+| Teil     | Form   | Ist                 | Soll                        | Status |
+| -------- | ------ | ------------------- | --------------------------- | ------ |
+| Canvas   | Fläche | `canvas.background` | –                           | ✓      |
+| Abstände | –      | `layout.gap`        | zusätzlich `layout.padding` | ○      |
 
 Objekt (Chart und Card)
 
@@ -2102,8 +2082,8 @@ France
 Italy
 ```
 
-Legend und ihr interaktives Verhalten gehören zum Element „Legend“ im
-Format-Panel:
+Legend gehört zum Element „Legend“ im Format-Panel; ein Klick auf einen
+Eintrag blendet seine Marks aus oder ein:
 
 ```text
 Legend                👁
@@ -2113,8 +2093,7 @@ Legend                👁
 ├── Text
 ├── Background
 ├── Border       👁
-├── Effects
-└── Interaction  [ Off | Multi | Single ]
+└── Effects
 ```
 
 Die Legend ist HTML (`ChartLegend`) und liegt im Platz ihrer Seite
@@ -2220,7 +2199,7 @@ abgeschnitten.
 
 Jeder Chart hat sein eigenes Tooltip-Aussehen (`appearance.tooltip`),
 in Marks › Tooltip mit Layout (Padding, Gap zwischen den Zeilen),
-Shape, Text, Background, Border, Effects, Format und Behavior. Die
+Shape, Text, Background, Border, Effects und Format. Die
 Fläche zeichnet ECharts als CSS (Renderer `css`): kein Verlauf im Rand,
 kein Korn. Farbe und Gewicht des Text-Stils gelten für Überschrift und
 Werte, die Labels nehmen die Farbe gedämpft (`color-mix`, 64 %). Der
@@ -2318,7 +2297,7 @@ Field
 Chart-Drag und ECharts-Interaktionen müssen getrennt bleiben.
 
 Dashboard Objects werden nicht über ihre gesamte Fläche gezogen, damit
-Zoom, Tooltip und Selection im Chart nicht gestört werden.
+Tooltip, Brush und Selection im Chart nicht gestört werden.
 
 ### Chart Layout Handles
 

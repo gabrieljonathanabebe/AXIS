@@ -20,7 +20,12 @@ import type { LucideIcon } from 'lucide-react'
 import type { SemanticRole } from '@/datasets/types'
 import type { Aggregation } from '@/queries/types'
 import type { OptionItem } from '@/shared/optionItem'
-import type { ChartEncoding, ChartType, DataLabelPosition } from './types'
+import type {
+  ChartEncoding,
+  ChartType,
+  DataLabelPosition,
+  TooltipTrigger,
+} from './types'
 
 // ===== TYPES =================================================================
 
@@ -38,6 +43,7 @@ export type ChartDefinition = {
   encodings: EncodingDefinition[]
   defaultAggregation: Aggregation
   supportedAggregations: Aggregation[]
+  tooltipTrigger: TooltipTrigger
 }
 
 export type CompatibilityLevel = 'recommended' | 'supported' | 'invalid'
@@ -99,6 +105,7 @@ export const chartDefinitions = {
     dataMode: 'points',
     defaultAggregation: 'none',
     supportedAggregations: ['none'],
+    tooltipTrigger: 'item',
     encodings: [
       {
         key: 'x',
@@ -139,6 +146,7 @@ export const chartDefinitions = {
     dataMode: 'aggregated',
     defaultAggregation: 'sum',
     supportedAggregations: ['sum', 'mean', 'median', 'min', 'max', 'count'],
+    tooltipTrigger: 'axis',
     encodings: [
       {
         key: 'x',
@@ -172,6 +180,7 @@ export const chartDefinitions = {
     icon: ChartColumn,
     defaultAggregation: 'sum',
     supportedAggregations: ['sum', 'mean', 'median', 'min', 'max', 'count'],
+    tooltipTrigger: 'axis',
     encodings: [
       {
         key: 'x',
@@ -212,6 +221,7 @@ export const chartDefinitions = {
     label: 'Pie',
     dataLabelPositions: sliceDataLabelPositions,
     supportedAggregations: ['sum', 'mean', 'median', 'min', 'max', 'count'],
+    tooltipTrigger: 'item',
     type: 'pie',
   },
   donut: {
@@ -223,6 +233,7 @@ export const chartDefinitions = {
     label: 'Donut',
     dataLabelPositions: sliceDataLabelPositions,
     supportedAggregations: ['sum', 'mean', 'median', 'min', 'max', 'count'],
+    tooltipTrigger: 'item',
     type: 'donut',
   },
 } satisfies Record<ChartType, ChartDefinition>

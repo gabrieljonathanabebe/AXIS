@@ -108,7 +108,6 @@ function CanvasPanel({
         </h2>
         <ChartGrid
           actions={actions}
-          animation={dashboard.animation}
           commands={commands}
           dataset={dataset}
           datasetId={datasetId}

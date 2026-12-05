@@ -865,8 +865,8 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
   Objekt der Spec mit eigenem Speicherweg, z. B. beim Tooltip Optik und
   Verhalten. Ein Element zeigt alle Groups seines Eintrags, auch die aus
   einem anderen Objekt der Spec (`interaction`); dieser Teil kommt als
-  eigenes Prop `{ value, onChange }`, z. B. `zoom` der X-Achse oder
-  `interaction` der Legende, und das Panel ruft nur Elemente auf. Was
+  eigenes Prop `{ value, onChange }`, z. B. das Verhalten des Tooltips
+  in der `TooltipGroup`, und das Panel ruft nur Elemente auf. Was
   umgerechnet wird, bekommt seine Props ausdrücklich, z. B.
   `layout` der Farbskala aus `createSizeLayout`. Controls in einer Group
   verdrahten ihren Wert weiter direkt (`onValueChange`).
@@ -879,10 +879,9 @@ Konkrete Komponenten bauen darauf auf und setzen ihre festen Props selbst
 - **Kleine Group im Element:** Eine Group mit einer Zeile, die nur ein
   Element braucht, darf direkt im Element stehen
   (`<Group title="Function"><Row>…</Row></Group>`), z. B. „Function“ der
-  Card, „Behavior“ des Tooltips, „Zoom“ der X-Achse oder „Interaction“
-  der Legende. Eigene Logik wird eine reine Funktion mit Test daneben
-  (C4, z. B. `toggleZoomWay`, `applyLegendClickChoice`); eine eigene
-  Datei für die Group lohnt sich erst mit dem zweiten Gebrauch (C7).
+  Card. Eigene Logik wird eine reine Funktion mit Test daneben (C4);
+  eine eigene Datei für die Group lohnt sich erst mit dem zweiten
+  Gebrauch (C7).
 - **Hülle nur mit Fachwissen:** Eine Hülle um eine gemeinsame Group in
   ihrer Domäne bleibt, wenn sie Fachwissen trägt: welches Feld der Spec
   sie liest (z. B. ein Objekt mit `visible` und `textStyle` → Auge und
@@ -991,7 +990,7 @@ dasselbe auffallen (C2).
 | Baustein          | Werttyp in `shared/` ohne Domänenwissen, aus dem Teile der Spec bestehen (`TextStyle`, `Surface`, `Layout`, `Title`)           | Style, Token                                 |
 | Achsen-Labels     | Ticks an einer Achse oder der Farbskala mit ihrem Text (`AxisLabelsGroup`)                                                     | Labels, Data Labels                          |
 | Workspace         | Arbeitsumgebung der App: Panels, Canvas, Auswahl und Undo (`WorkspaceState`, `useChartWorkspace`)                              | Editor, App                                  |
-| Dashboard         | das Dokument (später gespeichert und geteilt): Name, Style-Rezept, Canvas, Animation und seine Objekte (`DashboardSpec`)       | Report, Board                                |
+| Dashboard         | das Dokument (später gespeichert und geteilt): Name, Style-Rezept, Canvas und seine Objekte (`DashboardSpec`)                  | Report, Board                                |
 | Canvas            | Fläche des Dashboards, auf der die Objekte im Raster liegen (`DashboardCanvas`)                                                | Board, Stage                                 |
 | Objekt            | alles, was auf der Canvas liegt, z. B. Chart oder Card (`ObjectInstance`, Art `ObjectKind`)                                    | Widget, Item, Dashboard Object               |
 | Style-Rezept      | die wenigen Werte, aus denen ein Style entsteht: Akzent, Grundton, Material, Schema, Canvas (`StyleRecipe`, steht in der Spec) | Theme, Preset                                |

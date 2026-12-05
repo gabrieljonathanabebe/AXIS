@@ -4,7 +4,6 @@ import FormatPanel from '@/shared/ui/containers/FormatPanel'
 import BackgroundGroup from '@/shared/ui/groups/BackgroundGroup'
 import Group from '@/shared/ui/groups/Group'
 import LayoutGroup from '@/shared/ui/groups/LayoutGroup'
-import AnimationGroup from './AnimationGroup'
 
 import type { Fill } from '@/shared/fill'
 import type { CanvasActions, DashboardSpec } from './types'
@@ -57,10 +56,6 @@ function DashboardFormatPanel({
         label="Canvas"
         value={dashboard.canvas.background}
         onChange={updateBackground}
-      />
-      <AnimationGroup
-        value={dashboard.animation}
-        onChange={(animation) => actions.updateDashboard({ animation })}
       />
     </FormatPanel>
   )

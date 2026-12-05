@@ -23,17 +23,11 @@ import type {
 } from '@/objects/types'
 import type { DataSelection } from '@/queries/selection/types'
 import type { ContainerPlace, GridDelta } from './chartLayout'
-import type {
-  CanvasActions,
-  DashboardAnimation,
-  DragPayload,
-  ObjectLayoutMode,
-} from './types'
+import type { CanvasActions, DragPayload, ObjectLayoutMode } from './types'
 
 // ===== TYPES =================================================================
 type ChartGridProps = {
   actions: CanvasActions
-  animation: DashboardAnimation
   children?: ReactNode
   commands: WorkspaceCommands
   dataset: Dataset
@@ -129,7 +123,6 @@ function getDraggedPlace(
 // ===== COMPONENT =============================================================
 function ChartGrid({
   actions,
-  animation,
   children,
   commands,
   dataset,
@@ -209,7 +202,6 @@ function ChartGrid({
         return (
           <ChartItem
             actions={actions}
-            animation={animation}
             chart={object}
             dataset={dataset}
             datasetId={datasetId}

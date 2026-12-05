@@ -445,7 +445,7 @@ bleiben Felder des Elements.
   Leser nehmen `title.text ?? Standard`. Den Titel eines neuen Objekts
   erzeugt `createDefaultTitle` in `objects/objectDefaults.ts`
 - Sichtbarkeit eines dargestellten Elements heißt `visible`; `enabled`
-  steht nur für Interaktion (Tooltip, Zoom, Animation, Legend-Auswahl)
+  steht nur für Interaktion (Tooltip)
 
 Linien und Umrisse folgen demselben Muster: `StrokeStyle` aus
 `src/shared/strokeStyle.ts` (`lineStyle`, `opacity`, `paint`, `width`;
@@ -717,8 +717,10 @@ type ColorScaleBar = Pick<Surface, 'border' | 'shape'>
   `TextStyleGroup`, `BackgroundGroup`, `BorderGroup`, `EffectsGroup`; der
   Balken der Farbskala hat nur Shape und Border.
 - Der Tooltip hat sein Aussehen pro Chart in `appearance.tooltip`; sein
-  Verhalten (an/aus, Trigger, Felder, Zahlenformat, Verzögerung) bleibt
-  in `interaction.tooltip`. Der Default kommt aus
+  Verhalten (an/aus, Zahlenformat, Verzögerung) bleibt in
+  `interaction.tooltip`; was ihn auslöst, die Mark oder alle Marks an
+  einem X, legt der Charttyp fest (`tooltipTrigger` in
+  `chartDefinitions`). Der Default kommt aus
   `ResolvedStyle.tooltip` (eine `Surface`); `createTooltipOption` liest
   nur die Spec.
 
@@ -1091,7 +1093,7 @@ einem Content pro Objekttyp:
   `getPlotInsets` (`createGridOption.ts`) liefert die Abstände des
   Plots im Canvas, bei Pie und Donut null (der Canvas zählt).
 - ECharts besitzt nur den Inhalt des Plots: Grid, Achsen, Series,
-  Labels, Tooltip, Zoom und Brush. Legende und `visualMap` gibt es dort
+  Labels, Tooltip und Brush. Legende und `visualMap` gibt es dort
   nur noch versteckt (`show: false`): Die Legende filtert über
   `selected` die ausgeblendeten Serien bzw. Segmente, die `visualMap`
   färbt die Marks.
@@ -1194,8 +1196,7 @@ fields)` liefert nur die Panel-Elemente für das Dropdown: Container,
   `AxisWidget` mit `part="labels"` in ihre Gruppe Labels, die Card
   ihre Selection in Value. Diese Gruppen tragen `group`
   (`data-format-group`). Gruppen gehören zum Element, das sie
-  betreffen: Line, Gridlines und Zoom zur Achse, Interaction zur
-  Legende.
+  betreffen: Line und Gridlines zur Achse.
 - Hülle: `FormatPanel` (`shared/ui`) übernimmt Kopf, Element-Auswahl,
   Auge, Einklappen und Scrollen; `revealedGroup` scrollt nach einem
   Klick die Gruppe mit diesem `data-format-group` ins Bild.
@@ -1317,8 +1318,7 @@ Quellen:
 Ein erneuter Klick auf dieselbe Kategorie oder ein Klick auf eine leere
 Fläche im Chart hebt die Selection auf.
 
-Der Brush ist im Scatter immer aktiv: Ziehen erzeugt ein Rechteck,
-Mausrad-Zoom bleibt erhalten. Weil `setOption` den Brush-Zustand
+Der Brush ist im Scatter immer aktiv: Ziehen erzeugt ein Rechteck. Weil `setOption` den Brush-Zustand
 zurücksetzt, gleicht `syncBrush` nach jedem Rendering den Brush-Modus
 und das sichtbare Rechteck mit der Selection ab. Das Rechteck wird also
 aus dem Domain State gezeichnet und verschwindet, sobald die Selection
@@ -1382,7 +1382,7 @@ Typnamen:
 | Fähigkeit     | Werte                  | steuert                                                                             |
 | ------------- | ---------------------- | ----------------------------------------------------------------------------------- |
 | `dataMode`    | `aggregated`, `points` | Chart- oder Points-Query, Titel „vs.“/„by“, Selection per Klick oder Brush, Tooltip |
-| `coordinates` | `cartesian`, `radial`  | Grid, Zoom, Tooltip-Trigger, Farbmodus, Format-Elemente (Achsen nur kartesisch)     |
+| `coordinates` | `cartesian`, `radial`  | Grid, Farbmodus, Format-Elemente (Achsen nur kartesisch)                            |
 
 Abfragen laufen über Helper in `chartDefinitions.ts`:
 `isPointsChartType`, `isRadialChartType`, `hasAggregatedColor`
@@ -1573,18 +1573,11 @@ Rahmen der Widget-Zeilen (`FormatWidget`) in `shared/ui`.
 ```ts
 type DashboardLayout = Pick<Layout, 'gap'>
 
-type DashboardAnimation = {
-  duration: number
-  easing: AnimationEasing // 'linear' | 'cubicOut' | 'cubicInOut'
-  enabled: boolean
-}
-
 type DashboardCanvas = {
   background: Fill
 }
 
 type DashboardSpec = {
-  animation: DashboardAnimation
   canvas: DashboardCanvas
   layout: DashboardLayout
   name: string
@@ -1596,12 +1589,10 @@ gelten (`src/workspace/types.ts`; `DashboardCanvas` in
 `dashboardStyle/types.ts`, weil der Style die Canvas erzeugt). `canvas.background` sind die Flächen
 der Canvas (Standard eine Fläche `#141518`, 100 %), im Format-Panel ohne Auswahl
 die Gruppe Background. `layout.gap` ist der Abstand in Pixeln zwischen den
-Grid-Zellen. `animation` gilt für alle Charts: Sie ist
-keine Chart-Eigenschaft mehr (`ChartInteractionSpec` hat kein
-`animation`), sondern läuft als Domain-Wert `CanvasPanel` → `ChartGrid`
-→ `ChartItem` → `EChartCanvas` → `createEChartOption({ animation })`;
-erst der Adapter setzt `animation`, `animationDuration` und
-`animationEasing`. Spaltenzahl und Zeilenhöhe bleiben Konstanten
+Grid-Zellen. Animation ist keine Einstellung: Charts animieren mit
+fester Dauer und Kurve (`createEChartOption`) und ohne Animation, wenn
+das System weniger Bewegung wünscht (`usePrefersReducedMotion`, wie
+das CSS des Rahmens). Spaltenzahl und Zeilenhöhe bleiben Konstanten
 (siehe Canvas Layout), damit bestehende Container ihre Bedeutung
 behalten. Aktuell gibt es genau ein Dashboard, daher tragen
 Dashboard-Actions keine ID.
@@ -1663,7 +1654,7 @@ Aktuelle Actions:
   `chart/updateEncoding`, `chart/updateAppearance` (auch die Marks, je
   Mark ganz über `createParts`), `chart/updateInteraction` (adressiert
   über `chartId`);
-- `dashboard/update` (Name, Animation), `dashboard/updateLayout`;
+- `dashboard/update` (Name, Canvas, Style), `dashboard/updateLayout`;
 - `selection/set`, `selection/clear`.
 
 `chart/*`-Actions ändern nur Objekte mit `kind === 'chart'`
@@ -1678,8 +1669,8 @@ Format-Panel und Inline-Editing auf der Canvas verwenden dieselben
 Actions. Der Titel eines Objekts wird z. B. im Panel und direkt auf
 der Canvas über `object/updateTitle` geändert, ein Achsentitel über
 `chart/updateAppearance`, der Dashboard-Name im
-Canvas-Header über `dashboard/update`. Style, Gap, Background und
-Animation ändert `DashboardFormatPanel` über die `CanvasActions`
+Canvas-Header über `dashboard/update`. Style, Gap und Background
+ändert `DashboardFormatPanel` über die `CanvasActions`
 `applyStyle`, `updateDashboardLayout` und `updateDashboard`.
 
 Regeln:
@@ -1979,20 +1970,20 @@ gehört als Gruppe zum Element, das es betrifft. Was Daten zuordnet,
 liegt im Build Panel, was das ganze Dashboard betrifft, im Format-Panel
 ohne Auswahl.
 
-| Bereich                           | Ort                                                       |
-| --------------------------------- | --------------------------------------------------------- |
-| Container, Rahmen                 | Element „Chart“/„Card“ (Klick auf freie Fläche, Enter)    |
-| Titel                             | Element „Title“, per Doppelklick inline editierbar        |
-| Marks                             | Element „Marks“ (⌘/Ctrl-Klick auf eine Mark)              |
-| Datenlabels                       | Gruppe Labels in „Marks“ (⌘/Ctrl-Klick auf ein Label)     |
-| Tooltip                           | Gruppe Tooltip in „Marks“                                 |
-| Achsen, Gridlines, Zoom           | Elemente „X/Y Axis“: Title, Labels, Line, Gridlines, Zoom |
-| Card Selection                    | Gruppe Selection in „Value“                               |
-| Legende, Legend Interaction       | Element „Legend“: Gruppen Layout, Text, Interaction       |
-| Color Scale                       | Element „Color Scale“ (Klick auf die Skala)               |
-| Charttyp, Encodings, Aggregation  | Build Panel, Abschnitt „Chart data“                       |
-| Dashboard-Name                    | inline im Canvas-Titel                                    |
-| Style, Gap, Background, Animation | Format-Panel ohne Auswahl                                 |
+| Bereich                          | Ort                                                      |
+| -------------------------------- | -------------------------------------------------------- |
+| Container, Rahmen                | Element „Chart“/„Card“ (Klick auf freie Fläche, Enter)   |
+| Titel                            | Element „Title“, per Doppelklick inline editierbar       |
+| Marks                            | Element „Marks“ (⌘/Ctrl-Klick auf eine Mark)             |
+| Datenlabels                      | Gruppe Labels in „Marks“ (⌘/Ctrl-Klick auf ein Label)    |
+| Tooltip                          | Gruppe Tooltip in „Marks“                                |
+| Achsen, Gridlines                | Elemente „X/Y Axis“: Title, Labels, Line, Gridlines      |
+| Card Selection                   | Gruppe Selection in „Value“                              |
+| Legende                          | Element „Legend“: Gruppen Position, Layout, Fläche, Text |
+| Color Scale                      | Element „Color Scale“ (Klick auf die Skala)              |
+| Charttyp, Encodings, Aggregation | Build Panel, Abschnitt „Chart data“                      |
+| Dashboard-Name                   | inline im Canvas-Titel                                   |
+| Style, Gap, Background           | Format-Panel ohne Auswahl                                |
 
 Die Widgets liegen in ihrer Domäne (`charts/format/`, `charts/data/`,
 `cards/`, `objects/`, `workspace/`) und rendern ihre Zeilen über

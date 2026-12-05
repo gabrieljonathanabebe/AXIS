@@ -27,7 +27,7 @@ test('marks with the tooltip subgroup', async ({ app }) => {
   await addBarChart(app)
   await pickOption(app, 'Format element', 'Marks')
   await app
-    .getByRole('group', { name: 'Tooltip trigger' })
+    .getByRole('button', { name: 'Tooltip format' })
     .scrollIntoViewIfNeeded()
   await expectScreen(app, 'marks-tooltip')
 })
@@ -41,7 +41,9 @@ test('x axis with title and labels subgroups', async ({ app }) => {
 test('x axis with line and gridlines subgroups', async ({ app }) => {
   await addBarChart(app)
   await pickOption(app, 'Format element', 'X Axis')
-  await app.getByRole('button', { name: 'Slider' }).scrollIntoViewIfNeeded()
+  await app
+    .getByRole('group', { name: 'Grid line style' })
+    .scrollIntoViewIfNeeded()
   await expectScreen(app, 'x-axis-lines')
 })
 

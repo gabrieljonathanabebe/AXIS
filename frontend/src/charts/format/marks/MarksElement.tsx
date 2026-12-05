@@ -74,7 +74,6 @@ function MarksElement(formatProps: ChartFormatProps) {
     tooltip: (
       <TooltipGroup
         appearance={chart.spec.appearance.tooltip}
-        showTrigger={!isRadial}
         value={chart.spec.interaction.tooltip}
         onAppearanceChange={(value) => actions.setAppearance('tooltip', value)}
         onChange={(value) => actions.setInteraction('tooltip', value)}

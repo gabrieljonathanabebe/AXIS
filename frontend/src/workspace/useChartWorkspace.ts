@@ -193,9 +193,9 @@ export function useChartWorkspace({
     dispatch({ type: 'object/updateTitle', objectId, patch })
   }
 
-  /** Changes settings of the whole dashboard, e.g. the chart animation. */
+  /** Changes settings of the whole dashboard, e.g. its canvas or name. */
   function updateDashboard(
-    patch: Partial<Pick<DashboardSpec, 'animation' | 'canvas' | 'name'>>,
+    patch: Partial<Pick<DashboardSpec, 'canvas' | 'name'>>,
   ): void {
     dispatch({ type: 'dashboard/update', patch })
   }

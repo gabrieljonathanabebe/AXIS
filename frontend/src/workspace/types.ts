@@ -76,9 +76,7 @@ export type WorkspaceAction =
     }
   | {
       type: 'dashboard/update'
-      patch: Partial<
-        Pick<DashboardSpec, 'animation' | 'canvas' | 'name' | 'style'>
-      >
+      patch: Partial<Pick<DashboardSpec, 'canvas' | 'name' | 'style'>>
     }
   | {
       type: 'dashboard/updateLayout'
@@ -137,7 +135,7 @@ export type CanvasActions = {
     value: ChartAppearanceSpec[TKey],
   ) => void
   updateDashboard: (
-    patch: Partial<Pick<DashboardSpec, 'animation' | 'canvas' | 'name'>>,
+    patch: Partial<Pick<DashboardSpec, 'canvas' | 'name'>>,
   ) => void
   updateDashboardLayout: (patch: Partial<DashboardLayout>) => void
   updateObjectContainer: (
@@ -180,21 +178,10 @@ export type WorkspaceHistoryAction =
     }
 
 // ===== DASHBOARD =============================================================
-/** Speed curve of an animation. */
-export type AnimationEasing = 'linear' | 'cubicOut' | 'cubicInOut'
-
-/** How charts animate when they appear or change; one setting for all. */
-export type DashboardAnimation = {
-  duration: number
-  easing: AnimationEasing
-  enabled: boolean
-}
-
 /** Spacing of the dashboard canvas, e.g. the gap between objects. */
 export type DashboardLayout = Pick<Layout, 'gap'>
 
 export type DashboardSpec = {
-  animation: DashboardAnimation
   canvas: DashboardCanvas
   layout: DashboardLayout
   name: string

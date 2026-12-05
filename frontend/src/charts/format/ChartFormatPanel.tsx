@@ -58,7 +58,7 @@ function getFormatGroups(
   element: ChartFormatElement,
   { actions, chart, fields, style }: ChartFormatProps,
 ): ReactNode {
-  const { appearance, interaction } = chart.spec
+  const { appearance } = chart.spec
   switch (element) {
     case 'colorScale':
       return (
@@ -80,10 +80,6 @@ function getFormatGroups(
     case 'legend':
       return (
         <LegendElement
-          interaction={{
-            value: interaction.legend,
-            onChange: (value) => actions.setInteraction('legend', value),
-          }}
           value={appearance.legend}
           onChange={(value) => actions.setAppearance('legend', value)}
         />
@@ -117,14 +113,6 @@ function getFormatGroups(
           defaultTitle={getDefaultAxisTitle(chart, fields, axis)}
           label={elementTitles[element]}
           value={appearance[element]}
-          zoom={
-            axis === 'x'
-              ? {
-                  value: interaction.zoom,
-                  onChange: (value) => actions.setInteraction('zoom', value),
-                }
-              : undefined
-          }
           onChange={(value) => actions.setAppearance(element, value)}
         />
       )

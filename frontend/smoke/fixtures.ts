@@ -154,7 +154,6 @@ export async function expectScreen(page: Page, name: string): Promise<void> {
 export const test = base.extend<SmokeOptions & SmokeFixtures>({
   app: async ({ page, theme }, provide) => {
     await openApp(page, theme)
-    await page.getByRole('button', { name: 'Remove animation' }).click()
     await provide(page)
   },
   theme: ['dark', { option: true }],

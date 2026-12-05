@@ -36,6 +36,7 @@ export default defineConfig<SmokeOptions>({
     ...devices['Desktop Chrome'],
     baseURL: 'http://localhost:5173',
     launchOptions: { args: ['--disable-partial-raster'] },
+    reducedMotion: 'reduce',
     viewport: { height: 900, width: 1440 },
   },
   webServer: [

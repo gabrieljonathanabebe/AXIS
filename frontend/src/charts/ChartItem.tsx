@@ -11,12 +11,11 @@ import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
 import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
 import type { DataSelection } from '@/queries/selection/types'
-import type { CanvasActions, DashboardAnimation } from '@/workspace/types'
+import type { CanvasActions } from '@/workspace/types'
 import type { ChartFormatElement, ChartInstance } from './types'
 
 type ChartItemProps = {
   actions: CanvasActions
-  animation: DashboardAnimation
   chart: ChartInstance
   dataset: Dataset
   datasetId: string | null
@@ -34,7 +33,6 @@ type ChartItemProps = {
  */
 function ChartItem({
   actions,
-  animation,
   chart,
   dataset,
   datasetId,
@@ -69,7 +67,6 @@ function ChartItem({
       <div className="chart-body">
         <EChartCanvas
           actions={actions}
-          animation={animation}
           chart={chart}
           dataset={dataset}
           datasetId={datasetId}

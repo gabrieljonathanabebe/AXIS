@@ -82,7 +82,6 @@ function ChartLegend({
   onToggle,
 }: ChartLegendProps) {
   const { legend } = chart.spec.appearance
-  const isInteractive = chart.spec.interaction.legend.enabled
   const { gap } = legend.layout
   const { alignment, side } = legend.position
   const isVertical = getSideOrientation(side) === 'vertical'
@@ -114,20 +113,19 @@ function ChartLegend({
   }
 
   /**
-   * Shows the legend as format hint; while its entries toggle, a plain
-   * click acts on the data and only Cmd/Ctrl+click formats.
+   * Shows the legend as format hint; its entries toggle, so a plain click
+   * acts on the data and only Cmd/Ctrl+click formats.
    */
   function showHint(target: HTMLElement): void {
     const rect = getRectInFrame(target)
     if (rect) {
-      onHover({ element: 'legend', hasDataAction: isInteractive, rect })
+      onHover({ element: 'legend', rect })
     }
   }
 
   /**
-   * One entry: its symbol and name, in the inactive color while hidden.
-   * While the legend is interactive it is a button that hides or shows
-   * its marks.
+   * One entry: its symbol and name, in the inactive color while hidden;
+   * a button that hides or shows its marks.
    * @param entry Name and color of the entry.
    * @returns The entry.
    */
@@ -143,19 +141,6 @@ function ChartLegend({
         <span className="chart-legend-text">{entry.label ?? entry.name}</span>
       </>
     )
-    if (!isInteractive) {
-      return (
-        <span
-          className="chart-legend-entry"
-          key={entry.name}
-          title={entry.label ?? entry.name}
-          onPointerEnter={() => onEmphasize(entry.name, true)}
-          onPointerLeave={() => onEmphasize(entry.name, false)}
-        >
-          {content}
-        </span>
-      )
-    }
     return (
       <button
         aria-pressed={!isHidden}

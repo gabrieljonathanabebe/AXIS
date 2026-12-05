@@ -170,20 +170,10 @@ export type ChartInstance = ObjectBase & {
 }
 
 export type ChartInteractionSpec = {
-  legend: {
-    enabled: boolean
-    selectionMode: LegendSelectionMode
-  }
   tooltip: {
     enabled: boolean
-    trigger: TooltipTrigger
     numberFormat: NumberFormat
     delay: number
-  }
-  zoom: {
-    enabled: boolean
-    inside: boolean
-    slider: boolean
   }
 }
 
@@ -278,6 +268,7 @@ export type TooltipAppearance = Surface & {
   textStyle: Omit<TextStyle, 'textAlign'>
 }
 
+/** What the tooltip shows: the hovered mark or all marks at one X. */
 export type TooltipTrigger = 'item' | 'axis'
 
 // ===== LABEL =================================================================
@@ -307,8 +298,6 @@ export type LegendAppearance = Surface & {
   itemHeight: 14
   inactiveColor: ColorValue
 }
-
-export type LegendSelectionMode = 'multiple' | 'single'
 
 /**
  * One entry of the legend as the chart draws it: the name of a series or

@@ -3,7 +3,6 @@ import { getColorEncodingMode } from '@/charts/getColorEncodingMode'
 import { getValueLabel } from '@/charts/getEffectiveAggregation'
 import { createChartContent } from './content/createChartContent'
 import { createBrushOption } from './createBrushOption'
-import { createDataZoomOption } from './createDataZoomOption'
 import { createGridOption } from './createGridOption'
 import { createLegendOption } from './createLegendOption'
 import { createTooltipOption } from './createTooltipOption'
@@ -11,12 +10,16 @@ import { resolveColor, resolvePalette } from './resolveColor'
 
 import type { EChartsOption } from 'echarts'
 import type { LegendEntry } from '@/charts/types'
-import type { DashboardAnimation } from '@/workspace/types'
 import type { ChartContentContext } from './content/chartContentTypes'
+
+// ===== CONSTANTS =============================================================
+/** Length of every chart animation, in milliseconds. */
+const ANIMATION_DURATION = 500
 
 // ===== TYPES =================================================================
 type EChartOptionContext = ChartContentContext & {
-  animation: DashboardAnimation
+  /** Whether the chart animates; off while the system reduces motion. */
+  animate: boolean
   chartId: string
   hiddenLegendNames: ReadonlySet<string>
 }
@@ -34,13 +37,14 @@ export type EChartRender = {
 /**
  * Translates a chart and its query results into one ECharts option and
  * the entries of its legend, which the chart shows as HTML.
- * @param context Chart, query results, selection, theme and animation.
+ * @param context Chart, query results, selection, theme and whether it
+ *   animates.
  * @returns The option and the legend entries.
  */
 export function createEChartOption(context: EChartOptionContext): EChartRender {
   // ===== CONSTANTS ===========================================================
   const {
-    animation,
+    animate,
     chartId,
     chartType,
     dataset,
@@ -49,7 +53,7 @@ export function createEChartOption(context: EChartOptionContext): EChartRender {
     spec,
     theme,
   } = context
-  const { appearance, interaction } = spec
+  const { appearance } = spec
   const colorEncodingMode = getColorEncodingMode(
     chartType,
     spec.data.encoding,
@@ -61,9 +65,9 @@ export function createEChartOption(context: EChartOptionContext): EChartRender {
 
   // ===== OPTION ==============================================================
   const option: EChartsOption = {
-    animation: animation.enabled,
-    animationDuration: animation.duration,
-    animationEasing: animation.easing,
+    animation: animate,
+    animationDuration: ANIMATION_DURATION,
+    animationEasing: 'cubicOut',
     backgroundColor: 'transparent',
     brush: createBrushOption(chartType, theme),
 
@@ -71,9 +75,6 @@ export function createEChartOption(context: EChartOptionContext): EChartRender {
       colorEncodingMode === 'categorical'
         ? resolvePalette(appearance.dataColor.palette.colors)
         : [resolveColor(appearance.dataColor.color)],
-    dataZoom: isRadialChart
-      ? undefined
-      : createDataZoomOption(interaction.zoom),
     grid: isRadialChart ? undefined : createGridOption(),
     legend: createLegendOption(hiddenLegendNames),
     series: content.series,

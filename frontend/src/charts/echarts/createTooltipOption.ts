@@ -1,4 +1,4 @@
-import { isRadialChartType } from '@/charts/chartDefinitions'
+import { getChartDefinition } from '@/charts/chartDefinitions'
 import { getColorCss } from '@/shared/colorValue'
 import { getSurfaceCssText } from '@/shared/surface'
 import { FONT_WEIGHT_VALUES } from '@/shared/textStyle'
@@ -64,6 +64,6 @@ export function createTooltipOption({
       fontSize: textStyle.fontSize,
       fontStyle: textStyle.fontStyle,
     },
-    trigger: isRadialChartType(chartType) ? 'item' : tooltip.trigger,
+    trigger: getChartDefinition(chartType).tooltipTrigger,
   }
 }

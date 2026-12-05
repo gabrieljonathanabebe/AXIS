@@ -32,15 +32,9 @@ import type { ElementRect } from './objectBase'
 import type { ObjectFormatElement, ObjectInstance } from './types'
 
 // ===== TYPES =================================================================
-/**
- * The element under the pointer and its bounds in the frame.
- * `hasDataAction` tells whether a click on it acts on the data, e.g. a
- * legend whose entries toggle; without it the element decides, e.g. a
- * bar filters.
- */
+/** The element under the pointer and its bounds in the frame. */
 type FormatHint = {
   element: ObjectFormatElement
-  hasDataAction?: boolean
   rect: ElementRect
 }
 
@@ -112,12 +106,12 @@ const FORMAT_LABEL_OFFSET = 12
 const CLICK_TOLERANCE = 6
 
 /**
- * Elements whose click has a data action of its own, e.g. a bar filters;
- * only Cmd/Ctrl+click formats them. A hint can tell it itself, e.g. the
- * legend only while its entries toggle.
+ * Elements whose click has a data action of its own, e.g. a bar filters or
+ * a legend entry toggles; only Cmd/Ctrl+click formats them.
  */
 const dataActionElements: ReadonlySet<ObjectFormatElement> = new Set([
   'dataLabels',
+  'legend',
   'marks',
 ])
 
@@ -200,10 +194,7 @@ function isFrameControl(target: EventTarget): boolean {
  * @returns True when the click belongs to the data.
  */
 function hasDataAction(hint: FormatHint | null): boolean {
-  if (!hint) {
-    return false
-  }
-  return hint.hasDataAction ?? dataActionElements.has(hint.element)
+  return hint !== null && dataActionElements.has(hint.element)
 }
 
 // ===== LAYOUT HANDLE =========================================================

@@ -33,6 +33,7 @@ import { isCategoryX } from './getEffectiveCategoryOrder'
 import { useChartQuery } from './useChartQuery'
 import { useDocumentTheme } from './useDocumentTheme'
 import { usePointsQuery } from './usePointsQuery'
+import { usePrefersReducedMotion } from './usePrefersReducedMotion'
 
 import type { ECElementEvent, ECharts, ElementEvent } from 'echarts'
 import type { ResolvedStyle } from '@/dashboardStyle/types'
@@ -40,18 +41,17 @@ import type { DataRow, Dataset } from '@/datasets/types'
 import type { ElementRect } from '@/objects/objectBase'
 import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
 import type { DataSelection } from '@/queries/selection/types'
-import type { CanvasActions, DashboardAnimation } from '@/workspace/types'
+import type { CanvasActions } from '@/workspace/types'
 import type { ChartFormatElement, ChartInstance } from './types'
 
 // Stable empty list, so non-scatter charts do not re-render the option.
 const EMPTY_POINTS: DataRow[] = []
 
-// Stable empty set, so a legend without interaction hides nothing.
+// Stable empty set, so a hidden legend hides no marks.
 const EMPTY_NAMES: ReadonlySet<string> = new Set()
 
 type EChartCanvasProps = {
   actions: CanvasActions
-  animation: DashboardAnimation
   chart: ChartInstance
   dataset: Dataset
   datasetId: string | null
@@ -80,7 +80,6 @@ function offsetRect(rect: ElementRect, container: HTMLElement): ElementRect {
 
 function EChartCanvas({
   actions,
-  animation,
   chart,
   dataset,
   datasetId,
@@ -93,6 +92,7 @@ function EChartCanvas({
   const containerRef = useRef<HTMLDivElement | null>(null)
   const chartRef = useRef<ECharts | null>(null)
   const documentTheme = useDocumentTheme()
+  const prefersReducedMotion = usePrefersReducedMotion()
   const [hiddenLegendNames, setHiddenLegendNames] =
     useState<ReadonlySet<string>>(EMPTY_NAMES)
   const isFormatKeyHeld = useIsFormatKeyHeld()
@@ -122,7 +122,6 @@ function EChartCanvas({
   const isEmpty = missingLabels.length > 0
   const ChartIcon = getChartDefinition(chart.type).icon
   const { legend } = chart.spec.appearance
-  const legendInteraction = chart.spec.interaction.legend
   const { colorScale, dataColor } = chart.spec.appearance
   const colorScaleTitle =
     colorScale.title.text ?? getDefaultColorScaleTitle(chart)
@@ -135,14 +134,11 @@ function EChartCanvas({
   })
   const showsParts = !isEmpty && !chartError
   const showsColorScale = colorScale.visible && showsParts
-  const hiddenNames =
-    legend.visible && legendInteraction.enabled
-      ? hiddenLegendNames
-      : EMPTY_NAMES
+  const hiddenNames = legend.visible ? hiddenLegendNames : EMPTY_NAMES
   const plotInsets = getPlotInsets(chart.type)
   const render = useMemo(() => {
     return createEChartOption({
-      animation,
+      animate: !prefersReducedMotion,
       chartId: chart.id,
       chartType: chart.type,
       dataset,
@@ -155,12 +151,12 @@ function EChartCanvas({
       theme: { style },
     })
   }, [
-    animation,
     chart,
     dataset,
     hiddenNames,
     highlightResult,
     points,
+    prefersReducedMotion,
     result,
     selection,
     style,
@@ -168,18 +164,10 @@ function EChartCanvas({
   const showsLegend = legend.visible && render.legend.length > 0 && showsParts
 
   /**
-   * Hides or shows the marks of a legend entry. In single mode the click
-   * shows only that entry, as the ECharts legend did.
+   * Hides or shows the marks of a legend entry.
    * @param name Name of the entry.
    */
   function toggleLegendEntry(name: string): void {
-    if (legendInteraction.selectionMode === 'single') {
-      const otherNames = render.legend
-        .map((entry) => entry.name)
-        .filter((entryName) => entryName !== name)
-      setHiddenLegendNames(new Set(otherNames))
-      return
-    }
     setHiddenLegendNames((current) => {
       const next = new Set(current)
       if (next.has(name)) {

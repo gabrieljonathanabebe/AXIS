@@ -257,20 +257,10 @@ export function createDefaultChartSpec(
       },
     },
     interaction: {
-      legend: {
-        enabled: true,
-        selectionMode: 'multiple',
-      },
       tooltip: {
         enabled: true,
-        trigger: hasItemMarks ? 'item' : 'axis',
         numberFormat: DEFAULT_NUMBER_FORMAT,
         delay: 0,
-      },
-      zoom: {
-        enabled: false,
-        inside: true,
-        slider: false,
       },
     },
   }
