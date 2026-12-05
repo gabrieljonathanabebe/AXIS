@@ -19,7 +19,12 @@ import type { ObjectPlace } from '@/objects/objectBase'
 import type { StrokeAppearance } from '@/shared/strokeStyle'
 import type { Surface } from '@/shared/surface'
 import type { TextStyle } from '@/shared/textStyle'
-import type { ChartInstance, ChartSpec, ChartType } from './types'
+import type {
+  AxisAppearance,
+  ChartInstance,
+  ChartSpec,
+  ChartType,
+} from './types'
 
 /**
  * Default look of a text drawn by ECharts, e.g. axis labels or legend.
@@ -91,6 +96,31 @@ function createBoxSurface(style: ResolvedStyle): Surface {
   }
 }
 
+/**
+ * Default look of an axis; X and Y start the same.
+ * @param style Current dashboard style.
+ * @returns Visible axis with title, labels, line and gridlines.
+ */
+function createAxisAppearance(style: ResolvedStyle): AxisAppearance {
+  const axisTextStyle = createChartTextStyle(style.colors.textMuted)
+  return {
+    visible: true,
+    title: { text: null, textStyle: axisTextStyle, visible: true },
+    min: null,
+    max: null,
+    gridLines: createGridLines(style),
+    labels: {
+      dateFormat: DEFAULT_DATE_FORMAT,
+      numberFormat: DEFAULT_NUMBER_FORMAT,
+      rotation: 0,
+      textStyle: axisTextStyle,
+      tickCount: null,
+      valueType: 'number',
+    },
+    line: createAxisLine(style),
+  }
+}
+
 type CreateChartInstanceParams = {
   type: ChartType
   place: ObjectPlace
@@ -114,7 +144,6 @@ export function createDefaultChartSpec(
   const hasItemMarks = isPointsChartType(type) || isRadialChart
   const textStyle = createChartTextStyle(style.colors.text)
   const axisTextStyle = createChartTextStyle(style.colors.textMuted)
-  const gridLines = createGridLines(style)
   const axisLine = createAxisLine(style)
   const markBorder = createBorder(style)
   return {
@@ -156,38 +185,8 @@ export function createDefaultChartSpec(
         },
         ticks: { ...axisLine, visible: false },
       },
-      xAxis: {
-        visible: true,
-        title: { text: null, textStyle: axisTextStyle, visible: true },
-        min: null,
-        max: null,
-        gridLines: gridLines,
-        labels: {
-          dateFormat: DEFAULT_DATE_FORMAT,
-          numberFormat: DEFAULT_NUMBER_FORMAT,
-          rotation: 0,
-          textStyle: axisTextStyle,
-          tickCount: null,
-          valueType: 'number',
-        },
-        line: axisLine,
-      },
-      yAxis: {
-        visible: true,
-        title: { text: null, textStyle: axisTextStyle, visible: true },
-        min: null,
-        max: null,
-        gridLines: gridLines,
-        labels: {
-          dateFormat: DEFAULT_DATE_FORMAT,
-          numberFormat: DEFAULT_NUMBER_FORMAT,
-          rotation: 0,
-          textStyle: axisTextStyle,
-          tickCount: null,
-          valueType: 'number',
-        },
-        line: axisLine,
-      },
+      xAxis: createAxisAppearance(style),
+      yAxis: createAxisAppearance(style),
       legend: {
         visible: true,
         layout: { gap: 8, padding: 8 },
@@ -265,7 +264,6 @@ export function createDefaultChartSpec(
       tooltip: {
         enabled: true,
         trigger: hasItemMarks ? 'item' : 'axis',
-        fields: [],
         numberFormat: DEFAULT_NUMBER_FORMAT,
         delay: 0,
       },

@@ -1,6 +1,4 @@
 .glass {
-  --glass-fill: var(--glass-fill-regular);
-
   position: relative;
   background: var(--glass-fill);
   border: none;
@@ -26,16 +24,6 @@
 
 .glass-thin {
   --glass-fill: var(--glass-fill-thin);
-
-  backdrop-filter: blur(var(--blur-md)) saturate(var(--glass-saturation));
-  -webkit-backdrop-filter: blur(var(--blur-md))
-    saturate(var(--glass-saturation));
-}
-
-.glass-liquid {
-  --glass-fill: var(--glass-fill-liquid);
-  --glass-border: var(--glass-border-liquid);
-  --glass-highlight: var(--glass-highlight-liquid);
 
   backdrop-filter: blur(var(--blur-md)) saturate(var(--glass-saturation));
   -webkit-backdrop-filter: blur(var(--blur-md))

@@ -7,7 +7,7 @@ import type { ComponentProps, FocusEvent, KeyboardEvent } from 'react'
 
 // ===== TYPES =================================================================
 /** When typed text counts: on every key, or on Enter and leaving. */
-export type InputMode = 'commit' | 'live'
+type InputMode = 'commit' | 'live'
 
 export type InputProps = Omit<
   ComponentProps<'input'>,

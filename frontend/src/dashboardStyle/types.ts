@@ -11,7 +11,7 @@ export type ColorScheme = 'dark' | 'light'
  * How containers are built from the surface color: one plain surface, a
  * frosted gradient over the canvas, or glass with a light edge.
  */
-export type StyleMaterial = 'frosted' | 'glass' | 'solid'
+type StyleMaterial = 'frosted' | 'glass' | 'solid'
 
 /** Light on the canvas: a radial gradient of one color that fades out. */
 export type CanvasGlow = RadialShape & { color: string }

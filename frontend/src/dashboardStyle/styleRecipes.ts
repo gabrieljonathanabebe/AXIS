@@ -17,7 +17,7 @@ export const GRAPHITE: StyleRecipe = {
  * Dark and colorful: frosted navy containers over a navy canvas with a
  * large blue glow behind them and a second one from the bottom right.
  */
-export const MIDNIGHT: StyleRecipe = {
+const MIDNIGHT: StyleRecipe = {
   accent: '#3D7BFF',
   canvas: {
     base: '#0E1846',
@@ -36,7 +36,7 @@ export const MIDNIGHT: StyleRecipe = {
  * Light and neutral: white solid containers with a fine border and a soft
  * shadow on a cool light grey canvas.
  */
-export const DAYLIGHT: StyleRecipe = {
+const DAYLIGHT: StyleRecipe = {
   accent: '#344054',
   canvas: {
     base: '#E4E8EE',
@@ -52,7 +52,7 @@ export const DAYLIGHT: StyleRecipe = {
  * Light and playful: frosted white containers over a rosé canvas with
  * pastel glows of peach, lilac, mint and rose blending into each other.
  */
-export const BLOOM: StyleRecipe = {
+const BLOOM: StyleRecipe = {
   accent: '#7C5CC4',
   canvas: {
     base: '#EADCE6',
@@ -73,7 +73,7 @@ export const BLOOM: StyleRecipe = {
  * Dark and saturated: glass containers over an indigo canvas with a
  * violet light from the top and a darker corner at the bottom left.
  */
-export const INDIGO: StyleRecipe = {
+const INDIGO: StyleRecipe = {
   accent: '#8BE9FF',
   canvas: {
     base: '#2B1F96',

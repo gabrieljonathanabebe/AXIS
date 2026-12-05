@@ -49,10 +49,10 @@ const SINGLE_EFFECTS: AnyEffect['kind'][] = ['backgroundBlur', 'noise']
 
 // ===== CONSTANTS =============================================================
 /** Blur a glow starts with when the effect is switched on. */
-export const DEFAULT_GLOW_BLUR = 12
+const DEFAULT_GLOW_BLUR = 12
 
 /** Soft shadow a new shadow starts with; reaches 16px below the shape. */
-export const DEFAULT_SHADOW: Shadow = {
+const DEFAULT_SHADOW: Shadow = {
   blur: 12,
   color: { kind: 'custom', color: '#000000' },
   offsetX: 0,
@@ -70,10 +70,10 @@ export const DEFAULT_INNER_SHADOW: Shadow = {
 }
 
 /** Blur of the backdrop a new background blur starts with, in px. */
-export const DEFAULT_BACKGROUND_BLUR = 16
+const DEFAULT_BACKGROUND_BLUR = 16
 
 /** Intensity a new noise starts with, as opacity of the grain tile. */
-export const DEFAULT_NOISE_OPACITY = 0.08
+const DEFAULT_NOISE_OPACITY = 0.08
 
 /** Edge length of the grain tile a new noise starts with, in px. */
 export const DEFAULT_NOISE_SIZE = 100
@@ -144,14 +144,4 @@ export function isEffectTaken(
  */
 export function isMarkEffect(effect: AnyEffect): effect is MarkEffect {
   return effect.kind === 'glow' || effect.kind === 'shadow'
-}
-
-/**
- * Tells whether an effect fits a surface, e.g. when the effect list of a
- * surface is saved; a glow belongs to marks only.
- * @param effect Effect from a shared effect list.
- * @returns True for every kind but a glow.
- */
-export function isSurfaceEffect(effect: AnyEffect): effect is SurfaceEffect {
-  return effect.kind !== 'glow'
 }

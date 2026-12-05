@@ -38,34 +38,21 @@ Flächen mit `Fill`, Container dazu mit Effekten aus echten Werten
 
 Glasflächen werden zentral über die Klasse `.glass`
 (`src/styles/glass.css`) und die `--glass-*`-Tokens umgesetzt, nicht
-pro Komponente.
+pro Komponente. `.glass` legt Kante, Glanz und Schatten fest, die
+Füllung kommt immer von einer Stufe.
 
-| Stufe   | Klassen              | Verwendung                                                    | Blur        |
-| ------- | -------------------- | ------------------------------------------------------------- | ----------- |
-| thin    | `glass glass-thin`   | Panels                                                        | `--blur-md` |
-| regular | `glass`              | Collapsible Sections (Variante `widget`)                      | keiner      |
-| liquid  | `glass glass-liquid` | derzeit ohne Nutzer                                           | `--blur-md` |
-| thick   | `glass glass-thick`  | Dropdowns, Popover, schwebendes Editor-Chrome (Ask Cevyn Bar) | `--blur-lg` |
-
-`glass-liquid` ist die durchscheinende Stufe: Füllung ab transparent
-mit einem Hauch Weiß unten (`--glass-fill-liquid`), Blur mit
-Sättigung, hellere Lichtkante (`--glass-border-liquid`) und zwei feine
-Kantenlinien (`--glass-highlight-liquid`), ohne weißen Glanzfleck oder
-inneres Leuchten. Sie wirkt nur auf einem Hintergrund mit Farbverlauf;
-seit 3.5 nutzt sie kein Element, weil Container des Dashboards keine
-Glass-Flächen mehr sind.
+| Stufe | Klassen             | Verwendung                                                    | Blur        |
+| ----- | ------------------- | ------------------------------------------------------------- | ----------- |
+| thin  | `glass glass-thin`  | Panels                                                        | `--blur-md` |
+| thick | `glass glass-thick` | Dropdowns, Popover, schwebendes Editor-Chrome (Ask Cevyn Bar) | `--blur-lg` |
 
 Bestandteile:
 
 - `--glass-fill-*`: leichter vertikaler Verlauf; im Dark Theme
-  beginnen `thin`, `regular` und `liquid` oben transparent, damit das
-  Glas nicht milchig wirkt;
+  beginnt `thin` oben transparent, damit das Glas nicht milchig wirkt;
 - `--glass-border`: Lichtkante als Verlaufsring, oben links hell;
 - `--glass-highlight`: feine innere Glanzlinie an der Oberkante;
 - `--glass-shadow`: naher Kontaktschatten plus weiter Tiefenschatten;
-- `--glass-fill-elevated`: hellere, fast deckende Füllung für Flächen,
-  die über Karten schweben (Popover am Chart); im Dark Theme heller als
-  die Karten, weil höhere Ebenen dort heller wirken;
 - `--background-ambient`: weiches, neutrales Licht hinter der App (ohne
   Blau und Violett), damit das Glas sichtbar Licht bricht.
 

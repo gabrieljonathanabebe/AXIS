@@ -38,7 +38,7 @@ import type { ObjectFormatElement, ObjectInstance } from './types'
  * legend whose entries toggle; without it the element decides, e.g. a
  * bar filters.
  */
-export type FormatHint = {
+type FormatHint = {
   element: ObjectFormatElement
   hasDataAction?: boolean
   rect: ElementRect
@@ -51,7 +51,7 @@ export type FormatHint = {
 export type ShowFormatHint = (hint: FormatHint | null) => void
 
 /** Parts of the element in focus and their bounds in the frame. */
-export type FormatFocus = {
+type FormatFocus = {
   element: ObjectFormatElement
   rects: ElementRect[]
 }

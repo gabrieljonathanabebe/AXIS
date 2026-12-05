@@ -12,7 +12,7 @@ type ButtonContent =
     }
 
 /** Shape and look of a button, e.g. a pill with text or a tile. */
-export type ButtonKind = 'chip' | 'icon' | 'swatch' | 'text' | 'tile'
+type ButtonKind = 'chip' | 'icon' | 'swatch' | 'text' | 'tile'
 
 export type ButtonSize = 'xs' | 'sm' | 'md'
 

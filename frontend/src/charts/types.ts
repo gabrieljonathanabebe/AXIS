@@ -103,10 +103,10 @@ export type AxisTitleEdit = {
 }
 
 /** What the labels of an axis show; numbers use its number format. */
-export type AxisValueType = 'number' | 'date'
+type AxisValueType = 'number' | 'date'
 
 // ===== BAR ===================================================================
-export type BarAppearance = {
+type BarAppearance = {
   border: StrokeAppearance
   borderRadius: number
   barWidth: number
@@ -183,7 +183,6 @@ export type ChartInteractionSpec = {
   tooltip: {
     enabled: boolean
     trigger: TooltipTrigger
-    fields: string[]
     numberFormat: NumberFormat
     delay: number
   }
@@ -237,7 +236,7 @@ export type ColorScaleAppearance = {
  * for a measure. Which one counts follows from the encoding
  * (`getColorEncodingMode`); the others keep their values.
  */
-export type DataColor = {
+type DataColor = {
   color: ColorValue
   palette: DataPalette
   scale: DataColorScale
@@ -257,7 +256,7 @@ export type DataColorScale = {
  * Colors of the categories in order. An object, so that a color per
  * category can join it later (#46).
  */
-export type DataPalette = {
+type DataPalette = {
   colors: ColorValue[]
   kind: 'palette'
 }
@@ -266,7 +265,7 @@ export type DataPalette = {
  * Values along the continuous color scale: like the labels of an axis,
  * without rotation and dates, since the color field is always a number.
  */
-export type ColorScaleLabelsAppearance = Pick<
+type ColorScaleLabelsAppearance = Pick<
   AxisLabelsAppearance,
   'numberFormat' | 'textStyle' | 'tickCount'
 > & {
@@ -329,7 +328,7 @@ export type LegendEntry = {
 }
 
 // ===== LINE ==================================================================
-export type LineAppearance = {
+type LineAppearance = {
   stroke: StrokeStyle
   smooth: boolean
   points: LinePoints
@@ -346,7 +345,7 @@ export type LinePoints = 'auto' | 'on' | 'off'
 
 // ===== PIE ===================================================================
 /** Segments of pie and donut charts; the inner radius applies to donuts. */
-export type PieAppearance = {
+type PieAppearance = {
   border: StrokeAppearance
   effect: Effect
   fill: Fill
@@ -354,7 +353,7 @@ export type PieAppearance = {
 }
 
 // ===== SCATTER ===============================================================
-export type ScatterAppearance = {
+type ScatterAppearance = {
   border: StrokeAppearance
   effect: Effect
   fill: Fill

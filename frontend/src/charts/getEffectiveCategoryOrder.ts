@@ -7,7 +7,7 @@ import type { ChartCategoryOrder, ChartDataSpec } from './types'
  * @param field Field of the dataset.
  * @returns True for text and boolean fields.
  */
-export function isCategoryField(field: DataField): boolean {
+function isCategoryField(field: DataField): boolean {
   return field.physical_type === 'string' || field.physical_type === 'boolean'
 }
 

@@ -15,7 +15,7 @@ export type FormatElementOption<TElement extends string> = {
 }
 
 /** Select in the header that switches between the elements of an object. */
-export type FormatElementSelect<TElement extends string> = {
+type FormatElementSelect<TElement extends string> = {
   element: TElement
   options: FormatElementOption<TElement>[]
   onChange: (element: TElement) => void

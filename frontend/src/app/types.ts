@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 
-export type CommandScope = 'global' | 'object'
+type CommandScope = 'global' | 'object'
 
 export type CommandShortcut = {
   key: string
@@ -8,7 +8,7 @@ export type CommandShortcut = {
   shift?: boolean
 }
 
-export type WorkspaceCommandId =
+type WorkspaceCommandId =
   | 'history.redo'
   | 'history.undo'
   | 'layout.toggleBuildPanel'

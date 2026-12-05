@@ -30,7 +30,7 @@ function getBrushCoordRange(
 }
 
 // ===== FUNCTIONS =============================================================
-export function isBrushableChart(chartType: ChartType): boolean {
+function isBrushableChart(chartType: ChartType): boolean {
   return isPointsChartType(chartType)
 }
 

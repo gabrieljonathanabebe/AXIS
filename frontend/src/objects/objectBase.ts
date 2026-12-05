@@ -20,7 +20,7 @@ export type ObjectPosition = Pick<Position, 'x' | 'y'>
 export type ObjectSize = Pick<Layout, 'height' | 'width'>
 
 /** Size in grid cells and the padding around the content in pixels. */
-export type ObjectLayout = Pick<Layout, 'height' | 'padding' | 'width'>
+type ObjectLayout = Pick<Layout, 'height' | 'padding' | 'width'>
 
 /**
  * Where an object sits and how large it is: its container without

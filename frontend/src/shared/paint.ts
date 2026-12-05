@@ -4,7 +4,7 @@ import type { ColorValue } from './colorValue'
 
 // ===== TYPES =================================================================
 /** Course of a gradient: along its angle, or from the center outward. */
-export type GradientType = 'linear' | 'radial'
+type GradientType = 'linear' | 'radial'
 
 /** One color of a gradient; opacity and position run from 0 to 1. */
 export type GradientStop = {

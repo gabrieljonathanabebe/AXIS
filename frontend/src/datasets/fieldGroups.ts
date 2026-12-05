@@ -11,7 +11,7 @@ import type {
 } from './types'
 
 // ===== TYPES =================================================================
-export type FieldGroupKey = 'dimensions' | 'identifiers' | 'measures' | 'time'
+type FieldGroupKey = 'dimensions' | 'identifiers' | 'measures' | 'time'
 
 export type FieldGroupDefinition = {
   key: FieldGroupKey
@@ -25,7 +25,7 @@ export type FieldGroup<TField = DataField> = FieldGroupDefinition & {
 }
 
 // ===== CONSTANTS =============================================================
-export const fieldGroupDefinitions: FieldGroupDefinition[] = [
+const fieldGroupDefinitions: FieldGroupDefinition[] = [
   { key: 'measures', label: 'Measures', icon: Hash, defaultOpen: true },
   {
     key: 'dimensions',
@@ -50,7 +50,7 @@ const fieldGroupKeyBySemanticRole: Record<SemanticRole, FieldGroupKey> = {
 }
 
 // ===== FUNCTIONS =============================================================
-export function getFieldGroupKey(role: SemanticRole): FieldGroupKey {
+function getFieldGroupKey(role: SemanticRole): FieldGroupKey {
   return fieldGroupKeyBySemanticRole[role]
 }
 

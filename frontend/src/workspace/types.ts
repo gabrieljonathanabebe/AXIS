@@ -203,8 +203,7 @@ export type DashboardSpec = {
 
 export type ObjectLayoutMode = 'move' | ObjectResizeDirection
 
-export type ObjectResizeDirection =
-  'e' | 'n' | 'ne' | 'nw' | 's' | 'se' | 'sw' | 'w'
+type ObjectResizeDirection = 'e' | 'n' | 'ne' | 'nw' | 's' | 'se' | 'sw' | 'w'
 
 // ===== DRAG AND DROP =========================================================
 export type DragPayload =
