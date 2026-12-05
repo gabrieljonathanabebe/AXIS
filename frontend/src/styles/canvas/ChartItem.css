@@ -92,26 +92,6 @@
   gap: var(--space-1);
 }
 
-.chart-axis-title-input {
-  position: absolute;
-  z-index: 3;
-  width: auto;
-  font-size: var(--font-size-sm);
-  max-width: calc(100% - 2 * var(--chart-canvas-inset));
-  height: auto;
-  padding-block: var(--space-1);
-}
-
-.chart-axis-title-input.is-x-axis {
-  margin-inline: 0;
-  text-align: center;
-  transform: translate(-50%, -50%);
-}
-
-.chart-axis-title-input.is-y-axis {
-  transform: translateY(-50%);
-}
-
 /* Outlines the element under the pointer that a click formats, and the
    parts of the element in focus. It only shows; the click goes through.
    The negative margin covers padding and border, so the gap to the element

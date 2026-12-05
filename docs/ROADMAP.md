@@ -470,7 +470,8 @@ Teile:
      Objekte entstehen nur per Klick im Picker. Lösch-Scan, Ebene A:
      ungenutzte Tokens und `.glass-liquid`, ungenutzte Exporte,
      `tooltip.fields`, `@dnd-kit/sortable`, eine Funktion für die
-     Achsen-Defaults. Offen: `chart/updateData`,
+     Achsen-Defaults; Ebene B: Achsentitel nur noch im Format-Panel
+     (kein Bearbeiten direkt im Chart). Offen: `chart/updateData`,
      Bauplan, Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
      Ordnerstruktur, Optik-Runde
 9. Modelle:

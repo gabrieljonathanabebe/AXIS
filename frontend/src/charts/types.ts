@@ -2,7 +2,6 @@ import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
 import type {
   ContainerFormatElement,
-  ElementRect,
   ObjectBase,
   ObjectContainer,
   TitleFormatElement,
@@ -95,11 +94,6 @@ export type AxisLabelsAppearance = {
 /** Title of an axis; text, style and visibility match the object title. */
 export type AxisTitleAppearance = Pick<Title, 'text' | 'visible'> & {
   textStyle: Omit<TextStyle, 'textAlign'>
-}
-
-export type AxisTitleEdit = {
-  axis: 'x' | 'y'
-  rect: ElementRect
 }
 
 /** What the labels of an axis show; numbers use its number format. */

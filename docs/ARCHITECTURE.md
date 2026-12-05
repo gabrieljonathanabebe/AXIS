@@ -1078,7 +1078,7 @@ einem Content pro Objekttyp:
   Hover-Ring, Fokus und Tastatur, Layout-Handles, Aktionsleiste und die
   Format-Region. Am Frame hängt `data-object-id`.
 - `ChartItem` (`charts/`) ist der Content eines Charts: Titel-Header,
-  Chart-Body, Inline-Editing der Achsentitel und Drop-Slots für Felder.
+  Chart-Body und Drop-Slots für Felder.
   Es rendert ein Fragment direkt in den Frame. Rechtecke aus ECharts
   rechnet `offsetRect` (`EChartCanvas`) über `getRectInFrame` in
   Koordinaten des Frames um, wo immer der Canvas im Body sitzt.
@@ -1112,26 +1112,14 @@ Der Charttitel wird als HTML-Header im `ChartItem` gerendert, nicht als
 ECharts-`title`. Er ist wie bei jedem Objekt `object.title` (Baustein
 `Title`), nicht Teil der `ChartSpec`. Der automatische
 Titel („Y by X“) wird in `src/charts/getChartTitle.ts` abgeleitet und
-von Header, Inline-Editing und `aria-label` gemeinsam genutzt. Dort
+von Header und `aria-label` gemeinsam genutzt. Dort
 liegt auch `getDefaultAxisTitle` (X: Feldname, Y: Value Label wie
 „Count of country“); es spiegelt die Achsennamen im Adapter und dient
-Format-Panel und Inline-Editing als Platzhalter.
+dem Format-Panel als Platzhalter.
 
-Die Achsentitel rendert weiterhin ECharts. Für das Inline-Editing
-übersetzt der Adapter (`createAxisTitleEditFromEvent.ts`) Doppelklick
-und Hover auf `axisName` in ein Domain-Event `AxisTitleEdit` mit Achse
-und Bounding Box. Der Doppelklick öffnet darüber ein `TextInput variant="inline"`,
-der Hover meldet die Achse als Teil unter dem Pointer (siehe unten).
-Während der Bearbeitung blendet `syncAxisTitleEdit` den Original-Titel
-aus; ECharts-spezifische Aufrufe bleiben im Adapter.
-
-```text
-ECharts dblclick (axisName)
-→ createAxisTitleEditFromEvent
-→ AxisTitleEdit
-→ ChartItem Overlay
-→ chart/updateAppearance
-```
+Die Achsentitel rendert weiterhin ECharts; ihren Text bearbeitet nur
+das Format-Panel (Element der Achse). Der Hover auf `axisName` meldet
+die Achse als Teil unter dem Pointer (siehe unten).
 
 Formatieren am Objekt hat keinen Modus („Ort statt Modus“,
 `DESIGN_SYSTEM.md`, „Bearbeitung am Chart“): Das Format-Panel zeigt immer
@@ -1149,12 +1137,11 @@ Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
 
 - Teile unter dem Pointer: Achsentitel, Achsen-Labels, Marks und
   Datenlabels melden ihren Hover über Adapter-Events
-  (`createAxisTitleEditFromEvent`, `createFormatHintFromEvent`; beide
-  messen mit `getElementRect`) und beim Verlassen `null` (`mouseout`).
-  Gemessen wird der Teil als Ganzes: die Labels einer Achse als ihre
-  Label-Gruppe; Marks messen die Form unter dem Pointer (Punkt, Balken,
-  Segment, bei Linien der ganze Pfad). HTML-Teile (Titel, Legende,
-  Farbskala, Teile einer Card) melden sich über `onPointerEnter` und
+  (`createFormatHintFromEvent`, misst mit `getElementRect`) und beim
+  Verlassen `null` (`mouseout`). Gemessen wird der Teil als Ganzes: die
+  Labels einer Achse als ihre Label-Gruppe; Marks messen die Form unter
+  dem Pointer (Punkt, Balken, Segment, bei Linien der ganze Pfad).
+  HTML-Teile (Titel, Legende, Farbskala, Teile einer Card) melden sich über `onPointerEnter` und
   `onPointerLeave` und messen sich mit `getRectInFrame`
   (`objects/elementRect.ts`). Alles kommt als `ElementRect` in
   Koordinaten des Frames im `formatHint` des `ObjectFrame` an.

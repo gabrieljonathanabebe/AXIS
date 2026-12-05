@@ -12,6 +12,11 @@ type ChartFormatHint = {
 }
 
 // ===== CONSTANTS =============================================================
+const axisByComponentType: Partial<Record<string, ChartFormatElement>> = {
+  xAxis: 'xAxis',
+  yAxis: 'yAxis',
+}
+
 const axisLabelsByComponentType: Partial<Record<string, ChartFormatElement>> = {
   xAxis: 'xAxisLabels',
   yAxis: 'yAxisLabels',
@@ -20,11 +25,12 @@ const axisLabelsByComponentType: Partial<Record<string, ChartFormatElement>> = {
 // ===== FUNCTION ==============================================================
 /**
  * Finds the format element under the pointer and measures it as a whole:
- * the labels of an axis with all ticks. Marks are measured one by one, a
- * line as its whole path; a data label is the text ECharts attaches to its
- * mark. Legend and color scale are HTML and report themselves.
- * @param event ECharts mouse event; axes and lines emit it via
- *   `triggerEvent`.
+ * the title of an axis, its labels with all ticks. Marks are measured one
+ * by one, a line as its whole path; a data label is the text ECharts
+ * attaches to its mark. Legend and color scale are HTML and report
+ * themselves.
+ * @param event ECharts mouse event; axes, their titles and lines emit it
+ *   via `triggerEvent`.
  * @returns Element and bounds inside the canvas, or null for other events.
  */
 export function createFormatHintFromEvent(
@@ -33,6 +39,10 @@ export function createFormatHintFromEvent(
   const target = event.event?.target
   if (!target) {
     return null
+  }
+  const axis = axisByComponentType[event.componentType]
+  if (axis && event.targetType === 'axisName') {
+    return { element: axis, rect: getElementRect(target) }
   }
   const axisLabels = axisLabelsByComponentType[event.componentType]
   if (axisLabels && event.targetType === 'axisLabel') {

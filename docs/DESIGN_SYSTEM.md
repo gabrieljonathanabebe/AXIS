@@ -1357,9 +1357,8 @@ Gemeinsames Styling liegt in `EditableText.css`:
 - `.editable-text-highlight` für die Hover-Fläche, wenn der Text nicht
   als `EditableText`-Button gerendert wird.
 
-Komponentenspezifische Klassen wie `.chart-axis-title-input` und
-`.chart-axis-title-hover` enthalten nur Position und Größe, keine
-eigene Optik.
+Komponentenspezifische Klassen um ein Inline-Input enthalten nur
+Position und Größe, keine eigene Optik.
 
 ## 9c. CommandButton
 
@@ -2408,7 +2407,7 @@ alles andere formatiert direkt.
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | Klick                                      | die Hauptaktion der Region: die Daten-Aktion, wenn es eine gibt, sonst auswählen und formatieren     |
 | ⌘-Klick (Mac), Ctrl-Klick (Windows, Linux) | formatiert jede Region ausnahmslos, auch Marks, Legende und spätere Spaltenköpfe; keine Daten-Aktion |
-| Doppelklick                                | bearbeitet Text (Chart-, Achsen-, Card- und Dashboard-Titel); ein einfacher Klick wählt nur aus      |
+| Doppelklick                                | bearbeitet Text (Chart-, Card- und Dashboard-Titel); ein einfacher Klick wählt nur aus               |
 | Shift-Klick                                | frei, später Mehrfachauswahl                                                                         |
 | Rechtsklick                                | frei, später Kontextmenü; auf dem Mac ist Ctrl-Klick ein Rechtsklick und formatiert deshalb nicht    |
 

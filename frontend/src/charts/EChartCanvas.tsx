@@ -18,11 +18,6 @@ import {
   createHighlightQuery,
   createPointsQuery,
 } from './createChartQuery'
-import {
-  createAxisTitleEditFromEvent,
-  isAxisTitleEvent,
-  syncAxisTitleEdit,
-} from './echarts/createAxisTitleEditFromEvent'
 import { syncBrush } from './echarts/createBrushOption'
 import { createEChartOption } from './echarts/createEChartOption'
 import { createFormatHintFromEvent } from './echarts/createFormatHintFromEvent'
@@ -46,7 +41,7 @@ import type { ElementRect } from '@/objects/objectBase'
 import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
 import type { DataSelection } from '@/queries/selection/types'
 import type { CanvasActions, DashboardAnimation } from '@/workspace/types'
-import type { AxisTitleEdit, ChartFormatElement, ChartInstance } from './types'
+import type { ChartFormatElement, ChartInstance } from './types'
 
 // Stable empty list, so non-scatter charts do not re-render the option.
 const EMPTY_POINTS: DataRow[] = []
@@ -60,11 +55,8 @@ type EChartCanvasProps = {
   chart: ChartInstance
   dataset: Dataset
   datasetId: string | null
-  editingAxisTitle: AxisTitleEdit['axis'] | null
   formattedElement: ChartFormatElement | null
-  onEditAxisTitle: (edit: AxisTitleEdit) => void
   onFormatFocus: ShowFormatFocus
-  onHoverAxisTitle: (edit: AxisTitleEdit | null) => void
   onHoverElement: ShowFormatHint
   selection: DataSelection | null
   style: ResolvedStyle
@@ -92,11 +84,8 @@ function EChartCanvas({
   chart,
   dataset,
   datasetId,
-  editingAxisTitle,
   formattedElement,
-  onEditAxisTitle,
   onFormatFocus,
-  onHoverAxisTitle,
   onHoverElement,
   selection,
   style,
@@ -215,14 +204,6 @@ function EChartCanvas({
     })
   }
 
-  function getAxisTitleEdit(event: ECElementEvent): AxisTitleEdit | null {
-    const edit = createAxisTitleEditFromEvent(event)
-    const container = containerRef.current
-    return edit && container
-      ? { ...edit, rect: offsetRect(edit.rect, container) }
-      : null
-  }
-
   // Effect events always see the latest props, so ECharts listeners are
   // registered once when the chart is created.
   const handleClick = useEffectEvent((event: ECElementEvent) => {
@@ -237,14 +218,6 @@ function EChartCanvas({
     actions.selectData(nextSelection)
   })
 
-  /** Opens the inline input for an axis title on a double click. */
-  const handleDoubleClick = useEffectEvent((event: ECElementEvent) => {
-    const axisTitleEdit = getAxisTitleEdit(event)
-    if (axisTitleEdit) {
-      onEditAxisTitle(axisTitleEdit)
-    }
-  })
-
   const handleBrushEnd = useEffectEvent((event: unknown) => {
     const nextSelection = createSelectionFromBrush(chart, event)
     if (nextSelection) {
@@ -254,12 +227,8 @@ function EChartCanvas({
     actions.clearSelection()
   })
 
-  /** Reports a hovered axis title, legend or axis labels to the chart item. */
+  /** Reports a hovered axis title, axis labels or mark to the chart item. */
   const handleMouseOver = useEffectEvent((event: ECElementEvent) => {
-    const axisTitleEdit = getAxisTitleEdit(event)
-    if (axisTitleEdit) {
-      onHoverAxisTitle(axisTitleEdit)
-    }
     const formatHint = createFormatHintFromEvent(event)
     const container = containerRef.current
     if (formatHint && container) {
@@ -271,10 +240,7 @@ function EChartCanvas({
   })
 
   /** Clears the hint of an element the pointer leaves, e.g. a bar. */
-  const handleMouseOut = useEffectEvent((event: ECElementEvent) => {
-    if (isAxisTitleEvent(event)) {
-      onHoverAxisTitle(null)
-    }
+  const handleMouseOut = useEffectEvent(() => {
     onHoverElement(null)
   })
 
@@ -312,14 +278,13 @@ function EChartCanvas({
     const zr = instance.getZr()
     chartRef.current = instance
     instance.on('click', (event) => handleClick(event))
-    instance.on('dblclick', (event) => handleDoubleClick(event))
     instance.on('brushEnd', (event) => handleBrushEnd(event))
     instance.on('mousemove', (event) => {
-      if (isAxisTitleEvent(event)) {
+      if (event.targetType === 'axisName') {
         zr.setCursorStyle('default')
       }
     })
-    instance.on('mouseout', (event) => handleMouseOut(event))
+    instance.on('mouseout', () => handleMouseOut())
     instance.on('mouseover', (event) => handleMouseOver(event))
     instance.on('finished', () => reportFormatFocus())
     zr.on('click', (event) => handleBackgroundClick(event))
@@ -332,7 +297,7 @@ function EChartCanvas({
     }
   }, [])
 
-  // Draws every new option; the theme and an edited axis title redraw too.
+  // Draws every new option; the theme redraws too.
   useEffect(() => {
     const instance = chartRef.current
     if (!instance) {
@@ -340,8 +305,7 @@ function EChartCanvas({
     }
     instance.setOption(render.option, true)
     syncBrush(instance, chart, selection)
-    syncAxisTitleEdit(instance, editingAxisTitle)
-  }, [chart, documentTheme, editingAxisTitle, render, selection])
+  }, [chart, documentTheme, render, selection])
 
   // Measures when another element comes into focus; later changes report on
   // `finished`, once ECharts has animated to the new state.
