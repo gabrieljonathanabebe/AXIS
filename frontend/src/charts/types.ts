@@ -5,7 +5,7 @@ import type {
   ObjectBase,
   ObjectContainer,
   TitleFormatElement,
-} from '@/objects/objectBase'
+} from '@/objects/object'
 import type {
   Aggregation,
   GroupAggregation,
@@ -164,6 +164,9 @@ export type ChartInstance = ObjectBase & {
   type: ChartType
   spec: ChartSpec
 }
+
+/** What adds a chart: its type, the rest are defaults. */
+export type ChartTemplate = { chartType: ChartType; kind: 'chart' }
 
 export type ChartInteractionSpec = {
   tooltip: {

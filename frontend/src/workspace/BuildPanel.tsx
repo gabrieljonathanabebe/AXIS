@@ -5,8 +5,8 @@ import EncodingsGroup from '@/charts/data/EncodingsGroup'
 import { DEMO_DATASET_ID } from '@/datasets/datasetsApi'
 import DatasetTile from '@/datasets/DatasetTile'
 import FieldList from '@/datasets/FieldList'
-import { objectGroups } from '@/objects/objectDefinitions'
 import ObjectPicker from '@/objects/ObjectPicker'
+import { objectGroups } from '@/objects/objectRegistry'
 import Panel from '@/shared/ui/containers/Panel'
 import Group from '@/shared/ui/groups/Group'
 import Button from '@/shared/ui/primitives/Button'
@@ -18,7 +18,7 @@ import type {
   DatasetProfile,
   SemanticRoleOverrides,
 } from '@/datasets/types'
-import type { ObjectTemplate } from '@/objects/types'
+import type { ObjectTemplate } from '@/objects/objectRegistry'
 
 type BuildPanelProps = {
   activeDatasetSummary: DatasetSummary | null

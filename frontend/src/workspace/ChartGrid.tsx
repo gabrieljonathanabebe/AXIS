@@ -4,9 +4,8 @@ import { useRef, useState } from 'react'
 import CardItem from '@/cards/CardItem'
 import ChartItem from '@/charts/ChartItem'
 import { isChartFormatElement } from '@/charts/getFormatElements'
-import { getObjectTitle } from '@/objects/getObjectTitle'
-import { getObjectDefinition } from '@/objects/objectDefinitions'
 import ObjectFrame from '@/objects/ObjectFrame'
+import { getObjectDefinition, getObjectTitle } from '@/objects/objectRegistry'
 import { CHART_GRID, movePlace, resizePlace } from './chartLayout'
 
 import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/core'
@@ -14,13 +13,13 @@ import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import type { WorkspaceCommands } from '@/app/types'
 import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
-import type { ObjectPlace } from '@/objects/objectBase'
+import type { ObjectPlace } from '@/objects/object'
 import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
 import type {
   FormatTarget,
   ObjectFormatElement,
   ObjectInstance,
-} from '@/objects/types'
+} from '@/objects/objectRegistry'
 import type { DataSelection } from '@/queries/selection/types'
 import type { ContainerPlace, GridDelta } from './chartLayout'
 import type { CanvasActions, DragPayload, ObjectLayoutMode } from './types'

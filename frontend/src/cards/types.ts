@@ -2,7 +2,7 @@ import type {
   ContainerFormatElement,
   ObjectBase,
   TitleFormatElement,
-} from '@/objects/objectBase'
+} from '@/objects/object'
 import type { GroupAggregation } from '@/queries/types'
 import type { NumberFormat } from '@/shared/format/valueFormats'
 import type { TextStyle } from '@/shared/textStyle'
@@ -12,6 +12,9 @@ export type CardInstance = ObjectBase & {
   kind: 'card'
   spec: CardSpec
 }
+
+/** What adds a card; it starts empty and counts all rows. */
+export type CardTemplate = { kind: 'card' }
 
 export type CardSpec = {
   data: CardDataSpec

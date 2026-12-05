@@ -1,13 +1,10 @@
-import {
-  createDefaultContainer,
-  createDefaultTitle,
-} from '@/objects/objectDefaults'
+import { createDefaultContainer, createDefaultTitle } from '@/objects/object'
 import { createColorValue } from '@/shared/colorValue'
 import { DEFAULT_NUMBER_FORMAT } from '@/shared/format/valueFormats'
 
 import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
-import type { ObjectPlace } from '@/objects/objectBase'
+import type { ObjectPlace } from '@/objects/object'
 import type { CardDataSpec, CardInstance, CardSpec } from './types'
 
 type CreateCardInstanceParams = {

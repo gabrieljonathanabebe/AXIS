@@ -13,7 +13,7 @@ import type { AskCevynState } from '@/ai/useAskCevyn'
 import type { WorkspaceCommands } from '@/app/types'
 import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
-import type { FormatTarget, ObjectInstance } from '@/objects/types'
+import type { FormatTarget, ObjectInstance } from '@/objects/objectRegistry'
 import type { DataSelection } from '@/queries/selection/types'
 import type { CanvasActions, DashboardSpec } from './types'
 

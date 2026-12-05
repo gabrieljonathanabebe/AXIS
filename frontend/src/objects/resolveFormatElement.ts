@@ -6,7 +6,7 @@ import {
 import { getPanelElement } from './formatPanelElement'
 
 import type { DataField } from '@/datasets/types'
-import type { ObjectFormatElement, ObjectInstance } from './types'
+import type { ObjectFormatElement, ObjectInstance } from './objectRegistry'
 
 // ===== FUNCTION ==============================================================
 /**

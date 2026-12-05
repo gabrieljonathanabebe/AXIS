@@ -593,6 +593,15 @@ Die Bezeichnungen sind kurz, englisch und beschreiben die tatsächliche
 Verantwortung des folgenden Abschnitts. Keine Marker einfügen, wenn eine
 Datei oder Funktion bereits ohne sie unmittelbar erfassbar ist.
 
+Ein Modul liest sich von oben nach unten wie ein Aufbau: Oben steht das
+Grundlegende, darunter, was darauf aufbaut. Ein Typ, eine Konstante oder
+eine Funktion steht unter dem, was sie nutzt, soweit das geht. Beispiel
+`objects/object.ts`: Container, dann `ObjectBase` (Container und
+Titel), dann Elemente und Defaults, zuletzt der Vertrag einer Art, der
+alles darüber nutzt. Hat eine Datei mehrere Themen (z. B.
+`objects/objectRegistry.ts`: Arten, Registry, Picker, Objekte), gilt
+die Reihenfolge innerhalb jedes Abschnitts.
+
 Ziel der Dokumentation im Code: Mensch und KI erfassen eine Funktion,
 ohne ihren Rumpf lesen zu müssen.
 

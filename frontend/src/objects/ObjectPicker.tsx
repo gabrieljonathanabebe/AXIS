@@ -1,9 +1,10 @@
 import { Ellipsis } from 'lucide-react'
 
 import Button from '@/shared/ui/primitives/Button'
-import { getGroupPickerOptions } from './objectDefinitions'
+import { getGroupPickerOptions } from './objectRegistry'
 
-import type { ObjectGroup, ObjectPickerOption, ObjectTemplate } from './types'
+import type { ObjectGroup, ObjectPickerOption } from './object'
+import type { ObjectTemplate } from './objectRegistry'
 
 type ObjectPickerProps = {
   group: ObjectGroup
@@ -12,7 +13,7 @@ type ObjectPickerProps = {
 }
 
 type ObjectOptionTileProps = {
-  option: ObjectPickerOption
+  option: ObjectPickerOption<ObjectTemplate>
   onAddObject: (template: ObjectTemplate) => void
 }
 

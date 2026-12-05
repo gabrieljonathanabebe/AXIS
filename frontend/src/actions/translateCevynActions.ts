@@ -3,7 +3,7 @@ import {
   createDefaultChartSpec,
 } from '@/charts/createChartInstance'
 import { resolveStyle } from '@/dashboardStyle/resolveStyle'
-import { objectDefinitions } from '@/objects/objectDefinitions'
+import { objectDefinitions } from '@/objects/objectRegistry'
 import { toTitleText } from '@/shared/title'
 import { findFreePlace } from '@/workspace/chartLayout'
 import { workspaceReducer } from '@/workspace/workspaceReducer'

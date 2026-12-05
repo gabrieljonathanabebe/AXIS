@@ -10,7 +10,7 @@ import type {
   ChartSpec,
   ChartType,
 } from '@/charts/types'
-import type { ObjectInstance } from '@/objects/types'
+import type { ObjectInstance } from '@/objects/objectRegistry'
 import type { WorkspaceAction, WorkspaceState } from './types'
 
 // ===== TYPES =================================================================

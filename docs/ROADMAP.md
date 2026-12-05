@@ -478,7 +478,9 @@ Teile:
      `interaction` hält nur noch den Tooltip. `chart/updateData` ersetzt
      die Actions für Aggregation, Sortierung und Grain. Bauplan je Art
      (`chartObject`, `cardObject`): Anlegen, Größen, Picker und
-     Standardtitel ohne `switch`. Offen: Bauplan für Reducer, Style,
+     Standardtitel ohne `switch`; `objects/` geteilt in den Bauplan
+     `object.ts` (importiert keine Art) und die Registry
+     `objectRegistry.ts` (einziger Ort, der alle Arten kennt). Offen: Bauplan für Reducer, Style,
      Inhalt, Format-Panel, Drop und Daten, Objekt-Index, Prüfstein
      Charttypen, CSS Frame/Content, Ordnerstruktur, Optik-Runde
 9. Modelle:
@@ -620,10 +622,10 @@ Beschreibung in `DESIGN_SYSTEM.md`:
 - Schrift: eine Skala mit fester Rolle je Stufe (z. B. 10 / 11 / 12 /
   14 px), getrennt nach Oberfläche und Inhalt (Achsen-Label, Achsentitel,
   Legende, Data Labels, Objekttitel); heute stehen 12, 13 und 14 px als
-  Zahlen in den Defaults (`createChartInstance.ts`, `objectDefaults.ts`)
+  Zahlen in den Defaults (`createChartInstance.ts`, `objects/object.ts`)
 - Rundung: eine Skala; Controls und Popovers wie heute, Objekte 6 bis
   8 px, Canvas und Seite ohne; heute 24 px für App, Panels, Seite und
-  Objekte (`--radius-lg`, `borderRadius: 24` in `objectDefaults.ts`,
+  Objekte (`--radius-lg`, `borderRadius: 24` in `objects/object.ts`,
   18 in `resolveStyle.ts`)
 - Abstände: die vorhandene Skala prüfen; je eine Stufe für Innenrand der
   Seite, Abstand zwischen Kacheln und Innenrand der Objekte

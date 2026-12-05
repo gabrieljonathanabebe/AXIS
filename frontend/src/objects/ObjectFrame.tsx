@@ -10,7 +10,7 @@ import SurfaceLayers from '@/shared/ui/display/SurfaceLayers'
 import { useIsFormatKeyHeld } from '@/shared/useIsFormatKeyHeld'
 import { movePlace, resizePlace } from '@/workspace/chartLayout'
 import { getRectInFrame, getRectStyle } from './elementRect'
-import { getObjectDefinition } from './objectDefinitions'
+import { getObjectDefinition } from './objectRegistry'
 
 import type {
   CSSProperties,
@@ -28,8 +28,8 @@ import type {
   DragPayload,
   ObjectLayoutMode,
 } from '@/workspace/types'
-import type { ElementRect } from './objectBase'
-import type { ObjectFormatElement, ObjectInstance } from './types'
+import type { ElementRect } from './object'
+import type { ObjectFormatElement, ObjectInstance } from './objectRegistry'
 
 // ===== TYPES =================================================================
 /** The element under the pointer and its bounds in the frame. */

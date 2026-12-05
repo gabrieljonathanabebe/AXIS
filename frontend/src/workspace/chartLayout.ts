@@ -3,8 +3,8 @@ import type {
   ObjectPlace,
   ObjectPosition,
   ObjectSize,
-} from '@/objects/objectBase'
-import type { ObjectInstance } from '@/objects/types'
+} from '@/objects/object'
+import type { ObjectInstance } from '@/objects/objectRegistry'
 import type { NumberBounds } from '@/shared/ui/primitives/inputDraft'
 
 // ===== TYPES =================================================================

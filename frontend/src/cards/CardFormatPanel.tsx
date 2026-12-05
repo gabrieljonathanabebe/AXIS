@@ -1,5 +1,5 @@
 import ContainerElement from '@/objects/ContainerElement'
-import { getObjectDefinition } from '@/objects/objectDefinitions'
+import { getObjectDefinition } from '@/objects/objectRegistry'
 import TitleElement from '@/objects/TitleElement'
 import FormatPanel from '@/shared/ui/containers/FormatPanel'
 import { getVisibility } from '@/shared/ui/groups/getVisibility'

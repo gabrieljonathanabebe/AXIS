@@ -1,7 +1,4 @@
-import {
-  createDefaultContainer,
-  createDefaultTitle,
-} from '@/objects/objectDefaults'
+import { createDefaultContainer, createDefaultTitle } from '@/objects/object'
 import { createColorValue, SERIES_COLOR } from '@/shared/colorValue'
 import {
   DEFAULT_DATE_FORMAT,
@@ -15,7 +12,7 @@ import {
 } from './chartDefinitions'
 
 import type { ResolvedStyle } from '@/dashboardStyle/types'
-import type { ObjectPlace } from '@/objects/objectBase'
+import type { ObjectPlace } from '@/objects/object'
 import type { StrokeAppearance } from '@/shared/strokeStyle'
 import type { Surface } from '@/shared/surface'
 import type { TextStyle } from '@/shared/textStyle'

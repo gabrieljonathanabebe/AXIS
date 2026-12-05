@@ -8,7 +8,7 @@ import ShapeGroup from '@/shared/ui/groups/ShapeGroup'
 import { getPlaceBounds } from '@/workspace/chartLayout'
 
 import type { Part } from '@/shared/ui/groups/createParts'
-import type { ObjectContainer, ObjectSize } from './objectBase'
+import type { ObjectContainer, ObjectSize } from './object'
 
 type ContainerElementProps = Part<ObjectContainer> & {
   minSize: ObjectSize

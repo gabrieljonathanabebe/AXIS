@@ -1,4 +1,4 @@
-import type { ObjectContainer } from '@/objects/objectBase'
+import type { ObjectContainer } from '@/objects/object'
 import type { Fill } from '@/shared/fill'
 import type { RadialShape } from '@/shared/paint'
 import type { Surface } from '@/shared/surface'

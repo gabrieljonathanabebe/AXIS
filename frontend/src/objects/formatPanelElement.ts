@@ -1,4 +1,4 @@
-import type { ObjectFormatElement } from './types'
+import type { ObjectFormatElement } from './objectRegistry'
 
 // ===== CONSTANTS =============================================================
 /**

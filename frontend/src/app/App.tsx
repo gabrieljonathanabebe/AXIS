@@ -11,7 +11,7 @@ import { createStyleColorPresets } from '@/dashboardStyle/styleColorPresets'
 import DataPanel from '@/datasets/DataPanel'
 import { useDatasets } from '@/datasets/useDatasets'
 import { getPanelElement } from '@/objects/formatPanelElement'
-import { getObjectDefinition } from '@/objects/objectDefinitions'
+import { getObjectDefinition } from '@/objects/objectRegistry'
 import { resolveFormatElement } from '@/objects/resolveFormatElement'
 import { SharedColorPresets } from '@/shared/ui/controls/colorPresets'
 import BuildPanel from '@/workspace/BuildPanel'
@@ -24,7 +24,7 @@ import TopBar from './TopBar'
 import { useWorkspaceCommands } from './useWorkspaceCommands'
 import { useWorkspaceLayout } from './useWorkspaceLayout'
 
-import type { ObjectFormatElement } from '@/objects/types'
+import type { ObjectFormatElement } from '@/objects/objectRegistry'
 
 function App() {
   const {

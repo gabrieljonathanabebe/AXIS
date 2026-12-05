@@ -240,10 +240,10 @@ nach unten, Objekt-Domänen importieren nie voneinander.
   Brauchen es mehrere, liegt es in der untersten Schicht, deren
   Bedeutung passt (domänenfrei → `shared/`, Daten oder Abfrage →
   `queries/`, Objekt → `objects/`).
-- Ausnahme: Die Verteiler nach `kind` in `objects/` kennen alle
-  Objekttypen (Union in `types.ts`, `objectDefinitions`,
-  `resolveFormatElement`). Sie bleiben klein und erhalten pro neuem Typ
-  einen Eintrag bzw. Fall.
+- Ausnahme: Die Registry `objects/objectRegistry.ts` kennt alle
+  Objekttypen (Unions, `objectDefinitions`, `createObject`,
+  `getObjectTitle`, `findChart`), dazu vorerst `resolveFormatElement`.
+  Sie bleiben klein und erhalten pro neuem Typ einen Eintrag.
 - Was je Objektart verschieden ist, steht in ihrem Bauplan im Ordner
   der Art (`charts/chartObject.ts`, `cards/cardObject.ts`), den
   `objectDefinitions` nur auflistet. Umgesetzt: Anlegen, Größen, Picker
@@ -258,12 +258,16 @@ nach unten, Objekt-Domänen importieren nie voneinander.
   `aggregations.ts` (Namen, Icons und Optionen der Aggregationen,
   `getAggregatedLabel`) und `selection/` (`DataSelection`,
   `SelectionFilter` und ihre Bedeutung in `dataSelection.ts`).
-- Typen ohne Ringe: Die Basis aller Objekte (`ObjectBase`,
-  `ObjectContainer`, `ObjectPlace`, `ElementRect` …) liegt in
-  `objects/objectBase.ts` und kennt keine
-  Objektart; `objects/types.ts` hält nur die Unions nach `kind`
-  (`ObjectInstance`, `ObjectFormatElement`, `FormatTarget`). Charts und
-  Cards bauen auf der Basis auf, ohne die Union zu importieren.
+- Typen ohne Ringe: `objects/` hat zwei Dateien mit fester Richtung.
+  `objects/object.ts` ist der Bauplan jedes Objekts: was es hat
+  (`ObjectBase`, `ObjectContainer`, `ObjectPlace`, `ElementRect` …),
+  womit es startet (`createDefaultContainer`, `createDefaultTitle`) und
+  was eine Art liefern muss (`ObjectDefinition`); die Datei importiert
+  keine Objektart. `objects/objectRegistry.ts` ist der einzige Ort, der
+  alle Arten kennt (`ObjectInstance`, `ObjectTemplate`,
+  `ObjectFormatElement`, `FormatTarget`, `objectDefinitions` und die
+  Funktionen darüber). Charts und Cards importieren nur `object.ts`,
+  die Registry importiert die Arten.
 
 Laden von Backend-Daten: `shared/useQuery` kapselt das gemeinsame
 Ladeverhalten. Der Hook lädt neu, sobald sich der Inhalt des Requests
@@ -445,7 +449,7 @@ bleiben Felder des Elements.
 | 'visible'>` mit einem `textStyle` ohne Ausrichtung). `text: null`
   heißt Standardtitel; `toTitleText` macht aus einem leeren Feld `null`,
   Leser nehmen `title.text ?? Standard`. Den Titel eines neuen Objekts
-  erzeugt `createDefaultTitle` in `objects/objectDefaults.ts`
+  erzeugt `createDefaultTitle` in `objects/object.ts`
 - Sichtbarkeit eines dargestellten Elements heißt `visible`; `enabled`
   steht nur für Interaktion (Tooltip)
 
@@ -903,7 +907,7 @@ Größe, Balken, Titel, Labels, Ticks).
   Appearance durchläuft (`takeStyleColors`).
 - Standardwerte erzeugen die Default-Funktionen der Domain aus dem
   aktuellen Style: `createDefaultTitle` und `createDefaultContainer`
-  (`objects/objectDefaults.ts`), `createDefaultChartSpec`
+  (`objects/object.ts`), `createDefaultChartSpec`
   (`createChartInstance`) und `createDefaultCardSpec`
   (`createCardInstance`); `createColorValue` macht aus einer Hex-Farbe
   des Styles den Wert der Spec.
@@ -1163,7 +1167,7 @@ Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
   Drückt man ein noch nicht ausgewähltes Objekt, setzt der Frame das
   Element schon beim Druck, damit Auswahl und Element in einem Render
   wechseln. Frame und Content kennen keine Format-Widgets.
-- `FormatTarget` (`objects/types.ts`) ist `element` und `objectId`.
+- `FormatTarget` (`objects/objectRegistry.ts`) ist `element` und `objectId`.
   `ObjectFormatElement` ist die Union der formatierbaren Teile aller
   Objekttypen (`ChartFormatElement | CardFormatElement`). Beide
   enthalten `ContainerFormatElement` (`'container'`): das Objekt als
@@ -1471,8 +1475,9 @@ Override nicht veralten.
 
 ## 8. Dashboard-Objekte und Workspace State
 
-Alles auf der Canvas ist eine `ObjectInstance` (`objects/types.ts`):
-eine Union über `kind` mit gemeinsamer Basis (`objects/objectBase.ts`).
+Alles auf der Canvas ist eine `ObjectInstance`
+(`objects/objectRegistry.ts`): eine Union über `kind` mit gemeinsamer
+Basis (`objects/object.ts`).
 Inhalt, Container und Titel bleiben getrennt:
 
 ```ts
@@ -1504,8 +1509,8 @@ type ObjectInstance = ChartInstance | CardInstance // später | Table | …
 ```
 
 - Jede Domäne definiert ihre Variante aus der Basis (`ChartInstance` in
-  `charts/`, `CardInstance` in `cards/`), `objects/types.ts` sammelt sie
-  zur Union. `ObjectKind` leitet sich aus der Union ab. Die
+  `charts/`, `CardInstance` in `cards/`), `objects/objectRegistry.ts`
+  sammelt sie zur Union. `ObjectKind` leitet sich aus der Union ab. Die
   Basis importiert keine Objektart, sonst entstünde ein Ring.
 - Eine Card zeigt einen auf einen Wert reduzierten Wert. Ob Zahl oder
   später Text, folgt aus der Reduktion des Felds, nicht aus einer
@@ -1523,16 +1528,17 @@ type ObjectInstance = ChartInstance | CardInstance // später | Table | …
   Hintergrund ist eine Liste `Fill[]` (Standard eine Fläche `#202226`,
   100 %), Effekte sind
   eine Liste `effects` (Standard leer, siehe „Effect“).
-- `findChart(objects, id)` (`objects/findChart.ts`) liefert ein Objekt
+- `findChart(objects, id)` (`objects/objectRegistry.ts`) liefert ein Objekt
   nur, wenn es ein Chart ist. Code, der Chart-Inhalt braucht (Format-Panel,
   Ask-Cevyn-Validierung), sucht darüber.
 
-Jede Objektart hat einen Bauplan (`ObjectDefinition<TKind>` in
-`objects/types.ts`) im eigenen Ordner: `chartObject`
-(`charts/chartObject.ts`) und `cardObject` (`cards/cardObject.ts`).
-Die Registry `objectDefinitions` (`objects/objectDefinitions.ts`) listet
-sie nur auf; ihr Typ `{ [TKind in ObjectKind]: ObjectDefinition<TKind> }`
-erzwingt einen Bauplan pro Art. Ein Bauplan enthält:
+Jede Objektart füllt den Vertrag `ObjectDefinition<TObject, TTemplate>`
+(`objects/object.ts`) in ihrem eigenen Ordner aus: `chartObject`
+(`charts/chartObject.ts`) und `cardObject` (`cards/cardObject.ts`); das
+Template gehört zur Art (`ChartTemplate`, `CardTemplate` in ihren
+`types.ts`). Die Registry `objectDefinitions`
+(`objects/objectRegistry.ts`) listet die Baupläne nur auf; ihr Typ
+verlangt einen Bauplan pro `ObjectKind`. Ein Bauplan enthält:
 
 - `defaultSize` für Hinzufügen und Ask Cevyn,
   `minSize` für das Verkleinern;

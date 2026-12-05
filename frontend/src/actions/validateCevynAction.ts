@@ -3,7 +3,7 @@ import {
   getChartDefinition,
   getSemanticCompatibility,
 } from '@/charts/chartDefinitions'
-import { findChart } from '@/objects/findChart'
+import { findChart } from '@/objects/objectRegistry'
 
 import type { EncodingKey } from '@/charts/chartDefinitions'
 import type { ChartEncoding, ChartType } from '@/charts/types'

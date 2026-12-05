@@ -1,10 +1,10 @@
 import { createDefaultCardSpec } from '@/cards/createCardInstance'
 import { createDefaultChartSpec } from '@/charts/createChartInstance'
-import { createDefaultTitle } from '@/objects/objectDefaults'
+import { createDefaultTitle } from '@/objects/object'
 import { resolveStyle } from './resolveStyle'
 import { takeStyleColors } from './takeStyleColors'
 
-import type { ObjectInstance } from '@/objects/types'
+import type { ObjectInstance } from '@/objects/objectRegistry'
 import type { WorkspaceAction, WorkspaceState } from '@/workspace/types'
 import type { ResolvedStyle, StyleRecipe } from './types'
 

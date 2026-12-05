@@ -121,8 +121,7 @@ export default defineConfig([
         { pattern: 'src/(datasets|queries)', type: 'data' },
         {
           mode: 'full',
-          pattern:
-            'src/objects/(types|objectDefinitions|createObject|getObjectTitle|resolveFormatElement).ts',
+          pattern: 'src/objects/(objectRegistry|resolveFormatElement).ts',
           type: 'kindRegistry',
         },
         { pattern: 'src/objects', type: 'objects' },

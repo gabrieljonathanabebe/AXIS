@@ -2,7 +2,8 @@ import { chartDefinitionList } from './chartDefinitions'
 import { createChartInstance } from './createChartInstance'
 import { getDefaultChartTitle } from './getChartTitle'
 
-import type { ObjectDefinition } from '@/objects/types'
+import type { ObjectDefinition } from '@/objects/object'
+import type { ChartInstance, ChartTemplate } from './types'
 
 /** Blueprint of the chart object: sizes, picker options, defaults. */
 export const chartObject = {
@@ -21,4 +22,4 @@ export const chartObject = {
     return createChartInstance({ place, style, type: template.chartType })
   },
   getDefaultTitle: getDefaultChartTitle,
-} satisfies ObjectDefinition<'chart'>
+} satisfies ObjectDefinition<ChartInstance, ChartTemplate>

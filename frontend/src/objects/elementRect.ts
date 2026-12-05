@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { ElementRect } from './objectBase'
+import type { ElementRect } from './object'
 
 /**
  * Measures an HTML element inside the frame of its object, like the rects
