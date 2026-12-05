@@ -1060,18 +1060,21 @@ Dimmen, Tooltip), Galerie und Schnellauswahl im Farbwähler.
 - Anwenden statt Verknüpfen: `createApplyStyleActions`
   (`applyDashboardStyle.ts`) erzeugt `dashboard/update` (Rezept und
   Canvas), je Objekt `object/updateContainer` (Fläche, Rand und Effekte
-  aus dem Material; Radius und Padding bleiben) sowie
-  `chart/updateAppearance` bzw. `card/updateAppearance`; bei Charts
-  ersetzt es zusätzlich die Fläche des Tooltips komplett, weil
-  `takeStyleColors` Füllungen nicht anfasst. `applyStyle`
+  aus dem Material; Radius und Padding bleiben), `object/updateTitle`
+  (Farben des Titels) und die Inhalts-Action aus `restyle` des Bauplans,
+  ohne `switch` über `kind`: Der Chart liefert `chart/updateAppearance`
+  und ersetzt zusätzlich die Fläche des Tooltips komplett, weil
+  `takeStyleColors` Füllungen nicht anfasst; die Card liefert
+  `card/updateAppearance`. `applyStyle`
   (`CanvasActions`) wendet sie als `history/applyBatch` an, also als ein
   Undo-Schritt; danach ist jedes Feld frei änderbar.
-- `takeStyleColors(current, defaults)` läuft Appearance und Defaults des
-  Objekttyps im neuen Style parallel durch: Jede Farbe der Defaults
-  (auch Paletten) wird übernommen, alles andere bleibt; ein Wert mit
-  anderem `kind` bleibt ganz (z. B. ein Glow oder ein eigener Verlauf).
-  Ein neues Element ist abgedeckt, sobald seine Default-Farbe aus dem
-  Style kommt; eine zweite Liste gibt es nicht.
+- `takeStyleColors(current, defaults)` (`shared/`, weil jede Objektart
+  sie nutzt) läuft Appearance und Defaults des Objekttyps im neuen
+  Style parallel durch: Jede Farbe der Defaults (auch Paletten) wird
+  übernommen, alles andere bleibt; ein Wert mit anderem `kind` bleibt
+  ganz (z. B. ein Glow oder ein eigener Verlauf). Ein neues Element ist
+  abgedeckt, sobald seine Default-Farbe aus dem Style kommt; eine zweite
+  Liste gibt es nicht.
 - in Kauf genommen: Ein erneut angewendeter Style überschreibt auch von
   Hand geänderte Farben (Undo fängt es auf).
 - Dev-Konsole: `cevyn.applyStyle(cevyn.styles.Midnight)`.
@@ -1552,6 +1555,8 @@ verlangt einen Bauplan pro `ObjectKind`. Ein Bauplan enthält:
   oder `{ kind: 'card' }`), reine Daten;
 - `create(template, place, style)` erzeugt ein Objekt der Art mit
   Defaults;
+- `restyle(object, style)` liefert die Inhalts-Action, die die Farben
+  eines Styles übernimmt (siehe „Dashboard-Styles“);
 - `getDefaultTitle(object, fields)` liefert den Standardtitel.
 
 `getGroupPickerOptions(group)` liefert die Optionen einer Section für

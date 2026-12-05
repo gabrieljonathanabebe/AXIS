@@ -1,6 +1,10 @@
+import { takeStyleColors } from '@/shared/takeStyleColors'
 import { chartDefinitionList } from './chartDefinitions'
 import { groupsQuickChartEdits, reduceChart } from './chartReducer'
-import { createChartInstance } from './createChartInstance'
+import {
+  createChartInstance,
+  createDefaultChartSpec,
+} from './createChartInstance'
 import { getDefaultChartTitle } from './getChartTitle'
 
 import type { ObjectDefinition } from '@/objects/object'
@@ -21,6 +25,20 @@ export const chartObject = {
   })),
   create: (template, place, style) => {
     return createChartInstance({ place, style, type: template.chartType })
+  },
+  restyle: (chart, style) => {
+    const appearance = takeStyleColors(
+      chart.spec.appearance,
+      createDefaultChartSpec(chart.type, style).appearance,
+    )
+    return {
+      type: 'chart/updateAppearance',
+      objectId: chart.id,
+      patch: {
+        ...appearance,
+        tooltip: { ...appearance.tooltip, ...style.tooltip },
+      },
+    }
   },
   getDefaultTitle: getDefaultChartTitle,
   reduce: reduceChart,

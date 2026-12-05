@@ -181,7 +181,8 @@ export type ObjectPickerOption<TTemplate> = {
 
 /**
  * What a kind of object provides, so the rest of the app never asks for
- * its kind: sizes, picker options, how to create one and its default title.
+ * its kind: sizes, picker options, how to create and restyle one, its
+ * default title and how it applies its content actions.
  */
 export type ObjectDefinition<
   TObject extends ObjectBase & { kind: string },
@@ -199,6 +200,11 @@ export type ObjectDefinition<
     place: ObjectPlace,
     style: ResolvedStyle,
   ) => TObject
+  /**
+   * Takes the colors of a style into the content, e.g. when a style from
+   * the gallery is applied; container and title are restyled for all kinds.
+   */
+  restyle: (object: TObject, style: ResolvedStyle) => TAction
   getDefaultTitle: (object: TObject, fields: DataField[]) => string
   /** Applies a content action of the kind; others leave the object. */
   reduce: (object: TObject, action: TAction) => TObject

@@ -482,8 +482,9 @@ Teile:
      `object.ts` (importiert keine Art) und die Registry
      `objectRegistry.ts` (einziger Ort, der alle Arten kennt). Reducer
      je Art (`reduceChart`, `reduceCard`, über `objectId`), gemeinsamer
-     Merge `updateSpecPart` und eine Undo-Regel für alle Arten. Offen:
-     Bauplan für Style, Inhalt, Format-Panel, Drop und Daten,
+     Merge `updateSpecPart` und eine Undo-Regel für alle Arten. Style
+     anwenden über `restyle` im Bauplan, `takeStyleColors` in `shared/`.
+     Offen: Bauplan für Inhalt, Format-Panel, Drop und Daten,
      Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
      Ordnerstruktur, Optik-Runde
 9. Modelle:

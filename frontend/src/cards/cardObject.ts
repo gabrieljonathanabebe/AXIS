@@ -1,7 +1,8 @@
 import { RectangleHorizontal } from 'lucide-react'
 
+import { takeStyleColors } from '@/shared/takeStyleColors'
 import { reduceCard } from './cardReducer'
-import { createCardInstance } from './createCardInstance'
+import { createCardInstance, createDefaultCardSpec } from './createCardInstance'
 import { getDefaultCardTitle } from './getCardTitle'
 
 import type { ObjectDefinition } from '@/objects/object'
@@ -23,6 +24,16 @@ export const cardObject = {
     },
   ],
   create: (_template, place, style) => createCardInstance({ place, style }),
+  restyle: (card, style) => {
+    return {
+      type: 'card/updateAppearance',
+      objectId: card.id,
+      patch: takeStyleColors(
+        card.spec.appearance,
+        createDefaultCardSpec(style).appearance,
+      ),
+    }
+  },
   getDefaultTitle: (card) => getDefaultCardTitle(card.spec.data),
   reduce: reduceCard,
 } satisfies ObjectDefinition<CardInstance, CardTemplate, CardAction>
