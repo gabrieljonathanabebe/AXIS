@@ -1,6 +1,6 @@
 import { getAggregatedLabel } from '@/queries/aggregations'
 
-import type { CardDataSpec, CardInstance } from './types'
+import type { CardDataSpec } from './types'
 
 /**
  * Names a card after what it aggregates, like a chart's value axis.
@@ -12,13 +12,4 @@ export function getDefaultCardTitle({
   field,
 }: CardDataSpec): string {
   return getAggregatedLabel(field ?? 'rows', aggregation)
-}
-
-/**
- * Returns the title a card shows.
- * @param card Card whose title is shown.
- * @returns The own title, or the default title without one.
- */
-export function getCardTitle(card: CardInstance): string {
-  return card.title.text ?? getDefaultCardTitle(card.spec.data)
 }

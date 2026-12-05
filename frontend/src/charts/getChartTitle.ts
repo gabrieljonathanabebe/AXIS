@@ -22,13 +22,6 @@ export function getDefaultChartTitle(
     : `${yLabel} by ${xLabel}`
 }
 
-export function getChartTitle(
-  chart: ChartInstance,
-  fields: DataField[],
-): string {
-  return chart.title.text ?? getDefaultChartTitle(chart, fields)
-}
-
 // Mirrors the axis names in the ECharts adapter: x shows its field,
 // y the value label (e.g. "Count of country").
 export function getDefaultAxisTitle(

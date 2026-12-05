@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import CardItem from '@/cards/CardItem'
 import ChartItem from '@/charts/ChartItem'
 import { isChartFormatElement } from '@/charts/getFormatElements'
-import { getObjectLabel } from '@/objects/getObjectLabel'
+import { getObjectTitle } from '@/objects/getObjectTitle'
 import { getObjectDefinition } from '@/objects/objectDefinitions'
 import ObjectFrame from '@/objects/ObjectFrame'
 import { CHART_GRID, movePlace, resizePlace } from './chartLayout'
@@ -257,7 +257,7 @@ function ChartGrid({
             formattedElement={formattedElement}
             isSelected={object.id === selectedObjectId}
             key={object.id}
-            label={getObjectLabel(object, dataset.fields)}
+            label={getObjectTitle(object, dataset.fields)}
             object={object}
             selection={selection}
             style={getGridArea(place)}

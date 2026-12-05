@@ -3,8 +3,7 @@ import { Ellipsis } from 'lucide-react'
 import Button from '@/shared/ui/primitives/Button'
 import { getGroupPickerOptions } from './objectDefinitions'
 
-import type { ObjectGroup, ObjectPickerOption } from './objectDefinitions'
-import type { ObjectTemplate } from './types'
+import type { ObjectGroup, ObjectPickerOption, ObjectTemplate } from './types'
 
 type ObjectPickerProps = {
   group: ObjectGroup

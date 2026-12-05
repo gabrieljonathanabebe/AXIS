@@ -122,7 +122,7 @@ export default defineConfig([
         {
           mode: 'full',
           pattern:
-            'src/objects/(types|objectDefinitions|createObject|getObjectLabel|resolveFormatElement).ts',
+            'src/objects/(types|objectDefinitions|createObject|getObjectTitle|resolveFormatElement).ts',
           type: 'kindRegistry',
         },
         { pattern: 'src/objects', type: 'objects' },

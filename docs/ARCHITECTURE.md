@@ -242,14 +242,16 @@ nach unten, Objekt-Domänen importieren nie voneinander.
   `queries/`, Objekt → `objects/`).
 - Ausnahme: Die Verteiler nach `kind` in `objects/` kennen alle
   Objekttypen (Union in `types.ts`, `objectDefinitions`,
-  `createObject`, `getObjectLabel`, `resolveFormatElement`). Sie bleiben klein und erhalten pro
-  neuem Typ einen Fall.
-- Beschlossen, Umsetzung im Refactoring (3.14): Was je Objektart
-  verschieden ist (Anlegen, Inhalt im Rahmen, Format-Panel, Abfrage,
-  Titel, Style anwenden, Drop-Ziele), steht in ihrem Eintrag in
-  `objectDefinitions`. Auch `workspace/`, `app/` und `dashboardStyle/`
-  fragen dann nicht mehr nach `kind`; ein neuer Objekttyp braucht nur
-  seinen Eintrag und seinen Ordner.
+  `resolveFormatElement`). Sie bleiben klein und erhalten pro neuem Typ
+  einen Eintrag bzw. Fall.
+- Was je Objektart verschieden ist, steht in ihrem Bauplan im Ordner
+  der Art (`charts/chartObject.ts`, `cards/cardObject.ts`), den
+  `objectDefinitions` nur auflistet. Umgesetzt: Anlegen, Größen, Picker
+  und Standardtitel. Beschlossen, Umsetzung im Refactoring (3.14):
+  Inhalt im Rahmen, Format-Panel, Abfrage, Style anwenden und
+  Drop-Ziele; danach fragen auch `workspace/`, `app/` und
+  `dashboardStyle/` nicht mehr nach `kind`, und ein neuer Objekttyp
+  braucht nur seinen Bauplan und seinen Ordner.
 - `queries/` spiegelt `backend/app/queries/`: gemeinsames Vokabular
   aller Queries, das Chart, Card, Table und Slicer teilen. `types.ts`
   (`Aggregation`, `GroupAggregation`, `QueryFilter`, `SortDirection`),
@@ -1099,7 +1101,7 @@ einem Content pro Objekttyp:
   färbt die Marks.
 
 `ChartGrid` setzt beides zusammen: Der Frame erhält Objekt, Layout,
-Auswahl und `label` (bei Charts `getChartTitle`), der Content kommt über
+Auswahl und `label` (`getObjectTitle`), der Content kommt über
 `children` als Funktion, die `showFormatHint` des Frames erhält. Ein
 neuer Objekttyp liefert nur seinen Content; Auswahl, Verschieben,
 Löschen und Format-Regionen kommen vom Frame. Die CSS-Klassen
@@ -1114,7 +1116,8 @@ Der Charttitel wird als HTML-Header im `ChartItem` gerendert, nicht als
 ECharts-`title`. Er ist wie bei jedem Objekt `object.title` (Baustein
 `Title`), nicht Teil der `ChartSpec`. Der automatische
 Titel („Y by X“) wird in `src/charts/getChartTitle.ts` abgeleitet und
-von Header und `aria-label` gemeinsam genutzt. Dort
+von Header und `aria-label` (über `getObjectTitle` und den Bauplan)
+gemeinsam genutzt. Dort
 liegt auch `getDefaultAxisTitle` (X: Feldname, Y: Value Label wie
 „Count of country“); es spiegelt die Achsennamen im Adapter und dient
 dem Format-Panel als Platzhalter.
@@ -1524,9 +1527,12 @@ type ObjectInstance = ChartInstance | CardInstance // später | Table | …
   nur, wenn es ein Chart ist. Code, der Chart-Inhalt braucht (Format-Panel,
   Ask-Cevyn-Validierung), sucht darüber.
 
-Die Objekt-Registry `objectDefinitions` (`objects/objectDefinitions.ts`)
-beschreibt pro `kind`, was die Canvas braucht, nach dem Vorbild von
-`chartDefinitions`:
+Jede Objektart hat einen Bauplan (`ObjectDefinition<TKind>` in
+`objects/types.ts`) im eigenen Ordner: `chartObject`
+(`charts/chartObject.ts`) und `cardObject` (`cards/cardObject.ts`).
+Die Registry `objectDefinitions` (`objects/objectDefinitions.ts`) listet
+sie nur auf; ihr Typ `{ [TKind in ObjectKind]: ObjectDefinition<TKind> }`
+erzwingt einen Bauplan pro Art. Ein Bauplan enthält:
 
 - `defaultSize` für Hinzufügen und Ask Cevyn,
   `minSize` für das Verkleinern;
@@ -1536,13 +1542,17 @@ beschreibt pro `kind`, was die Canvas braucht, nach dem Vorbild von
 - `options` für den Picker im Build Panel; bei Charts aus
   `chartDefinitionList` abgeleitet. Eine Option trägt Icon, Label,
   `addLabel` und ein `ObjectTemplate` (`{ kind: 'chart', chartType }`
-  oder `{ kind: 'card' }`).
+  oder `{ kind: 'card' }`), reine Daten;
+- `create(template, place, style)` erzeugt ein Objekt der Art mit
+  Defaults;
+- `getDefaultTitle(object, fields)` liefert den Standardtitel.
 
 `getGroupPickerOptions(group)` liefert die Optionen einer Section für
-den `ObjectPicker`.
-`createObject(template, objects)` erzeugt daraus das Objekt mit Defaults
-und freiem Layout; ein `switch` über `kind` erzwingt einen Fall pro
-Objekttyp.
+den `ObjectPicker`. `createObject(template, objects, style)` sucht einen
+freien Platz in der Standardgröße und ruft `create` des Bauplans auf;
+`getObjectTitle(object, fields)` liefert den eigenen Titel oder den
+Standardtitel aus dem Bauplan. Beide kommen ohne `switch` über `kind`
+aus.
 
 Der Workspace hält alle Objekte, das Dashboard, die Editor-Auswahl und
 die Datenauswahl:

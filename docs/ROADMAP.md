@@ -476,9 +476,11 @@ Teile:
      Legendenklicks (ein Klick blendet die Serie aus) und Wahl des
      Tooltip-Auslösers (`tooltipTrigger` im Bauplan) entfallen,
      `interaction` hält nur noch den Tooltip. `chart/updateData` ersetzt
-     die Actions für Aggregation, Sortierung und Grain. Offen: Bauplan,
-     Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
-     Ordnerstruktur, Optik-Runde
+     die Actions für Aggregation, Sortierung und Grain. Bauplan je Art
+     (`chartObject`, `cardObject`): Anlegen, Größen, Picker und
+     Standardtitel ohne `switch`. Offen: Bauplan für Reducer, Style,
+     Inhalt, Format-Panel, Drop und Daten, Objekt-Index, Prüfstein
+     Charttypen, CSS Frame/Content, Ordnerstruktur, Optik-Runde
 9. Modelle:
    - Backend: ein Datensatz-Profil als einzige Quelle, die Summary wird
      daraus abgeleitet (Id und `row_count` einmal); Zählwerte

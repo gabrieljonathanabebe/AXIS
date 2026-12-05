@@ -1,71 +1,31 @@
-import { ChartColumn, LayoutPanelTop, RectangleHorizontal } from 'lucide-react'
+import { ChartColumn, LayoutPanelTop } from 'lucide-react'
 
-import { chartDefinitionList } from '@/charts/chartDefinitions'
+import { cardObject } from '@/cards/cardObject'
+import { chartObject } from '@/charts/chartObject'
 
 import type { LucideIcon } from 'lucide-react'
-import type { ObjectSize } from './objectBase'
-import type { ObjectKind, ObjectTemplate } from './types'
+import type {
+  ObjectDefinition,
+  ObjectGroup,
+  ObjectKind,
+  ObjectPickerOption,
+} from './types'
 
 // ===== TYPES =================================================================
-/** Section of the Build panel picker that a kind of object belongs to. */
-export type ObjectGroup = 'charts' | 'cards'
-
 /** Title and icon of a picker section. */
-export type ObjectGroupDefinition = {
+type ObjectGroupDefinition = {
   group: ObjectGroup
   icon: LucideIcon
   title: string
 }
 
-/** One entry in the picker of the Build panel. */
-export type ObjectPickerOption = {
-  addLabel: string
-  icon: LucideIcon
-  label: string
-  template: ObjectTemplate
-}
-
-/** What the canvas needs to know about a kind of object. */
-export type ObjectDefinition = {
-  defaultSize: ObjectSize
-  group: ObjectGroup
-  kind: ObjectKind
-  label: string
-  minSize: ObjectSize
-  options: ObjectPickerOption[]
-}
-
 // ===== CONSTANTS =============================================================
-export const objectDefinitions = {
-  chart: {
-    defaultSize: { height: 14, width: 12 },
-    group: 'charts',
-    kind: 'chart',
-    label: 'chart',
-    minSize: { height: 10, width: 6 },
-    options: chartDefinitionList.map(({ icon, label, type }) => ({
-      addLabel: `Add ${label} chart`,
-      icon,
-      label,
-      template: { chartType: type, kind: 'chart' },
-    })),
-  },
-  card: {
-    defaultSize: { height: 7, width: 6 },
-    group: 'cards',
-    kind: 'card',
-    label: 'card',
-    minSize: { height: 5, width: 4 },
-    options: [
-      {
-        addLabel: 'Add card',
-        icon: RectangleHorizontal,
-        label: 'Card',
-        template: { kind: 'card' },
-      },
-    ],
-  },
-} satisfies Record<ObjectKind, ObjectDefinition>
+export const objectDefinitions: {
+  [TKind in ObjectKind]: ObjectDefinition<TKind>
+} = {
+  chart: chartObject,
+  card: cardObject,
+}
 
 export const objectGroups: ObjectGroupDefinition[] = [
   { group: 'charts', icon: ChartColumn, title: 'Charts' },
@@ -73,8 +33,10 @@ export const objectGroups: ObjectGroupDefinition[] = [
 ]
 
 // ===== FUNCTIONS =============================================================
-/** Looks up what the canvas knows about a kind of object. */
-export function getObjectDefinition(kind: ObjectKind): ObjectDefinition {
+/** Looks up the blueprint of a kind of object. */
+export function getObjectDefinition<TKind extends ObjectKind>(
+  kind: TKind,
+): ObjectDefinition<TKind> {
   return objectDefinitions[kind]
 }
 
@@ -88,5 +50,5 @@ export function getGroupPickerOptions(
 ): ObjectPickerOption[] {
   return Object.values(objectDefinitions)
     .filter((definition) => definition.group === group)
-    .flatMap((definition): ObjectPickerOption[] => definition.options)
+    .flatMap((definition) => definition.options)
 }
