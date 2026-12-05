@@ -37,7 +37,7 @@ function createState(): WorkspaceState {
 function setType(state: WorkspaceState, chartType: ChartType): WorkspaceState {
   return workspaceReducer(state, {
     type: 'chart/setType',
-    chartId: 'chart',
+    objectId: 'chart',
     chartType,
     defaultSpec: createDefaultChartSpec(chartType, style),
   })
@@ -82,7 +82,7 @@ describe('chart/updateEncoding', () => {
   it('keeps the other encodings when one changes', () => {
     const state = workspaceReducer(createState(), {
       type: 'chart/updateEncoding',
-      chartId: 'chart',
+      objectId: 'chart',
       patch: { series: 'segment' },
     })
     expect(getChart(state).spec.data.encoding).toEqual({
@@ -90,6 +90,18 @@ describe('chart/updateEncoding', () => {
       x: 'country',
       y: 'revenue',
     })
+  })
+})
+
+describe('content actions', () => {
+  it('leave an object of another kind as it is', () => {
+    const state = createState()
+    const next = workspaceReducer(state, {
+      type: 'card/updateData',
+      objectId: 'chart',
+      patch: { field: 'revenue' },
+    })
+    expect(next.objects[0]).toBe(state.objects[0])
   })
 })
 

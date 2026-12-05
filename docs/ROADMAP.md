@@ -480,9 +480,12 @@ Teile:
      (`chartObject`, `cardObject`): Anlegen, Größen, Picker und
      Standardtitel ohne `switch`; `objects/` geteilt in den Bauplan
      `object.ts` (importiert keine Art) und die Registry
-     `objectRegistry.ts` (einziger Ort, der alle Arten kennt). Offen: Bauplan für Reducer, Style,
-     Inhalt, Format-Panel, Drop und Daten, Objekt-Index, Prüfstein
-     Charttypen, CSS Frame/Content, Ordnerstruktur, Optik-Runde
+     `objectRegistry.ts` (einziger Ort, der alle Arten kennt). Reducer
+     je Art (`reduceChart`, `reduceCard`, über `objectId`), gemeinsamer
+     Merge `updateSpecPart` und eine Undo-Regel für alle Arten. Offen:
+     Bauplan für Style, Inhalt, Format-Panel, Drop und Daten,
+     Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
+     Ordnerstruktur, Optik-Runde
 9. Modelle:
    - Backend: ein Datensatz-Profil als einzige Quelle, die Summary wird
      daraus abgeleitet (Id und `row_count` einmal); Zählwerte

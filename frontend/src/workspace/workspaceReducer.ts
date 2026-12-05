@@ -1,23 +1,13 @@
-import { getChartDefinition } from '@/charts/chartDefinitions'
 import { resolveStyle } from '@/dashboardStyle/resolveStyle'
 import { GRAPHITE } from '@/dashboardStyle/styleRecipes'
+import { reduceObjectBase } from '@/objects/object'
+import { reduceObjectContent } from '@/objects/objectRegistry'
 import { findFreePlace, findNeighborObjectId } from './chartLayout'
 
-import type { CardInstance } from '@/cards/types'
-import type {
-  ChartEncoding,
-  ChartInstance,
-  ChartSpec,
-  ChartType,
-} from '@/charts/types'
 import type { ObjectInstance } from '@/objects/objectRegistry'
 import type { WorkspaceAction, WorkspaceState } from './types'
 
 // ===== TYPES =================================================================
-type CardUpdater = (card: CardInstance) => CardInstance
-
-type ChartUpdater = (chart: ChartInstance) => ChartInstance
-
 type ObjectUpdater = (object: ObjectInstance) => ObjectInstance
 
 // ===== CONSTANTS =============================================================
@@ -50,28 +40,6 @@ function updateObject(
   }
 }
 
-/** Replaces one card; IDs of other kinds of objects are ignored. */
-function updateCard(
-  state: WorkspaceState,
-  cardId: string,
-  updater: CardUpdater,
-): WorkspaceState {
-  return updateObject(state, cardId, (object) => {
-    return object.kind === 'card' ? updater(object) : object
-  })
-}
-
-/** Replaces one chart; IDs of other kinds of objects are ignored. */
-function updateChart(
-  state: WorkspaceState,
-  chartId: string,
-  updater: ChartUpdater,
-): WorkspaceState {
-  return updateObject(state, chartId, (object) => {
-    return object.kind === 'chart' ? updater(object) : object
-  })
-}
-
 /** Copies an object into the first free spot and selects the copy. */
 function duplicateObject(
   state: WorkspaceState,
@@ -96,141 +64,12 @@ function duplicateObject(
   }
 }
 
-// Keeps the fields the new type can encode; points and aggregated charts
-// read data differently, so switching between them starts empty.
-function carryOverEncoding(
-  encoding: ChartEncoding,
-  fromType: ChartType,
-  toType: ChartType,
-): ChartEncoding {
-  const target = getChartDefinition(toType)
-  if (getChartDefinition(fromType).dataMode !== target.dataMode) {
-    return {}
-  }
-  return Object.fromEntries(
-    Object.entries(encoding).filter(([key]) => {
-      return target.encodings.some((definition) => definition.key === key)
-    }),
-  )
-}
-
-/**
- * Switches the type of a chart. Its data spec stays, so time grain, sort
- * and show come back after a detour; whether they apply to the new type,
- * the effective helpers decide. Only what the new type reads differently
- * starts from its defaults.
- * @param chart Chart to switch.
- * @param chartType New type.
- * @param defaultSpec Spec of a new chart of that type.
- * @returns The chart of the new type.
- */
-function setChartType(
-  chart: ChartInstance,
-  chartType: ChartType,
-  defaultSpec: ChartSpec,
-): ChartInstance {
-  const from = getChartDefinition(chart.type)
-  const to = getChartDefinition(chartType)
-  // Legend and data labels sit differently in cartesian and radial charts.
-  const isCoordinatesChange = from.coordinates !== to.coordinates
-  const isDataModeChange = from.dataMode !== to.dataMode
-  const { appearance } = isCoordinatesChange ? defaultSpec : chart.spec
-  return {
-    ...chart,
-    type: chartType,
-    spec: {
-      ...chart.spec,
-      appearance: {
-        ...chart.spec.appearance,
-        dataLabels: {
-          ...chart.spec.appearance.dataLabels,
-          visible: appearance.dataLabels.visible,
-          position: defaultSpec.appearance.dataLabels.position,
-        },
-        legend: {
-          ...chart.spec.appearance.legend,
-          position: {
-            ...chart.spec.appearance.legend.position,
-            side: appearance.legend.position.side,
-          },
-        },
-      },
-      data: {
-        ...chart.spec.data,
-        aggregation: isDataModeChange
-          ? defaultSpec.data.aggregation
-          : chart.spec.data.aggregation,
-        encoding: carryOverEncoding(
-          chart.spec.data.encoding,
-          chart.type,
-          chartType,
-        ),
-      },
-    },
-  }
-}
-
 // ===== REDUCER ===============================================================
 export function workspaceReducer(
   state: WorkspaceState,
   action: WorkspaceAction,
 ): WorkspaceState {
   switch (action.type) {
-    case 'card/updateAppearance':
-      return updateCard(state, action.cardId, (card) => ({
-        ...card,
-        spec: {
-          ...card.spec,
-          appearance: { ...card.spec.appearance, ...action.patch },
-        },
-      }))
-    case 'card/updateData':
-      return updateCard(state, action.cardId, (card) => ({
-        ...card,
-        spec: {
-          ...card.spec,
-          data: { ...card.spec.data, ...action.patch },
-        },
-      }))
-    case 'chart/setType':
-      return updateChart(state, action.chartId, (chart) => {
-        return setChartType(chart, action.chartType, action.defaultSpec)
-      })
-    case 'chart/updateAppearance':
-      return updateChart(state, action.chartId, (chart) => ({
-        ...chart,
-        spec: {
-          ...chart.spec,
-          appearance: { ...chart.spec.appearance, ...action.patch },
-        },
-      }))
-    case 'chart/updateData':
-      return updateChart(state, action.chartId, (chart) => ({
-        ...chart,
-        spec: {
-          ...chart.spec,
-          data: { ...chart.spec.data, ...action.patch },
-        },
-      }))
-    case 'chart/updateEncoding':
-      return updateChart(state, action.chartId, (chart) => ({
-        ...chart,
-        spec: {
-          ...chart.spec,
-          data: {
-            ...chart.spec.data,
-            encoding: { ...chart.spec.data.encoding, ...action.patch },
-          },
-        },
-      }))
-    case 'chart/updateInteraction':
-      return updateChart(state, action.chartId, (chart) => ({
-        ...chart,
-        spec: {
-          ...chart.spec,
-          interaction: { ...chart.spec.interaction, ...action.patch },
-        },
-      }))
     case 'dashboard/update':
       return {
         ...state,
@@ -276,15 +115,10 @@ export function workspaceReducer(
         : state
     }
     case 'object/updateContainer':
-      return updateObject(state, action.objectId, (object) => ({
-        ...object,
-        container: { ...object.container, ...action.patch },
-      }))
     case 'object/updateTitle':
-      return updateObject(state, action.objectId, (object) => ({
-        ...object,
-        title: { ...object.title, ...action.patch },
-      }))
+      return updateObject(state, action.objectId, (object) => {
+        return reduceObjectBase(object, action)
+      })
     case 'selection/clear':
       return { ...state, selection: null }
     case 'selection/set': {
@@ -293,5 +127,9 @@ export function workspaceReducer(
       })
       return sourceExists ? { ...state, selection: action.selection } : state
     }
+    default:
+      return updateObject(state, action.objectId, (object) => {
+        return reduceObjectContent(object, action)
+      })
   }
 }

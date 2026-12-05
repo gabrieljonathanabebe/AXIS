@@ -50,7 +50,7 @@ export function useWorkspaceDnd(dispatch: (action: WorkspaceAction) => void) {
       dispatch({ type: 'object/select', objectId: target.chartId })
       dispatch({
         type: 'chart/updateEncoding',
-        chartId: target.chartId,
+        objectId: target.chartId,
         patch: { [target.encodingKey]: payload.field.name },
       })
     }
@@ -58,7 +58,7 @@ export function useWorkspaceDnd(dispatch: (action: WorkspaceAction) => void) {
       dispatch({ type: 'object/select', objectId: target.cardId })
       dispatch({
         type: 'card/updateData',
-        cardId: target.cardId,
+        objectId: target.cardId,
         patch: createCardData(payload.field),
       })
     }

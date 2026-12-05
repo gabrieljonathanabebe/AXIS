@@ -1,10 +1,11 @@
 import { RectangleHorizontal } from 'lucide-react'
 
+import { reduceCard } from './cardReducer'
 import { createCardInstance } from './createCardInstance'
 import { getDefaultCardTitle } from './getCardTitle'
 
 import type { ObjectDefinition } from '@/objects/object'
-import type { CardInstance, CardTemplate } from './types'
+import type { CardAction, CardInstance, CardTemplate } from './types'
 
 /** Blueprint of the card object: sizes, picker option, defaults. */
 export const cardObject = {
@@ -23,4 +24,5 @@ export const cardObject = {
   ],
   create: (_template, place, style) => createCardInstance({ place, style }),
   getDefaultTitle: (card) => getDefaultCardTitle(card.spec.data),
-} satisfies ObjectDefinition<CardInstance, CardTemplate>
+  reduce: reduceCard,
+} satisfies ObjectDefinition<CardInstance, CardTemplate, CardAction>

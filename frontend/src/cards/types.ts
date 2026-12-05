@@ -49,3 +49,17 @@ export type CardValueAppearance = {
 // ===== FORMAT ================================================================
 export type CardFormatElement =
   ContainerFormatElement | TitleFormatElement | keyof CardAppearanceSpec
+
+// ===== ACTIONS ===============================================================
+/** Changes to the content of one card; the card reducer applies them. */
+export type CardAction =
+  | {
+      type: 'card/updateAppearance'
+      objectId: string
+      patch: Partial<CardAppearanceSpec>
+    }
+  | {
+      type: 'card/updateData'
+      objectId: string
+      patch: Partial<CardDataSpec>
+    }

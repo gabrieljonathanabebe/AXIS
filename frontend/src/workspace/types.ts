@@ -1,16 +1,12 @@
 import type { CardAppearanceSpec, CardDataSpec } from '@/cards/types'
-import type {
-  ChartAppearanceSpec,
-  ChartDataPatch,
-  ChartEncoding,
-  ChartInteractionSpec,
-  ChartSpec,
-  ChartType,
-} from '@/charts/types'
+import type { ChartAppearanceSpec, ChartEncoding } from '@/charts/types'
 import type { DashboardCanvas, StyleRecipe } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
-import type { ObjectContainer } from '@/objects/object'
-import type { ObjectInstance } from '@/objects/objectRegistry'
+import type { ObjectBaseAction, ObjectContainer } from '@/objects/object'
+import type {
+  ObjectContentAction,
+  ObjectInstance,
+} from '@/objects/objectRegistry'
 import type { DataSelection } from '@/queries/selection/types'
 import type { Layout } from '@/shared/layout'
 import type { Title } from '@/shared/title'
@@ -25,42 +21,8 @@ export type WorkspaceState = {
 
 // ===== ACTIONS ===============================================================
 export type WorkspaceAction =
-  | {
-      type: 'card/updateAppearance'
-      cardId: string
-      patch: Partial<CardAppearanceSpec>
-    }
-  | {
-      type: 'card/updateData'
-      cardId: string
-      patch: Partial<CardDataSpec>
-    }
-  | {
-      type: 'chart/setType'
-      chartId: string
-      chartType: ChartType
-      defaultSpec: ChartSpec
-    }
-  | {
-      type: 'chart/updateAppearance'
-      chartId: string
-      patch: Partial<ChartAppearanceSpec>
-    }
-  | {
-      type: 'chart/updateData'
-      chartId: string
-      patch: ChartDataPatch
-    }
-  | {
-      type: 'chart/updateEncoding'
-      chartId: string
-      patch: Partial<ChartEncoding>
-    }
-  | {
-      type: 'chart/updateInteraction'
-      chartId: string
-      patch: Partial<ChartInteractionSpec>
-    }
+  | ObjectBaseAction
+  | ObjectContentAction
   | {
       type: 'dashboard/update'
       patch: Partial<Pick<DashboardSpec, 'canvas' | 'name' | 'style'>>
@@ -85,16 +47,6 @@ export type WorkspaceAction =
   | {
       type: 'object/select'
       objectId: string | null
-    }
-  | {
-      type: 'object/updateContainer'
-      objectId: string
-      patch: Partial<ObjectContainer>
-    }
-  | {
-      type: 'object/updateTitle'
-      objectId: string
-      patch: Partial<Title>
     }
   | {
       type: 'selection/clear'

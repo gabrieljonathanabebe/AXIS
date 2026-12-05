@@ -60,7 +60,7 @@ function translateCevynAction(
     case 'chart/setType':
       return {
         type: 'chart/setType',
-        chartId: action.chartId,
+        objectId: action.chartId,
         chartType: action.chartType,
         defaultSpec: createDefaultChartSpec(
           action.chartType,
@@ -70,13 +70,13 @@ function translateCevynAction(
     case 'chart/updateAggregation':
       return {
         type: 'chart/updateData',
-        chartId: action.chartId,
+        objectId: action.chartId,
         patch: { aggregation: action.aggregation },
       }
     case 'chart/updateEncoding':
       return {
         type: 'chart/updateEncoding',
-        chartId: action.chartId,
+        objectId: action.chartId,
         patch: action.encoding,
       }
   }

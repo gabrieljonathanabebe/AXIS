@@ -1,9 +1,10 @@
 import { chartDefinitionList } from './chartDefinitions'
+import { groupsQuickChartEdits, reduceChart } from './chartReducer'
 import { createChartInstance } from './createChartInstance'
 import { getDefaultChartTitle } from './getChartTitle'
 
 import type { ObjectDefinition } from '@/objects/object'
-import type { ChartInstance, ChartTemplate } from './types'
+import type { ChartAction, ChartInstance, ChartTemplate } from './types'
 
 /** Blueprint of the chart object: sizes, picker options, defaults. */
 export const chartObject = {
@@ -22,4 +23,6 @@ export const chartObject = {
     return createChartInstance({ place, style, type: template.chartType })
   },
   getDefaultTitle: getDefaultChartTitle,
-} satisfies ObjectDefinition<ChartInstance, ChartTemplate>
+  reduce: reduceChart,
+  groupsQuickEdits: groupsQuickChartEdits,
+} satisfies ObjectDefinition<ChartInstance, ChartTemplate, ChartAction>

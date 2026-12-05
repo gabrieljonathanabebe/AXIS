@@ -34,14 +34,14 @@ export function createChartActions({
     setAppearance: (key, value) => {
       dispatchForChart((chartId) => ({
         type: 'chart/updateAppearance',
-        chartId,
+        objectId: chartId,
         patch: { [key]: value },
       }))
     },
     setChartType: (type) => {
       dispatchForChart((chartId) => ({
         type: 'chart/setType',
-        chartId,
+        objectId: chartId,
         chartType: type,
         defaultSpec: createDefaultChartSpec(type, style),
       }))
@@ -56,21 +56,21 @@ export function createChartActions({
     setData: (patch) => {
       dispatchForChart((chartId) => ({
         type: 'chart/updateData',
-        chartId,
+        objectId: chartId,
         patch,
       }))
     },
     setEncodingField: (encodingKey, fieldName) => {
       dispatchForChart((chartId) => ({
         type: 'chart/updateEncoding',
-        chartId,
+        objectId: chartId,
         patch: { [encodingKey]: fieldName || undefined },
       }))
     },
     setInteraction: (key, value) => {
       dispatchForChart((chartId) => ({
         type: 'chart/updateInteraction',
-        chartId,
+        objectId: chartId,
         patch: { [key]: value },
       }))
     },

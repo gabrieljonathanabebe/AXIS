@@ -42,7 +42,7 @@ function createObjectStyleActions(
         titleAction,
         {
           type: 'chart/updateAppearance',
-          chartId: object.id,
+          objectId: object.id,
           patch: {
             ...appearance,
             tooltip: { ...appearance.tooltip, ...style.tooltip },
@@ -56,7 +56,7 @@ function createObjectStyleActions(
         titleAction,
         {
           type: 'card/updateAppearance',
-          cardId: object.id,
+          objectId: object.id,
           patch: takeStyleColors(
             object.spec.appearance,
             createDefaultCardSpec(style).appearance,

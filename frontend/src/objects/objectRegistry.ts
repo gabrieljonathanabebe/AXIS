@@ -6,11 +6,13 @@ import { findFreePlace } from '@/workspace/chartLayout'
 
 import type { LucideIcon } from 'lucide-react'
 import type {
+  CardAction,
   CardFormatElement,
   CardInstance,
   CardTemplate,
 } from '@/cards/types'
 import type {
+  ChartAction,
   ChartFormatElement,
   ChartInstance,
   ChartTemplate,
@@ -32,6 +34,9 @@ export type ObjectKind = ObjectInstance['kind']
 /** What a picker option adds; the new object gets the defaults of its kind. */
 export type ObjectTemplate = ChartTemplate | CardTemplate
 
+/** Changes to the content of an object; each kind applies its own. */
+export type ObjectContentAction = ChartAction | CardAction
+
 /** Elements that can be formatted on an object; grows with each kind. */
 export type ObjectFormatElement = ChartFormatElement | CardFormatElement
 
@@ -45,7 +50,8 @@ export type FormatTarget = {
 /** The blueprint of one kind, e.g. that of the chart for `'chart'`. */
 type DefinitionOf<TKind extends ObjectKind> = ObjectDefinition<
   Extract<ObjectInstance, { kind: TKind }>,
-  Extract<ObjectTemplate, { kind: TKind }>
+  Extract<ObjectTemplate, { kind: TKind }>,
+  Extract<ObjectContentAction, { type: `${TKind}/${string}` }>
 >
 
 /**
@@ -64,6 +70,20 @@ export function getObjectDefinition<TKind extends ObjectKind>(
   kind: TKind,
 ): DefinitionOf<TKind> {
   return objectDefinitions[kind]
+}
+
+/**
+ * Tells content actions from other actions by their prefix, which names
+ * a kind, e.g. `chart/updateData`.
+ * @param action Any action with a type.
+ * @returns True if the type starts with the name of a kind.
+ */
+export function isObjectContentAction(action: {
+  type: string
+}): action is ObjectContentAction {
+  return Object.keys(objectDefinitions).some((kind) => {
+    return action.type.startsWith(`${kind}/`)
+  })
 }
 
 // ===== PICKER ================================================================
@@ -138,4 +158,41 @@ export function getObjectTitle(
 ): string {
   const { getDefaultTitle } = getObjectDefinition(object.kind)
   return object.title.text ?? getDefaultTitle(object, fields)
+}
+
+/**
+ * Applies a content action with the reducer of the object's kind; an
+ * action of another kind leaves the object as it is.
+ * @param object Object the action names.
+ * @param action Change to the content of an object.
+ * @returns The changed object.
+ */
+export function reduceObjectContent(
+  object: ObjectInstance,
+  action: ObjectContentAction,
+): ObjectInstance {
+  if (!action.type.startsWith(`${object.kind}/`)) {
+    return object
+  }
+  const { reduce } = getObjectDefinition(object.kind)
+  return reduce(object, action)
+}
+
+/**
+ * Whether quick repeats of a content action count as one undo step; the
+ * kind of the object decides, by default they do.
+ * @param objects Objects on the canvas.
+ * @param action Content action that was just applied.
+ * @returns False if the kind keeps a step per change.
+ */
+export function groupsQuickObjectContentEdits(
+  objects: ObjectInstance[],
+  action: ObjectContentAction,
+): boolean {
+  const object = objects.find(({ id }) => id === action.objectId)
+  if (!object) {
+    return false
+  }
+  const { groupsQuickEdits } = getObjectDefinition(object.kind)
+  return groupsQuickEdits?.(action) ?? true
 }

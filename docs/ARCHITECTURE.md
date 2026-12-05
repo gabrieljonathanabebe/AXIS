@@ -1430,7 +1430,8 @@ ChartSpec ist die konkrete Konfiguration.
 
 Neue Charts starten mit leerem Encoding (`createDefaultChartSpec`
 kennt den Datensatz nicht); Cevyn rät keine Felder. Beim Typwechsel
-(`setChartType` im Reducer) bleibt `spec.data` erhalten; nur was der
+(`setChartType` in `charts/chartReducer.ts`) bleibt `spec.data`
+erhalten; nur was der
 neue Typ anders liest, startet neu:
 
 - `carryOverEncoding` behält die Encodings, die der neue Typ kennt;
@@ -1659,23 +1660,36 @@ UI Event
 → Render
 ```
 
-Aktuelle Actions:
+Aktuelle Actions, in drei Ebenen:
 
-- Struktur jedes Objekts: `object/add`, `object/duplicate`,
-  `object/remove`, `object/select`, `object/updateContainer` (Platz,
-  Größe, Padding und Fläche), `object/updateTitle` (adressiert über
-  `objectId`);
-- Inhalt eines Charts: `chart/setType`, `chart/updateData`
-  (Aggregation, Grain, Sort und Show, wie `card/updateData`),
-  `chart/updateEncoding`, `chart/updateAppearance` (auch die Marks, je
-  Mark ganz über `createParts`), `chart/updateInteraction` (adressiert
-  über `chartId`);
+- Liste der Objekte (Workspace): `object/add`, `object/duplicate`,
+  `object/remove`, `object/select`;
+- Basis jedes Objekts, für alle Arten gleich (`ObjectBaseAction` in
+  `objects/object.ts`): `object/updateContainer` (Platz, Größe, Padding
+  und Fläche), `object/updateTitle`;
+- Inhalt eines Charts (`ChartAction` in `charts/types.ts`):
+  `chart/setType`, `chart/updateData` (Aggregation, Grain, Sort und
+  Show, wie `card/updateData`), `chart/updateEncoding`,
+  `chart/updateAppearance` (auch die Marks, je Mark ganz über
+  `createParts`), `chart/updateInteraction`;
+- Inhalt einer Card (`CardAction` in `cards/types.ts`):
+  `card/updateData`, `card/updateAppearance`;
 - `dashboard/update` (Name, Canvas, Style), `dashboard/updateLayout`;
 - `selection/set`, `selection/clear`.
 
-`chart/*`-Actions ändern nur Objekte mit `kind === 'chart'`
-(`updateChart` auf Basis von `updateObject`); die ID eines anderen
-Objekttyps bleibt ohne Wirkung. `selection/set` wird ignoriert, wenn
+Container und Titel ändert `reduceObjectBase` (`objects/object.ts`).
+Inhalts-Actions (`ObjectContentAction`, die Union in
+`objectRegistry.ts`; ihre Form `ObjectContentActionBase` steht in
+`object.ts`) behandelt der `workspaceReducer` nicht selbst: Er sucht
+das Objekt über `objectId` und gibt die Action an `reduceObjectContent`
+weiter, das den Reducer aus dem Bauplan der Art aufruft (`reduceChart` in
+`charts/chartReducer.ts`, `reduceCard` in `cards/cardReducer.ts`). Der
+Präfix der Action nennt die Art; eine Action einer anderen Art (z. B.
+`card/updateData` an einem Chart) bleibt ohne Wirkung. Die Reducer der
+Arten mischen Patches über `updateSpecPart` (`objects/object.ts`) in
+`spec.data`, `spec.appearance` usw. Eine neue Art bringt ihre Actions
+und ihren Reducer mit, der `workspaceReducer` bleibt gleich.
+`selection/set` wird ignoriert, wenn
 das Quell-Objekt nicht existiert. `object/remove` verwirft die
 Selection, wenn ihr Quell-Chart entfernt wird. War das entfernte Objekt
 selektiert, wählt `object/remove` das nächste Objekt in Lesereihenfolge
@@ -1691,8 +1705,8 @@ Canvas-Header über `dashboard/update`. Style, Gap und Background
 
 Regeln:
 
-- Jede Objekt-Action adressiert ihr Objekt explizit über `objectId`,
-  jede Chart-Action ihren Chart über `chartId`.
+- Jede Objekt- und Inhalts-Action adressiert ihr Objekt explizit über
+  `objectId`.
 - `update*`-Actions tragen einen `patch` statt einzelner Key/Value-Paare.
 - Der Reducer bleibt deterministisch. Nicht-deterministische oder
   dataset-abhängige Werte wie neue IDs, Default Specs und freie
@@ -1897,21 +1911,23 @@ selbst kennt keine History.
 
 Regeln:
 
-- Undo-fähig sind alle `chart/*`-, `dashboard/*`- und `object/*`-Actions
-  außer `object/select` (Positivliste der Präfixe). `object/select` und
-  `selection/*` ändern nur `present`.
+- Undo-fähig sind alle Actions außer `object/select` und
+  `selection/*`; diese ändern nur `present`.
 - Eine Action, die den State nicht verändert, erzeugt keinen Schritt.
 - Ein Snapshot enthält `objects`, `dashboard` und `selectedObjectId`.
   Undo stellt damit auch die Auswahl wieder her, z. B. nach einem
   Delete.
   Die Datenauswahl bleibt erhalten, solange ihr Quell-Chart existiert.
-- `update*`-Actions mit gleichem Coalesce-Key (Action-Typ, `objectId`
-  bzw. `chartId`, Patch-Keys) innerhalb von 500 ms werden zu einem
-  Schritt zusammengefasst. Dadurch ergeben Scrubbing, Slider,
-  Farbpicker, Pfeil-Nudges und Tippen in Textfeldern einen Schritt, ohne
-  dass die Controls Gesten melden. `chart/updateData` fasst nur
-  zusammen, wenn der Patch ausschließlich Aggregationen ändert; Grain,
-  Sort und Show bleiben je Änderung ein Schritt.
+- Actions mit `patch` und gleichem Coalesce-Key (Action-Typ, ggf.
+  `objectId`, Patch-Keys) innerhalb von 500 ms werden zu einem Schritt
+  zusammengefasst. Dadurch ergeben Scrubbing, Slider, Farbpicker,
+  Pfeil-Nudges und Tippen in Textfeldern einen Schritt, ohne dass die
+  Controls Gesten melden. Eine Art kann das für ihre Inhalts-Actions
+  abschalten (`groupsQuickEdits` im Bauplan, gefragt über
+  `groupsQuickObjectContentEdits`): Beim Chart fasst
+  `chart/updateData` nur zusammen, wenn der Patch ausschließlich
+  Aggregationen ändert; Grain, Sort und Show bleiben je Änderung ein
+  Schritt.
 - Die History ist auf 100 Schritte begrenzt und wird nicht persistiert.
 
 ### Commands

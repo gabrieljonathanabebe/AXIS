@@ -102,6 +102,71 @@ export function createDefaultContainer(
   }
 }
 
+// ===== BASE ACTIONS ==========================================================
+/** Changes to what every object has, whatever its kind: container and title. */
+export type ObjectBaseAction =
+  | {
+      type: 'object/updateContainer'
+      objectId: string
+      patch: Partial<ObjectContainer>
+    }
+  | {
+      type: 'object/updateTitle'
+      objectId: string
+      patch: Partial<Title>
+    }
+
+/**
+ * Applies a change to the container or title of an object; the same for
+ * every kind.
+ * @param object Object to change.
+ * @param action Change of its container, e.g. after a drag, or its title.
+ * @returns The changed object.
+ */
+export function reduceObjectBase<TObject extends ObjectBase>(
+  object: TObject,
+  action: ObjectBaseAction,
+): TObject {
+  switch (action.type) {
+    case 'object/updateContainer':
+      return { ...object, container: { ...object.container, ...action.patch } }
+    case 'object/updateTitle':
+      return { ...object, title: { ...object.title, ...action.patch } }
+  }
+}
+
+// ===== CONTENT ACTIONS =======================================================
+/**
+ * A change to the content of one object. Its type starts with the kind,
+ * e.g. `chart/updateData`, and it names the object it changes.
+ */
+type ObjectContentActionBase = {
+  type: `${string}/${string}`
+  objectId: string
+}
+
+/**
+ * Merges a patch into one part of an object's spec, e.g. the data of a
+ * card; every kind's reducer uses it for its `update…` actions.
+ * @param object Object to change.
+ * @param part Key of the spec part, e.g. `'appearance'`.
+ * @param patch Values that change; all others stay.
+ * @returns The object with the changed part.
+ */
+export function updateSpecPart<
+  TPart extends string,
+  TObject extends { spec: Record<TPart, object> },
+>(
+  object: TObject,
+  part: TPart,
+  patch: Partial<TObject['spec'][TPart]>,
+): TObject {
+  return {
+    ...object,
+    spec: { ...object.spec, [part]: { ...object.spec[part], ...patch } },
+  }
+}
+
 // ===== KIND ==================================================================
 /** Section of the Build panel picker that a kind of object belongs to. */
 export type ObjectGroup = 'charts' | 'cards'
@@ -121,6 +186,7 @@ export type ObjectPickerOption<TTemplate> = {
 export type ObjectDefinition<
   TObject extends ObjectBase & { kind: string },
   TTemplate,
+  TAction extends ObjectContentActionBase,
 > = {
   defaultSize: ObjectSize
   group: ObjectGroup
@@ -134,4 +200,11 @@ export type ObjectDefinition<
     style: ResolvedStyle,
   ) => TObject
   getDefaultTitle: (object: TObject, fields: DataField[]) => string
+  /** Applies a content action of the kind; others leave the object. */
+  reduce: (object: TObject, action: TAction) => TObject
+  /**
+   * Whether quick repeats of an action count as one undo step; without
+   * it, every `update…` action with the same keys does.
+   */
+  groupsQuickEdits?: (action: TAction) => boolean
 }

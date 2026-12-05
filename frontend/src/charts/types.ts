@@ -28,6 +28,35 @@ import type { TextStyle } from '@/shared/textStyle'
 import type { Title } from '@/shared/title'
 
 // ===== ACTIONS ===============================================================
+/** Changes to the content of one chart; the chart reducer applies them. */
+export type ChartAction =
+  | {
+      type: 'chart/setType'
+      objectId: string
+      chartType: ChartType
+      defaultSpec: ChartSpec
+    }
+  | {
+      type: 'chart/updateAppearance'
+      objectId: string
+      patch: Partial<ChartAppearanceSpec>
+    }
+  | {
+      type: 'chart/updateData'
+      objectId: string
+      patch: ChartDataPatch
+    }
+  | {
+      type: 'chart/updateEncoding'
+      objectId: string
+      patch: Partial<ChartEncoding>
+    }
+  | {
+      type: 'chart/updateInteraction'
+      objectId: string
+      patch: Partial<ChartInteractionSpec>
+    }
+
 export type SetAppearance = <TKey extends keyof ChartAppearanceSpec>(
   key: TKey,
   value: ChartAppearanceSpec[TKey],

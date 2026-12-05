@@ -1008,7 +1008,11 @@ dasselbe auffallen (C2).
 Präfixe: `Object…` steht für ein Objekt auf der Canvas (`ObjectInstance`,
 `ObjectBase`, `ObjectKind`, `ObjectFrame`), `Dashboard…` für das
 Dokument als Ganzes (`DashboardSpec`, `DashboardCanvas`,
-`DashboardFormatPanel`). Ein Objekt heißt nie `Dashboard…`.
+`DashboardFormatPanel`). Ein Objekt heißt nie `Dashboard…`. Alles, was
+Objekte allgemein betrifft (Typen, Funktionen, Hooks, Komponenten),
+trägt `Object` im Namen, z. B. `ObjectContentAction`,
+`reduceObjectBase`, `getObjectTitle`; so bleibt erkennbar, was zu allen
+Arten gehört und was zu einer (`ChartAction`, `reduceCard`).
 
 ### Werkzeuge
 

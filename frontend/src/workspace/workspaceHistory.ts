@@ -1,6 +1,10 @@
+import {
+  groupsQuickObjectContentEdits,
+  isObjectContentAction,
+} from '@/objects/objectRegistry'
 import { initialWorkspaceState, workspaceReducer } from './workspaceReducer'
 
-import type { ChartAggregationKey, ChartDataPatch } from '@/charts/types'
+import type { ObjectInstance } from '@/objects/objectRegistry'
 import type {
   WorkspaceAction,
   WorkspaceHistoryAction,
@@ -12,11 +16,6 @@ import type {
 // ===== CONSTANTS =============================================================
 const COALESCE_WINDOW_MS = 500
 const HISTORY_LIMIT = 100
-
-const AGGREGATION_KEYS: ReadonlySet<string> = new Set([
-  'aggregation',
-  'colorAggregation',
-] satisfies ChartAggregationKey[])
 
 export const initialWorkspaceHistory: WorkspaceHistoryState = {
   future: [],
@@ -35,59 +34,27 @@ function isUndoableAction(action: WorkspaceAction): boolean {
 }
 
 /**
- * Tells whether a data patch only changes aggregations; sort, limit and
- * time grain keep an undo step per change.
- * @param patch Change of the chart data.
- * @returns True if every key is an aggregation.
- */
-function isAggregationPatch(patch: ChartDataPatch): boolean {
-  return Object.keys(patch).every((key) => AGGREGATION_KEYS.has(key))
-}
-
-/**
- * Groups quick edits of the same value into one undo step.
+ * Groups quick edits of the same value into one undo step: every action
+ * with a patch, unless the kind of the object keeps a step per change.
  * @param action Action that was just applied.
+ * @param objects Objects before the action, to find the kind it changes.
  * @returns Type, target and patch keys, or null for actions never grouped.
  */
-function getCoalesceKey(action: WorkspaceAction): string | null {
-  switch (action.type) {
-    case 'card/updateAppearance':
-    case 'card/updateData':
-      return [
-        action.type,
-        action.cardId,
-        ...Object.keys(action.patch).sort(),
-      ].join(':')
-    case 'chart/updateData':
-      if (!isAggregationPatch(action.patch)) {
-        return null
-      }
-      return [
-        action.type,
-        action.chartId,
-        ...Object.keys(action.patch).sort(),
-      ].join(':')
-    case 'chart/updateAppearance':
-    case 'chart/updateEncoding':
-    case 'chart/updateInteraction':
-      return [
-        action.type,
-        action.chartId,
-        ...Object.keys(action.patch).sort(),
-      ].join(':')
-    case 'dashboard/update':
-    case 'dashboard/updateLayout':
-      return [action.type, ...Object.keys(action.patch).sort()].join(':')
-    case 'object/updateContainer':
-    case 'object/updateTitle':
-      return [
-        action.type,
-        action.objectId,
-        ...Object.keys(action.patch).sort(),
-      ].join(':')
-    default:
-      return null
+function getCoalesceKey(
+  action: WorkspaceAction,
+  objects: ObjectInstance[],
+): string | null {
+  if (!('patch' in action)) {
+    return null
   }
+  if (
+    isObjectContentAction(action) &&
+    !groupsQuickObjectContentEdits(objects, action)
+  ) {
+    return null
+  }
+  const target = 'objectId' in action ? [action.objectId] : []
+  return [action.type, ...target, ...Object.keys(action.patch).sort()].join(':')
 }
 
 /** Keeps the undoable part of the workspace. */
@@ -133,7 +100,7 @@ function applyAction(
   if (!isUndoableAction(action)) {
     return { ...history, present }
   }
-  const coalesceKey = getCoalesceKey(action)
+  const coalesceKey = getCoalesceKey(action, history.present.objects)
   const shouldCoalesce =
     coalesceKey !== null &&
     coalesceKey === history.lastCoalesceKey &&

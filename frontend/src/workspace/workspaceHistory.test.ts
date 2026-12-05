@@ -48,12 +48,12 @@ describe('workspaceHistory, current grouping of quick edits', () => {
     const history = applyQuickly([
       {
         type: 'chart/updateData',
-        chartId: 'chart',
+        objectId: 'chart',
         patch: { aggregation: 'mean' },
       },
       {
         type: 'chart/updateData',
-        chartId: 'chart',
+        objectId: 'chart',
         patch: { aggregation: 'max' },
       },
     ])
@@ -64,12 +64,12 @@ describe('workspaceHistory, current grouping of quick edits', () => {
     const history = applyQuickly([
       {
         type: 'chart/updateData',
-        chartId: 'chart',
+        objectId: 'chart',
         patch: { sort: { by: 'category', direction: 'asc' } },
       },
       {
         type: 'chart/updateData',
-        chartId: 'chart',
+        objectId: 'chart',
         patch: { sort: { by: 'category', direction: 'desc' } },
       },
     ])
@@ -80,12 +80,12 @@ describe('workspaceHistory, current grouping of quick edits', () => {
     const history = applyQuickly([
       {
         type: 'chart/updateData',
-        chartId: 'chart',
+        objectId: 'chart',
         patch: { timeGrain: 'month' },
       },
       {
         type: 'chart/updateData',
-        chartId: 'chart',
+        objectId: 'chart',
         patch: { timeGrain: 'year' },
       },
     ])
@@ -96,7 +96,7 @@ describe('workspaceHistory, current grouping of quick edits', () => {
     const history = applyQuickly([
       {
         type: 'chart/updateData',
-        chartId: 'chart',
+        objectId: 'chart',
         patch: {
           aggregation: 'mean',
           sort: { by: 'category', direction: 'asc' },
@@ -104,7 +104,7 @@ describe('workspaceHistory, current grouping of quick edits', () => {
       },
       {
         type: 'chart/updateData',
-        chartId: 'chart',
+        objectId: 'chart',
         patch: {
           aggregation: 'max',
           sort: { by: 'category', direction: 'desc' },

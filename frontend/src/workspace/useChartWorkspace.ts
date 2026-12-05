@@ -154,14 +154,14 @@ export function useChartWorkspace({
   ): void {
     dispatch({
       type: 'card/updateAppearance',
-      cardId,
+      objectId: cardId,
       patch: { [key]: value },
     })
   }
 
   /** Changes what a card aggregates, e.g. its aggregation. */
   function updateCardData(cardId: string, patch: Partial<CardDataSpec>): void {
-    dispatch({ type: 'card/updateData', cardId, patch })
+    dispatch({ type: 'card/updateData', objectId: cardId, patch })
   }
 
   function updateChartAppearance<TKey extends keyof ChartAppearanceSpec>(
@@ -171,7 +171,7 @@ export function useChartWorkspace({
   ): void {
     dispatch({
       type: 'chart/updateAppearance',
-      chartId,
+      objectId: chartId,
       patch: { [key]: value },
     })
   }
