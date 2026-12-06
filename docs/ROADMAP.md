@@ -448,7 +448,7 @@ Teile:
      `…Definitions.ts`, `create…Instance.ts`, `…Api.ts`) im Wurzelordner
      der Art. Kein leerer Ordner für eine Aufgabe, die eine Art nicht hat
      (die Card hat heute kein `data/`). `objects/` hält nur das
-     Gemeinsame (Rahmen, Bauplan, `ContainerElement`, `TitleElement`).
+     Gemeinsame (Rahmen, Bauplan, `ContainerElement`, `ObjectTitle`).
      Heute liegen in `charts/` 35 Dateien direkt im Ordner, `cards/` und
      `objects/` sind ganz flach. Die Regel ersetzt in `ARCHITECTURE.md`
      den Satz „Für andere Unterordner gibt es noch keine feste Regel“.
@@ -485,8 +485,11 @@ Teile:
      Merge `updateSpecPart` und eine Undo-Regel für alle Arten. Style
      anwenden über `restyle` im Bauplan, `takeStyleColors` in `shared/`.
      Inhalt aus dem Bauplan (`ChartContent`, `CardContent`), ein Titel
-     `ObjectTitle` für alle Arten, `ObjectGrid` ohne Weiche. Offen:
-     Bauplan für Format-Panel, Drop und Daten,
+     `ObjectTitle` für alle Arten, `ObjectGrid` ohne Weiche. Der Titel
+     ist ein Teil des Containers (`object.container.title`, erste Group
+     von `ContainerElement`, ein Klick darauf öffnet den Container);
+     `object/updateTitle` und `TitleElement` entfallen. Offen:
+     Format-Hinweis einmal, Bauplan für Format-Panel, Drop und Daten,
      Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
      Ordnerstruktur, Optik-Runde
 9. Modelle:

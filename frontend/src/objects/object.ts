@@ -32,11 +32,13 @@ export type ObjectPlace = {
 
 /**
  * The box around an object's content, one part per group of its panel:
- * position, layout, then shape, background, border and effects.
+ * title, position, layout, then shape, background, border and effects.
  */
 export type ObjectContainer = Surface & {
   layout: ObjectLayout
   position: ObjectPosition
+  /** Title above the content; part of the container for every kind. */
+  title: Title
 }
 
 // ===== OBJECT ================================================================
@@ -44,8 +46,6 @@ export type ObjectContainer = Surface & {
 export type ObjectBase = {
   id: string
   container: ObjectContainer
-  /** Title above the content; charts and cards share it. */
-  title: Title
 }
 
 // ===== ELEMENTS ==============================================================
@@ -61,7 +61,10 @@ export type ElementRect = {
 /** The object as a whole, its container; chosen by a click on free space. */
 export type ContainerFormatElement = 'container'
 
-/** Title of the object, above its content. */
+/**
+ * Title of the object, above its content; the panel shows it as the
+ * first group of the container.
+ */
 export type TitleFormatElement = 'title'
 
 /** The element under the pointer and its bounds in the frame. */
@@ -111,9 +114,9 @@ export function createDefaultTitle(style: ResolvedStyle): Title {
 }
 
 /**
- * Creates the container every new object starts with: its place on the
- * grid, background, border and effects from the material of the style,
- * radius and padding fixed.
+ * Creates the container every new object starts with: the default title,
+ * its place on the grid, background, border and effects from the material
+ * of the style, radius and padding fixed.
  * @param style Current dashboard style.
  * @param place Position and size on the grid, in grid cells.
  * @returns Container of a new object.
@@ -127,40 +130,30 @@ export function createDefaultContainer(
     layout: { ...place.layout, padding: 4 },
     position: place.position,
     shape: { borderRadius: 24 },
+    title: createDefaultTitle(style),
   }
 }
 
 // ===== BASE ACTIONS ==========================================================
-/** Changes to what every object has, whatever its kind: container and title. */
-export type ObjectBaseAction =
-  | {
-      type: 'object/updateContainer'
-      objectId: string
-      patch: Partial<ObjectContainer>
-    }
-  | {
-      type: 'object/updateTitle'
-      objectId: string
-      patch: Partial<Title>
-    }
+/** Changes to what every object has, whatever its kind: its container. */
+export type ObjectBaseAction = {
+  type: 'object/updateContainer'
+  objectId: string
+  patch: Partial<ObjectContainer>
+}
 
 /**
- * Applies a change to the container or title of an object; the same for
- * every kind.
+ * Applies a change to the container of an object, the title included;
+ * the same for every kind.
  * @param object Object to change.
- * @param action Change of its container, e.g. after a drag, or its title.
+ * @param action Change of its container, e.g. after a drag or of its title.
  * @returns The changed object.
  */
 export function reduceObjectBase<TObject extends ObjectBase>(
   object: TObject,
   action: ObjectBaseAction,
 ): TObject {
-  switch (action.type) {
-    case 'object/updateContainer':
-      return { ...object, container: { ...object.container, ...action.patch } }
-    case 'object/updateTitle':
-      return { ...object, title: { ...object.title, ...action.patch } }
-  }
+  return { ...object, container: { ...object.container, ...action.patch } }
 }
 
 // ===== CONTENT ACTIONS =======================================================

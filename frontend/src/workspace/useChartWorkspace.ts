@@ -20,7 +20,6 @@ import type { Dataset } from '@/datasets/types'
 import type { ObjectContainer } from '@/objects/object'
 import type { ObjectTemplate } from '@/objects/objectRegistry'
 import type { DataSelection } from '@/queries/selection/types'
-import type { Title } from '@/shared/title'
 import type {
   CanvasActions,
   DashboardLayout,
@@ -178,18 +177,13 @@ export function useChartWorkspace({
 
   /**
    * Changes the container of an object: position and size, e.g. after a
-   * drag, padding or its surface.
+   * drag, padding, its surface or its title.
    */
   function updateObjectContainer(
     objectId: string,
     patch: Partial<ObjectContainer>,
   ): void {
     dispatch({ type: 'object/updateContainer', objectId, patch })
-  }
-
-  /** Changes the title of an object, e.g. its text or its alignment. */
-  function updateObjectTitle(objectId: string, patch: Partial<Title>): void {
-    dispatch({ type: 'object/updateTitle', objectId, patch })
   }
 
   /** Changes settings of the whole dashboard, e.g. its canvas or name. */
@@ -219,7 +213,6 @@ export function useChartWorkspace({
     updateDashboard,
     updateDashboardLayout,
     updateObjectContainer,
-    updateObjectTitle,
   }
 
   return {

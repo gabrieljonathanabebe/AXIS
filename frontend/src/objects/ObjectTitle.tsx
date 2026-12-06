@@ -29,7 +29,7 @@ function ObjectTitle({
   object,
   onFormatHint,
 }: ObjectTitleProps) {
-  const { title } = object
+  const { title } = object.container
   const { getDefaultTitle, label } = getObjectDefinition(object.kind)
   if (!title.visible) {
     return null
@@ -54,7 +54,9 @@ function ObjectTitle({
         placeholder={getDefaultTitle(object, fields)}
         value={title.text ?? ''}
         onCommit={(text) => {
-          actions.updateObjectTitle(object.id, { text: toTitleText(text) })
+          actions.updateObjectContainer(object.id, {
+            title: { ...title, text: toTitleText(text) },
+          })
         }}
         onPointerEnter={(event) => showTitleHint(event.currentTarget)}
         onPointerLeave={() => onFormatHint(null)}

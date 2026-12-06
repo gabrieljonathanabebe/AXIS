@@ -1,4 +1,4 @@
-import { createDefaultContainer, createDefaultTitle } from '@/objects/object'
+import { createDefaultContainer } from '@/objects/object'
 import { createColorValue, SERIES_COLOR } from '@/shared/colorValue'
 import {
   DEFAULT_DATE_FORMAT,
@@ -281,6 +281,5 @@ export function createChartInstance({
     type,
     spec: createDefaultChartSpec(type, style),
     container: createDefaultContainer(style, place),
-    title: createDefaultTitle(style),
   }
 }

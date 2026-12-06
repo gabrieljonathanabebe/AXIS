@@ -592,8 +592,8 @@ Chart“). Daten-Zuordnung steht im Build Panel („Chart data“).
   Legende von Chart zu Chart), sonst zeigt es „Chart“ bzw. „Card“
   (`resolveFormatElement`).
 - **Element:** Der Kopf zeigt das Element als `SelectControl`
-  (`variant="title"`). Lässt sich das ganze Element ausblenden (Titel,
-  Legende, Farbskala, Achse), steht sein Auge rechts im Kopf
+  (`variant="title"`). Lässt sich das ganze Element ausblenden
+  (Legende, Farbskala, Achse), steht sein Auge rechts im Kopf
   (`visibility` an `FormatPanel`, benannt „Hide legend“). Ist das
   Element aus, bleibt nur der Kopf.
 - **Gruppen:** Ein Element zeigt alle seine Gruppen untereinander. Die
@@ -603,7 +603,8 @@ Chart“). Daten-Zuordnung steht im Build Panel („Chart data“).
 - **Kleine Elemente als Gruppen ihres Elternteils:** Data Labels und
   Tooltip stehen als Gruppen Labels und Tooltip in Marks, die Labels
   einer Achse als Gruppe Labels in der Achse, die Selection der Card als
-  Gruppe in Value. Sie sind normale `Group`s; ihre eigenen
+  Gruppe in Value, der Titel eines Objekts als erste Gruppe im Container
+  („Chart“ bzw. „Card“, Auge im Gruppenkopf). Sie sind normale `Group`s; ihre eigenen
   Gruppen (Layout, Text, Format) werden darin zu Untergruppen mit
   ruhigerer Überschrift (normale Schreibung, ohne Haarlinie, 4 px zu
   ihren Zeilen). Im Element-Dropdown stehen sie nicht. Die Zuordnung
@@ -1587,7 +1588,8 @@ entspricht.
 Vorhandene Bausteine:
 
 - `TextStyle` mit `TextStyleGroup` (siehe 9j), als Titel `Title` mit
-  `TitleGroup`: Objekt (`object.title`), Achsen und Farbskala
+  `TitleGroup`: Objekt (`object.container.title`, erste Gruppe von
+  `ContainerElement`), Achsen und Farbskala
 - `StrokeStyle` mit `StrokeGroup` (siehe 9k), mit Auge als
   `StrokeAppearance` (`visible`, `stroke`) und `BorderGroup`: Ränder
   der Kästen (`container.border`, `legend.border`, `bar.border` der
@@ -2371,14 +2373,14 @@ ist; einen Format-Modus gibt es nicht.
 sondern die Stelle, auf die geklickt wird. Daten-Regionen analysieren,
 alles andere formatiert direkt.
 
-| Klick auf                                      | Ergebnis                                                       |
-| ---------------------------------------------- | -------------------------------------------------------------- |
-| Mark (Balken, Punkt, Segment), Datenlabel      | Filtern bzw. Cross-Highlight, auch am ausgewählten Chart       |
-| Ziehen im Plot                                 | Brush, auch am ausgewählten Chart                              |
-| Legenden-Eintrag mit Interaction an            | Serie ein- oder ausblenden                                     |
-| Titel, Achse, Achsenbeschriftung               | Objekt auswählen und diesen Teil im Panel zeigen               |
-| freie Fläche im Chart oder Rahmen, ohne Ziehen | Objekt auswählen, Panel zeigt „Chart“; eine Datenauswahl endet |
-| Card (Titel, Wert, Selection)                  | den Teil im Panel zeigen (Cards filtern nicht)                 |
+| Klick auf                                      | Ergebnis                                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| Mark (Balken, Punkt, Segment), Datenlabel      | Filtern bzw. Cross-Highlight, auch am ausgewählten Chart                      |
+| Ziehen im Plot                                 | Brush, auch am ausgewählten Chart                                             |
+| Legenden-Eintrag mit Interaction an            | Serie ein- oder ausblenden                                                    |
+| Titel, Achse, Achsenbeschriftung               | Objekt auswählen und diesen Teil im Panel zeigen (Titel: Gruppe im Container) |
+| freie Fläche im Chart oder Rahmen, ohne Ziehen | Objekt auswählen, Panel zeigt „Chart“; eine Datenauswahl endet                |
+| Card (Titel, Wert, Selection)                  | den Teil im Panel zeigen (Cards filtern nicht)                                |
 
 **Klick-Grammatik** für alle Objekte, auch spätere wie Table und Slicer:
 

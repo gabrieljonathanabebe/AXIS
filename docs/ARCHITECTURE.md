@@ -444,12 +444,14 @@ bleiben Felder des Elements.
 - `FONT_WEIGHT_VALUES` bildet `light | medium | bold` auf 200/500/800 ab,
   für CSS, ECharts und die Canvas-Messung der Legende
 - ein Titel ist der Baustein `Title` (`shared/title.ts`: `text`,
-  `textStyle`, `visible`). Jedes Objekt trägt ihn als `object.title`;
+  `textStyle`, `visible`). Jedes Objekt trägt ihn als Teil seines
+  Containers, `object.container.title`;
   Achsen und Farbskala nehmen `AxisTitleAppearance` (`Pick<Title, 'text'
 | 'visible'>` mit einem `textStyle` ohne Ausrichtung). `text: null`
   heißt Standardtitel; `toTitleText` macht aus einem leeren Feld `null`,
   Leser nehmen `title.text ?? Standard`. Den Titel eines neuen Objekts
-  erzeugt `createDefaultTitle` in `objects/object.ts`
+  erzeugt `createDefaultTitle` in `objects/object.ts`, aufgerufen von
+  `createDefaultContainer`
 - Sichtbarkeit eines dargestellten Elements heißt `visible`; `enabled`
   steht nur für Interaktion (Tooltip)
 
@@ -1060,8 +1062,8 @@ Dimmen, Tooltip), Galerie und Schnellauswahl im Farbwähler.
 - Anwenden statt Verknüpfen: `createApplyStyleActions`
   (`applyDashboardStyle.ts`) erzeugt `dashboard/update` (Rezept und
   Canvas), je Objekt `object/updateContainer` (Fläche, Rand und Effekte
-  aus dem Material; Radius und Padding bleiben), `object/updateTitle`
-  (Farben des Titels) und die Inhalts-Action aus `restyle` des Bauplans,
+  aus dem Material, die Farben des Titels; Radius und Padding bleiben)
+  und die Inhalts-Action aus `restyle` des Bauplans,
   ohne `switch` über `kind`: Der Chart liefert `chart/updateAppearance`
   und ersetzt zusätzlich die Fläche des Tooltips komplett, weil
   `takeStyleColors` Füllungen nicht anfasst; die Card liefert
@@ -1127,8 +1129,9 @@ Container-Eigenschaften erreichen ECharts nicht. Die Option setzt
 durchscheint.
 
 Der Charttitel wird als HTML-Header in `ObjectTitle` gerendert, nicht
-als ECharts-`title`. Er ist wie bei jedem Objekt `object.title` (Baustein
-`Title`), nicht Teil der `ChartSpec`. Der automatische
+als ECharts-`title`. Er ist wie bei jedem Objekt ein Teil des Containers,
+`object.container.title` (Baustein `Title`), nicht Teil der `ChartSpec`.
+Der automatische
 Titel („Y by X“) wird in `src/charts/getChartTitle.ts` abgeleitet und
 von Header und `aria-label` (über `getObjectTitle` und den Bauplan)
 gemeinsam genutzt. Dort
@@ -1190,7 +1193,8 @@ Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
   (`objects/formatPanelElement.ts`) macht aus kleinen Elementen ihr
   Elternteil: `labels` und `tooltip` → `marks`, `xAxisLabels` →
   `xAxis`, `yAxisLabels` → `yAxis`, `colorScaleTitle` und
-  `colorScaleLabels` → `colorScale`, `selectionLabel` → `value`. Das ist
+  `colorScaleLabels` → `colorScale`, `selectionLabel` → `value`,
+  `title` → `container`. Das ist
   die einzige Zuordnung (`formatGroups`); das Panel zeigt das
   Elternteil, die Region bleibt Gruppe für Hinscrollen und Fokus.
 - `ChartFormatElement` (`charts/types.ts`) sind die Teile eines Charts:
@@ -1199,19 +1203,22 @@ Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
   Tick-Labels, `marks` für Datenfarbe und die Marks des Charttyps sowie
   `colorScale` (Balken) mit `colorScaleTitle` und `colorScaleLabels`,
   `tooltip` und `container`. `getFormatElements(chart,
-fields)` liefert nur die Panel-Elemente für das Dropdown: Container,
-  Titel und Marks immer, Achsen nur kartesisch, Legende wie
+fields)` liefert nur die Panel-Elemente für das Dropdown: Container
+  (mit dem Titel als erster Gruppe) und Marks immer, Achsen nur
+  kartesisch, Legende wie
   `isLegendRelevant`, Color Scale bei kontinuierlicher Farbe.
 - `ChartFormatPanel` beantwortet pro Panel-Element per `switch` zwei
   Fragen: `getFormatGroups` liefert die Gruppen untereinander,
-  `getElementVisibility` das Auge im Kopf (Titel, Legende, Farbskala,
-  Achse). `MarksElement` (`charts/format/marks/`) füllt die festen
+  `getElementVisibility` das Auge im Kopf (Legende, Farbskala, Achse;
+  das Auge des Titels sitzt im Kopf seiner Gruppe). `MarksElement`
+  (`charts/format/marks/`) füllt die festen
   Plätze aus `MARK_GROUP_ORDER`: die Groups des Charttyps aus der
   Tabelle `chartTypeMarkGroups` (je Typ eine Datei, geteilt Fill, Border
   und Effect in `sharedMarkGroups`), zuletzt Data Labels
   (`DataLabelsGroup`) und Tooltip (`TooltipGroup`); die Achse legt
   `AxisWidget` mit `part="labels"` in ihre Gruppe Labels, die Card
-  ihre Selection in Value. Diese Gruppen tragen `group`
+  ihre Selection in Value, `ContainerElement` den Titel zuerst. Diese
+  Gruppen tragen `group`
   (`data-format-group`). Gruppen gehören zum Element, das sie
   betreffen: Line und Gridlines zur Achse.
 - Hülle: `FormatPanel` (`shared/ui`) übernimmt Kopf, Element-Auswahl,
@@ -1680,8 +1687,8 @@ Aktuelle Actions, in drei Ebenen:
 - Liste der Objekte (Workspace): `object/add`, `object/duplicate`,
   `object/remove`, `object/select`;
 - Basis jedes Objekts, für alle Arten gleich (`ObjectBaseAction` in
-  `objects/object.ts`): `object/updateContainer` (Platz, Größe, Padding
-  und Fläche), `object/updateTitle`;
+  `objects/object.ts`): `object/updateContainer` (Titel, Platz, Größe,
+  Padding und Fläche; ein Teil wird ganz ersetzt, z. B. der Titel);
 - Inhalt eines Charts (`ChartAction` in `charts/types.ts`):
   `chart/setType`, `chart/updateData` (Aggregation, Grain, Sort und
   Show, wie `card/updateData`), `chart/updateEncoding`,
@@ -1712,7 +1719,7 @@ selektiert, wählt `object/remove` das nächste Objekt in Lesereihenfolge
 
 Format-Panel und Inline-Editing auf der Canvas verwenden dieselben
 Actions. Der Titel eines Objekts wird z. B. im Panel und direkt auf
-der Canvas über `object/updateTitle` geändert, ein Achsentitel über
+der Canvas über `object/updateContainer` geändert, ein Achsentitel über
 `chart/updateAppearance`, der Dashboard-Name im
 Canvas-Header über `dashboard/update`. Style, Gap und Background
 ändert `DashboardFormatPanel` über die `CanvasActions`
@@ -1750,16 +1757,15 @@ gehen, bleiben `on…`-Props.
 | `CanvasActions` | `workspace/types.ts` | `useChartWorkspace`  | `CanvasPanel` → `ObjectGrid` → `ObjectFrame` / `ChartContent` → `EChartCanvas` |
 
 - `ChartActions` bearbeiten den ausgewählten Chart und brauchen deshalb
-  keine `chartId`. Container und Titel ändern sie über
-  `object/updateContainer` und `object/updateTitle` (`setContainer`,
-  `setTitle`; entfallen mit dem gemeinsamen Format-Panel, Teil 8
-  Schritt 4.8).
+  keine `chartId`. Den Container samt Titel ändern sie über
+  `object/updateContainer` (`setContainer`; entfällt mit dem
+  gemeinsamen Format-Panel, Teil 8 Schritt 4.8).
 - Das Dashboard ändern `CanvasActions` (`updateDashboard`,
   `updateDashboardLayout`); Cards ihr Format ebenfalls über
   `CanvasActions`.
 - `CanvasActions` adressieren ihr Ziel explizit: `selectObject`,
-  `updateObjectContainer` und `updateObjectTitle` das Objekt (aus Frame,
-  Panel oder Inhalt), `updateChartAppearance`
+  `updateObjectContainer` das Objekt (aus Frame, Panel oder Titel),
+  `updateChartAppearance`
   sowie Daten-Selection den Chart (aus dem Content).
 - Bewusst einzeln bleiben z. B. `onAskCevyn`, `onRenameDashboard` sowie
   `onEditAxisTitle` und `onHoverAxisTitle` (lokaler State in
@@ -1810,7 +1816,8 @@ unknown (JSON)
   braucht: IDs, freie Plätze und Defaults über `createChartInstance`
   und `findFreePlace` (Größe aus `objectDefinitions`), Default Specs
   über `createDefaultChartSpec`; `chart/setTitle` wird zu
-  `object/updateTitle`. Angegebene Werte überschreiben die Defaults.
+  `object/updateContainer` mit dem ganzen Titel. Angegebene Werte
+  überschreiben die Defaults.
   Jede übersetzte
   Action wird auf den Draft-State angewendet.
 - Alles oder nichts: Ist eine Action ungültig, wird keine ausgeführt;
@@ -1829,8 +1836,8 @@ unknown (JSON)
   - `chart/updateEncoding` → `chart/updateEncoding`;
   - `chart/updateAggregation` (nur `aggregation`)
     → `chart/updateData`;
-  - `chart/setTitle` (Text) → `object/updateTitle`; schaltet den
-    Titel ein;
+  - `chart/setTitle` (Text) → `object/updateContainer` (Teil `title`,
+    Text gesetzt); schaltet den Titel ein;
   - `chart/remove` → `object/remove`.
 - Das Cevyn-Vokabular bleibt bewusst chart-bezogen (`chart/*`,
   `chartId`), ebenso das Backend-Schema in `app/ai/models.py`; nur die
@@ -2019,20 +2026,20 @@ gehört als Gruppe zum Element, das es betrifft. Was Daten zuordnet,
 liegt im Build Panel, was das ganze Dashboard betrifft, im Format-Panel
 ohne Auswahl.
 
-| Bereich                          | Ort                                                      |
-| -------------------------------- | -------------------------------------------------------- |
-| Container, Rahmen                | Element „Chart“/„Card“ (Klick auf freie Fläche, Enter)   |
-| Titel                            | Element „Title“, per Doppelklick inline editierbar       |
-| Marks                            | Element „Marks“ (⌘/Ctrl-Klick auf eine Mark)             |
-| Datenlabels                      | Gruppe Labels in „Marks“ (⌘/Ctrl-Klick auf ein Label)    |
-| Tooltip                          | Gruppe Tooltip in „Marks“                                |
-| Achsen, Gridlines                | Elemente „X/Y Axis“: Title, Labels, Line, Gridlines      |
-| Card Selection                   | Gruppe Selection in „Value“                              |
-| Legende                          | Element „Legend“: Gruppen Position, Layout, Fläche, Text |
-| Color Scale                      | Element „Color Scale“ (Klick auf die Skala)              |
-| Charttyp, Encodings, Aggregation | Build Panel, Abschnitt „Chart data“                      |
-| Dashboard-Name                   | inline im Canvas-Titel                                   |
-| Style, Gap, Background           | Format-Panel ohne Auswahl                                |
+| Bereich                          | Ort                                                               |
+| -------------------------------- | ----------------------------------------------------------------- |
+| Container, Rahmen                | Element „Chart“/„Card“ (Klick auf freie Fläche, Enter)            |
+| Titel                            | Gruppe Title in „Chart“/„Card“, per Doppelklick inline editierbar |
+| Marks                            | Element „Marks“ (⌘/Ctrl-Klick auf eine Mark)                      |
+| Datenlabels                      | Gruppe Labels in „Marks“ (⌘/Ctrl-Klick auf ein Label)             |
+| Tooltip                          | Gruppe Tooltip in „Marks“                                         |
+| Achsen, Gridlines                | Elemente „X/Y Axis“: Title, Labels, Line, Gridlines               |
+| Card Selection                   | Gruppe Selection in „Value“                                       |
+| Legende                          | Element „Legend“: Gruppen Position, Layout, Fläche, Text          |
+| Color Scale                      | Element „Color Scale“ (Klick auf die Skala)                       |
+| Charttyp, Encodings, Aggregation | Build Panel, Abschnitt „Chart data“                               |
+| Dashboard-Name                   | inline im Canvas-Titel                                            |
+| Style, Gap, Background           | Format-Panel ohne Auswahl                                         |
 
 Die Widgets liegen in ihrer Domäne (`charts/format/`, `charts/data/`,
 `cards/`, `objects/`, `workspace/`) und rendern ihre Zeilen über

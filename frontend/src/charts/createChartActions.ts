@@ -74,12 +74,5 @@ export function createChartActions({
         patch: { [key]: value },
       }))
     },
-    setTitle: (title) => {
-      dispatchForChart((chartId) => ({
-        type: 'object/updateTitle',
-        objectId: chartId,
-        patch: title,
-      }))
-    },
   }
 }

@@ -9,7 +9,6 @@ import type {
 } from '@/objects/objectRegistry'
 import type { DataSelection } from '@/queries/selection/types'
 import type { Layout } from '@/shared/layout'
-import type { Title } from '@/shared/title'
 
 // ===== STATE =================================================================
 export type WorkspaceState = {
@@ -81,7 +80,6 @@ export type CanvasActions = {
     objectId: string,
     patch: Partial<ObjectContainer>,
   ) => void
-  updateObjectTitle: (objectId: string, patch: Partial<Title>) => void
 }
 
 // ===== HISTORY ===============================================================

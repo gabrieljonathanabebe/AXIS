@@ -164,7 +164,7 @@ export function getObjectTitle(
   fields: DataField[],
 ): string {
   const { getDefaultTitle } = getObjectDefinition(object.kind)
-  return object.title.text ?? getDefaultTitle(object, fields)
+  return object.container.title.text ?? getDefaultTitle(object, fields)
 }
 
 /**

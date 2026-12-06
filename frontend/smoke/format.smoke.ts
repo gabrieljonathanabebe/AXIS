@@ -7,9 +7,9 @@ import {
   test,
 } from './fixtures.ts'
 
-test('chart title', async ({ app }) => {
+test('chart container with its title', async ({ app }) => {
   await addBarChart(app)
-  await pickOption(app, 'Format element', 'Title')
+  await pickOption(app, 'Format element', 'Chart')
   await expectScreen(app, 'chart-title')
 })
 

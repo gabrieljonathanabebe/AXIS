@@ -105,14 +105,15 @@ describe('content actions', () => {
   })
 })
 
-describe('object/updateTitle', () => {
-  it('changes only the given parts of the title', () => {
-    const { title } = getChart(createState())
+describe('object/updateContainer', () => {
+  it('changes the title as a part and keeps the other parts', () => {
+    const { container } = getChart(createState())
+    const title = { ...container.title, text: 'Revenue' }
     const state = workspaceReducer(createState(), {
-      type: 'object/updateTitle',
+      type: 'object/updateContainer',
       objectId: 'chart',
-      patch: { text: 'Revenue' },
+      patch: { title },
     })
-    expect(getChart(state).title).toEqual({ ...title, text: 'Revenue' })
+    expect(getChart(state).container).toEqual({ ...container, title })
   })
 })

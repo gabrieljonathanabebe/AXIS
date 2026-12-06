@@ -7,7 +7,6 @@ import { getDateAxis } from '@/charts/getEffectiveTimeGrain'
 import { getFormatElements } from '@/charts/getFormatElements'
 import ContainerElement from '@/objects/ContainerElement'
 import { getObjectDefinition } from '@/objects/objectRegistry'
-import TitleElement from '@/objects/TitleElement'
 import FormatPanel from '@/shared/ui/containers/FormatPanel'
 import { getVisibility } from '@/shared/ui/groups/getVisibility'
 import AxisElement from './AxisElement'
@@ -71,6 +70,7 @@ function getFormatGroups(
     case 'container':
       return (
         <ContainerElement
+          defaultTitle={getDefaultChartTitle(chart, fields)}
           label="Container"
           minSize={getObjectDefinition(chart.kind).minSize}
           value={chart.container}
@@ -91,14 +91,6 @@ function getFormatGroups(
           chart={chart}
           fields={fields}
           style={style}
-        />
-      )
-    case 'title':
-      return (
-        <TitleElement
-          defaultTitle={getDefaultChartTitle(chart, fields)}
-          value={chart.title}
-          onChange={actions.setTitle}
         />
       )
     case 'xAxis':
@@ -140,8 +132,6 @@ function getElementVisibility(
         value: chart.spec.appearance[element],
         onChange: (value) => actions.setAppearance(element, value),
       })
-    case 'title':
-      return getVisibility({ value: chart.title, onChange: actions.setTitle })
     default:
       return undefined
   }

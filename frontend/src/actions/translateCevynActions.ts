@@ -3,7 +3,8 @@ import {
   createDefaultChartSpec,
 } from '@/charts/createChartInstance'
 import { resolveStyle } from '@/dashboardStyle/resolveStyle'
-import { objectDefinitions } from '@/objects/objectRegistry'
+import { createDefaultTitle } from '@/objects/object'
+import { findChart, objectDefinitions } from '@/objects/objectRegistry'
 import { toTitleText } from '@/shared/title'
 import { findFreePlace } from '@/workspace/chartLayout'
 import { workspaceReducer } from '@/workspace/workspaceReducer'
@@ -41,6 +42,26 @@ function createChart(
   }
 }
 
+/**
+ * Sets and shows the title of a chart, a part of its container; the
+ * validation has made sure the chart exists.
+ */
+function setChartTitle(
+  action: Extract<CevynAction, { type: 'chart/setTitle' }>,
+  state: WorkspaceState,
+): WorkspaceAction {
+  const title =
+    findChart(state.objects, action.chartId)?.container.title ??
+    createDefaultTitle(resolveStyle(state.dashboard.style))
+  return {
+    type: 'object/updateContainer',
+    objectId: action.chartId,
+    patch: {
+      title: { ...title, text: toTitleText(action.title), visible: true },
+    },
+  }
+}
+
 /** Turns one Cevyn action into the workspace action it stands for. */
 function translateCevynAction(
   action: CevynAction,
@@ -52,11 +73,7 @@ function translateCevynAction(
     case 'chart/remove':
       return { type: 'object/remove', objectId: action.chartId }
     case 'chart/setTitle':
-      return {
-        type: 'object/updateTitle',
-        objectId: action.chartId,
-        patch: { text: toTitleText(action.title), visible: true },
-      }
+      return setChartTitle(action, state)
     case 'chart/setType':
       return {
         type: 'chart/setType',

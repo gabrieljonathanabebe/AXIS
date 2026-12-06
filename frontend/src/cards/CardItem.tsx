@@ -103,7 +103,11 @@ function CardContent({
           />
         </div>
       ) : null}
-      <div className={card.title.visible ? 'card-item has-title' : 'card-item'}>
+      <div
+        className={
+          card.container.title.visible ? 'card-item has-title' : 'card-item'
+        }
+      >
         <div className="card-item-body">
           <span
             className="card-item-value"

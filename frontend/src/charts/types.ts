@@ -82,7 +82,6 @@ export type ChartActions = {
   setData: (patch: ChartDataPatch) => void
   setEncodingField: SetEncodingField
   setInteraction: SetInteraction
-  setTitle: (title: Title) => void
 }
 
 /** What a chart format group needs: the chart, its fields and actions. */

@@ -14,7 +14,7 @@ import type { ResolvedStyle, StyleRecipe } from './types'
  * kind decides, e.g. a chart also takes the tooltip surface completely.
  * @param object Object on the canvas.
  * @param style Style to apply.
- * @returns Container, title and content action of the object.
+ * @returns Container action, with the title, and content action.
  */
 function createObjectStyleActions(
   object: ObjectInstance,
@@ -25,12 +25,13 @@ function createObjectStyleActions(
     {
       type: 'object/updateContainer',
       objectId: object.id,
-      patch: style.container,
-    },
-    {
-      type: 'object/updateTitle',
-      objectId: object.id,
-      patch: takeStyleColors(object.title, createDefaultTitle(style)),
+      patch: {
+        ...style.container,
+        title: takeStyleColors(
+          object.container.title,
+          createDefaultTitle(style),
+        ),
+      },
     },
     restyle(object, style),
   ]

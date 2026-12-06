@@ -1,4 +1,4 @@
-import { createDefaultContainer, createDefaultTitle } from '@/objects/object'
+import { createDefaultContainer } from '@/objects/object'
 import { createColorValue } from '@/shared/colorValue'
 import { DEFAULT_NUMBER_FORMAT } from '@/shared/format/valueFormats'
 
@@ -74,6 +74,5 @@ export function createCardInstance({
     kind: 'card',
     spec: createDefaultCardSpec(style),
     container: createDefaultContainer(style, place),
-    title: createDefaultTitle(style),
   }
 }

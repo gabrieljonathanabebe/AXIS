@@ -115,7 +115,6 @@ export function workspaceReducer(
         : state
     }
     case 'object/updateContainer':
-    case 'object/updateTitle':
       return updateObject(state, action.objectId, (object) => {
         return reduceObjectBase(object, action)
       })

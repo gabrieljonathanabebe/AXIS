@@ -27,7 +27,7 @@ const INITIAL_STATE: AskCevynState = { messages: [], status: 'idle' }
 
 // ===== HELPERS ===============================================================
 function toChartContext(chart: ChartInstance): AiChartContext {
-  const { title } = chart
+  const { title } = chart.container
   return {
     aggregation: chart.spec.data.aggregation,
     encoding: chart.spec.data.encoding,

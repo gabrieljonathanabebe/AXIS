@@ -40,14 +40,14 @@ export function isChartFormatElement(
  * @param chart Chart whose elements are listed.
  * @param fields Dataset fields, which decide whether a legend or a color
  *   scale is relevant.
- * @returns The container, title, marks, the axes of cartesian charts, a
- *   relevant legend and a continuous color scale.
+ * @returns The container with its title, marks, the axes of cartesian
+ *   charts, a relevant legend and a continuous color scale.
  */
 export function getFormatElements(
   chart: ChartInstance,
   fields: DataField[],
 ): ChartFormatElement[] {
-  const elements: ChartFormatElement[] = ['container', 'title', 'marks']
+  const elements: ChartFormatElement[] = ['container', 'marks']
   if (!isRadialChartType(chart.type)) {
     elements.push('xAxis', 'yAxis')
   }
