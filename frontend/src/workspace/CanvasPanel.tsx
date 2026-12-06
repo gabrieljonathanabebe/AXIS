@@ -6,7 +6,7 @@ import { getFillsCss } from '@/shared/fill'
 import Panel from '@/shared/ui/containers/Panel'
 import EmptyState from '@/shared/ui/display/EmptyState'
 import EditableText from '@/shared/ui/EditableText'
-import ChartGrid from './ChartGrid'
+import ObjectGrid from './ChartGrid'
 
 import type { CSSProperties } from 'react'
 import type { AskCevynState } from '@/ai/useAskCevyn'
@@ -106,7 +106,7 @@ function CanvasPanel({
             onCommit={onRenameDashboard}
           />
         </h2>
-        <ChartGrid
+        <ObjectGrid
           actions={actions}
           commands={commands}
           dataset={dataset}
@@ -129,7 +129,7 @@ function CanvasPanel({
               recoverFocus
             />
           ) : null}
-        </ChartGrid>
+        </ObjectGrid>
       </div>
       <AskCevynBar state={askCevynState} onAsk={onAskCevyn} />
     </Panel>

@@ -37,8 +37,14 @@ export type ObjectTemplate = ChartTemplate | CardTemplate
 /** Changes to the content of an object; each kind applies its own. */
 export type ObjectContentAction = ChartAction | CardAction
 
+/** Elements that can be formatted, per kind of object. */
+type FormatElementOf = {
+  card: CardFormatElement
+  chart: ChartFormatElement
+}
+
 /** Elements that can be formatted on an object; grows with each kind. */
-export type ObjectFormatElement = ChartFormatElement | CardFormatElement
+export type ObjectFormatElement = FormatElementOf[ObjectKind]
 
 /** The element in the format panel, on the object it belongs to. */
 export type FormatTarget = {
@@ -51,12 +57,13 @@ export type FormatTarget = {
 type DefinitionOf<TKind extends ObjectKind> = ObjectDefinition<
   Extract<ObjectInstance, { kind: TKind }>,
   Extract<ObjectTemplate, { kind: TKind }>,
-  Extract<ObjectContentAction, { type: `${TKind}/${string}` }>
+  Extract<ObjectContentAction, { type: `${TKind}/${string}` }>,
+  FormatElementOf[TKind]
 >
 
 /**
  * The blueprint of every kind of object; a new kind adds its entry here
- * and its instance, template and format elements to the unions above.
+ * and its instance, template, action and format elements above.
  */
 export const objectDefinitions: {
   [TKind in ObjectKind]: DefinitionOf<TKind>

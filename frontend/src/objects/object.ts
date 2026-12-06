@@ -1,12 +1,15 @@
 import { createColorValue } from '@/shared/colorValue'
 
 import type { LucideIcon } from 'lucide-react'
+import type { ComponentType } from 'react'
 import type { ResolvedStyle } from '@/dashboardStyle/types'
-import type { DataField } from '@/datasets/types'
+import type { DataField, Dataset } from '@/datasets/types'
+import type { DataSelection } from '@/queries/selection/types'
 import type { Layout } from '@/shared/layout'
 import type { Position } from '@/shared/position'
 import type { Surface } from '@/shared/surface'
 import type { Title } from '@/shared/title'
+import type { CanvasActions } from '@/workspace/types'
 
 // ===== CONTAINER =============================================================
 /** Where an object sits on the canvas grid, in grid cells. */
@@ -60,6 +63,31 @@ export type ContainerFormatElement = 'container'
 
 /** Title of the object, above its content. */
 export type TitleFormatElement = 'title'
+
+/** The element under the pointer and its bounds in the frame. */
+export type ObjectFormatHint<TElement> = {
+  element: TElement
+  rect: ElementRect
+}
+
+/**
+ * Lets the content report the element under the pointer, or null when the
+ * pointer leaves it; each kind reports only its own elements.
+ */
+export type ShowFormatHint<TElement> = (
+  hint: ObjectFormatHint<TElement> | null,
+) => void
+
+/** Parts of the element in focus and their bounds in the frame. */
+export type ObjectFormatFocus<TElement> = {
+  element: TElement
+  rects: ElementRect[]
+}
+
+/** Lets the content report the parts of the element in focus. */
+export type ShowFormatFocus<TElement> = (
+  focus: ObjectFormatFocus<TElement>,
+) => void
 
 // ===== DEFAULTS ==============================================================
 /**
@@ -180,14 +208,33 @@ export type ObjectPickerOption<TTemplate> = {
 }
 
 /**
+ * What the grid hands the content of every object; the title is drawn
+ * by the grid for all kinds.
+ */
+export type ObjectContentProps<TObject, TFormatElement> = {
+  actions: CanvasActions
+  dataset: Dataset
+  datasetId: string | null
+  draggedField: DataField | null
+  /** Element in the format popover, or null when it is closed. */
+  formattedElement: TFormatElement | null
+  object: TObject
+  selection: DataSelection | null
+  style: ResolvedStyle
+  onFormatFocus: ShowFormatFocus<TFormatElement>
+  onFormatHint: ShowFormatHint<TFormatElement>
+}
+
+/**
  * What a kind of object provides, so the rest of the app never asks for
  * its kind: sizes, picker options, how to create and restyle one, its
- * default title and how it applies its content actions.
+ * default title, its content and how it applies its content actions.
  */
 export type ObjectDefinition<
   TObject extends ObjectBase & { kind: string },
   TTemplate,
   TAction extends ObjectContentActionBase,
+  TFormatElement extends string,
 > = {
   defaultSize: ObjectSize
   group: ObjectGroup
@@ -206,6 +253,8 @@ export type ObjectDefinition<
    */
   restyle: (object: TObject, style: ResolvedStyle) => TAction
   getDefaultTitle: (object: TObject, fields: DataField[]) => string
+  /** Draws the content inside the frame, below the title. */
+  Content: ComponentType<ObjectContentProps<TObject, TFormatElement>>
   /** Applies a content action of the kind; others leave the object. */
   reduce: (object: TObject, action: TAction) => TObject
   /**

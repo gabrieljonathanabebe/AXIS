@@ -6,10 +6,10 @@ import { getTextStyleCss } from '@/shared/textStyle'
 import SurfaceLayers from '@/shared/ui/display/SurfaceLayers'
 
 import type { CSSProperties, ReactNode } from 'react'
-import type { ShowFormatHint } from '@/objects/ObjectFrame'
+import type { ShowFormatHint } from '@/objects/object'
 import type { Alignment } from '@/shared/alignment'
 import type { Side } from '@/shared/position'
-import type { ChartInstance, LegendEntry } from './types'
+import type { ChartFormatElement, ChartInstance, LegendEntry } from './types'
 
 // ===== TYPES =================================================================
 /** Shape in front of an entry, e.g. the rectangle of a bar. */
@@ -21,7 +21,7 @@ type ChartLegendProps = {
   hiddenNames: ReadonlySet<string>
   plotInsets: Record<Side, number>
   onEmphasize: (name: string, isActive: boolean) => void
-  onHover: ShowFormatHint
+  onHover: ShowFormatHint<ChartFormatElement>
   onToggle: (name: string) => void
 }
 

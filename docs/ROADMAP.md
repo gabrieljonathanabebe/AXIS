@@ -484,7 +484,9 @@ Teile:
      je Art (`reduceChart`, `reduceCard`, über `objectId`), gemeinsamer
      Merge `updateSpecPart` und eine Undo-Regel für alle Arten. Style
      anwenden über `restyle` im Bauplan, `takeStyleColors` in `shared/`.
-     Offen: Bauplan für Inhalt, Format-Panel, Drop und Daten,
+     Inhalt aus dem Bauplan (`ChartContent`, `CardContent`), ein Titel
+     `ObjectTitle` für alle Arten, `ObjectGrid` ohne Weiche. Offen:
+     Bauplan für Format-Panel, Drop und Daten,
      Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
      Ordnerstruktur, Optik-Runde
 9. Modelle:

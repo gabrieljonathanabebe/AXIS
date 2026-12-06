@@ -6,10 +6,10 @@
   min-width: 0;
 }
 
-.card-item-title {
-  flex-shrink: 0;
-  height: var(--chart-header-height);
-  line-height: var(--chart-header-height);
+/* The grid draws the title above every object; the value takes the room
+   below it. */
+.card-item.has-title {
+  top: calc(var(--chart-header-top) + var(--chart-header-height));
 }
 
 .card-item-body {

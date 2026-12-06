@@ -28,30 +28,20 @@ import type {
   DragPayload,
   ObjectLayoutMode,
 } from '@/workspace/types'
-import type { ElementRect } from './object'
+import type {
+  ObjectFormatFocus,
+  ObjectFormatHint,
+  ShowFormatFocus,
+  ShowFormatHint,
+} from './object'
 import type { ObjectFormatElement, ObjectInstance } from './objectRegistry'
 
 // ===== TYPES =================================================================
-/** The element under the pointer and its bounds in the frame. */
-type FormatHint = {
-  element: ObjectFormatElement
-  rect: ElementRect
-}
+/** The element under the pointer, among those of every kind. */
+type FormatHint = ObjectFormatHint<ObjectFormatElement>
 
-/**
- * Lets the content report the element under the pointer, or null when the
- * pointer leaves it.
- */
-export type ShowFormatHint = (hint: FormatHint | null) => void
-
-/** Parts of the element in focus and their bounds in the frame. */
-type FormatFocus = {
-  element: ObjectFormatElement
-  rects: ElementRect[]
-}
-
-/** Lets the content report the parts of the element in focus. */
-export type ShowFormatFocus = (focus: FormatFocus) => void
+/** Parts of the element in focus, among those of every kind. */
+type FormatFocus = ObjectFormatFocus<ObjectFormatElement>
 
 type ObjectFrameStyle = SurfaceStyle & {
   '--chart-canvas-inset': string
@@ -60,8 +50,8 @@ type ObjectFrameStyle = SurfaceStyle & {
 type ObjectFrameProps = {
   actions: CanvasActions
   children: (
-    showFormatHint: ShowFormatHint,
-    showFormatFocus: ShowFormatFocus,
+    showFormatHint: ShowFormatHint<ObjectFormatElement>,
+    showFormatFocus: ShowFormatFocus<ObjectFormatElement>,
   ) => ReactNode
   commands: WorkspaceCommands
   formattedElement: ObjectFormatElement | null

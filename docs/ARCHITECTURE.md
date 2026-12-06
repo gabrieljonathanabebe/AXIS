@@ -182,7 +182,7 @@ app/         App Shell, Commands, Workspace-Layout
 shared/      API-Client, UI-Controls, Formatierung, Text-Stil, Hooks
 datasets/    Dataset laden, Profil, Semantic Roles, Data Panel
 table/       Table View, Table Query, Table Filter
-charts/      Chart Registry, ChartItem (Content), Queries, echarts/ (Adapter),
+charts/      Chart Registry, ChartContent, Queries, echarts/ (Adapter),
              format/ (Format-Panel und Widgets), data/ (Encodings, Aggregation)
 objects/     Dashboard-Objekte: Modell, Registry, ObjectFrame, ObjectPicker,
              Format-Zuordnung, Container- und Titel-Widget
@@ -1088,9 +1088,14 @@ einem Content pro Objekttyp:
   Background, Rahmen, Radius, Padding, Position und Größe, Auswahl- und
   Hover-Ring, Fokus und Tastatur, Layout-Handles, Aktionsleiste und die
   Format-Region. Am Frame hängt `data-object-id`.
-- `ChartItem` (`charts/`) ist der Content eines Charts: Titel-Header,
-  Chart-Body und Drop-Slots für Felder.
-  Es rendert ein Fragment direkt in den Frame. Rechtecke aus ECharts
+- `ObjectTitle` (`objects/`) zeigt den Titel jedes Objekts über dem
+  Inhalt, direkt editierbar; ohne eigenen Text zeigt er den
+  Standardtitel aus dem Bauplan als Platzhalter.
+- Der Inhalt kommt aus dem Bauplan (`Content`, Props
+  `ObjectContentProps` in `objects/object.ts`): `ChartContent`
+  (`charts/ChartItem.tsx`) mit Chart-Body und Drop-Slots für Felder,
+  `CardContent` (`cards/CardItem.tsx`) mit Wert und Auswahl. Beide
+  rendern ein Fragment direkt in den Frame. Rechtecke aus ECharts
   rechnet `offsetRect` (`EChartCanvas`) über `getRectInFrame` in
   Koordinaten des Frames um, wo immer der Canvas im Body sitzt.
 - Der Chart-Body (`.chart-body`, unter dem Header) ist ein CSS-Grid:
@@ -1107,11 +1112,13 @@ einem Content pro Objekttyp:
   `selected` die ausgeblendeten Serien bzw. Segmente, die `visualMap`
   färbt die Marks.
 
-`ChartGrid` setzt beides zusammen: Der Frame erhält Objekt, Layout,
-Auswahl und `label` (`getObjectTitle`), der Content kommt über
-`children` als Funktion, die `showFormatHint` des Frames erhält. Ein
-neuer Objekttyp liefert nur seinen Content; Auswahl, Verschieben,
-Löschen und Format-Regionen kommen vom Frame. Die CSS-Klassen
+`ObjectGrid` (Datei noch `workspace/ChartGrid.tsx`) setzt alles
+zusammen, ohne `switch` über `kind`: Der Frame erhält Objekt, Layout,
+Auswahl und `label` (`getObjectTitle`), Titel und Inhalt kommen über
+`children` als Funktion, die `showFormatHint` und `showFormatFocus` des
+Frames erhält. Ein neuer Objekttyp liefert nur seinen Content im
+Bauplan; Titel, Auswahl, Verschieben, Löschen und Format-Regionen
+kommen für alle Arten. Die CSS-Klassen
 (`chart-item*`, `--chart-*`) sind noch nicht in Frame und Content
 getrennt; das folgt mit dem zweiten Objekttyp.
 
@@ -1119,8 +1126,8 @@ Container-Eigenschaften erreichen ECharts nicht. Die Option setzt
 `backgroundColor: 'transparent'`, damit die Container-Fläche
 durchscheint.
 
-Der Charttitel wird als HTML-Header im `ChartItem` gerendert, nicht als
-ECharts-`title`. Er ist wie bei jedem Objekt `object.title` (Baustein
+Der Charttitel wird als HTML-Header in `ObjectTitle` gerendert, nicht
+als ECharts-`title`. Er ist wie bei jedem Objekt `object.title` (Baustein
 `Title`), nicht Teil der `ChartSpec`. Der automatische
 Titel („Y by X“) wird in `src/charts/getChartTitle.ts` abgeleitet und
 von Header und `aria-label` (über `getObjectTitle` und den Bauplan)
@@ -1141,7 +1148,7 @@ die Auswahl, und ein Klick entscheidet nach der Stelle, die er trifft.
 Hover im Content (Adapter-Events, EditableText, Card-Teile)
 → ShowFormatHint({ element, rect } | null) → ObjectFrame.formatHint
 Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
-→ onFormatElement(element) → ChartGrid ergänzt objectId
+→ onFormatElement(element) → ObjectGrid ergänzt objectId
 → App.chooseFormatElement: gemerktes Element, im Fokus bis zum nächsten Klick
 → resolveFormatElement (Auswahl) → getPanelElement → Format-Panel
 → chartActions.setAppearance → chart/updateAppearance
@@ -1557,7 +1564,10 @@ verlangt einen Bauplan pro `ObjectKind`. Ein Bauplan enthält:
   Defaults;
 - `restyle(object, style)` liefert die Inhalts-Action, die die Farben
   eines Styles übernimmt (siehe „Dashboard-Styles“);
-- `getDefaultTitle(object, fields)` liefert den Standardtitel.
+- `getDefaultTitle(object, fields)` liefert den Standardtitel;
+- `Content` zeichnet den Inhalt im Rahmen (`ChartContent`,
+  `CardContent`); die Format-Elemente der Art typisieren seine Hinweise
+  (`ShowFormatHint<ChartFormatElement>`).
 
 `getGroupPickerOptions(group)` liefert die Optionen einer Section für
 den `ObjectPicker`. `createObject(template, objects, style)` sucht einen
@@ -1734,16 +1744,16 @@ Komponenten-Ebenen gereicht werden, werden zu einem typisierten
 übergeben. Einzelne Callbacks oder solche, die nur eine Ebene tief
 gehen, bleiben `on…`-Props.
 
-| Objekt          | Type                 | erzeugt in           | Weg                                                                        |
-| --------------- | -------------------- | -------------------- | -------------------------------------------------------------------------- |
-| `ChartActions`  | `charts/types.ts`    | `createChartActions` | `App` → `ChartFormatPanel` → Widgets; `App` → `BuildPanel` („Chart data“)  |
-| `CanvasActions` | `workspace/types.ts` | `useChartWorkspace`  | `CanvasPanel` → `ChartGrid` → `ObjectFrame` / `ChartItem` → `EChartCanvas` |
+| Objekt          | Type                 | erzeugt in           | Weg                                                                            |
+| --------------- | -------------------- | -------------------- | ------------------------------------------------------------------------------ |
+| `ChartActions`  | `charts/types.ts`    | `createChartActions` | `App` → `ChartFormatPanel` → Widgets; `App` → `BuildPanel` („Chart data“)      |
+| `CanvasActions` | `workspace/types.ts` | `useChartWorkspace`  | `CanvasPanel` → `ObjectGrid` → `ObjectFrame` / `ChartContent` → `EChartCanvas` |
 
 - `ChartActions` bearbeiten den ausgewählten Chart und brauchen deshalb
   keine `chartId`. Container und Titel ändern sie über
   `object/updateContainer` und `object/updateTitle` (`setContainer`,
   `setTitle`; entfallen mit dem gemeinsamen Format-Panel, Teil 8
-  Schritt 4.5).
+  Schritt 4.8).
 - Das Dashboard ändern `CanvasActions` (`updateDashboard`,
   `updateDashboardLayout`); Cards ihr Format ebenfalls über
   `CanvasActions`.
@@ -1994,8 +2004,8 @@ Objekte aus dem Picker entstehen nur per Klick (`addObject(template)`,
 am ersten freien Platz); Ziehen aus dem Picker gibt es seit Teil 8
 nicht mehr.
 
-Das gezogene Feld (`draggedField`) wird von `App` bis `ChartItem`
-gereicht. `EncodingDropSlots` bewertet jeden Slot über
+Das gezogene Feld (`draggedField`) wird von `App` bis zum Inhalt des
+Objekts gereicht. `EncodingDropSlots` bewertet jeden Slot über
 `getSemanticCompatibility` und deaktiviert ungültige Droppables.
 `useWorkspaceDnd` erhält deshalb nur gültige Encoding-Drops und prüft
 die Kompatibilität nicht erneut.

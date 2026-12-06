@@ -1,5 +1,6 @@
 import { takeStyleColors } from '@/shared/takeStyleColors'
 import { chartDefinitionList } from './chartDefinitions'
+import ChartContent from './ChartItem'
 import { groupsQuickChartEdits, reduceChart } from './chartReducer'
 import {
   createChartInstance,
@@ -8,7 +9,12 @@ import {
 import { getDefaultChartTitle } from './getChartTitle'
 
 import type { ObjectDefinition } from '@/objects/object'
-import type { ChartAction, ChartInstance, ChartTemplate } from './types'
+import type {
+  ChartAction,
+  ChartFormatElement,
+  ChartInstance,
+  ChartTemplate,
+} from './types'
 
 /** Blueprint of the chart object: sizes, picker options, defaults. */
 export const chartObject = {
@@ -41,6 +47,12 @@ export const chartObject = {
     }
   },
   getDefaultTitle: getDefaultChartTitle,
+  Content: ChartContent,
   reduce: reduceChart,
   groupsQuickEdits: groupsQuickChartEdits,
-} satisfies ObjectDefinition<ChartInstance, ChartTemplate, ChartAction>
+} satisfies ObjectDefinition<
+  ChartInstance,
+  ChartTemplate,
+  ChartAction,
+  ChartFormatElement
+>

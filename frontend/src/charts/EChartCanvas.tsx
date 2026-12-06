@@ -38,8 +38,11 @@ import { usePrefersReducedMotion } from './usePrefersReducedMotion'
 import type { ECElementEvent, ECharts, ElementEvent } from 'echarts'
 import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataRow, Dataset } from '@/datasets/types'
-import type { ElementRect } from '@/objects/object'
-import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
+import type {
+  ElementRect,
+  ShowFormatFocus,
+  ShowFormatHint,
+} from '@/objects/object'
 import type { DataSelection } from '@/queries/selection/types'
 import type { CanvasActions } from '@/workspace/types'
 import type { ChartFormatElement, ChartInstance } from './types'
@@ -56,8 +59,8 @@ type EChartCanvasProps = {
   dataset: Dataset
   datasetId: string | null
   formattedElement: ChartFormatElement | null
-  onFormatFocus: ShowFormatFocus
-  onHoverElement: ShowFormatHint
+  onFormatFocus: ShowFormatFocus<ChartFormatElement>
+  onHoverElement: ShowFormatHint<ChartFormatElement>
   selection: DataSelection | null
   style: ResolvedStyle
 }

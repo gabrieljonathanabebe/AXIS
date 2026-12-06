@@ -8,7 +8,7 @@ import SurfaceBorder from '@/shared/ui/display/SurfaceBorder'
 import { getColorScaleTicks } from './getColorScaleTicks'
 
 import type { CSSProperties, PointerEvent } from 'react'
-import type { ShowFormatHint } from '@/objects/ObjectFrame'
+import type { ShowFormatHint } from '@/objects/object'
 import type { GradientStop } from '@/shared/paint'
 import type { Side } from '@/shared/position'
 import type { NumericDomain } from './getNumericDomain'
@@ -27,7 +27,7 @@ type ChartColorScaleProps = {
   scale: ColorScaleAppearance
   stops: GradientStop[]
   title: string
-  onHover: ShowFormatHint
+  onHover: ShowFormatHint<ChartFormatElement>
 }
 
 /** Text, mark color and mark width the ticks of the scale share. */

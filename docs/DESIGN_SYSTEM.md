@@ -255,7 +255,7 @@ Beide Bereiche nutzen `Panel`.
   derselben Höhe beginnen, auch ohne Actions.
 - Inhaltshöhe: `isScrollable` lässt das Panel seinen Inhalt selbst
   scrollen (Build Panel). `isFilled` lässt den Inhalt die
-  Höhe füllen, das Kind scrollt selbst (Canvas mit `ChartGrid`, Data mit
+  Höhe füllen, das Kind scrollt selbst (Canvas mit `ObjectGrid`, Data mit
   `DataTable`).
 - Scrollbar wie in Figma im äußeren Rand: Bei `isScrollable` reicht der
   Scroll-Bereich bis an den Rand des Panels, der seitliche Innenabstand
@@ -313,7 +313,7 @@ Werkzeug). Entscheidungsfrage für jedes neue Element:
 ```text
 Canvas Panel = Arbeitsfläche (isEmbedded, isFilled, App-Theme)
 ├── Panel-Header         Toolbar als schmale Leiste (actions)
-├── .dashboard-page      die Seite: Style-Fläche, Titel + ChartGrid
+├── .dashboard-page      die Seite: Style-Fläche, Titel + ObjectGrid
 └── AskCevynBar          schwebend unten
 ```
 

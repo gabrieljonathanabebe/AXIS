@@ -8,31 +8,16 @@ import {
   formatCompactNumber,
 } from '@/shared/format/formatNumber'
 import { getTextStyleCss } from '@/shared/textStyle'
-import { toTitleText } from '@/shared/title'
-import EditableText from '@/shared/ui/EditableText'
 import DropSlot from '@/workspace/DropSlot'
-import { getDefaultCardTitle } from './getCardTitle'
 import { useCardQuery } from './useCardQuery'
 
-import type { DataField } from '@/datasets/types'
-import type { ShowFormatHint } from '@/objects/ObjectFrame'
+import type { ObjectContentProps } from '@/objects/object'
 import type { DataSelection } from '@/queries/selection/types'
-import type { CanvasActions } from '@/workspace/types'
 import type {
   CardFormatElement,
   CardInstance,
   CardValueAppearance,
 } from './types'
-
-// ===== TYPES =================================================================
-type CardItemProps = {
-  actions: CanvasActions
-  card: CardInstance
-  datasetId: string | null
-  draggedField: DataField | null
-  selection: DataSelection | null
-  onFormatHint: ShowFormatHint
-}
 
 // ===== HELPERS ===============================================================
 /**
@@ -72,21 +57,19 @@ function getSelectionHint(selection: DataSelection | null): string {
 
 // ===== COMPONENT =============================================================
 /**
- * Shows a card inside its object frame: optional title and the
- * aggregated value. The value follows the selection, a label below
- * names it. Each element reports itself as format hint; while a field
- * is dragged, a drop slot sets the value field.
+ * Shows the content of a card inside its object frame: the aggregated
+ * value, below the title when it is shown. The value follows the
+ * selection, a label below names it. Each element reports itself as
+ * format hint; while a field is dragged, a drop slot sets the value field.
  */
-function CardItem({
-  actions,
-  card,
+function CardContent({
   datasetId,
   draggedField,
+  object: card,
   selection,
   onFormatHint,
-}: CardItemProps) {
+}: ObjectContentProps<CardInstance, CardFormatElement>) {
   const { selectionLabel, value } = card.spec.appearance
-  const { title } = card
   const query = useCardQuery(
     datasetId,
     card.spec.data,
@@ -120,25 +103,7 @@ function CardItem({
           />
         </div>
       ) : null}
-      <div className="card-item">
-        {title.visible ? (
-          <div
-            className="card-item-title"
-            style={getTextStyleCss(title.textStyle)}
-          >
-            <EditableText
-              formatElement="title"
-              label="Card title"
-              placeholder={getDefaultCardTitle(card.spec.data)}
-              value={title.text ?? ''}
-              onCommit={(text) => {
-                actions.updateObjectTitle(card.id, { text: toTitleText(text) })
-              }}
-              onPointerEnter={(event) => showHint('title', event.currentTarget)}
-              onPointerLeave={() => onFormatHint(null)}
-            />
-          </div>
-        ) : null}
+      <div className={card.title.visible ? 'card-item has-title' : 'card-item'}>
         <div className="card-item-body">
           <span
             className="card-item-value"
@@ -170,4 +135,4 @@ function CardItem({
   )
 }
 
-export default CardItem
+export default CardContent

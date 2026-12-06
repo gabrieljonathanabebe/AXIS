@@ -1,11 +1,9 @@
 import { useDndMonitor } from '@dnd-kit/core'
 import { useRef, useState } from 'react'
 
-import CardItem from '@/cards/CardItem'
-import ChartItem from '@/charts/ChartItem'
-import { isChartFormatElement } from '@/charts/getFormatElements'
 import ObjectFrame from '@/objects/ObjectFrame'
 import { getObjectDefinition, getObjectTitle } from '@/objects/objectRegistry'
+import ObjectTitle from '@/objects/ObjectTitle'
 import { CHART_GRID, movePlace, resizePlace } from './chartLayout'
 
 import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/core'
@@ -14,18 +12,13 @@ import type { WorkspaceCommands } from '@/app/types'
 import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
 import type { ObjectPlace } from '@/objects/object'
-import type { ShowFormatFocus, ShowFormatHint } from '@/objects/ObjectFrame'
-import type {
-  FormatTarget,
-  ObjectFormatElement,
-  ObjectInstance,
-} from '@/objects/objectRegistry'
+import type { FormatTarget, ObjectInstance } from '@/objects/objectRegistry'
 import type { DataSelection } from '@/queries/selection/types'
 import type { ContainerPlace, GridDelta } from './chartLayout'
 import type { CanvasActions, DragPayload, ObjectLayoutMode } from './types'
 
 // ===== TYPES =================================================================
-type ChartGridProps = {
+type ObjectGridProps = {
   actions: CanvasActions
   children?: ReactNode
   commands: WorkspaceCommands
@@ -120,7 +113,12 @@ function getDraggedPlace(
 }
 
 // ===== COMPONENT =============================================================
-function ChartGrid({
+/**
+ * Lays out the objects of the dashboard on the grid: each in its frame,
+ * with the title for every kind and the content from its blueprint.
+ * Handle drags show the new place live and commit it on release.
+ */
+function ObjectGrid({
   actions,
   children,
   commands,
@@ -134,7 +132,7 @@ function ChartGrid({
   selection,
   style,
   onFormatElement,
-}: ChartGridProps) {
+}: ObjectGridProps) {
   const [placePreview, setPlacePreview] = useState<PlacePreview | null>(null)
   const gridRef = useRef<HTMLDivElement>(null)
 
@@ -182,52 +180,6 @@ function ChartGrid({
       })
     },
   })
-  /**
-   * Renders the content of an object inside its frame, by kind.
-   * @param object Object whose content is rendered.
-   * @param formattedElement Element in the popover, or null when it is closed.
-   * @param showFormatHint Reports the element under the pointer to the frame.
-   * @param showFormatFocus Reports the parts of the element in focus.
-   * @returns The chart or card.
-   */
-  function renderContent(
-    object: ObjectInstance,
-    formattedElement: ObjectFormatElement | null,
-    showFormatHint: ShowFormatHint,
-    showFormatFocus: ShowFormatFocus,
-  ): ReactNode {
-    switch (object.kind) {
-      case 'chart':
-        return (
-          <ChartItem
-            actions={actions}
-            chart={object}
-            dataset={dataset}
-            datasetId={datasetId}
-            draggedField={draggedField}
-            formattedElement={
-              isChartFormatElement(formattedElement) ? formattedElement : null
-            }
-            selection={selection}
-            style={style}
-            onFormatFocus={showFormatFocus}
-            onFormatHint={showFormatHint}
-          />
-        )
-      case 'card':
-        return (
-          <CardItem
-            actions={actions}
-            datasetId={datasetId}
-            draggedField={draggedField}
-            card={object}
-            selection={selection}
-            onFormatHint={showFormatHint}
-          />
-        )
-    }
-  }
-
   /** Selects the dashboard when the empty grid is pressed. */
   function handlePointerDown(event: PointerEvent<HTMLDivElement>): void {
     if (event.target === event.currentTarget) {
@@ -249,6 +201,7 @@ function ChartGrid({
             : object.container
         const formattedElement =
           formatTarget?.objectId === object.id ? formatTarget.element : null
+        const { Content } = getObjectDefinition(object.kind)
         return (
           <ObjectFrame
             actions={actions}
@@ -264,14 +217,28 @@ function ChartGrid({
               onFormatElement({ element, objectId: object.id })
             }
           >
-            {(showFormatHint, showFormatFocus) =>
-              renderContent(
-                object,
-                formattedElement,
-                showFormatHint,
-                showFormatFocus,
-              )
-            }
+            {(showFormatHint, showFormatFocus) => (
+              <>
+                <Content
+                  actions={actions}
+                  dataset={dataset}
+                  datasetId={datasetId}
+                  draggedField={draggedField}
+                  formattedElement={formattedElement}
+                  object={object}
+                  selection={selection}
+                  style={style}
+                  onFormatFocus={showFormatFocus}
+                  onFormatHint={showFormatHint}
+                />
+                <ObjectTitle
+                  actions={actions}
+                  fields={dataset.fields}
+                  object={object}
+                  onFormatHint={showFormatHint}
+                />
+              </>
+            )}
           </ObjectFrame>
         )
       })}
@@ -280,4 +247,4 @@ function ChartGrid({
   )
 }
 
-export default ChartGrid
+export default ObjectGrid

@@ -25,7 +25,7 @@ function getDropTarget(event: DragEndEvent): DropTarget | null {
 // ===== HOOK ==================================================================
 /**
  * Drops fields onto chart encodings and cards; moving and resizing objects
- * is handled by ChartGrid.
+ * is handled by ObjectGrid.
  */
 export function useWorkspaceDnd(dispatch: (action: WorkspaceAction) => void) {
   const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null)
