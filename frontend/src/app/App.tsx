@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react'
 import { useAskCevyn } from '@/ai/useAskCevyn'
 import CardFormatPanel from '@/cards/CardFormatPanel'
 import { isCardFormatElement } from '@/cards/isCardFormatElement'
-import { createChartActions } from '@/charts/createChartActions'
 import ChartFormatPanel from '@/charts/format/ChartFormatPanel'
 import { isChartFormatElement } from '@/charts/getFormatElements'
 import { createStyleColorPresets } from '@/dashboardStyle/styleColorPresets'
@@ -66,11 +65,13 @@ function App() {
     undo,
   } = useChartWorkspace({ dataset: uploadedDataset })
 
-  const chartActions = createChartActions({
-    dispatch,
-    selectedChartId: selectedChart?.id ?? null,
-    style,
-  })
+  const chartActions = selectedChart
+    ? getObjectDefinition('chart').createActions(
+        selectedChart.id,
+        dispatch,
+        style,
+      )
+    : null
   const stylePresets = useMemo(() => {
     return createStyleColorPresets(style)
   }, [style])
@@ -80,6 +81,13 @@ function App() {
     useState<ObjectFormatElement>('container')
   const selectedObject = objects.find(({ id }) => id === selectedObjectId)
   const selectedCard = selectedObject?.kind === 'card' ? selectedObject : null
+  const cardActions = selectedCard
+    ? getObjectDefinition('card').createActions(
+        selectedCard.id,
+        dispatch,
+        style,
+      )
+    : null
   const formatElement = selectedObject
     ? resolveFormatElement(selectedObject, chosenFormatElement, dataset.fields)
     : null
@@ -198,7 +206,9 @@ function App() {
                 onFormatElement={({ element }) => chooseFormatElement(element)}
                 onRenameDashboard={renameDashboard}
               />
-              {selectedChart && isChartFormatElement(panelElement) ? (
+              {selectedChart &&
+              chartActions &&
+              isChartFormatElement(panelElement) ? (
                 <ChartFormatPanel
                   actions={chartActions}
                   chart={selectedChart}
@@ -211,10 +221,13 @@ function App() {
                   onToggleCollapse={toggleFormatPanel}
                 />
               ) : null}
-              {selectedCard && isCardFormatElement(panelElement) ? (
+              {selectedCard &&
+              cardActions &&
+              isCardFormatElement(panelElement) ? (
                 <CardFormatPanel
                   actions={canvasActions}
                   card={selectedCard}
+                  cardActions={cardActions}
                   element={panelElement}
                   fields={dataset.fields}
                   isCollapsed={isFormatPanelCollapsed}

@@ -23,7 +23,7 @@ import type { ObjectTemplate } from '@/objects/objectRegistry'
 type BuildPanelProps = {
   activeDatasetSummary: DatasetSummary | null
   chart: ChartInstance | null
-  chartActions: ChartActions
+  chartActions: ChartActions | null
   dataset: Dataset
   datasetName: string
   isCollapsed: boolean
@@ -114,7 +114,7 @@ function BuildPanel({
             </Button>
           </div>
         </Group>
-        {chart ? (
+        {chart && chartActions ? (
           <Group collapsible title="Chart data" icon={<Waypoints size={14} />}>
             <div className="stack">
               <EncodingsGroup

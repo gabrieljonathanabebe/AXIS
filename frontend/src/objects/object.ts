@@ -167,6 +167,14 @@ type ObjectContentActionBase = {
 }
 
 /**
+ * Sends an action on one object, to its container or its content; the
+ * actions of a kind change their object through it.
+ */
+export type ObjectDispatch<TAction> = (
+  action: TAction | ObjectBaseAction,
+) => void
+
+/**
  * Merges a patch into one part of an object's spec, e.g. the data of a
  * card; every kind's reducer uses it for its `update…` actions.
  * @param object Object to change.
@@ -227,6 +235,7 @@ export type ObjectDefinition<
   TObject extends ObjectBase & { kind: string },
   TTemplate,
   TAction extends ObjectContentActionBase,
+  TActions,
   TFormatElement extends string,
 > = {
   defaultSize: ObjectSize
@@ -248,6 +257,15 @@ export type ObjectDefinition<
   getDefaultTitle: (object: TObject, fields: DataField[]) => string
   /** Draws the content inside the frame, below the title. */
   Content: ComponentType<ObjectContentProps<TObject, TFormatElement>>
+  /**
+   * Binds the actions of the kind to one object, e.g. `setAppearance` of
+   * a chart; the format panel and the Build panel change it through them.
+   */
+  createActions: (
+    objectId: string,
+    dispatch: ObjectDispatch<TAction>,
+    style: ResolvedStyle,
+  ) => TActions
   /** Applies a content action of the kind; others leave the object. */
   reduce: (object: TObject, action: TAction) => TObject
   /**

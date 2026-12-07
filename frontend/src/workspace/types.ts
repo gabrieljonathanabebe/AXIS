@@ -1,5 +1,4 @@
-import type { CardAppearanceSpec, CardDataSpec } from '@/cards/types'
-import type { ChartAppearanceSpec, ChartEncoding } from '@/charts/types'
+import type { ChartEncoding } from '@/charts/types'
 import type { DashboardCanvas, StyleRecipe } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
 import type { ObjectBaseAction, ObjectContainer } from '@/objects/object'
@@ -61,17 +60,6 @@ export type CanvasActions = {
   clearSelection: () => void
   selectData: (selection: DataSelection) => void
   selectObject: (objectId: string | null) => void
-  updateCardAppearance: <TKey extends keyof CardAppearanceSpec>(
-    cardId: string,
-    key: TKey,
-    value: CardAppearanceSpec[TKey],
-  ) => void
-  updateCardData: (cardId: string, patch: Partial<CardDataSpec>) => void
-  updateChartAppearance: <TKey extends keyof ChartAppearanceSpec>(
-    chartId: string,
-    key: TKey,
-    value: ChartAppearanceSpec[TKey],
-  ) => void
   updateDashboard: (
     patch: Partial<Pick<DashboardSpec, 'canvas' | 'name'>>,
   ) => void

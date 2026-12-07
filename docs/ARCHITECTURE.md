@@ -1057,7 +1057,7 @@ Dimmen, Tooltip), Galerie und Schnellauswahl im Farbwähler.
   (Standard), Midnight, Daylight, Bloom, Indigo. Ein neuer Style ist ein
   Material plus wenige Farben.
 - Neue Objekte entstehen im aktuellen Style: `createObject`,
-  `createChartActions` (Charttyp wechseln) und `translateCevynActions`
+  `createActions` des Charts (Charttyp wechseln) und `translateCevynActions`
   reichen ihn an die Default-Funktionen.
 - Anwenden statt Verknüpfen: `createApplyStyleActions`
   (`applyDashboardStyle.ts`) erzeugt `dashboard/update` (Rezept und
@@ -1577,7 +1577,11 @@ verlangt einen Bauplan pro `ObjectKind`. Ein Bauplan enthält:
 - `getDefaultTitle(object, fields)` liefert den Standardtitel;
 - `Content` zeichnet den Inhalt im Rahmen (`ChartContent`,
   `CardContent`); die Format-Elemente der Art typisieren seine Hinweise
-  (`ShowFormatHint<ChartFormatElement>`).
+  (`ShowFormatHint<ChartFormatElement>`);
+- `createActions(objectId, dispatch, style)` bindet die Actions der Art
+  an ein Objekt (`ChartActions`, `CardActions`); `dispatch` ist ein
+  `ObjectDispatch`, nimmt also die Inhalts-Actions der Art und
+  `object/updateContainer`.
 
 `getGroupPickerOptions(group)` liefert die Optionen einer Section für
 den `ObjectPicker`. `createObject(template, objects, style)` sucht einen
@@ -1754,22 +1758,23 @@ Komponenten-Ebenen gereicht werden, werden zu einem typisierten
 übergeben. Einzelne Callbacks oder solche, die nur eine Ebene tief
 gehen, bleiben `on…`-Props.
 
-| Objekt          | Type                 | erzeugt in           | Weg                                                                            |
-| --------------- | -------------------- | -------------------- | ------------------------------------------------------------------------------ |
-| `ChartActions`  | `charts/types.ts`    | `createChartActions` | `App` → `ChartFormatPanel` → Widgets; `App` → `BuildPanel` („Chart data“)      |
-| `CanvasActions` | `workspace/types.ts` | `useChartWorkspace`  | `CanvasPanel` → `ObjectGrid` → `ObjectFrame` / `ChartContent` → `EChartCanvas` |
+| Objekt          | Type                 | erzeugt in                                        | Weg                                                                            |
+| --------------- | -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `ChartActions`  | `charts/types.ts`    | `createActions` im Bauplan (`createChartActions`) | `App` → `ChartFormatPanel` → Widgets; `App` → `BuildPanel` („Chart data“)      |
+| `CardActions`   | `cards/types.ts`     | `createActions` im Bauplan (`createCardActions`)  | `App` → `CardFormatPanel` → Widgets                                            |
+| `CanvasActions` | `workspace/types.ts` | `useChartWorkspace`                               | `CanvasPanel` → `ObjectGrid` → `ObjectFrame` / `ChartContent` → `EChartCanvas` |
 
-- `ChartActions` bearbeiten den ausgewählten Chart und brauchen deshalb
-  keine `chartId`. Den Container samt Titel ändern sie über
-  `object/updateContainer` (`setContainer`; entfällt mit dem
+- Die Actions einer Art bindet `createActions` des Bauplans an ein
+  Objekt; sie brauchen deshalb keine Id. `App` erzeugt sie für das
+  gewählte Objekt. Den Container samt Titel ändern `ChartActions` noch
+  über `object/updateContainer` (`setContainer`; entfällt mit dem
   gemeinsamen Format-Panel, Teil 8 Schritt 4.8).
 - Das Dashboard ändern `CanvasActions` (`updateDashboard`,
-  `updateDashboardLayout`); Cards ihr Format ebenfalls über
-  `CanvasActions`.
-- `CanvasActions` adressieren ihr Ziel explizit: `selectObject`,
+  `updateDashboardLayout`).
+- `CanvasActions` adressieren ihr Ziel explizit: `selectObject` und
   `updateObjectContainer` das Objekt (aus Frame, Panel oder Titel),
-  `updateChartAppearance`
-  sowie Daten-Selection den Chart (aus dem Content).
+  Daten-Selection den Chart (aus dem Content). Sie kennen keine
+  Methoden einer Art.
 - Bewusst einzeln bleiben z. B. `onAskCevyn`, `onRenameDashboard` sowie
   `onEditAxisTitle` und `onHoverAxisTitle` (lokaler State in
   `ChartItem`).

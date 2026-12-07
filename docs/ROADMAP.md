@@ -490,8 +490,10 @@ Teile:
      von `ContainerElement`, ein Klick darauf öffnet den Container);
      `object/updateTitle` und `TitleElement` entfallen. Der
      Format-Hinweis kommt für alle HTML-Teile aus
-     `getObjectFormatHintProps`. Offen: Bauplan für Format-Panel, Drop
-     und Daten,
+     `getObjectFormatHintProps`. Die Actions einer Art bindet
+     `createActions` des Bauplans an ein Objekt (`ChartActions`,
+     `CardActions`); `CanvasActions` kennen keine Methoden einer Art
+     mehr. Offen: Bauplan für Format-Panel, Drop und Daten,
      Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
      Ordnerstruktur, Optik-Runde
 9. Modelle:
@@ -504,6 +506,21 @@ Teile:
      `{ kind: 'rows' } | { kind: 'field'; field; aggregation }`;
      Linienfläche als `area: { visible, fill }`; feste Legendenhöhe als Konstante statt in der Spec; `limit: null` bleibt
      („kein Limit“)
+   - Leitpunkt, I1 und I2 gehen darin auf: Spec wie das Panel
+     schneiden. Die Aufteilung `data` / `appearance` / `interaction`
+     stammt aus einer alten Oberfläche mit drei Ansichten. Ziel:
+     `ChartSpec = { data, format }`; `data` ↔ Tab „Daten“ (encoding,
+     aggregation, timeGrain, sort, limit), `format` ↔ Tab „Format“ mit
+     genau einem Schlüssel je Element (`xAxis`, `yAxis`, `legend`,
+     `colorScale`, `marks` mit `dataColor` und den bisherigen
+     `bar`/`line`/`pie`/`scatter`, `dataLabels`, `tooltip` aus
+     `interaction`). Die Liste der Elemente folgt aus dem Typ
+     (`keyof ChartFormatSpec`). Card genauso:
+     `{ data, format: { value, selectionLabel } }`. Actions
+     `…/updateAppearance` → `…/updateFormat`. Vorgehen: zuerst Zielbild
+     als Baum (Spec neben Panel, Chart und Card) zur Freigabe, dann je
+     Element ein Commit. Backend und Actions von Ask Cevyn kennen
+     `appearance` und `interaction` nicht
    - Inhalt der Objekte nach der Regel M3 (Scan aus Teil 8): Verhalten
      in die Elemente, `interaction` entfällt (I1); `appearance.marks`
      (I2); `shape` je Mark und `curve` statt `smooth` (I3); Farbskala

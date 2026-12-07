@@ -10,12 +10,13 @@ import type { ReactNode } from 'react'
 import type { DataField } from '@/datasets/types'
 import type { FormatElementOption } from '@/shared/ui/containers/FormatPanel'
 import type { CanvasActions } from '@/workspace/types'
-import type { CardFormatElement, CardInstance } from './types'
+import type { CardActions, CardFormatElement, CardInstance } from './types'
 
 // ===== TYPES =================================================================
 type CardFormatPanelProps = {
   actions: CanvasActions
   card: CardInstance
+  cardActions: CardActions
   element: CardFormatElement
   fields: DataField[]
   isCollapsed: boolean
@@ -34,12 +35,12 @@ const elementOptions: FormatElementOption<CardFormatElement>[] = [
 /**
  * Lists the format groups of one card element, one below the other.
  * @param element Element shown in the panel.
- * @param props Card, its fields and the actions that change it.
+ * @param props Card, its fields, its actions and those of its container.
  * @returns The groups of the element, each wired to its card action.
  */
 function getFormatGroups(
   element: CardFormatElement,
-  { actions, card, fields }: CardFormatPanelProps,
+  { actions, card, cardActions, fields }: CardFormatPanelProps,
 ): ReactNode {
   const { appearance, data } = card.spec
   switch (element) {
@@ -65,16 +66,14 @@ function getFormatGroups(
             )}
             value={appearance.value}
             onAggregationChange={(aggregation) =>
-              actions.updateCardData(card.id, { aggregation })
+              cardActions.setData({ aggregation })
             }
-            onChange={(value) =>
-              actions.updateCardAppearance(card.id, 'value', value)
-            }
+            onChange={(value) => cardActions.setAppearance('value', value)}
           />
           <CardSelectionGroup
             value={appearance.selectionLabel}
             onChange={(value) =>
-              actions.updateCardAppearance(card.id, 'selectionLabel', value)
+              cardActions.setAppearance('selectionLabel', value)
             }
           />
         </>

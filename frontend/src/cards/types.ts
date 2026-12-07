@@ -30,7 +30,7 @@ export type CardDataSpec = {
 
 // ===== APPEARANCE ============================================================
 /** Formatting per card element; a trend or histogram adds its own entry. */
-export type CardAppearanceSpec = {
+type CardAppearanceSpec = {
   selectionLabel: CardSelectionLabelAppearance
   value: CardValueAppearance
 }
@@ -63,3 +63,12 @@ export type CardAction =
       objectId: string
       patch: Partial<CardDataSpec>
     }
+
+/** Everything the format panel changes on a card. */
+export type CardActions = {
+  setAppearance: <TKey extends keyof CardAppearanceSpec>(
+    key: TKey,
+    value: CardAppearanceSpec[TKey],
+  ) => void
+  setData: (patch: Partial<CardDataSpec>) => void
+}

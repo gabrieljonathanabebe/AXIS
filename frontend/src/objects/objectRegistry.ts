@@ -7,12 +7,14 @@ import { findFreePlace } from '@/workspace/chartLayout'
 import type { LucideIcon } from 'lucide-react'
 import type {
   CardAction,
+  CardActions,
   CardFormatElement,
   CardInstance,
   CardTemplate,
 } from '@/cards/types'
 import type {
   ChartAction,
+  ChartActions,
   ChartFormatElement,
   ChartInstance,
   ChartTemplate,
@@ -37,6 +39,12 @@ export type ObjectTemplate = ChartTemplate | CardTemplate
 /** Changes to the content of an object; each kind applies its own. */
 export type ObjectContentAction = ChartAction | CardAction
 
+/** Actions of each kind, bound to one object. */
+type ActionsOf = {
+  card: CardActions
+  chart: ChartActions
+}
+
 /** Elements that can be formatted, per kind of object. */
 type FormatElementOf = {
   card: CardFormatElement
@@ -58,12 +66,13 @@ type DefinitionOf<TKind extends ObjectKind> = ObjectDefinition<
   Extract<ObjectInstance, { kind: TKind }>,
   Extract<ObjectTemplate, { kind: TKind }>,
   Extract<ObjectContentAction, { type: `${TKind}/${string}` }>,
+  ActionsOf[TKind],
   FormatElementOf[TKind]
 >
 
 /**
  * The blueprint of every kind of object; a new kind adds its entry here
- * and its instance, template, action and format elements above.
+ * and its instance, template, actions and format elements above.
  */
 export const objectDefinitions: {
   [TKind in ObjectKind]: DefinitionOf<TKind>

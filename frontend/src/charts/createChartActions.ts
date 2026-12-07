@@ -1,78 +1,61 @@
 import { createDefaultChartSpec } from './createChartInstance'
 
 import type { ResolvedStyle } from '@/dashboardStyle/types'
-import type { WorkspaceAction } from '@/workspace/types'
-import type { ChartActions } from './types'
-
-// ===== TYPES =================================================================
-type ChartActionsParams = {
-  dispatch: (action: WorkspaceAction) => void
-  selectedChartId: string | null
-  style: ResolvedStyle
-}
+import type { ObjectDispatch } from '@/objects/object'
+import type { ChartAction, ChartActions } from './types'
 
 // ===== FUNCTION ==============================================================
 /**
- * Turns format and Build panel edits into actions on the selected chart.
- * @param params Dispatch, selected chart and the current style.
- * @returns Actions of the selected chart.
+ * Turns format and Build panel edits into actions on one chart.
+ * @param chartId Id of the chart the actions change.
+ * @param dispatch Sends the actions to the workspace.
+ * @param style Current style, for the defaults of a new chart type.
+ * @returns Actions of the chart.
  */
-export function createChartActions({
-  dispatch,
-  selectedChartId,
-  style,
-}: ChartActionsParams): ChartActions {
-  function dispatchForChart(
-    createAction: (chartId: string) => WorkspaceAction,
-  ) {
-    if (selectedChartId) {
-      dispatch(createAction(selectedChartId))
-    }
-  }
-
+export function createChartActions(
+  chartId: string,
+  dispatch: ObjectDispatch<ChartAction>,
+  style: ResolvedStyle,
+): ChartActions {
   return {
     setAppearance: (key, value) => {
-      dispatchForChart((chartId) => ({
+      dispatch({
         type: 'chart/updateAppearance',
         objectId: chartId,
         patch: { [key]: value },
-      }))
+      })
     },
     setChartType: (type) => {
-      dispatchForChart((chartId) => ({
+      dispatch({
         type: 'chart/setType',
         objectId: chartId,
         chartType: type,
         defaultSpec: createDefaultChartSpec(type, style),
-      }))
+      })
     },
     setContainer: (container) => {
-      dispatchForChart((chartId) => ({
+      dispatch({
         type: 'object/updateContainer',
         objectId: chartId,
         patch: container,
-      }))
+      })
     },
     setData: (patch) => {
-      dispatchForChart((chartId) => ({
-        type: 'chart/updateData',
-        objectId: chartId,
-        patch,
-      }))
+      dispatch({ type: 'chart/updateData', objectId: chartId, patch })
     },
     setEncodingField: (encodingKey, fieldName) => {
-      dispatchForChart((chartId) => ({
+      dispatch({
         type: 'chart/updateEncoding',
         objectId: chartId,
         patch: { [encodingKey]: fieldName || undefined },
-      }))
+      })
     },
     setInteraction: (key, value) => {
-      dispatchForChart((chartId) => ({
+      dispatch({
         type: 'chart/updateInteraction',
         objectId: chartId,
         patch: { [key]: value },
-      }))
+      })
     },
   }
 }
