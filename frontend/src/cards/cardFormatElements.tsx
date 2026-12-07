@@ -5,6 +5,14 @@ import { getCardAggregations } from './getCardAggregations'
 import type { ObjectFormatElementEntry } from '@/objects/object'
 import type { CardActions, CardFormatElement, CardInstance } from './types'
 
+// ===== TYPES =================================================================
+/** One element of a card in the format panel. */
+type CardFormatElementEntry = ObjectFormatElementEntry<
+  CardInstance,
+  CardActions,
+  CardFormatElement
+>
+
 // ===== TABLE =================================================================
 /**
  * Elements of a card in the format panel: the value, with the label of
@@ -13,6 +21,7 @@ import type { CardActions, CardFormatElement, CardInstance } from './types'
 export const cardFormatElements = {
   value: {
     label: 'Value',
+    groups: ['selectionLabel'],
     render: ({ actions, fields, object: card }) => {
       const { appearance, data } = card.spec
       return (
@@ -36,6 +45,4 @@ export const cardFormatElements = {
       )
     },
   },
-} satisfies Partial<
-  Record<CardFormatElement, ObjectFormatElementEntry<CardInstance, CardActions>>
->
+} satisfies Partial<Record<CardFormatElement, CardFormatElementEntry>>

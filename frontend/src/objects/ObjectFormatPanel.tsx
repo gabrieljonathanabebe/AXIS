@@ -1,9 +1,11 @@
 import { capitalize } from '@/shared/format/capitalize'
 import FormatPanel from '@/shared/ui/containers/FormatPanel'
 import ContainerElement from './ContainerElement'
-import { getPanelElement } from './formatPanelElement'
+import {
+  getObjectFormatElementOptions,
+  getObjectParentFormatElement,
+} from './objectFormatElement'
 import { getObjectDefinition } from './objectRegistry'
-import { getObjectFormatElementOptions } from './resolveFormatElement'
 
 import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
@@ -48,8 +50,8 @@ function ObjectFormatPanel({
   onToggleCollapse,
 }: ObjectFormatPanelProps) {
   const definition = getObjectDefinition(object.kind)
-  const panelElement = getPanelElement(element)
-  const entry = definition.formatElements[panelElement]
+  const parentElement = getObjectParentFormatElement(object, element)
+  const entry = definition.formatElements[parentElement]
   const elementProps = {
     actions: definition.createActions(object.id, dispatch, style),
     fields,
@@ -59,7 +61,7 @@ function ObjectFormatPanel({
   return (
     <FormatPanel
       elementSelect={{
-        element: panelElement,
+        element: parentElement,
         options: getObjectFormatElementOptions(object, fields),
         onChange: onElementChange,
       }}

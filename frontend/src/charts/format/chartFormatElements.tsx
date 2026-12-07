@@ -33,7 +33,8 @@ type ChartFormatElementProps = ObjectFormatElementProps<
 /** One element of a chart in the format panel. */
 type ChartFormatElementEntry = ObjectFormatElementEntry<
   ChartInstance,
-  ChartActions
+  ChartActions,
+  ChartFormatElement
 >
 
 /** Parts of the appearance that an eye in the panel head shows or hides. */
@@ -57,7 +58,8 @@ function getAppearanceVisibility(
 }
 
 /**
- * Entry of one axis; both axes show only on cartesian charts.
+ * Entry of one axis, with its labels as a group; both axes show only on
+ * cartesian charts.
  * @param axis Axis the entry formats.
  * @returns Its label, eye and groups.
  */
@@ -66,6 +68,7 @@ function createAxisEntry(axis: 'x' | 'y'): ChartFormatElementEntry {
   const label = axis === 'x' ? 'X Axis' : 'Y Axis'
   return {
     label,
+    groups: [axis === 'x' ? 'xAxisLabels' : 'yAxisLabels'],
     isShown: (chart) => !isRadialChartType(chart.type),
     visibility: (props) => getAppearanceVisibility(key, props),
     render: ({ actions, fields, object: chart }) => (
@@ -87,11 +90,12 @@ function createAxisEntry(axis: 'x' | 'y'): ChartFormatElementEntry {
 /**
  * Elements of a chart in the format panel in reading order: marks, the
  * axes of cartesian charts, a relevant legend and a continuous color
- * scale; small elements like the data labels are groups of these.
+ * scale; small elements like the data labels are their groups.
  */
 export const chartFormatElements = {
   marks: {
     label: 'Marks',
+    groups: ['dataLabels', 'tooltip'],
     render: ({ actions, fields, object: chart, style }) => (
       <MarksElement
         actions={actions}
@@ -116,6 +120,7 @@ export const chartFormatElements = {
   },
   colorScale: {
     label: 'Color Scale',
+    groups: ['colorScaleTitle', 'colorScaleLabels'],
     isShown: (chart, fields) => {
       const { encoding } = chart.spec.data
       return getColorEncodingMode(chart.type, encoding, fields) === 'continuous'

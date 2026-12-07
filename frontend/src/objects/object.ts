@@ -240,11 +240,17 @@ export type ObjectFormatElementProps<TObject, TActions> = {
 
 /**
  * One element of a kind in the format panel, e.g. the legend of a chart:
- * its name in the element select, whether the object has it now, the eye
- * in the panel head and the groups it draws in the panel.
+ * its name in the element select, its small elements, whether the object
+ * has it now, the eye in the panel head and the groups it draws in the
+ * panel.
  */
-export type ObjectFormatElementEntry<TObject, TActions> = {
+export type ObjectFormatElementEntry<TObject, TActions, TFormatElement> = {
   label: string
+  /**
+   * Small elements shown as a group of this one, e.g. the data labels of
+   * the marks; a click on one opens this element and scrolls to its group.
+   */
+  groups?: TFormatElement[]
   /** Whether the object has the element now; without it, always. */
   isShown?: (object: TObject, fields: DataField[]) => boolean
   /** Eye in the panel head that shows or hides the whole element. */
@@ -298,10 +304,13 @@ export type ObjectDefinition<
   /**
    * Elements of the kind in the format panel in reading order, e.g. the
    * marks and the axes of a chart; the container with its title comes
-   * first for every kind, small elements are groups of these.
+   * first for every kind, small elements are `groups` of these.
    */
   formatElements: Partial<
-    Record<TFormatElement, ObjectFormatElementEntry<TObject, TActions>>
+    Record<
+      TFormatElement,
+      ObjectFormatElementEntry<TObject, TActions, TFormatElement>
+    >
   >
   /** Applies a content action of the kind; others leave the object. */
   reduce: (object: TObject, action: TAction) => TObject

@@ -242,8 +242,8 @@ nach unten, Objekt-Domänen importieren nie voneinander.
   `queries/`, Objekt → `objects/`).
 - Ausnahme: Die Registry `objects/objectRegistry.ts` kennt alle
   Objekttypen (Unions, `objectDefinitions`, `createObject`,
-  `getObjectTitle`, `findChart`), dazu vorerst `resolveFormatElement`.
-  Sie bleiben klein und erhalten pro neuem Typ einen Eintrag.
+  `getObjectTitle`, `findChart`).
+  Sie bleibt klein und erhalten pro neuem Typ einen Eintrag.
 - Was je Objektart verschieden ist, steht in ihrem Bauplan im Ordner
   der Art (`charts/chartObject.ts`, `cards/cardObject.ts`), den
   `objectDefinitions` nur auflistet. Umgesetzt: Anlegen, Größen, Picker
@@ -1153,7 +1153,7 @@ Hover im Content (Adapter-Events, EditableText, Card-Teile)
 Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
 → onFormatElement(element) → ObjectGrid ergänzt objectId
 → App.chooseFormatElement: gemerktes Element, im Fokus bis zum nächsten Klick
-→ resolveFormatElement (Auswahl) → getPanelElement → Format-Panel
+→ resolveObjectFormatElement (Auswahl) → getObjectParentFormatElement → Format-Panel
 → chartActions.setAppearance → chart/updateAppearance
 ```
 
@@ -1190,15 +1190,16 @@ Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
   Ganzes, im Dropdown „Chart“ bzw. „Card“, mit `ContainerWidget`.
 - Gemerktes Element und Panel-Element: `App` hält das zuletzt gewählte
   Element als Region (z. B. `labels`), nicht im Workspace-Reducer und
-  nicht undo-fähig. `resolveFormatElement` (`objects/`) prüft es gegen
-  das ausgewählte Objekt und fällt auf `container` zurück; so bleibt
-  z. B. die Legende von Chart zu Chart. `getPanelElement`
-  (`objects/formatPanelElement.ts`) macht aus kleinen Elementen ihr
-  Elternteil: `labels` und `tooltip` → `marks`, `xAxisLabels` →
-  `xAxis`, `yAxisLabels` → `yAxis`, `colorScaleTitle` und
-  `colorScaleLabels` → `colorScale`, `selectionLabel` → `value`,
-  `title` → `container`. Das ist
-  die einzige Zuordnung (`formatGroups`); das Panel zeigt das
+  nicht undo-fähig. Welches Element das Panel zeigt, beantwortet eine
+  Datei, `objects/objectFormatElement.ts`, ohne eine Art zu kennen:
+  `resolveObjectFormatElement` prüft das gemerkte Element gegen das
+  ausgewählte Objekt und fällt auf `container` zurück; so bleibt z. B.
+  die Legende von Chart zu Chart. `getObjectParentFormatElement` macht aus
+  kleinen Elementen ihr Elternteil: Jeder Eintrag im Bauplan nennt seine
+  kleinen Elemente in `groups` (`marks`: `dataLabels`, `tooltip`;
+  `xAxis`: `xAxisLabels`; `yAxis`: `yAxisLabels`; `colorScale`:
+  `colorScaleTitle`, `colorScaleLabels`; `value`: `selectionLabel`),
+  und `title` → `container` gilt für alle Arten. Das Panel zeigt das
   Elternteil, die Region bleibt Gruppe für Hinscrollen und Fokus.
 - `ChartFormatElement` (`charts/types.ts`) sind die Teile eines Charts:
   Schlüssel von `ChartAppearanceSpec` (`labels`, `legend`, `title`,
@@ -1209,11 +1210,12 @@ Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
 - Ein Format-Panel für alle Arten: `ObjectFormatPanel` (`objects/`)
   kennt keine Art. Das Dropdown liefert
   `getObjectFormatElementOptions(object, fields)`
-  (`objects/resolveFormatElement.ts`): zuerst der Container („Chart“,
+  (`objects/objectFormatElement.ts`): zuerst der Container („Chart“,
   „Card“, mit dem Titel als erster Gruppe), dann die Elemente aus
   `formatElements` des Bauplans, die das Objekt gerade hat. Jedes
   Element steht dort mit einem Eintrag (`ObjectFormatElementEntry`):
-  `label` fürs Dropdown, `isShown(object, fields)` (Achsen nur
+  `label` fürs Dropdown, `groups` für die kleinen Elemente,
+  `isShown(object, fields)` (Achsen nur
   kartesisch, Legende wie `isLegendRelevant`, Color Scale bei
   kontinuierlicher Farbe), `visibility` für das Auge im Kopf (Legende,
   Farbskala, Achse; das Auge des Titels sitzt im Kopf seiner Gruppe)
@@ -1222,7 +1224,7 @@ Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
   der Art aus `createActions`, Felder, Style). Die Tabellen liegen bei
   der Art (`charts/format/chartFormatElements.tsx`,
   `cards/cardFormatElements.tsx`); die Schlüssel sind die Elemente im
-  Dropdown, kleine Elemente bleiben Gruppen über `formatGroups`. Den
+  Dropdown, kleine Elemente sind `groups` ihres Eintrags. Den
   Container ändert das Panel über `object/updateContainer`. `MarksElement`
   (`charts/format/marks/`) füllt die festen
   Plätze aus `MARK_GROUP_ORDER`: die Groups des Charttyps aus der

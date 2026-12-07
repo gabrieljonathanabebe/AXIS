@@ -5,9 +5,9 @@ import { useAskCevyn } from '@/ai/useAskCevyn'
 import { createStyleColorPresets } from '@/dashboardStyle/styleColorPresets'
 import DataPanel from '@/datasets/DataPanel'
 import { useDatasets } from '@/datasets/useDatasets'
+import { resolveObjectFormatElement } from '@/objects/objectFormatElement'
 import ObjectFormatPanel from '@/objects/ObjectFormatPanel'
 import { getObjectDefinition } from '@/objects/objectRegistry'
-import { resolveFormatElement } from '@/objects/resolveFormatElement'
 import { SharedColorPresets } from '@/shared/ui/controls/colorPresets'
 import BuildPanel from '@/workspace/BuildPanel'
 import CanvasPanel from '@/workspace/CanvasPanel'
@@ -77,7 +77,11 @@ function App() {
     useState<ObjectFormatElement>('container')
   const selectedObject = objects.find(({ id }) => id === selectedObjectId)
   const formatElement = selectedObject
-    ? resolveFormatElement(selectedObject, chosenFormatElement, dataset.fields)
+    ? resolveObjectFormatElement(
+        selectedObject,
+        chosenFormatElement,
+        dataset.fields,
+      )
     : null
 
   const { askCevyn, askCevynState } = useAskCevyn({

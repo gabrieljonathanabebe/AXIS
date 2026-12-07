@@ -590,7 +590,7 @@ Chart“). Daten-Zuordnung steht im Build Panel („Chart data“).
   Auswahl das Dashboard (Style, Layout, Background). Wechselt
   die Auswahl, bleibt das Element, wenn das neue Objekt es hat (z. B.
   Legende von Chart zu Chart), sonst zeigt es „Chart“ bzw. „Card“
-  (`resolveFormatElement`).
+  (`resolveObjectFormatElement`).
 - **Element:** Der Kopf zeigt das Element als `SelectControl`
   (`variant="title"`). Lässt sich das ganze Element ausblenden
   (Legende, Farbskala, Achse), steht sein Auge rechts im Kopf
@@ -607,10 +607,10 @@ Chart“). Daten-Zuordnung steht im Build Panel („Chart data“).
   („Chart“ bzw. „Card“, Auge im Gruppenkopf). Sie sind normale `Group`s; ihre eigenen
   Gruppen (Layout, Text, Format) werden darin zu Untergruppen mit
   ruhigerer Überschrift (normale Schreibung, ohne Haarlinie, 4 px zu
-  ihren Zeilen). Im Element-Dropdown stehen sie nicht. Die Zuordnung
-  steht an einer Stelle (`formatGroups` in
-  `objects/formatPanelElement.ts`); jede solche Gruppe trägt ihr
-  Element als `data-format-group`.
+  ihren Zeilen). Im Element-Dropdown stehen sie nicht. Jedes Element
+  nennt seine kleinen Elemente selbst (`groups` im Eintrag des
+  Bauplans), den Titel im Container kennt `objects/` für alle Arten;
+  jede solche Gruppe trägt ihr Element als `data-format-group`.
 - **Überschrift:** rechts in der Icon-Spalte der Zeilen höchstens Auge
   oder ＋ (Regel 1 unter „Kompakte Controls“).
 - **Zeilen:** kompakt und ohne Text-Label; den Kontext geben die

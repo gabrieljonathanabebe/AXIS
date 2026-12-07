@@ -494,8 +494,10 @@ Teile:
      `createActions` des Bauplans an ein Objekt (`ChartActions`,
      `CardActions`); `CanvasActions` kennen keine Methoden einer Art
      mehr. Ein Format-Panel für alle Arten (`ObjectFormatPanel`), je
-     Element ein Eintrag im Bauplan (`formatElements`). Offen: Bauplan
-     für Drop und Daten,
+     Element ein Eintrag im Bauplan (`formatElements`, kleine Elemente
+     als `groups`); welches Element das Panel zeigt, beantwortet
+     `objects/objectFormatElement.ts`. Offen: Bauplan für Drop und
+     Daten,
      Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
      Ordnerstruktur, Optik-Runde
 9. Modelle:
