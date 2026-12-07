@@ -8,7 +8,6 @@ import {
   formatCompactNumber,
 } from '@/shared/format/formatNumber'
 import { getTextStyleCss } from '@/shared/textStyle'
-import DropSlot from '@/workspace/DropSlot'
 import { useCardQuery } from './useCardQuery'
 
 import type { ObjectContentProps } from '@/objects/object'
@@ -60,11 +59,10 @@ function getSelectionHint(selection: DataSelection | null): string {
  * Shows the content of a card inside its object frame: the aggregated
  * value, below the title when it is shown. The value follows the
  * selection, a label below names it. Each element reports itself as
- * format hint; while a field is dragged, a drop slot sets the value field.
+ * format hint.
  */
 function CardContent({
   datasetId,
-  draggedField,
   object: card,
   selection,
   onFormatHint,
@@ -78,50 +76,32 @@ function CardContent({
   const cardValue = query.result?.value ?? null
 
   return (
-    <>
-      {draggedField ? (
-        <div className="encoding-drop-slots is-single">
-          <DropSlot
-            ariaLabel={`Drop ${draggedField.name} to set Value`}
-            className={card.spec.data.field ? 'is-filled' : ''}
-            id={`card:${card.id}:value`}
-            label="Value"
-            target={{ cardId: card.id, kind: 'card' }}
-            valueText={
-              card.spec.data.field
-                ? `Replaces ${card.spec.data.field}`
-                : 'Drop here'
-            }
-          />
-        </div>
-      ) : null}
-      <div
-        className={
-          card.container.title.visible ? 'card-item has-title' : 'card-item'
-        }
-      >
-        <div className="card-item-body">
+    <div
+      className={
+        card.container.title.visible ? 'card-item has-title' : 'card-item'
+      }
+    >
+      <div className="card-item-body">
+        <span
+          className="card-item-value"
+          style={getTextStyleCss(value.textStyle)}
+          {...getObjectFormatHintProps('value', onFormatHint)}
+        >
+          {query.isLoading && !query.result
+            ? '…'
+            : formatCardValue(cardValue, value)}
+        </span>
+        {selectionLabel.visible ? (
           <span
-            className="card-item-value"
-            style={getTextStyleCss(value.textStyle)}
-            {...getObjectFormatHintProps('value', onFormatHint)}
+            className="card-item-selection"
+            style={getTextStyleCss(selectionLabel.textStyle)}
+            {...getObjectFormatHintProps('selectionLabel', onFormatHint)}
           >
-            {query.isLoading && !query.result
-              ? '…'
-              : formatCardValue(cardValue, value)}
+            {getSelectionHint(selection)}
           </span>
-          {selectionLabel.visible ? (
-            <span
-              className="card-item-selection"
-              style={getTextStyleCss(selectionLabel.textStyle)}
-              {...getObjectFormatHintProps('selectionLabel', onFormatHint)}
-            >
-              {getSelectionHint(selection)}
-            </span>
-          ) : null}
-        </div>
+        ) : null}
       </div>
-    </>
+    </div>
   )
 }
 

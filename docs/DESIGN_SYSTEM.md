@@ -1199,7 +1199,7 @@ Status: `implementiert`, `teilweise`, `geplant`.
 | XY Pad                       | Offset X/Y                    | Punkt in kleiner Fläche verschieben              | geplant                                                                            |
 | Rotation Dial                | Axis Label Rotation, Verlauf  | Winkel als Pfeil sehen und ziehen                | implementiert (`NumberControl` mit `unit="degree"`)                                |
 | Gradient Editor              | Verläufe, Color Scale         | Stops direkt auf dem Verlauf bewegen             | implementiert (`GradientStopsGroup` mit Pins auf dem Balken)                       |
-| Field Wells / Drop Zones     | X, Y, Color, Size             | Field direkt auf ein Encoding ziehen             | implementiert (`EncodingDropSlots`)                                                |
+| Field Wells / Drop Zones     | X, Y, Color, Size             | Field direkt auf ein Encoding ziehen             | implementiert (`ObjectDropOverlay`)                                                |
 | Chips / Tokens               | Filter, Series, Dimensions    | kompakt, sortierbar, entfernbar                  | teilweise (Field Chips, Filter-Chips der Table)                                    |
 | Searchable Combobox          | Field Picker                  | tippen statt lange Listen durchsuchen            | geplant                                                                            |
 | Visual Select                | Symbol, Line Style, Schnitt   | echte Vorschau statt Text                        | implementiert (Icon-Gruppen, Paletten mit Farbstreifen, Schnitte in ihrer Schrift) |
@@ -2506,16 +2506,18 @@ kommuniziert:
 
 ### Drop Targets
 
-Drop Targets tragen ihre Bedeutung als typisiertes `DropTarget`.
+Drop Targets tragen ihre Bedeutung als typisiertes `ObjectDropTarget`
+(Objekt und Slot).
 
 Objekte entstehen per Klick im `ObjectPicker`, nicht per Ziehen; das
 neue Objekt bekommt den ersten freien Platz (`findFreePlace` mit der
 `defaultSize` des Objekttyps aus `objectDefinitions`).
 
-Felder werden auf Drop-Slots gezogen. `DropSlot` (`workspace/`) ist der
-gemeinsame Slot (Label, Hinweis, Text, `useDroppable`); Charts zeigen
-ihn über `EncodingDropSlots` einmal pro Encoding, Cards einmal als
-„Value“ (einspaltig, `.encoding-drop-slots.is-single`). Während des ganzen
+Felder werden auf Drop-Slots gezogen. `ObjectDropOverlay` (`objects/`)
+zeichnet für jedes Objekt die Slots aus seinem Bauplan, jeden als Kasten
+(Label, Hinweis, Text, `useDroppable`): Charts einen pro Encoding,
+Cards einen als „Value“; ein einzelner Slot füllt die Breite
+(`.object-drop-slot:only-child`). Während des ganzen
 Feld-Drags liegt über jedem Chart ein Overlay mit einem Slot pro
 Encoding aus `definition.encodings`, auch im Empty State und bei Charts
 ohne Achsen. Der Chart dahinter tritt per Opacity zurück, ohne Blur.

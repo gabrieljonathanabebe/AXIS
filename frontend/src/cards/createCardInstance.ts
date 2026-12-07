@@ -3,9 +3,8 @@ import { createColorValue } from '@/shared/colorValue'
 import { DEFAULT_NUMBER_FORMAT } from '@/shared/format/valueFormats'
 
 import type { ResolvedStyle } from '@/dashboardStyle/types'
-import type { DataField } from '@/datasets/types'
 import type { ObjectPlace } from '@/objects/object'
-import type { CardDataSpec, CardInstance, CardSpec } from './types'
+import type { CardInstance, CardSpec } from './types'
 
 type CreateCardInstanceParams = {
   place: ObjectPlace
@@ -44,18 +43,6 @@ export function createDefaultCardSpec(style: ResolvedStyle): CardSpec {
         },
       },
     },
-  }
-}
-
-/**
- * Puts a dropped field on a card with the aggregation its role suggests.
- * @param field Field dropped on the card.
- * @returns Sum for measures; any other field is counted.
- */
-export function createCardData(field: DataField): CardDataSpec {
-  return {
-    field: field.name,
-    aggregation: field.semantic_role === 'measure' ? 'sum' : 'count',
   }
 }
 

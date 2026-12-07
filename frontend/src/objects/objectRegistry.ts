@@ -60,6 +60,13 @@ export type FormatTarget = {
   objectId: string
 }
 
+/** What a drop slot hands the drag and drop on release: object and slot. */
+export type ObjectDropTarget = {
+  kind: ObjectKind
+  objectId: string
+  slot: string
+}
+
 // ===== REGISTRY ==============================================================
 /** The blueprint of one kind, e.g. that of the chart for `'chart'`. */
 type DefinitionOf<TKind extends ObjectKind> = ObjectDefinition<

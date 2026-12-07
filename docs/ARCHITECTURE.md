@@ -222,8 +222,9 @@ actions/     Action Layer (Cevyn Actions)
   `charts/ChartLegend.css`); `src/styles/` hält Tokens, Themes und die
   globale Basis. `src/index.css` lädt alle Dateien in fester
   Reihenfolge, die Reihenfolge ist Teil der Kaskade. Bis Teil 8 des
-  Refactorings (3.14) liegen `ChartItem.css` und `EncodingDropSlots.css`
-  noch unter `styles/canvas/`, weil sie Frame und Content mischen.
+  Refactorings (3.14) liegt `ChartItem.css` noch unter
+  `styles/canvas/`, weil es Frame und Content mischt; die Drop-Slots
+  liegen schon neben ihrer Komponente (`objects/ObjectDropOverlay.css`).
 
 Abhängigkeitsrichtung im Frontend (beschlossen): Imports zeigen nur
 nach unten, Objekt-Domänen importieren nie voneinander.
@@ -246,10 +247,10 @@ nach unten, Objekt-Domänen importieren nie voneinander.
   Sie bleibt klein und erhalten pro neuem Typ einen Eintrag.
 - Was je Objektart verschieden ist, steht in ihrem Bauplan im Ordner
   der Art (`charts/chartObject.ts`, `cards/cardObject.ts`), den
-  `objectDefinitions` nur auflistet. Umgesetzt: Anlegen, Größen, Picker
-  und Standardtitel. Beschlossen, Umsetzung im Refactoring (3.14):
-  Inhalt im Rahmen, Format-Panel, Abfrage, Style anwenden und
-  Drop-Ziele; danach fragen auch `workspace/`, `app/` und
+  `objectDefinitions` nur auflistet. Umgesetzt: Anlegen, Größen, Picker,
+  Standardtitel, Inhalt im Rahmen, Style anwenden, Actions, Format-Panel
+  und Drop-Ziele. Beschlossen, Umsetzung im Refactoring (3.14): Daten im
+  Build Panel und Abfrage; danach fragen auch `workspace/`, `app/` und
   `dashboardStyle/` nicht mehr nach `kind`, und ein neuer Objekttyp
   braucht nur seinen Bauplan und seinen Ordner.
 - `queries/` spiegelt `backend/app/queries/`: gemeinsames Vokabular
@@ -1095,9 +1096,10 @@ einem Content pro Objekttyp:
   Standardtitel aus dem Bauplan als Platzhalter.
 - Der Inhalt kommt aus dem Bauplan (`Content`, Props
   `ObjectContentProps` in `objects/object.ts`): `ChartContent`
-  (`charts/ChartItem.tsx`) mit Chart-Body und Drop-Slots für Felder,
-  `CardContent` (`cards/CardItem.tsx`) mit Wert und Auswahl. Beide
-  rendern ein Fragment direkt in den Frame. Rechtecke aus ECharts
+  (`charts/ChartItem.tsx`) mit dem Chart-Body, `CardContent`
+  (`cards/CardItem.tsx`) mit Wert und Auswahl. Beide rendern direkt in
+  den Frame; Drop-Slots zeichnet nicht der Inhalt, sondern das Grid
+  (`ObjectDropOverlay`, siehe „Drag and Drop“). Rechtecke aus ECharts
   rechnet `offsetRect` (`EChartCanvas`) über `getRectInFrame` in
   Koordinaten des Frames um, wo immer der Canvas im Body sitzt.
 - Der Chart-Body (`.chart-body`, unter dem Header) ist ein CSS-Grid:
@@ -1552,7 +1554,7 @@ type ObjectInstance = ChartInstance | CardInstance // später | Table | …
   (`ContainerFormatElement`, `TitleFormatElement`). Ein späterer Trend
   oder ein Histogramm kommt als weiteres Element dazu.
 - Ohne Feld zählt die Card die Zeilen („Count of rows“). Beim Drop
-  eines Felds setzt `createCardData` die Aggregation aus der Semantic
+  eines Felds setzt `dropCardField` die Aggregation aus der Semantic
   Role (Measure → `sum`, sonst `count`); `getCardAggregations` begrenzt
   die Auswahl im Format-Panel entsprechend.
 - `container` beschreibt die Formatierung des Containers und ist bewusst
@@ -1793,7 +1795,8 @@ gehen, bleiben `on…`-Props.
   dispatchen intern `WorkspaceAction`s.
 
 Drag and Drop liegt in `useWorkspaceDnd` (Sensoren, aktiver Drag,
-Drop-Auswertung) und wird von `useChartWorkspace` eingebunden.
+Drop-Auswertung über `dropField` des Bauplans) und wird von
+`useChartWorkspace` eingebunden.
 
 ### Action Layer
 
@@ -2023,18 +2026,26 @@ Daten statt über ID-Strings:
 
 - `DragPayload`: `field` oder `object-layout` (Griff am `ObjectFrame`
   mit `objectId` und Modus);
-- `DropTarget`: `card` mit `cardId` oder `encoding` mit `chartId` und
-  `encodingKey`.
+- `ObjectDropTarget` (`objects/objectRegistry.ts`): `kind`, `objectId`
+  und `slot`, für jede Art gleich.
 
 Objekte aus dem Picker entstehen nur per Klick (`addObject(template)`,
 am ersten freien Platz); Ziehen aus dem Picker gibt es seit Teil 8
 nicht mehr.
 
-Das gezogene Feld (`draggedField`) wird von `App` bis zum Inhalt des
-Objekts gereicht. `EncodingDropSlots` bewertet jeden Slot über
-`getSemanticCompatibility` und deaktiviert ungültige Droppables.
-`useWorkspaceDnd` erhält deshalb nur gültige Encoding-Drops und prüft
-die Kompatibilität nicht erneut.
+Das gezogene Feld (`draggedField`) wird von `App` bis zum `ObjectGrid`
+gereicht; der Inhalt bekommt es nicht. Die Drop-Slots kommen aus dem
+Bauplan: `getDropSlots(object, field)` liefert reine Daten je Slot
+(`ObjectDropSlot`: `key`, `label`, das Feld darin, `fit`), beim Chart
+einen Slot pro Encoding mit `getSemanticCompatibility`, bei der Card
+einen Slot „Value“; je Art liegen beide Funktionen in
+`charts/chartDropSlots.ts` bzw. `cards/cardDropSlots.ts`.
+`ObjectDropOverlay` (`objects/`) zeichnet sie für jede Art und
+deaktiviert ungültige Droppables. Beim Loslassen wählt `useWorkspaceDnd`
+das Objekt und dispatcht `dropField(objectId, slot, field)` aus dem
+Bauplan (`chart/updateEncoding` bzw. `card/updateData` mit der
+Aggregation aus der Semantic Role), ohne nach der Art zu fragen; die
+Kompatibilität prüft es nicht erneut.
 
 ## 9. Bearbeitung am Objekt
 

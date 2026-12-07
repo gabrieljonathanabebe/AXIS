@@ -197,6 +197,21 @@ export function updateSpecPart<
   }
 }
 
+// ===== DROP ==================================================================
+/**
+ * One drop slot over an object while a field is dragged, e.g. the x
+ * encoding of a chart or the value of a card.
+ */
+export type ObjectDropSlot = {
+  /** Key of the slot within its object, e.g. `x` or `value`. */
+  key: string
+  label: string
+  /** Name of the field the slot holds now; a drop replaces it. */
+  currentFieldName: string | null
+  /** How well the dragged field fits; without it, it fits. */
+  fit?: 'recommended' | 'supported' | 'invalid'
+}
+
 // ===== KIND ==================================================================
 /** Section of the Build panel picker that a kind of object belongs to. */
 export type ObjectGroup = 'charts' | 'cards'
@@ -217,7 +232,6 @@ export type ObjectContentProps<TObject, TFormatElement> = {
   actions: CanvasActions
   dataset: Dataset
   datasetId: string | null
-  draggedField: DataField | null
   /** Element in the format popover, or null when it is closed. */
   formattedElement: TFormatElement | null
   object: TObject
@@ -263,8 +277,8 @@ export type ObjectFormatElementEntry<TObject, TActions, TFormatElement> = {
 /**
  * What a kind of object provides, so the rest of the app never asks for
  * its kind: sizes, picker options, how to create and restyle one, its
- * default title, its content, its actions, its elements in the format
- * panel and how it applies its content actions.
+ * default title, its content, its drop slots, its actions, its elements
+ * in the format panel and how it applies its content actions.
  */
 export type ObjectDefinition<
   TObject extends ObjectBase & { kind: string },
@@ -292,6 +306,13 @@ export type ObjectDefinition<
   getDefaultTitle: (object: TObject, fields: DataField[]) => string
   /** Draws the content inside the frame, below the title. */
   Content: ComponentType<ObjectContentProps<TObject, TFormatElement>>
+  /**
+   * Drop slots over an object while a field is dragged, e.g. one per
+   * encoding of a chart; the grid draws them for every kind.
+   */
+  getDropSlots: (object: TObject, field: DataField) => ObjectDropSlot[]
+  /** Puts a dropped field into a slot, e.g. an encoding of a chart. */
+  dropField: (objectId: string, slot: string, field: DataField) => TAction
   /**
    * Binds the actions of the kind to one object, e.g. `setAppearance` of
    * a chart; the format panel and the Build panel change it through them.

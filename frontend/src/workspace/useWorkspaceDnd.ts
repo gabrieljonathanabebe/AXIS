@@ -1,15 +1,11 @@
 import { PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { useState } from 'react'
 
-import { createCardData } from '@/cards/createCardInstance'
+import { getObjectDefinition } from '@/objects/objectRegistry'
 
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core'
-import type {
-  ActiveDrag,
-  DragPayload,
-  DropTarget,
-  WorkspaceAction,
-} from './types'
+import type { ObjectDropTarget } from '@/objects/objectRegistry'
+import type { ActiveDrag, DragPayload, WorkspaceAction } from './types'
 
 // ===== HELPERS ===============================================================
 function getDragPayload(
@@ -18,14 +14,20 @@ function getDragPayload(
   return event.active.data.current?.payload ?? null
 }
 
-function getDropTarget(event: DragEndEvent): DropTarget | null {
+/**
+ * Reads the drop slot a drag ended on.
+ * @param event End of the drag.
+ * @returns Object and slot, or null outside of a slot.
+ */
+function getDropTarget(event: DragEndEvent): ObjectDropTarget | null {
   return event.over?.data.current?.target ?? null
 }
 
 // ===== HOOK ==================================================================
 /**
- * Drops fields onto chart encodings and cards; moving and resizing objects
- * is handled by ObjectGrid.
+ * Drops fields onto the drop slots of objects, e.g. an encoding of a chart;
+ * what a drop does comes from the blueprint of the kind. Moving and
+ * resizing objects is handled by ObjectGrid.
  */
 export function useWorkspaceDnd(dispatch: (action: WorkspaceAction) => void) {
   const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null)
@@ -46,21 +48,10 @@ export function useWorkspaceDnd(dispatch: (action: WorkspaceAction) => void) {
     const payload = getDragPayload(event)
     const target = getDropTarget(event)
     setActiveDrag(null)
-    if (payload?.kind === 'field' && target?.kind === 'encoding') {
-      dispatch({ type: 'object/select', objectId: target.chartId })
-      dispatch({
-        type: 'chart/updateEncoding',
-        objectId: target.chartId,
-        patch: { [target.encodingKey]: payload.field.name },
-      })
-    }
-    if (payload?.kind === 'field' && target?.kind === 'card') {
-      dispatch({ type: 'object/select', objectId: target.cardId })
-      dispatch({
-        type: 'card/updateData',
-        objectId: target.cardId,
-        patch: createCardData(payload.field),
-      })
+    if (payload?.kind === 'field' && target) {
+      const { dropField } = getObjectDefinition(target.kind)
+      dispatch({ type: 'object/select', objectId: target.objectId })
+      dispatch(dropField(target.objectId, target.slot, payload.field))
     }
   }
 

@@ -1,6 +1,7 @@
 import { RectangleHorizontal } from 'lucide-react'
 
 import { takeStyleColors } from '@/shared/takeStyleColors'
+import { dropCardField, getCardDropSlots } from './cardDropSlots'
 import { cardFormatElements } from './cardFormatElements'
 import CardContent from './CardItem'
 import { reduceCard } from './cardReducer'
@@ -45,6 +46,8 @@ export const cardObject = {
   },
   getDefaultTitle: (card) => getDefaultCardTitle(card.spec.data),
   Content: CardContent,
+  getDropSlots: getCardDropSlots,
+  dropField: dropCardField,
   createActions: createCardActions,
   formatElements: cardFormatElements,
   reduce: reduceCard,

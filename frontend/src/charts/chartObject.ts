@@ -1,5 +1,6 @@
 import { takeStyleColors } from '@/shared/takeStyleColors'
 import { chartDefinitionList } from './chartDefinitions'
+import { dropChartField, getChartDropSlots } from './chartDropSlots'
 import ChartContent from './ChartItem'
 import { groupsQuickChartEdits, reduceChart } from './chartReducer'
 import { createChartActions } from './createChartActions'
@@ -51,6 +52,8 @@ export const chartObject = {
   },
   getDefaultTitle: getDefaultChartTitle,
   Content: ChartContent,
+  getDropSlots: getChartDropSlots,
+  dropField: dropChartField,
   createActions: createChartActions,
   formatElements: chartFormatElements,
   reduce: reduceChart,

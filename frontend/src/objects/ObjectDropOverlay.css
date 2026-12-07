@@ -1,4 +1,4 @@
-.encoding-drop-slots {
+.object-drop-overlay {
   position: absolute;
   inset: 0;
   z-index: 6;
@@ -10,17 +10,17 @@
   border-radius: inherit;
 }
 
-/* One slot over a card; there is nothing to place next to it. */
-.encoding-drop-slots.is-single {
-  grid-template-columns: minmax(0, 1fr);
+/* A single slot, e.g. over a card, takes the whole width. */
+.object-drop-slot:only-child {
+  grid-column: 1 / -1;
 }
 
 /* Pushes the chart behind the slots; relies on the slots being first child. */
-.encoding-drop-slots ~ * {
+.object-drop-overlay ~ * {
   opacity: 0.2;
 }
 
-.encoding-drop-slot {
+.object-drop-slot {
   display: grid;
   gap: var(--space-1);
   min-width: 0;
@@ -34,26 +34,26 @@
     opacity var(--transition-fast);
 }
 
-.encoding-drop-slot-header {
+.object-drop-slot-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
-.encoding-drop-slot-label {
+.object-drop-slot-label {
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
 }
 
-.encoding-drop-slot-hint {
+.object-drop-slot-hint {
   color: var(--color-accent);
   font-size: var(--font-size-xs);
   white-space: nowrap;
 }
 
-.encoding-drop-slot-value {
+.object-drop-slot-value {
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -64,37 +64,37 @@
   white-space: nowrap;
 }
 
-.encoding-drop-slot.is-filled .encoding-drop-slot-value {
+.object-drop-slot.is-filled .object-drop-slot-value {
   color: var(--color-text-primary);
 }
 
-.encoding-drop-slot.is-recommended {
+.object-drop-slot.is-recommended {
   background:
     linear-gradient(var(--color-accent-soft), var(--color-accent-soft)),
     var(--color-surface-overlay);
   border-color: var(--color-accent);
 }
 
-.encoding-drop-slot.is-recommended .encoding-drop-slot-label {
+.object-drop-slot.is-recommended .object-drop-slot-label {
   color: var(--color-accent);
 }
 
-.encoding-drop-slot.is-invalid {
+.object-drop-slot.is-invalid {
   opacity: 0.45;
 }
 
-.encoding-drop-slot.is-invalid .encoding-drop-slot-value {
+.object-drop-slot.is-invalid .object-drop-slot-value {
   color: var(--color-text-disabled);
 }
 
-.encoding-drop-slot.is-over {
+.object-drop-slot.is-over {
   background: var(--color-accent);
   border-color: var(--color-accent);
   box-shadow: var(--shadow-accent);
 }
 
-.encoding-drop-slot.is-over .encoding-drop-slot-label,
-.encoding-drop-slot.is-over .encoding-drop-slot-hint,
-.encoding-drop-slot.is-over .encoding-drop-slot-value {
+.object-drop-slot.is-over .object-drop-slot-label,
+.object-drop-slot.is-over .object-drop-slot-hint,
+.object-drop-slot.is-over .object-drop-slot-value {
   color: var(--color-text-inverse);
 }

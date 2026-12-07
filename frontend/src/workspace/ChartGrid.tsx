@@ -1,6 +1,7 @@
 import { useDndMonitor } from '@dnd-kit/core'
 import { useRef, useState } from 'react'
 
+import ObjectDropOverlay from '@/objects/ObjectDropOverlay'
 import ObjectFrame from '@/objects/ObjectFrame'
 import { getObjectDefinition, getObjectTitle } from '@/objects/objectRegistry'
 import ObjectTitle from '@/objects/ObjectTitle'
@@ -219,11 +220,13 @@ function ObjectGrid({
           >
             {(showFormatHint, showFormatFocus) => (
               <>
+                {draggedField ? (
+                  <ObjectDropOverlay field={draggedField} object={object} />
+                ) : null}
                 <Content
                   actions={actions}
                   dataset={dataset}
                   datasetId={datasetId}
-                  draggedField={draggedField}
                   formattedElement={formattedElement}
                   object={object}
                   selection={selection}

@@ -1,4 +1,3 @@
-import type { ChartEncoding } from '@/charts/types'
 import type { DashboardCanvas, StyleRecipe } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
 import type { ObjectBaseAction, ObjectContainer } from '@/objects/object'
@@ -130,14 +129,3 @@ export type DragPayload =
     }
 
 export type ActiveDrag = DragPayload | null
-
-export type DropTarget =
-  | {
-      kind: 'card'
-      cardId: string
-    }
-  | {
-      kind: 'encoding'
-      chartId: string
-      encodingKey: keyof ChartEncoding
-    }

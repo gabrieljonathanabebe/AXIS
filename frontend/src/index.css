@@ -55,7 +55,7 @@
 @import './charts/ChartColorScale.css';
 @import './charts/ChartLegend.css';
 @import './cards/CardItem.css';
-@import './styles/canvas/EncodingDropSlots.css';
+@import './objects/ObjectDropOverlay.css';
 @import './dashboardStyle/StyleGallery.css';
 
 @import './table/DataTable.css';
