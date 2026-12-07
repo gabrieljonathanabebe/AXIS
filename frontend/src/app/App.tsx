@@ -53,7 +53,6 @@ function App() {
     removeObject,
     renameDashboard,
     runActions,
-    selectedChart,
     selectedObjectId,
     selection,
     sensors,
@@ -61,13 +60,6 @@ function App() {
     undo,
   } = useChartWorkspace({ dataset: uploadedDataset })
 
-  const chartActions = selectedChart
-    ? getObjectDefinition('chart').createActions(
-        selectedChart.id,
-        dispatch,
-        style,
-      )
-    : null
   const stylePresets = useMemo(() => {
     return createStyleColorPresets(style)
   }, [style])
@@ -161,20 +153,21 @@ function App() {
             >
               <BuildPanel
                 activeDatasetSummary={activeDatasetSummary}
-                chart={selectedChart}
-                chartActions={chartActions}
                 dataset={dataset}
                 datasetName={datasetName}
+                dispatch={dispatch}
                 isCollapsed={isBuildPanelCollapsed}
                 datasetError={datasetError}
                 isLoading={isLoading}
                 onAddObject={addObject}
                 onToggleCollapse={toggleBuildPanel}
+                object={selectedObject ?? null}
                 onUploadFile={async (file) => {
                   await uploadFile(file)
                 }}
                 profile={profile}
                 semanticRoleOverrides={semanticRoleOverrides}
+                style={style}
               />
               <CanvasPanel
                 actions={canvasActions}

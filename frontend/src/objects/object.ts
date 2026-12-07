@@ -242,10 +242,11 @@ export type ObjectContentProps<TObject, TFormatElement> = {
 }
 
 /**
- * What every element of a kind gets in the format panel: the object, the
+ * What every part of a kind gets in a panel, e.g. the legend of a chart
+ * in the format panel or its encodings in the Build panel: the object, the
  * actions of its kind, the dataset fields and the style.
  */
-export type ObjectFormatElementProps<TObject, TActions> = {
+export type ObjectPanelProps<TObject, TActions> = {
   actions: TActions
   fields: DataField[]
   object: TObject
@@ -268,17 +269,16 @@ export type ObjectFormatElementEntry<TObject, TActions, TFormatElement> = {
   /** Whether the object has the element now; without it, always. */
   isShown?: (object: TObject, fields: DataField[]) => boolean
   /** Eye in the panel head that shows or hides the whole element. */
-  visibility?: (
-    props: ObjectFormatElementProps<TObject, TActions>,
-  ) => FormatVisibility
-  render: (props: ObjectFormatElementProps<TObject, TActions>) => ReactNode
+  visibility?: (props: ObjectPanelProps<TObject, TActions>) => FormatVisibility
+  render: (props: ObjectPanelProps<TObject, TActions>) => ReactNode
 }
 
 /**
  * What a kind of object provides, so the rest of the app never asks for
  * its kind: sizes, picker options, how to create and restyle one, its
  * default title, its content, its drop slots, its actions, its elements
- * in the format panel and how it applies its content actions.
+ * in the format panel, its data in the Build panel and how it applies its
+ * content actions.
  */
 export type ObjectDefinition<
   TObject extends ObjectBase & { kind: string },
@@ -333,6 +333,11 @@ export type ObjectDefinition<
       ObjectFormatElementEntry<TObject, TActions, TFormatElement>
     >
   >
+  /**
+   * Data groups of the kind in the Build panel, e.g. the encodings and the
+   * aggregation of a chart; a kind without them shows none there.
+   */
+  renderData?: (props: ObjectPanelProps<TObject, TActions>) => ReactNode
   /** Applies a content action of the kind; others leave the object. */
   reduce: (object: TObject, action: TAction) => TObject
   /**

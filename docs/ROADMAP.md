@@ -498,8 +498,9 @@ Teile:
      als `groups`); welches Element das Panel zeigt, beantwortet
      `objects/objectFormatElement.ts`. Die Drop-Slots kommen aus dem
      Bauplan (`getDropSlots`, `dropField`), ein `ObjectDropOverlay`
-     zeichnet sie für alle Arten. Offen: Daten im Build Panel,
-     Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
+     zeichnet sie für alle Arten. Die Daten-Groups im Build Panel kommen
+     aus `renderData` des Bauplans („Chart data“, die Card hat keine).
+     Offen: Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
      Ordnerstruktur, Optik-Runde
 9. Modelle:
    - Backend: ein Datensatz-Profil als einzige Quelle, die Summary wird

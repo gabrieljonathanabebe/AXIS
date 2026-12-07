@@ -5,7 +5,7 @@ import { translateCevynActions } from '@/actions/translateCevynActions'
 import { createApplyStyleActions } from '@/dashboardStyle/applyDashboardStyle'
 import { resolveStyle } from '@/dashboardStyle/resolveStyle'
 import { STYLE_RECIPES } from '@/dashboardStyle/styleRecipes'
-import { createObject, findChart } from '@/objects/objectRegistry'
+import { createObject } from '@/objects/objectRegistry'
 import { useWorkspaceDnd } from './useWorkspaceDnd'
 import {
   initialWorkspaceHistory,
@@ -50,7 +50,6 @@ export function useChartWorkspace({
   const canRedo = history.future.length > 0
   const canUndo = history.past.length > 0
   const charts = objects.filter((object) => object.kind === 'chart')
-  const selectedChart = findChart(objects, selectedObjectId)
   const dnd = useWorkspaceDnd(dispatch)
 
   function dispatch(action: WorkspaceAction): void {
@@ -196,7 +195,6 @@ export function useChartWorkspace({
     removeObject,
     renameDashboard,
     runActions,
-    selectedChart,
     selectedObjectId,
     selection,
     style,

@@ -1,56 +1,70 @@
 import { Blocks, Columns3, FolderOpen, Plus, Waypoints } from 'lucide-react'
 
-import AggregationGroup from '@/charts/data/AggregationGroup'
-import EncodingsGroup from '@/charts/data/EncodingsGroup'
 import { DEMO_DATASET_ID } from '@/datasets/datasetsApi'
 import DatasetTile from '@/datasets/DatasetTile'
 import FieldList from '@/datasets/FieldList'
 import ObjectPicker from '@/objects/ObjectPicker'
-import { objectGroups } from '@/objects/objectRegistry'
+import { getObjectDefinition, objectGroups } from '@/objects/objectRegistry'
+import { capitalize } from '@/shared/format/capitalize'
 import Panel from '@/shared/ui/containers/Panel'
 import Group from '@/shared/ui/groups/Group'
 import Button from '@/shared/ui/primitives/Button'
 
-import type { ChartActions, ChartInstance } from '@/charts/types'
+import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DatasetSummary } from '@/datasets/datasetsApi'
 import type {
   Dataset,
   DatasetProfile,
   SemanticRoleOverrides,
 } from '@/datasets/types'
-import type { ObjectTemplate } from '@/objects/objectRegistry'
+import type { ObjectDispatch } from '@/objects/object'
+import type {
+  ObjectContentAction,
+  ObjectInstance,
+  ObjectTemplate,
+} from '@/objects/objectRegistry'
 
 type BuildPanelProps = {
   activeDatasetSummary: DatasetSummary | null
-  chart: ChartInstance | null
-  chartActions: ChartActions | null
   dataset: Dataset
   datasetName: string
+  dispatch: ObjectDispatch<ObjectContentAction>
   isCollapsed: boolean
   datasetError: string | null
   isLoading: boolean
+  /** Selected object, whose kind may add its data groups. */
+  object: ObjectInstance | null
   onAddObject: (template: ObjectTemplate) => void
   onToggleCollapse: () => void
   onUploadFile: (file: File) => Promise<void>
   profile: DatasetProfile | null
   semanticRoleOverrides: SemanticRoleOverrides
+  style: ResolvedStyle
 }
 
+/**
+ * Build panel: object picker, dataset and fields, and below them the data
+ * groups of the selected object from the blueprint of its kind, e.g.
+ * "Chart data"; a card has none.
+ */
 function BuildPanel({
   activeDatasetSummary,
-  chart,
-  chartActions,
   dataset,
   datasetError,
   datasetName,
+  dispatch,
   isCollapsed,
   isLoading,
+  object,
   onAddObject,
   onToggleCollapse,
   onUploadFile,
   profile,
   semanticRoleOverrides,
+  style,
 }: BuildPanelProps) {
+  const definition = object ? getObjectDefinition(object.kind) : null
+
   return (
     <Panel
       as="aside"
@@ -114,19 +128,19 @@ function BuildPanel({
             </Button>
           </div>
         </Group>
-        {chart && chartActions ? (
-          <Group collapsible title="Chart data" icon={<Waypoints size={14} />}>
+        {object && definition?.renderData ? (
+          <Group
+            collapsible
+            title={`${capitalize(definition.label)} data`}
+            icon={<Waypoints size={14} />}
+          >
             <div className="stack">
-              <EncodingsGroup
-                actions={chartActions}
-                chart={chart}
-                fields={dataset.fields}
-              />
-              <AggregationGroup
-                actions={chartActions}
-                chart={chart}
-                fields={dataset.fields}
-              />
+              {definition.renderData({
+                actions: definition.createActions(object.id, dispatch, style),
+                fields: dataset.fields,
+                object,
+                style,
+              })}
             </div>
           </Group>
         ) : null}

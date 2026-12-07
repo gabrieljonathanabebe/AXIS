@@ -248,11 +248,12 @@ nach unten, Objekt-Domänen importieren nie voneinander.
 - Was je Objektart verschieden ist, steht in ihrem Bauplan im Ordner
   der Art (`charts/chartObject.ts`, `cards/cardObject.ts`), den
   `objectDefinitions` nur auflistet. Umgesetzt: Anlegen, Größen, Picker,
-  Standardtitel, Inhalt im Rahmen, Style anwenden, Actions, Format-Panel
-  und Drop-Ziele. Beschlossen, Umsetzung im Refactoring (3.14): Daten im
-  Build Panel und Abfrage; danach fragen auch `workspace/`, `app/` und
-  `dashboardStyle/` nicht mehr nach `kind`, und ein neuer Objekttyp
-  braucht nur seinen Bauplan und seinen Ordner.
+  Standardtitel, Inhalt im Rahmen, Style anwenden, Actions, Format-Panel,
+  Drop-Ziele und Daten im Build Panel. Die Abfrage stellt jede Art in
+  ihrem Inhalt über das gemeinsame `shared/useQuery`. `app/` und
+  `dashboardStyle/` fragen nicht mehr nach `kind`, `workspace/` nur
+  noch für die Charts von Ask Cevyn (`useChartWorkspace`); ein neuer
+  Objekttyp braucht nur seinen Bauplan und seinen Ordner.
 - `queries/` spiegelt `backend/app/queries/`: gemeinsames Vokabular
   aller Queries, das Chart, Card, Table und Slicer teilen. `types.ts`
   (`Aggregation`, `GroupAggregation`, `QueryFilter`, `SortDirection`),
@@ -1156,7 +1157,7 @@ Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
 → onFormatElement(element) → ObjectGrid ergänzt objectId
 → App.chooseFormatElement: gemerktes Element, im Fokus bis zum nächsten Klick
 → resolveObjectFormatElement (Auswahl) → getObjectParentFormatElement → Format-Panel
-→ chartActions.setAppearance → chart/updateAppearance
+→ ChartActions.setAppearance → chart/updateAppearance
 ```
 
 - Teile unter dem Pointer: Achsentitel, Achsen-Labels, Marks und
@@ -1222,9 +1223,10 @@ Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
   kontinuierlicher Farbe), `visibility` für das Auge im Kopf (Legende,
   Farbskala, Achse; das Auge des Titels sitzt im Kopf seiner Gruppe)
   und `render`, das die Gruppen im Panel zeichnet. Jeder Eintrag
-  bekommt dasselbe Paket `ObjectFormatElementProps` (Objekt, Actions
-  der Art aus `createActions`, Felder, Style). Die Tabellen liegen bei
-  der Art (`charts/format/chartFormatElements.tsx`,
+  bekommt dasselbe Paket `ObjectPanelProps` (Objekt, Actions der Art
+  aus `createActions`, Felder, Style); das Build Panel gibt es an
+  `renderData` des Bauplans (siehe „Callback-Bündel in der UI“). Die
+  Tabellen liegen bei der Art (`charts/format/chartFormatElements.tsx`,
   `cards/cardFormatElements.tsx`); die Schlüssel sind die Elemente im
   Dropdown, kleine Elemente sind `groups` ihres Eintrags. Den
   Container ändert das Panel über `object/updateContainer`. `MarksElement`
@@ -1617,8 +1619,7 @@ WorkspaceState
 └── selection: DataSelection | null
 ```
 
-`useChartWorkspace` leitet daraus `charts` (für Ask Cevyn) und
-`selectedChart` (für „Chart data“) ab.
+`useChartWorkspace` leitet daraus `charts` (für Ask Cevyn) ab.
 
 Format-Panel: Die Hülle `FormatPanel` (`shared/ui`) übernimmt Kopf,
 Element-Auswahl, Auge, Einklappen und Scrollen für jedes Objekt und das
@@ -1772,13 +1773,14 @@ gehen, bleiben `on…`-Props.
 
 | Objekt          | Type                 | erzeugt in                                        | Weg                                                                            |
 | --------------- | -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `ChartActions`  | `charts/types.ts`    | `createActions` im Bauplan (`createChartActions`) | `ObjectFormatPanel` → Elemente; `App` → `BuildPanel` („Chart data“)            |
+| `ChartActions`  | `charts/types.ts`    | `createActions` im Bauplan (`createChartActions`) | `ObjectFormatPanel` → Elemente; `BuildPanel` → `renderData` („Chart data“)     |
 | `CardActions`   | `cards/types.ts`     | `createActions` im Bauplan (`createCardActions`)  | `ObjectFormatPanel` → Elemente                                                 |
 | `CanvasActions` | `workspace/types.ts` | `useChartWorkspace`                               | `CanvasPanel` → `ObjectGrid` → `ObjectFrame` / `ChartContent` → `EChartCanvas` |
 
 - Die Actions einer Art bindet `createActions` des Bauplans an ein
   Objekt; sie brauchen deshalb keine Id. `ObjectFormatPanel` erzeugt sie
-  für das gewählte Objekt, `App` für „Chart data“ im Build Panel. Den
+  für das gewählte Objekt, `BuildPanel` für die Daten-Groups aus
+  `renderData` des Bauplans („Chart data“; die Card hat keine). Den
   Container samt Titel ändern sie nicht; das tun `ObjectFormatPanel`
   (`object/updateContainer`) und Frame und Titel
   (`updateObjectContainer`).

@@ -19,16 +19,13 @@ import type {
 } from '@/charts/types'
 import type {
   ObjectFormatElementEntry,
-  ObjectFormatElementProps,
+  ObjectPanelProps,
 } from '@/objects/object'
 import type { FormatVisibility } from '@/shared/ui/groups/Group'
 
 // ===== TYPES =================================================================
 /** What every element of a chart gets in the format panel. */
-type ChartFormatElementProps = ObjectFormatElementProps<
-  ChartInstance,
-  ChartActions
->
+type ChartFormatElementProps = ObjectPanelProps<ChartInstance, ChartActions>
 
 /** One element of a chart in the format panel. */
 type ChartFormatElementEntry = ObjectFormatElementEntry<
