@@ -488,8 +488,10 @@ Teile:
      `ObjectTitle` für alle Arten, `ObjectGrid` ohne Weiche. Der Titel
      ist ein Teil des Containers (`object.container.title`, erste Group
      von `ContainerElement`, ein Klick darauf öffnet den Container);
-     `object/updateTitle` und `TitleElement` entfallen. Offen:
-     Format-Hinweis einmal, Bauplan für Format-Panel, Drop und Daten,
+     `object/updateTitle` und `TitleElement` entfallen. Der
+     Format-Hinweis kommt für alle HTML-Teile aus
+     `getObjectFormatHintProps`. Offen: Bauplan für Format-Panel, Drop
+     und Daten,
      Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
      Ordnerstruktur, Optik-Runde
 9. Modelle:

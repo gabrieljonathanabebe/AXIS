@@ -41,7 +41,7 @@ function ChartContent({
           datasetId={datasetId}
           formattedElement={formattedElement}
           onFormatFocus={onFormatFocus}
-          onHoverElement={onFormatHint}
+          onFormatHint={onFormatHint}
           selection={selection}
           style={style}
         />

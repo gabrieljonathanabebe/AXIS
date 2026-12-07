@@ -1163,10 +1163,13 @@ Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
   Verlassen `null` (`mouseout`). Gemessen wird der Teil als Ganzes: die
   Labels einer Achse als ihre Label-Gruppe; Marks messen die Form unter
   dem Pointer (Punkt, Balken, Segment, bei Linien der ganze Pfad).
-  HTML-Teile (Titel, Legende, Farbskala, Teile einer Card) melden sich über `onPointerEnter` und
-  `onPointerLeave` und messen sich mit `getRectInFrame`
-  (`objects/elementRect.ts`). Alles kommt als `ElementRect` in
-  Koordinaten des Frames im `formatHint` des `ObjectFrame` an.
+  HTML-Teile (Titel, Legende, Farbskala, Teile einer Card) bekommen
+  ihren Namen und den Hinweis aus einer Funktion für alle Arten:
+  `getObjectFormatHintProps(element, onFormatHint)`
+  (`objects/elementRect.ts`) setzt `data-format-element`, meldet sich
+  über `onPointerEnter` und `onPointerLeave` und misst sich mit
+  `getRectInFrame`. Alles kommt als `ElementRect` in Koordinaten des
+  Frames im `formatHint` des `ObjectFrame` an.
 - Klick-Grammatik im Frame: Ein normaler Klick läuft erst zum Content
   (Filter, Legende umschalten, Brush) und formatiert danach nur, wenn
   der Teil keine Daten-Aktion hat und der Druck sich höchstens 6 px

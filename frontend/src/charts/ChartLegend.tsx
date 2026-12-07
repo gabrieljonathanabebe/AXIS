@@ -1,4 +1,4 @@
-import { getRectInFrame } from '@/objects/elementRect'
+import { getObjectFormatHintProps } from '@/objects/elementRect'
 import { getColorCss } from '@/shared/colorValue'
 import { getSideOrientation } from '@/shared/position'
 import { getSurfaceStyle } from '@/shared/surface'
@@ -21,7 +21,7 @@ type ChartLegendProps = {
   hiddenNames: ReadonlySet<string>
   plotInsets: Record<Side, number>
   onEmphasize: (name: string, isActive: boolean) => void
-  onHover: ShowFormatHint<ChartFormatElement>
+  onFormatHint: ShowFormatHint<ChartFormatElement>
   onToggle: (name: string) => void
 }
 
@@ -68,7 +68,8 @@ function getLegendSymbol(chart: ChartInstance): LegendSymbol {
  * plot; at the left or right a column, centered on the plot. Too many
  * entries wrap with `plain` and scroll otherwise, inside the surface of
  * the legend. While the legend is interactive, a click on an entry hides
- * or shows its marks. The legend is a format region of its own.
+ * or shows its marks. The legend is a format region of its own; as its
+ * entries toggle, only Cmd/Ctrl+click formats it.
  * @param props Chart, entries and the hidden ones, room around the plot,
  *   and callbacks for emphasis, format hint and toggling.
  */
@@ -78,7 +79,7 @@ function ChartLegend({
   hiddenNames,
   plotInsets,
   onEmphasize,
-  onHover,
+  onFormatHint,
   onToggle,
 }: ChartLegendProps) {
   const { legend } = chart.spec.appearance
@@ -110,17 +111,6 @@ function ChartLegend({
   const symbolSize: CSSProperties = {
     height: symbol === 'line' ? LINE_THICKNESS : legend.itemHeight,
     width: WIDE_SYMBOLS.has(symbol) ? legend.itemWidth : legend.itemHeight,
-  }
-
-  /**
-   * Shows the legend as format hint; its entries toggle, so a plain click
-   * acts on the data and only Cmd/Ctrl+click formats.
-   */
-  function showHint(target: HTMLElement): void {
-    const rect = getRectInFrame(target)
-    if (rect) {
-      onHover({ element: 'legend', rect })
-    }
   }
 
   /**
@@ -165,10 +155,8 @@ function ChartLegend({
     >
       <div
         className="chart-legend-body surface"
-        data-format-element="legend"
         style={bodyStyle}
-        onPointerEnter={(event) => showHint(event.currentTarget)}
-        onPointerLeave={() => onHover(null)}
+        {...getObjectFormatHintProps('legend', onFormatHint)}
       >
         <SurfaceLayers surface={legend} />
         <div

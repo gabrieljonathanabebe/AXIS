@@ -1,4 +1,4 @@
-import { getRectInFrame } from '@/objects/elementRect'
+import { getObjectFormatHintProps } from '@/objects/elementRect'
 import { getColorCss } from '@/shared/colorValue'
 import { createNumberFormatter } from '@/shared/format/formatNumber'
 import { getGradientStopsCss, getPaintColor } from '@/shared/paint'
@@ -7,7 +7,7 @@ import { getTextStyleCss } from '@/shared/textStyle'
 import SurfaceBorder from '@/shared/ui/display/SurfaceBorder'
 import { getColorScaleTicks } from './getColorScaleTicks'
 
-import type { CSSProperties, PointerEvent } from 'react'
+import type { CSSProperties } from 'react'
 import type { ShowFormatHint } from '@/objects/object'
 import type { GradientStop } from '@/shared/paint'
 import type { Side } from '@/shared/position'
@@ -27,7 +27,7 @@ type ChartColorScaleProps = {
   scale: ColorScaleAppearance
   stops: GradientStop[]
   title: string
-  onHover: ShowFormatHint<ChartFormatElement>
+  onFormatHint: ShowFormatHint<ChartFormatElement>
 }
 
 /** Text, mark color and mark width the ticks of the scale share. */
@@ -64,7 +64,9 @@ function getTickClassName(share: number): string {
  * canvas: its title above a gradient bar, its values on the side away
  * from the plot like at an axis. At the left or right the bar stands
  * upright with the maximum on top, at the top or bottom it lies with the
- * minimum on the left. It centers on the plot and is a format region.
+ * minimum on the left. It centers on the plot. Its parts are format
+ * regions of their own, like the parts of an axis: the bar opens the
+ * whole scale, the title and the labels their group.
  * @param props Room around the plot, range, appearance, gradient stops
  *   and title of the scale, and the format hint on hover.
  */
@@ -74,7 +76,7 @@ function ChartColorScale({
   scale,
   stops,
   title,
-  onHover,
+  onFormatHint,
 }: ChartColorScaleProps) {
   const { alignment, side } = scale.position
   const isVertical = getSideOrientation(side) === 'vertical'
@@ -113,26 +115,6 @@ function ChartColorScale({
     '--color-scale-tick-width': `${stroke.width}px`,
   }
 
-  /**
-   * Makes one part of the scale a format region of its own, like the parts
-   * of an axis: the bar opens the whole scale, the title and the labels
-   * their group.
-   * @param element Format element of the part.
-   * @returns Its element and the hint on hover.
-   */
-  function getRegionProps(element: ChartFormatElement) {
-    return {
-      'data-format-element': element,
-      onPointerEnter: (event: PointerEvent<HTMLElement>) => {
-        const rect = getRectInFrame(event.currentTarget)
-        if (rect) {
-          onHover({ element, rect })
-        }
-      },
-      onPointerLeave: () => onHover(null),
-    }
-  }
-
   /** Share of the bar up to a value, from 0 at the minimum to 1. */
   function getTickShare(value: number): number {
     return span > 0 ? (value - range.min) / span : 0.5
@@ -150,7 +132,7 @@ function ChartColorScale({
           <span
             className="chart-color-scale-title"
             style={getTextStyleCss(scale.title.textStyle)}
-            {...getRegionProps('colorScaleTitle')}
+            {...getObjectFormatHintProps('colorScaleTitle', onFormatHint)}
           >
             {title}
           </span>
@@ -159,7 +141,7 @@ function ChartColorScale({
           <span
             className="chart-color-scale-bar"
             style={barStyle}
-            {...getRegionProps('colorScale')}
+            {...getObjectFormatHintProps('colorScale', onFormatHint)}
           >
             {scale.bar.border.visible ? (
               <SurfaceBorder
@@ -172,7 +154,7 @@ function ChartColorScale({
             <div
               className="chart-color-scale-ticks"
               style={ticksStyle}
-              {...getRegionProps('colorScaleLabels')}
+              {...getObjectFormatHintProps('colorScaleLabels', onFormatHint)}
             >
               {ticks.map((value) => {
                 const share = getTickShare(value)

@@ -60,7 +60,7 @@ type EChartCanvasProps = {
   datasetId: string | null
   formattedElement: ChartFormatElement | null
   onFormatFocus: ShowFormatFocus<ChartFormatElement>
-  onHoverElement: ShowFormatHint<ChartFormatElement>
+  onFormatHint: ShowFormatHint<ChartFormatElement>
   selection: DataSelection | null
   style: ResolvedStyle
 }
@@ -88,7 +88,7 @@ function EChartCanvas({
   datasetId,
   formattedElement,
   onFormatFocus,
-  onHoverElement,
+  onFormatHint,
   selection,
   style,
 }: EChartCanvasProps) {
@@ -223,7 +223,7 @@ function EChartCanvas({
     const formatHint = createFormatHintFromEvent(event)
     const container = containerRef.current
     if (formatHint && container) {
-      onHoverElement({
+      onFormatHint({
         element: formatHint.element,
         rect: offsetRect(formatHint.rect, container),
       })
@@ -232,7 +232,7 @@ function EChartCanvas({
 
   /** Clears the hint of an element the pointer leaves, e.g. a bar. */
   const handleMouseOut = useEffectEvent(() => {
-    onHoverElement(null)
+    onFormatHint(null)
   })
 
   const handleBackgroundClick = useEffectEvent((event: ElementEvent) => {
@@ -343,7 +343,7 @@ function EChartCanvas({
           scale={colorScale}
           stops={dataColor.scale.stops}
           title={colorScaleTitle}
-          onHover={onHoverElement}
+          onFormatHint={onFormatHint}
         />
       ) : null}
       {showsLegend ? (
@@ -353,7 +353,7 @@ function EChartCanvas({
           hiddenNames={hiddenNames}
           plotInsets={plotInsets}
           onEmphasize={emphasizeLegendEntry}
-          onHover={onHoverElement}
+          onFormatHint={onFormatHint}
           onToggle={toggleLegendEntry}
         />
       ) : null}

@@ -1,7 +1,7 @@
 import { getTextStyleCss } from '@/shared/textStyle'
 import { toTitleText } from '@/shared/title'
 import EditableText from '@/shared/ui/EditableText'
-import { getRectInFrame } from './elementRect'
+import { getObjectFormatHintProps } from './elementRect'
 import { getObjectDefinition } from './objectRegistry'
 
 import type { DataField } from '@/datasets/types'
@@ -35,21 +35,9 @@ function ObjectTitle({
     return null
   }
 
-  /**
-   * Remembers the title as format hint.
-   * @param target Title text under the pointer.
-   */
-  function showTitleHint(target: HTMLElement): void {
-    const rect = getRectInFrame(target)
-    if (rect) {
-      onFormatHint({ element: 'title', rect })
-    }
-  }
-
   return (
     <div className="chart-item-header" style={getTextStyleCss(title.textStyle)}>
       <EditableText
-        formatElement="title"
         label={`${label} title`}
         placeholder={getDefaultTitle(object, fields)}
         value={title.text ?? ''}
@@ -58,8 +46,7 @@ function ObjectTitle({
             title: { ...title, text: toTitleText(text) },
           })
         }}
-        onPointerEnter={(event) => showTitleHint(event.currentTarget)}
-        onPointerLeave={() => onFormatHint(null)}
+        {...getObjectFormatHintProps('title', onFormatHint)}
       />
     </div>
   )

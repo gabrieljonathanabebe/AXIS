@@ -9,22 +9,23 @@ type EditableTextProps = {
   value: string
   placeholder: string
   className?: string
-  formatElement?: string
+  'data-format-element'?: string
   onCommit: (value: string) => void
   onPointerEnter?: (event: PointerEvent<HTMLButtonElement>) => void
   onPointerLeave?: (event: PointerEvent<HTMLButtonElement>) => void
 }
 
 /**
- * Shows a text that turns into an input on a double click. `formatElement`
- * marks it as a part of its object that the format focus frames.
+ * Shows a text that turns into an input on a double click.
+ * `data-format-element` marks it as a part of its object that the format
+ * focus frames.
  */
 function EditableText({
   label,
   value,
   placeholder,
   className = '',
-  formatElement,
+  'data-format-element': formatElement,
   onCommit,
   onPointerEnter,
   onPointerLeave,

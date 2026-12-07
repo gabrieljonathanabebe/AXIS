@@ -1,4 +1,4 @@
-import { getRectInFrame } from '@/objects/elementRect'
+import { getObjectFormatHintProps } from '@/objects/elementRect'
 import {
   formatSelectionLabel,
   getSelectionQueryFilters,
@@ -77,14 +77,6 @@ function CardContent({
   )
   const cardValue = query.result?.value ?? null
 
-  /** Remembers the element under the pointer as format hint. */
-  function showHint(element: CardFormatElement, target: HTMLElement): void {
-    const rect = getRectInFrame(target)
-    if (rect) {
-      onFormatHint({ element, rect })
-    }
-  }
-
   return (
     <>
       {draggedField ? (
@@ -111,10 +103,8 @@ function CardContent({
         <div className="card-item-body">
           <span
             className="card-item-value"
-            data-format-element="value"
             style={getTextStyleCss(value.textStyle)}
-            onPointerEnter={(event) => showHint('value', event.currentTarget)}
-            onPointerLeave={() => onFormatHint(null)}
+            {...getObjectFormatHintProps('value', onFormatHint)}
           >
             {query.isLoading && !query.result
               ? '…'
@@ -123,12 +113,8 @@ function CardContent({
           {selectionLabel.visible ? (
             <span
               className="card-item-selection"
-              data-format-element="selectionLabel"
               style={getTextStyleCss(selectionLabel.textStyle)}
-              onPointerEnter={(event) =>
-                showHint('selectionLabel', event.currentTarget)
-              }
-              onPointerLeave={() => onFormatHint(null)}
+              {...getObjectFormatHintProps('selectionLabel', onFormatHint)}
             >
               {getSelectionHint(selection)}
             </span>
