@@ -584,7 +584,7 @@ Chart“). Daten-Zuordnung steht im Build Panel („Chart data“).
 
 - **Hülle:** `FormatPanel` (`shared/ui`) ist ein `Panel` mit
   `side="end"`, einklappbar und so breit wie das Build Panel (228 px).
-  `ChartFormatPanel`, `CardFormatPanel` und `DashboardFormatPanel`
+  `ObjectFormatPanel` (für jede Objektart) und `DashboardFormatPanel`
   nutzen dieselbe Hülle; es gibt keinen zweiten Inspector.
 - **Was es zeigt:** das gewählte Element des ausgewählten Objekts, ohne
   Auswahl das Dashboard (Style, Layout, Background). Wechselt

@@ -493,7 +493,9 @@ Teile:
      `getObjectFormatHintProps`. Die Actions einer Art bindet
      `createActions` des Bauplans an ein Objekt (`ChartActions`,
      `CardActions`); `CanvasActions` kennen keine Methoden einer Art
-     mehr. Offen: Bauplan für Format-Panel, Drop und Daten,
+     mehr. Ein Format-Panel für alle Arten (`ObjectFormatPanel`), je
+     Element ein Eintrag im Bauplan (`formatElements`). Offen: Bauplan
+     für Drop und Daten,
      Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
      Ordnerstruktur, Optik-Runde
 9. Modelle:

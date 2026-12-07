@@ -3,7 +3,6 @@ import type { DataField } from '@/datasets/types'
 import type {
   ContainerFormatElement,
   ObjectBase,
-  ObjectContainer,
   TitleFormatElement,
 } from '@/objects/object'
 import type {
@@ -78,7 +77,6 @@ export type SetEncodingField = (
 export type ChartActions = {
   setAppearance: SetAppearance
   setChartType: SetChartType
-  setContainer: (container: ObjectContainer) => void
   setData: (patch: ChartDataPatch) => void
   setEncodingField: SetEncodingField
   setInteraction: SetInteraction

@@ -1,7 +1,7 @@
 import { createColorValue } from '@/shared/colorValue'
 
 import type { LucideIcon } from 'lucide-react'
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
 import type { DataSelection } from '@/queries/selection/types'
@@ -9,6 +9,7 @@ import type { Layout } from '@/shared/layout'
 import type { Position } from '@/shared/position'
 import type { Surface } from '@/shared/surface'
 import type { Title } from '@/shared/title'
+import type { FormatVisibility } from '@/shared/ui/groups/Group'
 import type { CanvasActions } from '@/workspace/types'
 
 // ===== CONTAINER =============================================================
@@ -227,9 +228,37 @@ export type ObjectContentProps<TObject, TFormatElement> = {
 }
 
 /**
+ * What every element of a kind gets in the format panel: the object, the
+ * actions of its kind, the dataset fields and the style.
+ */
+export type ObjectFormatElementProps<TObject, TActions> = {
+  actions: TActions
+  fields: DataField[]
+  object: TObject
+  style: ResolvedStyle
+}
+
+/**
+ * One element of a kind in the format panel, e.g. the legend of a chart:
+ * its name in the element select, whether the object has it now, the eye
+ * in the panel head and the groups it draws in the panel.
+ */
+export type ObjectFormatElementEntry<TObject, TActions> = {
+  label: string
+  /** Whether the object has the element now; without it, always. */
+  isShown?: (object: TObject, fields: DataField[]) => boolean
+  /** Eye in the panel head that shows or hides the whole element. */
+  visibility?: (
+    props: ObjectFormatElementProps<TObject, TActions>,
+  ) => FormatVisibility
+  render: (props: ObjectFormatElementProps<TObject, TActions>) => ReactNode
+}
+
+/**
  * What a kind of object provides, so the rest of the app never asks for
  * its kind: sizes, picker options, how to create and restyle one, its
- * default title, its content and how it applies its content actions.
+ * default title, its content, its actions, its elements in the format
+ * panel and how it applies its content actions.
  */
 export type ObjectDefinition<
   TObject extends ObjectBase & { kind: string },
@@ -266,6 +295,14 @@ export type ObjectDefinition<
     dispatch: ObjectDispatch<TAction>,
     style: ResolvedStyle,
   ) => TActions
+  /**
+   * Elements of the kind in the format panel in reading order, e.g. the
+   * marks and the axes of a chart; the container with its title comes
+   * first for every kind, small elements are groups of these.
+   */
+  formatElements: Partial<
+    Record<TFormatElement, ObjectFormatElementEntry<TObject, TActions>>
+  >
   /** Applies a content action of the kind; others leave the object. */
   reduce: (object: TObject, action: TAction) => TObject
   /**

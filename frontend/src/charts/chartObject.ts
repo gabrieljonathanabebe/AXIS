@@ -7,6 +7,7 @@ import {
   createChartInstance,
   createDefaultChartSpec,
 } from './createChartInstance'
+import { chartFormatElements } from './format/chartFormatElements'
 import { getDefaultChartTitle } from './getChartTitle'
 
 import type { ObjectDefinition } from '@/objects/object'
@@ -51,6 +52,7 @@ export const chartObject = {
   getDefaultTitle: getDefaultChartTitle,
   Content: ChartContent,
   createActions: createChartActions,
+  formatElements: chartFormatElements,
   reduce: reduceChart,
   groupsQuickEdits: groupsQuickChartEdits,
 } satisfies ObjectDefinition<

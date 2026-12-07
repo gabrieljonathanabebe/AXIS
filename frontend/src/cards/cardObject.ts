@@ -1,6 +1,7 @@
 import { RectangleHorizontal } from 'lucide-react'
 
 import { takeStyleColors } from '@/shared/takeStyleColors'
+import { cardFormatElements } from './cardFormatElements'
 import CardContent from './CardItem'
 import { reduceCard } from './cardReducer'
 import { createCardActions } from './createCardActions'
@@ -45,6 +46,7 @@ export const cardObject = {
   getDefaultTitle: (card) => getDefaultCardTitle(card.spec.data),
   Content: CardContent,
   createActions: createCardActions,
+  formatElements: cardFormatElements,
   reduce: reduceCard,
 } satisfies ObjectDefinition<
   CardInstance,

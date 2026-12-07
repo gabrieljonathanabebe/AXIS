@@ -2,14 +2,10 @@ import { DndContext } from '@dnd-kit/core'
 import { useMemo, useState } from 'react'
 
 import { useAskCevyn } from '@/ai/useAskCevyn'
-import CardFormatPanel from '@/cards/CardFormatPanel'
-import { isCardFormatElement } from '@/cards/isCardFormatElement'
-import ChartFormatPanel from '@/charts/format/ChartFormatPanel'
-import { isChartFormatElement } from '@/charts/getFormatElements'
 import { createStyleColorPresets } from '@/dashboardStyle/styleColorPresets'
 import DataPanel from '@/datasets/DataPanel'
 import { useDatasets } from '@/datasets/useDatasets'
-import { getPanelElement } from '@/objects/formatPanelElement'
+import ObjectFormatPanel from '@/objects/ObjectFormatPanel'
 import { getObjectDefinition } from '@/objects/objectRegistry'
 import { resolveFormatElement } from '@/objects/resolveFormatElement'
 import { SharedColorPresets } from '@/shared/ui/controls/colorPresets'
@@ -80,20 +76,9 @@ function App() {
   const [chosenFormatElement, setChosenFormatElement] =
     useState<ObjectFormatElement>('container')
   const selectedObject = objects.find(({ id }) => id === selectedObjectId)
-  const selectedCard = selectedObject?.kind === 'card' ? selectedObject : null
-  const cardActions = selectedCard
-    ? getObjectDefinition('card').createActions(
-        selectedCard.id,
-        dispatch,
-        style,
-      )
-    : null
   const formatElement = selectedObject
     ? resolveFormatElement(selectedObject, chosenFormatElement, dataset.fields)
     : null
-  // Small elements open their parent, e.g. a data label the marks, where
-  // they are a group of their own.
-  const panelElement = formatElement ? getPanelElement(formatElement) : null
 
   const { askCevyn, askCevynState } = useAskCevyn({
     charts,
@@ -206,37 +191,18 @@ function App() {
                 onFormatElement={({ element }) => chooseFormatElement(element)}
                 onRenameDashboard={renameDashboard}
               />
-              {selectedChart &&
-              chartActions &&
-              isChartFormatElement(panelElement) ? (
-                <ChartFormatPanel
-                  actions={chartActions}
-                  chart={selectedChart}
-                  element={panelElement}
+              {selectedObject && formatElement ? (
+                <ObjectFormatPanel
+                  dispatch={dispatch}
+                  element={formatElement}
                   fields={dataset.fields}
                   isCollapsed={isFormatPanelCollapsed}
-                  revealedGroup={formatElement}
+                  object={selectedObject}
                   style={style}
                   onElementChange={chooseFormatElement}
                   onToggleCollapse={toggleFormatPanel}
                 />
-              ) : null}
-              {selectedCard &&
-              cardActions &&
-              isCardFormatElement(panelElement) ? (
-                <CardFormatPanel
-                  actions={canvasActions}
-                  card={selectedCard}
-                  cardActions={cardActions}
-                  element={panelElement}
-                  fields={dataset.fields}
-                  isCollapsed={isFormatPanelCollapsed}
-                  revealedGroup={formatElement}
-                  onElementChange={chooseFormatElement}
-                  onToggleCollapse={toggleFormatPanel}
-                />
-              ) : null}
-              {selectedObject ? null : (
+              ) : (
                 <DashboardFormatPanel
                   actions={canvasActions}
                   dashboard={dashboard}

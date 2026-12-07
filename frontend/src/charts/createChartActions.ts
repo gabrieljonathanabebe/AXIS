@@ -33,13 +33,6 @@ export function createChartActions(
         defaultSpec: createDefaultChartSpec(type, style),
       })
     },
-    setContainer: (container) => {
-      dispatch({
-        type: 'object/updateContainer',
-        objectId: chartId,
-        patch: container,
-      })
-    },
     setData: (patch) => {
       dispatch({ type: 'chart/updateData', objectId: chartId, patch })
     },
