@@ -157,6 +157,32 @@ export function reduceObjectBase<TObject extends ObjectBase>(
   return { ...object, container: { ...object.container, ...action.patch } }
 }
 
+/**
+ * What every object changes on itself, bound to one object; its kind adds
+ * the actions of its content, e.g. `setAppearance` of a chart.
+ */
+export type ObjectActions = {
+  updateContainer: (patch: Partial<ObjectContainer>) => void
+}
+
+/**
+ * Binds the actions every object has to one object; frame, title, grid
+ * and format panel change the container only through them.
+ * @param objectId Object the actions change.
+ * @param dispatch Sends the action, e.g. to the workspace.
+ * @returns The actions of the object, e.g. for a new place after a drag.
+ */
+export function createObjectActions(
+  objectId: string,
+  dispatch: (action: ObjectBaseAction) => void,
+): ObjectActions {
+  return {
+    updateContainer: (patch) => {
+      dispatch({ type: 'object/updateContainer', objectId, patch })
+    },
+  }
+}
+
 // ===== CONTENT ACTIONS =======================================================
 /**
  * A change to the content of one object. Its type starts with the kind,

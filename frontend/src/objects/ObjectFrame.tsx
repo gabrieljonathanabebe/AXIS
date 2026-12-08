@@ -29,6 +29,7 @@ import type {
   ObjectLayoutMode,
 } from '@/workspace/types'
 import type {
+  ObjectActions,
   ObjectFormatFocus,
   ObjectFormatHint,
   ShowFormatFocus,
@@ -58,6 +59,8 @@ type ObjectFrameProps = {
   isSelected: boolean
   label: string
   object: ObjectInstance
+  /** Actions of this object, e.g. its new place after an arrow key. */
+  objectActions: ObjectActions
   selection: DataSelection | null
   style: CSSProperties
   onFormatElement: (element: ObjectFormatElement) => void
@@ -226,6 +229,7 @@ function ObjectFrame({
   isSelected,
   label,
   object,
+  objectActions,
   selection,
   style,
   onFormatElement,
@@ -329,7 +333,7 @@ function ObjectFrame({
             definition.minSize,
           )
         : movePlace(container, delta)
-      actions.updateObjectContainer(object.id, place)
+      objectActions.updateContainer(place)
       return
     }
 

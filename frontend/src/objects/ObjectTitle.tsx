@@ -5,13 +5,16 @@ import { getObjectFormatHintProps } from './elementRect'
 import { getObjectDefinition } from './objectRegistry'
 
 import type { DataField } from '@/datasets/types'
-import type { CanvasActions } from '@/workspace/types'
-import type { ShowFormatHint, TitleFormatElement } from './object'
+import type {
+  ObjectActions,
+  ShowFormatHint,
+  TitleFormatElement,
+} from './object'
 import type { ObjectInstance } from './objectRegistry'
 
 // ===== TYPES =================================================================
 type ObjectTitleProps = {
-  actions: CanvasActions
+  actions: ObjectActions
   fields: DataField[]
   object: ObjectInstance
   onFormatHint: ShowFormatHint<TitleFormatElement>
@@ -42,7 +45,7 @@ function ObjectTitle({
         placeholder={getDefaultTitle(object, fields)}
         value={title.text ?? ''}
         onCommit={(text) => {
-          actions.updateObjectContainer(object.id, {
+          actions.updateContainer({
             title: { ...title, text: toTitleText(text) },
           })
         }}

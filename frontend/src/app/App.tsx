@@ -177,6 +177,7 @@ function App() {
                 dashboard={dashboard}
                 dataset={dataset}
                 datasetId={datasetId}
+                dispatch={dispatch}
                 draggedField={
                   activeDrag?.kind === 'field' ? activeDrag.field : null
                 }

@@ -15,7 +15,6 @@ import {
 import type { CevynActionResult } from '@/actions/types'
 import type { StyleRecipe } from '@/dashboardStyle/types'
 import type { Dataset } from '@/datasets/types'
-import type { ObjectContainer } from '@/objects/object'
 import type { ObjectTemplate } from '@/objects/objectRegistry'
 import type { DataSelection } from '@/queries/selection/types'
 import type {
@@ -142,17 +141,6 @@ export function useChartWorkspace({
     dispatch({ type: 'selection/clear' })
   }
 
-  /**
-   * Changes the container of an object: position and size, e.g. after a
-   * drag, padding, its surface or its title.
-   */
-  function updateObjectContainer(
-    objectId: string,
-    patch: Partial<ObjectContainer>,
-  ): void {
-    dispatch({ type: 'object/updateContainer', objectId, patch })
-  }
-
   /** Changes settings of the whole dashboard, e.g. its canvas or name. */
   function updateDashboard(
     patch: Partial<Pick<DashboardSpec, 'canvas' | 'name'>>,
@@ -176,7 +164,6 @@ export function useChartWorkspace({
     selectObject,
     updateDashboard,
     updateDashboardLayout,
-    updateObjectContainer,
   }
 
   return {

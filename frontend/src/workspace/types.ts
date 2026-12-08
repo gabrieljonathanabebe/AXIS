@@ -1,6 +1,6 @@
 import type { DashboardCanvas, StyleRecipe } from '@/dashboardStyle/types'
 import type { DataField } from '@/datasets/types'
-import type { ObjectBaseAction, ObjectContainer } from '@/objects/object'
+import type { ObjectBaseAction } from '@/objects/object'
 import type {
   ObjectContentAction,
   ObjectInstance,
@@ -53,7 +53,11 @@ export type WorkspaceAction =
       selection: DataSelection
     }
 
-/** What the canvas changes on objects, their content and the selection. */
+/**
+ * What the canvas changes as a whole: which object is selected, the data
+ * selection and the dashboard with its style; an object changes its
+ * container through its own actions.
+ */
 export type CanvasActions = {
   applyStyle: (recipe: StyleRecipe) => void
   clearSelection: () => void
@@ -63,10 +67,6 @@ export type CanvasActions = {
     patch: Partial<Pick<DashboardSpec, 'canvas' | 'name'>>,
   ) => void
   updateDashboardLayout: (patch: Partial<DashboardLayout>) => void
-  updateObjectContainer: (
-    objectId: string,
-    patch: Partial<ObjectContainer>,
-  ) => void
 }
 
 // ===== HISTORY ===============================================================

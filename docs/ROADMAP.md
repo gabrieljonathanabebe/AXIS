@@ -503,8 +503,10 @@ Teile:
      Eine Suche für alle Objekte (`findObject`, `hasObject` in
      `objects/objectList.ts`) statt `findChart` und verstreuter
      `find`/`some`; Änderungen an unbekannten Objekten erzeugen keinen
-     leeren Undo-Schritt mehr. Offen: Objekt-Actions für den Container,
-     Prüfstein Charttypen, CSS Frame/Content,
+     leeren Undo-Schritt mehr. Den Container ändern Rahmen, Titel, Grid
+     und Format-Panel über einen Weg, die Objekt-Actions
+     (`createObjectActions`); `CanvasActions` betreffen nur noch die
+     Arbeitsfläche. Offen: Prüfstein Charttypen, CSS Frame/Content,
      Ordnerstruktur, Optik-Runde
 9. Modelle:
    - Backend: ein Datensatz-Profil als einzige Quelle, die Summary wird

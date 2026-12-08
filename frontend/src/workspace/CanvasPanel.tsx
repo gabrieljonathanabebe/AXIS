@@ -13,7 +13,12 @@ import type { AskCevynState } from '@/ai/useAskCevyn'
 import type { WorkspaceCommands } from '@/app/types'
 import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
-import type { FormatTarget, ObjectInstance } from '@/objects/objectRegistry'
+import type { ObjectDispatch } from '@/objects/object'
+import type {
+  FormatTarget,
+  ObjectContentAction,
+  ObjectInstance,
+} from '@/objects/objectRegistry'
 import type { DataSelection } from '@/queries/selection/types'
 import type { CanvasActions, DashboardSpec } from './types'
 
@@ -24,6 +29,7 @@ type CanvasPanelProps = {
   dashboard: DashboardSpec
   dataset: Dataset
   datasetId: string | null
+  dispatch: ObjectDispatch<ObjectContentAction>
   draggedField: DataField | null
   formatTarget: FormatTarget | null
   objects: ObjectInstance[]
@@ -55,6 +61,7 @@ function CanvasPanel({
   dashboard,
   dataset,
   datasetId,
+  dispatch,
   draggedField,
   formatTarget,
   objects,
@@ -111,6 +118,7 @@ function CanvasPanel({
           commands={commands}
           dataset={dataset}
           datasetId={datasetId}
+          dispatch={dispatch}
           gap={dashboard.layout.gap}
           draggedField={draggedField}
           formatTarget={formatTarget}

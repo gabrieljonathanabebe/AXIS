@@ -1,6 +1,7 @@
 import { useDndMonitor } from '@dnd-kit/core'
 import { useRef, useState } from 'react'
 
+import { createObjectActions } from '@/objects/object'
 import ObjectDropOverlay from '@/objects/ObjectDropOverlay'
 import ObjectFrame from '@/objects/ObjectFrame'
 import { findObject } from '@/objects/objectList'
@@ -13,8 +14,12 @@ import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import type { WorkspaceCommands } from '@/app/types'
 import type { ResolvedStyle } from '@/dashboardStyle/types'
 import type { DataField, Dataset } from '@/datasets/types'
-import type { ObjectPlace } from '@/objects/object'
-import type { FormatTarget, ObjectInstance } from '@/objects/objectRegistry'
+import type { ObjectDispatch, ObjectPlace } from '@/objects/object'
+import type {
+  FormatTarget,
+  ObjectContentAction,
+  ObjectInstance,
+} from '@/objects/objectRegistry'
 import type { DataSelection } from '@/queries/selection/types'
 import type { ContainerPlace, GridDelta } from './chartLayout'
 import type { CanvasActions, DragPayload, ObjectLayoutMode } from './types'
@@ -26,6 +31,7 @@ type ObjectGridProps = {
   commands: WorkspaceCommands
   dataset: Dataset
   datasetId: string | null
+  dispatch: ObjectDispatch<ObjectContentAction>
   gap: number
   draggedField: DataField | null
   formatTarget: FormatTarget | null
@@ -126,6 +132,7 @@ function ObjectGrid({
   commands,
   dataset,
   datasetId,
+  dispatch,
   gap,
   draggedField,
   formatTarget,
@@ -173,7 +180,9 @@ function ObjectGrid({
       const preview = getPlacePreview(event)
       setPlacePreview(null)
       if (preview) {
-        actions.updateObjectContainer(preview.objectId, preview.place)
+        createObjectActions(preview.objectId, dispatch).updateContainer(
+          preview.place,
+        )
       }
     },
     onDragMove(event) {
@@ -205,6 +214,7 @@ function ObjectGrid({
         const formattedElement =
           formatTarget?.objectId === object.id ? formatTarget.element : null
         const { Content } = getObjectDefinition(object.kind)
+        const objectActions = createObjectActions(object.id, dispatch)
         return (
           <ObjectFrame
             actions={actions}
@@ -214,6 +224,7 @@ function ObjectGrid({
             key={object.id}
             label={getObjectTitle(object, dataset.fields)}
             object={object}
+            objectActions={objectActions}
             selection={selection}
             style={getGridArea(place)}
             onFormatElement={(element) =>
@@ -237,7 +248,7 @@ function ObjectGrid({
                   onFormatHint={showFormatHint}
                 />
                 <ObjectTitle
-                  actions={actions}
+                  actions={objectActions}
                   fields={dataset.fields}
                   object={object}
                   onFormatHint={showFormatHint}

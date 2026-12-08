@@ -1,6 +1,7 @@
 import { capitalize } from '@/shared/format/capitalize'
 import FormatPanel from '@/shared/ui/containers/FormatPanel'
 import ContainerElement from './ContainerElement'
+import { createObjectActions } from './object'
 import {
   getObjectFormatElementOptions,
   getObjectParentFormatElement,
@@ -32,7 +33,8 @@ type ObjectFormatPanelProps = {
 // ===== COMPONENT =============================================================
 /**
  * Format panel of the selected object, the same for every kind; it
- * changes the object through `dispatch`, its container as well. The
+ * changes the container through the actions of every object and the
+ * content through the actions of its kind. The
  * element select lists the container, e.g. "Chart", and the elements the
  * object has now. The container shows its groups with the title first;
  * every other element comes from the blueprint of the kind, with its
@@ -79,13 +81,7 @@ function ObjectFormatPanel({
           label="Container"
           minSize={definition.minSize}
           value={object.container}
-          onChange={(container) => {
-            dispatch({
-              type: 'object/updateContainer',
-              objectId: object.id,
-              patch: container,
-            })
-          }}
+          onChange={createObjectActions(object.id, dispatch).updateContainer}
         />
       )}
     </FormatPanel>

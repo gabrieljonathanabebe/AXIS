@@ -810,7 +810,8 @@ Texts (`title.textStyle.textAlign`, siehe „Kasten-Modell“).
 - nicht zum Layout gehört die Form (`shape.borderRadius`, `barWidth`)
 - Platz und Größe eines Objekts im Grid stehen im Container
   (`container.position`, `container.layout`, in Grid-Zellen); Ziehen,
-  Tastatur und Format-Panel ändern sie über `object/updateContainer`,
+  Tastatur und Format-Panel ändern sie über `ObjectActions`
+  (`object/updateContainer`),
   begrenzt über `getPlaceBounds` (siehe „Canvas Layout“)
 
 **Kasten-Modell (in Arbeit)**
@@ -1229,7 +1230,7 @@ Klick bzw. ⌘/Ctrl-Klick (ObjectFrame)
   Tabellen liegen bei der Art (`charts/format/chartFormatElements.tsx`,
   `cards/cardFormatElements.tsx`); die Schlüssel sind die Elemente im
   Dropdown, kleine Elemente sind `groups` ihres Eintrags. Den
-  Container ändert das Panel über `object/updateContainer`. `MarksElement`
+  Container ändert das Panel über `createObjectActions`. `MarksElement`
   (`charts/format/marks/`) füllt die festen
   Plätze aus `MARK_GROUP_ORDER`: die Groups des Charttyps aus der
   Tabelle `chartTypeMarkGroups` (je Typ eine Datei, geteilt Fill, Border
@@ -1775,6 +1776,7 @@ gehen, bleiben `on…`-Props.
 
 | Objekt          | Type                 | erzeugt in                                        | Weg                                                                            |
 | --------------- | -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `ObjectActions` | `objects/object.ts`  | `createObjectActions(objectId, dispatch)`         | `ObjectGrid` → `ObjectFrame` / `ObjectTitle`; `ObjectFormatPanel` → Container  |
 | `ChartActions`  | `charts/types.ts`    | `createActions` im Bauplan (`createChartActions`) | `ObjectFormatPanel` → Elemente; `BuildPanel` → `renderData` („Chart data“)     |
 | `CardActions`   | `cards/types.ts`     | `createActions` im Bauplan (`createCardActions`)  | `ObjectFormatPanel` → Elemente                                                 |
 | `CanvasActions` | `workspace/types.ts` | `useChartWorkspace`                               | `CanvasPanel` → `ObjectGrid` → `ObjectFrame` / `ChartContent` → `EChartCanvas` |
@@ -1783,15 +1785,19 @@ gehen, bleiben `on…`-Props.
   Objekt; sie brauchen deshalb keine Id. `ObjectFormatPanel` erzeugt sie
   für das gewählte Objekt, `BuildPanel` für die Daten-Groups aus
   `renderData` des Bauplans („Chart data“; die Card hat keine). Den
-  Container samt Titel ändern sie nicht; das tun `ObjectFormatPanel`
-  (`object/updateContainer`) und Frame und Titel
-  (`updateObjectContainer`).
+  Container samt Titel ändern sie nicht.
+- Den Container ändert jedes Objekt über einen Weg: `ObjectActions`
+  (`updateContainer`), gebunden mit `createObjectActions` an ein Objekt
+  wie die Actions einer Art. `ObjectGrid` bindet sie je
+  Objekt für Rahmen (Tastatur), Titel und das Loslassen eines Griffs,
+  `ObjectFormatPanel` für das gewählte Objekt. Panels und Grid bekommen
+  dafür `dispatch` (`ObjectDispatch`).
 - Das Dashboard ändern `CanvasActions` (`updateDashboard`,
   `updateDashboardLayout`).
-- `CanvasActions` adressieren ihr Ziel explizit: `selectObject` und
-  `updateObjectContainer` das Objekt (aus Frame, Panel oder Titel),
-  Daten-Selection den Chart (aus dem Content). Sie kennen keine
-  Methoden einer Art.
+- `CanvasActions` betreffen die Arbeitsfläche als Ganzes: welches Objekt
+  gewählt ist (`selectObject`, aus Frame und Grid), die Daten-Selection
+  (aus dem Content) und das Dashboard. Sie kennen keine Methoden einer
+  Art und ändern keinen Container.
 - Bewusst einzeln bleiben z. B. `onAskCevyn`, `onRenameDashboard` sowie
   `onEditAxisTitle` und `onHoverAxisTitle` (lokaler State in
   `ChartItem`).
