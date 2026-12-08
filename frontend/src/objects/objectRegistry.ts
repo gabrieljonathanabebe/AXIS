@@ -3,6 +3,7 @@ import { ChartColumn, LayoutPanelTop } from 'lucide-react'
 import { cardObject } from '@/cards/cardObject'
 import { chartObject } from '@/charts/chartObject'
 import { findFreePlace } from '@/workspace/chartLayout'
+import { findObject } from './objectList'
 
 import type { LucideIcon } from 'lucide-react'
 import type {
@@ -139,20 +140,6 @@ export function getGroupPickerOptions(
 
 // ===== OBJECTS ===============================================================
 /**
- * Finds a chart among the dashboard objects.
- * @param objects Objects on the canvas.
- * @param chartId ID to look for, or null when nothing is selected.
- * @returns The chart, or null when the ID is unknown or not a chart.
- */
-export function findChart(
-  objects: ObjectInstance[],
-  chartId: string | null,
-): ChartInstance | null {
-  const object = objects.find(({ id }) => id === chartId)
-  return object?.kind === 'chart' ? object : null
-}
-
-/**
  * Creates the object a picker option stands for, in the first free spot.
  * @param template Kind of object and what it starts with.
  * @param objects Objects already on the canvas.
@@ -212,7 +199,7 @@ export function groupsQuickObjectContentEdits(
   objects: ObjectInstance[],
   action: ObjectContentAction,
 ): boolean {
-  const object = objects.find(({ id }) => id === action.objectId)
+  const object = findObject(objects, action.objectId)
   if (!object) {
     return false
   }

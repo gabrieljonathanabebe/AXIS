@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 
 import ObjectDropOverlay from '@/objects/ObjectDropOverlay'
 import ObjectFrame from '@/objects/ObjectFrame'
+import { findObject } from '@/objects/objectList'
 import { getObjectDefinition, getObjectTitle } from '@/objects/objectRegistry'
 import ObjectTitle from '@/objects/ObjectTitle'
 import { CHART_GRID, movePlace, resizePlace } from './chartLayout'
@@ -146,10 +147,11 @@ function ObjectGrid({
     event: DragMoveEvent | DragEndEvent,
   ): PlacePreview | null {
     const payload: DragPayload | undefined = event.active.data.current?.payload
-    const object = objects.find((object) => {
-      return payload?.kind === 'object-layout' && object.id === payload.objectId
-    })
-    if (payload?.kind !== 'object-layout' || !object || !gridRef.current) {
+    if (payload?.kind !== 'object-layout' || !gridRef.current) {
+      return null
+    }
+    const object = findObject(objects, payload.objectId)
+    if (!object) {
       return null
     }
     const step = getGridStep(gridRef.current)

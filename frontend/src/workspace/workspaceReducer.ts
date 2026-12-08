@@ -1,6 +1,7 @@
 import { resolveStyle } from '@/dashboardStyle/resolveStyle'
 import { GRAPHITE } from '@/dashboardStyle/styleRecipes'
 import { reduceObjectBase } from '@/objects/object'
+import { findObject, hasObject } from '@/objects/objectList'
 import { reduceObjectContent } from '@/objects/objectRegistry'
 import { findFreePlace, findNeighborObjectId } from './chartLayout'
 
@@ -26,16 +27,24 @@ export const initialWorkspaceState: WorkspaceState = {
 }
 
 // ===== HELPERS ===============================================================
-/** Replaces one object; all other objects stay as they are. */
+/**
+ * Replaces one object; all other objects stay as they are. An unknown ID
+ * or an unchanged object leaves the state, so no empty undo step is made.
+ */
 function updateObject(
   state: WorkspaceState,
   objectId: string,
   updater: ObjectUpdater,
 ): WorkspaceState {
+  const object = findObject(state.objects, objectId)
+  const updated = object ? updater(object) : null
+  if (!updated || updated === object) {
+    return state
+  }
   return {
     ...state,
-    objects: state.objects.map((object) => {
-      return object.id === objectId ? updater(object) : object
+    objects: state.objects.map((current) => {
+      return current.id === objectId ? updated : current
     }),
   }
 }
@@ -46,7 +55,7 @@ function duplicateObject(
   objectId: string,
   newObjectId: string,
 ): WorkspaceState {
-  const source = state.objects.find((object) => object.id === objectId)
+  const source = findObject(state.objects, objectId)
   if (!source) {
     return state
   }
@@ -92,6 +101,9 @@ export function workspaceReducer(
     case 'object/duplicate':
       return duplicateObject(state, action.objectId, action.newObjectId)
     case 'object/remove':
+      if (!hasObject(state.objects, action.objectId)) {
+        return state
+      }
       return {
         ...state,
         objects: state.objects.filter((object) => {
@@ -108,8 +120,7 @@ export function workspaceReducer(
       }
     case 'object/select': {
       const objectExists =
-        action.objectId === null ||
-        state.objects.some((object) => object.id === action.objectId)
+        action.objectId === null || hasObject(state.objects, action.objectId)
       return objectExists
         ? { ...state, selectedObjectId: action.objectId }
         : state
@@ -121,9 +132,10 @@ export function workspaceReducer(
     case 'selection/clear':
       return { ...state, selection: null }
     case 'selection/set': {
-      const sourceExists = state.objects.some((object) => {
-        return object.id === action.selection.sourceChartId
-      })
+      const sourceExists = hasObject(
+        state.objects,
+        action.selection.sourceChartId,
+      )
       return sourceExists ? { ...state, selection: action.selection } : state
     }
     default:

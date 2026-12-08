@@ -4,7 +4,8 @@ import {
 } from '@/charts/createChartInstance'
 import { resolveStyle } from '@/dashboardStyle/resolveStyle'
 import { createDefaultTitle } from '@/objects/object'
-import { findChart, objectDefinitions } from '@/objects/objectRegistry'
+import { findObject } from '@/objects/objectList'
+import { objectDefinitions } from '@/objects/objectRegistry'
 import { toTitleText } from '@/shared/title'
 import { findFreePlace } from '@/workspace/chartLayout'
 import { workspaceReducer } from '@/workspace/workspaceReducer'
@@ -51,7 +52,7 @@ function setChartTitle(
   state: WorkspaceState,
 ): WorkspaceAction {
   const title =
-    findChart(state.objects, action.chartId)?.container.title ??
+    findObject(state.objects, action.chartId)?.container.title ??
     createDefaultTitle(resolveStyle(state.dashboard.style))
   return {
     type: 'object/updateContainer',

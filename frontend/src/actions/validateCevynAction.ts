@@ -3,7 +3,7 @@ import {
   getChartDefinition,
   getSemanticCompatibility,
 } from '@/charts/chartDefinitions'
-import { findChart } from '@/objects/objectRegistry'
+import { findObject } from '@/objects/objectList'
 
 import type { EncodingKey } from '@/charts/chartDefinitions'
 import type { ChartEncoding, ChartType } from '@/charts/types'
@@ -86,8 +86,8 @@ export function validateCevynAction(
     ]
   }
 
-  const chart = findChart(state.objects, action.chartId)
-  if (!chart) {
+  const chart = findObject(state.objects, action.chartId)
+  if (chart?.kind !== 'chart') {
     return [`Unknown chart "${action.chartId}".`]
   }
   switch (action.type) {

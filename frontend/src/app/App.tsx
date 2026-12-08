@@ -7,6 +7,7 @@ import DataPanel from '@/datasets/DataPanel'
 import { useDatasets } from '@/datasets/useDatasets'
 import { resolveObjectFormatElement } from '@/objects/objectFormatElement'
 import ObjectFormatPanel from '@/objects/ObjectFormatPanel'
+import { findObject } from '@/objects/objectList'
 import { getObjectDefinition } from '@/objects/objectRegistry'
 import { SharedColorPresets } from '@/shared/ui/controls/colorPresets'
 import BuildPanel from '@/workspace/BuildPanel'
@@ -67,7 +68,7 @@ function App() {
   // last, if the selected object has it, else "Chart" or "Card".
   const [chosenFormatElement, setChosenFormatElement] =
     useState<ObjectFormatElement>('container')
-  const selectedObject = objects.find(({ id }) => id === selectedObjectId)
+  const selectedObject = findObject(objects, selectedObjectId)
   const formatElement = selectedObject
     ? resolveObjectFormatElement(
         selectedObject,
@@ -161,7 +162,7 @@ function App() {
                 isLoading={isLoading}
                 onAddObject={addObject}
                 onToggleCollapse={toggleBuildPanel}
-                object={selectedObject ?? null}
+                object={selectedObject}
                 onUploadFile={async (file) => {
                   await uploadFile(file)
                 }}

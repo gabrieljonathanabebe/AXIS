@@ -243,7 +243,7 @@ nach unten, Objekt-Domänen importieren nie voneinander.
   `queries/`, Objekt → `objects/`).
 - Ausnahme: Die Registry `objects/objectRegistry.ts` kennt alle
   Objekttypen (Unions, `objectDefinitions`, `createObject`,
-  `getObjectTitle`, `findChart`).
+  `getObjectTitle`).
   Sie bleibt klein und erhalten pro neuem Typ einen Eintrag.
 - Was je Objektart verschieden ist, steht in ihrem Bauplan im Ordner
   der Art (`charts/chartObject.ts`, `cards/cardObject.ts`), den
@@ -1564,9 +1564,11 @@ type ObjectInstance = ChartInstance | CardInstance // später | Table | …
   Hintergrund ist eine Liste `Fill[]` (Standard eine Fläche `#202226`,
   100 %), Effekte sind
   eine Liste `effects` (Standard leer, siehe „Effect“).
-- `findChart(objects, id)` (`objects/objectRegistry.ts`) liefert ein Objekt
-  nur, wenn es ein Chart ist. Code, der Chart-Inhalt braucht (Format-Panel,
-  Ask-Cevyn-Validierung), sucht darüber.
+- `findObject(objects, id)` und `hasObject(objects, id)`
+  (`objects/objectList.ts`) sind die eine Suche in der Objektliste, für
+  jede Art: `App` (gewähltes Objekt), Reducer, History, `ObjectGrid`,
+  Registry und Ask Cevyn fragen darüber. Ob ein gefundenes Objekt ein
+  Chart ist, prüft nur, wer Chart-Inhalt braucht (Ask-Cevyn-Validierung).
 
 Jede Objektart füllt den Vertrag `ObjectDefinition<TObject, TTemplate>`
 (`objects/object.ts`) in ihrem eigenen Ordner aus: `chartObject`
@@ -1831,7 +1833,7 @@ unknown (JSON)
   gesammelt zurückgegeben.
 - Geprüft wird gegen den Draft-State, nicht gegen den gespeicherten
   State: Eine Action sieht den Effekt aller vorherigen Actions im
-  Batch. Chart-Actions schlagen fehl, wenn `findChart` dort keinen Chart
+  Batch. Chart-Actions schlagen fehl, wenn `findObject` dort keinen Chart
   findet (auch bei der ID eines anderen Objekttyps); Encoding und
   Aggregation werden gegen den Charttyp des
   Draft-Charts geprüft (z. B. nach `chart/setType` im selben Batch).
@@ -1960,6 +1962,9 @@ Regeln:
 - Undo-fähig sind alle Actions außer `object/select` und
   `selection/*`; diese ändern nur `present`.
 - Eine Action, die den State nicht verändert, erzeugt keinen Schritt.
+  Dafür gibt der Reducer bei einer unbekannten Objekt-Id oder einem
+  unveränderten Objekt den alten State zurück, z. B. für eine späte
+  Änderung an einem gerade gelöschten Chart.
 - Ein Snapshot enthält `objects`, `dashboard` und `selectedObjectId`.
   Undo stellt damit auch die Auswahl wieder her, z. B. nach einem
   Delete.

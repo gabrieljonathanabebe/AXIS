@@ -1,3 +1,4 @@
+import { hasObject } from '@/objects/objectList'
 import {
   groupsQuickObjectContentEdits,
   isObjectContentAction,
@@ -76,9 +77,10 @@ function restoreSnapshot(
   state: WorkspaceState,
   snapshot: WorkspaceSnapshot,
 ): WorkspaceState {
-  const selectionSourceExists = snapshot.objects.some((object) => {
-    return object.id === state.selection?.sourceChartId
-  })
+  const selectionSourceExists = hasObject(
+    snapshot.objects,
+    state.selection?.sourceChartId ?? null,
+  )
   return {
     ...state,
     dashboard: snapshot.dashboard,

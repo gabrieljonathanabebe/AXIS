@@ -114,3 +114,17 @@ describe('workspaceHistory, current grouping of quick edits', () => {
     expect(history.past).toHaveLength(2)
   })
 })
+
+describe('workspaceHistory, actions without an effect', () => {
+  it('adds no undo step for a change to an unknown object', () => {
+    const history = applyQuickly([
+      {
+        type: 'object/updateContainer',
+        objectId: 'removed',
+        patch: { layout: { height: 4, padding: 0, width: 4 } },
+      },
+      { type: 'object/remove', objectId: 'removed' },
+    ])
+    expect(history.past).toHaveLength(0)
+  })
+})

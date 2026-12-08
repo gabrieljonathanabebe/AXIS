@@ -500,7 +500,11 @@ Teile:
      Bauplan (`getDropSlots`, `dropField`), ein `ObjectDropOverlay`
      zeichnet sie für alle Arten. Die Daten-Groups im Build Panel kommen
      aus `renderData` des Bauplans („Chart data“, die Card hat keine).
-     Offen: Objekt-Index, Prüfstein Charttypen, CSS Frame/Content,
+     Eine Suche für alle Objekte (`findObject`, `hasObject` in
+     `objects/objectList.ts`) statt `findChart` und verstreuter
+     `find`/`some`; Änderungen an unbekannten Objekten erzeugen keinen
+     leeren Undo-Schritt mehr. Offen: Objekt-Actions für den Container,
+     Prüfstein Charttypen, CSS Frame/Content,
      Ordnerstruktur, Optik-Runde
 9. Modelle:
    - Backend: ein Datensatz-Profil als einzige Quelle, die Summary wird
