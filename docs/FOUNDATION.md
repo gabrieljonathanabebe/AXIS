@@ -185,16 +185,19 @@ type Dashboard = {
   name: string
   datasetIds: string[]             // datasets added to this dashboard
   style: StyleRecipe
-  canvas: DashboardCanvas
+  page: DashboardPage
   visuals: Visual[]
 }
 
-type DashboardCanvas = {
+type DashboardPage = {              // the sheet the visuals sit on
   background: Paint[] | null        // null = the style's
-  spacing: Spacing
+  spacing: Spacing                  // padding of the grid, gap between visuals
 }
 ```
 
+- **Canvas** ist die Arbeitsfläche des Editors (`CanvasPanel`), **Page**
+  das Blatt des Dashboards darin. Betrachter, Export und Präsentation
+  sehen nur die Page.
 - Gespeichert wird `dashboard`, sonst nichts. Spätere Änderungen am
   Modell bekommen je eine Migration, die alte Versionen beim Laden
   umbaut.
@@ -278,7 +281,7 @@ const { state, dispatch, dispatchBatch, undo, redo, canUndo, canRedo }
 | Heute | Neu |
 |---|---|
 | `objects` neben `dashboard` | `dashboard.visuals` |
-| `DashboardSpec`, `DashboardLayout`, `dashboard.layout.gap` | `Dashboard`, `canvas.spacing` |
+| `DashboardSpec`, `DashboardLayout`, `dashboard.layout.gap` | `Dashboard`, `page.spacing` |
 | `selectedObjectId`, `object/select`, `selectObject` | `activeVisualId`, `activeVisual/set` |
 | `selection/clear`, `selectData`, `clearSelection` | `selection/set` (mit `null` zum Leeren) |
 | `sourceChartId` | `sourceVisualId` |
@@ -518,7 +521,7 @@ type VisualContainer = Surface & Place & {
 ### 5.4 Augen und Listen
 
 - Einzelne Füllungen, Striche und Mark-Effekte haben ein Auge.
-- Einträge einer Liste (Canvas-Hintergrund, Schatten einer Fläche) haben
+- Einträge einer Liste (Page-Hintergrund, Schatten einer Fläche) haben
   kein Auge; entfernen heißt ausblenden.
 
 ### 5.5 Was wegfällt
@@ -530,7 +533,7 @@ type VisualContainer = Surface & Place & {
 | `container.layout`, `ObjectPlace` | `container.size`, `container.spacing`, `Place` |
 | `ColorValue` (`custom`/`series`), `SERIES_COLOR`, `createColorValue` | `Color` |
 | `Fill.opacity`, `Stroke.opacity`, `GradientStop.opacity`, `Shadow.opacity` | `Color.opacity` |
-| `background: Fill[]` | Container, Legende, Tooltip: `material.fill`; Canvas: `background: Paint[]` |
+| `background: Fill[]` | Container, Legende, Tooltip: `material.fill`; Page: `background: Paint[]` |
 | `StrokeStyle`, `StrokeAppearance` | `Stroke` |
 | `Effect` mit `'none'`, `AnyEffect`, `SurfaceEffect` | `MarkEffect` (mit Auge); an Flächen `Material` und `SurfaceShadow` (Stück 10) |
 | `areaFill: boolean` + `area: Fill` | `area: Fill` |
@@ -632,7 +635,7 @@ und `value`/`onChange`.
 - **Ausgeblendet:** Element gedämpft und nicht aufklappbar; Group
   gedämpft, nur der Kopf.
 - **Dashboard ohne Auswahl:** ebenfalls eine Gliederung mit den
-  Elementen Style (Galerie) und Canvas (Background, Spacing).
+  Elementen Style (Galerie) und Page (Background, Spacing).
 - Feinheiten wie Abstände und Luft werden in der Umsetzung geplant.
 
 ### 6.6 Zeilen
@@ -658,7 +661,7 @@ und `value`/`onChange`.
 | `TextStyle` | [Gewicht/Stil] [Größe], dann `Color` |
 | `Color` | [Farbe] [Deckkraft] |
 | `Paint` / `Fill` | [Farbe oder Verlauf] [Deckkraft bzw. Winkel]; Klick öffnet den Paint-Editor mit Stopps |
-| `Paint[]` (Canvas-Hintergrund) | je Eintrag [Paint] [Deckkraft] − |
+| `Paint[]` (Page-Hintergrund) | je Eintrag [Paint] [Deckkraft] − |
 | `Material` | [Fill] [Deckkraft bzw. Winkel], breiter Regler Blur, [Grain-Deckkraft] [Grain-Größe] |
 | `Stroke` | [Breite] [Strichart], dann `Color` bzw. `Paint` |
 | `SurfaceShadow[]` | je Eintrag breite Auswahl (Drop, Inner) − ; Klick öffnet das Popover (Offset X/Y, Blur, Color) |
@@ -1132,7 +1135,7 @@ left: Data panel                canvas                       right: Inspector
   Suche. Details in der Umsetzung.
 - **Rechts, Inspector:** das aktive Visual mit den Tabs **Setup**
   (bearbeitet `data`) und **Format** (bearbeitet `appearance`). Ohne
-  aktives Visual nur Format mit dem Dashboard (Style, Canvas).
+  aktives Visual nur Format mit dem Dashboard (Style, Page).
 - Eine geteilte Komponente `TreeView` (in `shared/ui`) für das
   Panel „Data“ und den späteren Ebenen-Baum.
 - Der Arbeitsbereich „Data“ der Navigationsleiste heißt „Datasets“
@@ -1246,14 +1249,14 @@ Ebenen-Baum und Verlauf von Ask Cevyn bleiben eigene Slices für später.
 type Dashboard = {
   …
   style: StyleRecipe                  // the one style
-  canvas: DashboardCanvas             // background null = the style's
+  page: DashboardPage                 // background null = the style's
 }
 ```
 
 - Der Stil steht einmal im Dashboard. Visuals verweisen mit `null` auf
   ihn und kopieren nichts.
 - `null` heißt „wie im Stil“: an einem ganzen Baustein (`material`,
-  `border`, `shadows`, Canvas-Hintergrund, Palette) oder an einer Farbe
+  `border`, `shadows`, Page-Hintergrund, Palette) oder an einer Farbe
   (`hex: null`).
 - `hex: null` an Marks heißt Datenfarbe. Überall sonst heißt es die
   Farbe des Stils für diese Stelle (Text, Achse, Gitterlinie, Rand,
@@ -1270,7 +1273,7 @@ type StyleRecipe = {                 // stored in the dashboard
   accent: string                     // hex
   surface: string                    // hex, the color of every sheet
   material: MaterialPreset
-  canvas: { base: string; glows: CanvasGlow[] }
+  page: { base: string; glows: PageGlow[] }
 }
 type MaterialPreset = 'solid' | 'frosted' | 'glass'   // named values of a Material
 
@@ -1279,7 +1282,7 @@ type ResolvedStyle = {               // computed from the recipe, never stored
                                      // border, inactive
   palette: string[]
   dimmedOpacity: number
-  canvas: Paint[]
+  page: Paint[]
   surfaces: Record<SurfacePlace, StyleSurface>
 }
 type SurfacePlace = 'container' | 'legend' | 'tooltip'
@@ -1328,7 +1331,7 @@ type SurfaceShadow = Shadow & { type: 'drop' | 'inner' }
 - Gleiche Namen in Code und UI: Material (Fill, Blur, Grain mit Opacity
   und Size), Shadows (Drop, Inner; Offset X/Y, Blur, Color). `blur` ist
   überall ein Radius in px: am Material, am Schatten und am Glow.
-- Der Canvas ist keine Scheibe, sondern die Seite dahinter. Er behält
+- Die Page ist keine Scheibe, sondern das Blatt dahinter. Sie behält
   `background: Paint[]` für Grundfarbe und Lichtflecken.
 
 ### 11.4 Anlegen ohne Stil
@@ -1350,7 +1353,7 @@ function createContainer(place: Place): VisualContainer
 | Funktion | löst auf | liegt in |
 |---|---|---|
 | `resolveStyle(recipe)` | Rezept → `ResolvedStyle` | `dashboardStyle/` |
-| `resolveCanvas(canvas, style)` | Hintergrund | `dashboardStyle/` |
+| `resolvePage(page, style)` | Hintergrund | `dashboardStyle/` |
 | `resolveSurface(surface, place, style)` | `material`, `border`, `shadows` | `dashboardStyle/` |
 | `resolveContainer(container, style)` | die Fläche (über `resolveSurface`) | `visuals/` |
 | `resolveTitle(title, style)` | Textfarbe | `visuals/` |
@@ -1378,7 +1381,7 @@ dispatch({ type: 'dashboard/update', patch: { style: recipe } })
 
 - Eine Aktion, ein Undo-Schritt.
 - Alles auf `null` zieht mit: Material, Rand, Schatten, Texte, Achsen,
-  Datenfarben, Canvas. Was jemand gesetzt hat, bleibt; ein eigener Wert
+  Datenfarben, Page. Was jemand gesetzt hat, bleibt; ein eigener Wert
   schlägt den geerbten (wie in CSS).
 
 ### 11.7 Panel: Auto und eigen
@@ -1390,7 +1393,7 @@ dispatch({ type: 'dashboard/update', patch: { style: recipe } })
   farbig.
 - **Zurück auf Auto:** Ein Klick auf den Kopf setzt `null`. Ein Tooltip
   zeigt „Reset to Auto“. Es gibt dafür kein Icon.
-- **Listen** (`shadows`, Canvas-Hintergrund) sind als Ganzes Auto oder
+- **Listen** (`shadows`, Page-Hintergrund) sind als Ganzes Auto oder
   eigen.
 - **Farben:** Der Farbwähler bietet „Auto“ zuerst (`hex: null`). Die
   Farben des Stils darunter sind feste Werte. Bei der Palette heißt
@@ -1451,7 +1454,7 @@ function styleToTokens(style: ResolvedStyle): CSSProperties
 | `createDefaultContainer(style)`, `createDefaultTitle(style)` | `createContainer(place)`, `DEFAULT_TITLE` |
 | `ResolvedStyle.container`, `ResolvedStyle.tooltip`, `createBoxSurface`, `createTooltip` | `ResolvedStyle.surfaces` |
 | `createMaterialContainer`, `StyleMaterial`, `StyleContainer` | `createStyleSurfaces`, `MaterialPreset`, `StyleSurface` |
-| Canvas als Kopie beim Anwenden (`createCanvas`) | `canvas.background: null`, `resolveCanvas` |
+| Canvas als Kopie beim Anwenden (`createCanvas`), `DashboardCanvas`, `CanvasGlow` | `page.background: null`, `resolvePage`, `DashboardPage`, `PageGlow` |
 | `SurfaceEffect` (`shadow`, `innerShadow`, `backgroundBlur`, `noise`), `getSurfaceEffects`, `SINGLE_EFFECTS`, `AnyEffect` | `Material` (`fill`, `blur`, `grain`), `SurfaceShadow` |
 | `background: Fill[]` an Container, Legende, Tooltip | `material.fill` |
 | `SURFACE_CAPABILITIES`, `SurfaceRenderer` | eine Zeichnung für alle Flächen |
@@ -1467,7 +1470,7 @@ function styleToTokens(style: ResolvedStyle): CSSProperties
 - **Stücke 1 und 3:** `createVisual` ohne Stil, `defaultAppearance`
   statt `createAppearance`, `DEFAULT_TITLE`.
 - **Stück 2:**
-  - `canvas.background` kann `null` sein.
+  - `page.background` kann `null` sein (aus `canvas` wird `page`, Stück 11).
   - Der Stilwechsel ist eine Aktion, kein Stapel.
 - **Stück 4:**
   - Neue Bausteine `Material`, `Grain`, `SurfaceShadow`.
@@ -1493,7 +1496,7 @@ nach CSS bzw. ECharts).
 | `Title.alignment` überall | Achsentitel über `nameLocation`, Titel der Farbskala über CSS |
 | `TextStyle.color` mit Deckkraft | Text mit Deckkraft in CSS und ECharts |
 | `container.spacing.gap` | Abstand zwischen Titel und Inhalt (heute fest im CSS) |
-| `dashboard.canvas.spacing.padding` | Innenrand des Rasters (heute fest im CSS) |
+| `dashboard.page.spacing.padding` | Innenrand des Rasters (heute fest im CSS) |
 | Auge an `AxisLabels` | Achsen-Labels ausblenden (`axisLabel.show`) |
 | `AxisLabels` an der Farbskala | Drehung und Datumsformat an der Skala |
 | Datumsfeld auf Farbe bei Scatter | fortlaufende Skala statt Kategorien |
@@ -1512,7 +1515,7 @@ nach CSS bzw. ECharts).
 | `workspace/` | Zustand, Reducer, History, Context, `CanvasPanel`, `DashboardGrid`, `GridItem`, `VisualHandles`, `VisualToolbar`, `InspectorPanel`, `DashboardFormat`, `FieldDragOverlay`, Drag-and-drop |
 | `charts/`, `cards/` | je Art: Typen, Bauplan, Typdefinitionen, `resolve…Data`, Feld-Slots, `…Content`, `…Setup`, ein Ordner je Element |
 | `shared/` | Bausteine (auch `Material`, `SurfaceShadow`), ihre Groups und Controls, die CSS-Zeichnung einer Fläche |
-| `dashboardStyle/` | Rezepte, Galerie, `resolveStyle`, `materials.ts`, `resolveSurface`, `resolveCanvas`, `styleToTokens` |
+| `dashboardStyle/` | Rezepte, Galerie, `resolveStyle`, `materials.ts`, `resolveSurface`, `resolvePage`, `styleToTokens` (Name des Ordners in Schritt 4) |
 | `datasets/` | Panel „Data“, `FieldChip`, `DatasetView` |
 | `shared/ui` | `TreeView` |
 
@@ -1549,8 +1552,11 @@ ein `idea`-Issue.
 - **Fläche** (`Surface`) = die Scheibe, auf der Inhalt liegt: Form,
   Material, Rand, Schatten. **Material** = woraus sie besteht: Fill,
   Blur, Grain. **Preset** = benannte Werte (`MaterialPreset`).
-- **Stil** = das eine Rezept des Dashboards. **Auto** = `null`, aus Typ
-  oder Stil abgeleitet. **eigen** = gesetzt.
+- **Stil** = das eine Rezept des Dashboards. **Theme** = hell oder
+  dunkel der App. **Auto** = `null`, aus Typ oder Stil abgeleitet.
+  **eigen** = gesetzt.
+- **Canvas** = Arbeitsfläche des Editors. **Page** = Blatt des
+  Dashboards, das Betrachter sehen.
 
 ## 16. Offen
 

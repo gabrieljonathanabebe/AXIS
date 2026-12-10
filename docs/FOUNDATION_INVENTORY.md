@@ -976,7 +976,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `createCanvas` | Funktion, intern | ersetzt | `canvas.background: null`, `resolveCanvas` | S10 | Tabelle |
+| `createCanvas` | Funktion, intern | ersetzt | `page.background: null`, `resolvePage`, `DashboardPage`, `PageGlow` | S10 | Tabelle |
 | `createTooltip` | Funktion, intern | ersetzt | `ResolvedStyle.surfaces` | S10 | Tabelle |
 | `resolveStyle` | Funktion | bleibt |  | S10 | manuell |
 
@@ -999,11 +999,11 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `ColorScheme` | Typ | bleibt |  |  | manuell |
 | `StyleMaterial` | Typ, intern | umbenannt | `MaterialPreset` | S10 | manuell |
-| `CanvasGlow` | Typ | bleibt |  |  | manuell |
-| `StyleRecipe` | Typ | bleibt |  | S10 | manuell |
-| `DashboardCanvas` | Typ | bleibt | neue Form: `{ background: Paint[] \| null; spacing: Spacing }`, zieht zum Dashboard-Typ | S2, S10, S11 | manuell |
+| `CanvasGlow` | Typ | umbenannt | `PageGlow` | S11 | manuell |
+| `StyleRecipe` | Typ | bleibt | `canvas` heißt `page` | S10, S11 | manuell |
+| `DashboardCanvas` | Typ | umbenannt | `DashboardPage` (`{ background: Paint[] \| null; spacing: Spacing }`), zieht zum Dashboard-Typ | S2, S10, S11 | manuell |
 | `StyleColors` | Typ | bleibt |  |  | manuell |
-| `ResolvedStyle` | Typ | bleibt | neue Form mit `surfaces` | S10 | manuell |
+| `ResolvedStyle` | Typ | bleibt | neue Form mit `surfaces` und `page` | S10, S11 | manuell |
 
 ## `datasets/`
 
@@ -1363,8 +1363,8 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `Fill` | Typ | bleibt | neue Form `{ visible, paint }` | S4 | manuell |
-| `addFill` | Funktion | umbenannt | `addPaint` (Canvas-Hintergrund) | S10 | manuell |
-| `getFillsCss` | Funktion | umbenannt | `getPaintsCss` (Canvas-Hintergrund, `material.fill`) | S10 | manuell |
+| `addFill` | Funktion | umbenannt | `addPaint` (Page-Hintergrund) | S10 | manuell |
+| `getFillsCss` | Funktion | umbenannt | `getPaintsCss` (Page-Hintergrund, `material.fill`) | S10 | manuell |
 
 **`layout.ts`** – **aufgeteilt** → `size.ts`, `spacing.ts`; Datei in Schritt 4 (ein Baustein je Datei) (S4)
 
@@ -2343,8 +2343,8 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `CanvasPanelProps` | Typ, intern | bleibt |  |  | manuell |
-| `DashboardPageStyle` | Typ, intern | entfällt | `styleToTokens` und `resolveCanvas` | S10 | manuell |
-| `CanvasPanel` | Komponente | bleibt | Toolbar, Seite mit Name, ohne Ask-Leiste | S6, S9 | manuell |
+| `DashboardPageStyle` | Typ, intern | entfällt | `styleToTokens` und `resolvePage` | S10 | manuell |
+| `CanvasPanel` | Komponente | bleibt | Arbeitsfläche: Toolbar und die Page mit Namen, ohne Ask-Leiste | S6, S9 | manuell |
 
 **`ChartGrid.tsx`** – **umbenannt** → `DashboardGrid.tsx` (S6)
 
@@ -2403,7 +2403,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `WorkspaceSnapshot` | Typ | bleibt | neue Form | S2 | manuell |
 | `WorkspaceHistoryState` | Typ | bleibt |  | S2 | manuell |
 | `WorkspaceHistoryAction` | Typ | bleibt |  | S2 | manuell |
-| `DashboardLayout` | Typ | ersetzt | `canvas.spacing` (`Spacing`) | S2 | manuell |
+| `DashboardLayout` | Typ | ersetzt | `page.spacing` (`Spacing`) | S2, S11 | manuell |
 | `DashboardSpec` | Typ | umbenannt | `Dashboard` | S2 | manuell |
 | `ObjectLayoutMode` | Typ | umbenannt | `PlaceMode` | S6 | manuell |
 | `ObjectResizeDirection` | Typ, intern | umbenannt | `ResizeDirection` | S6 | manuell |
