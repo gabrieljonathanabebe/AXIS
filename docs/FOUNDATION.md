@@ -185,8 +185,13 @@ type Dashboard = {
   name: string
   datasetIds: string[]             // datasets added to this dashboard
   style: StyleRecipe
-  canvas: { background: Paint[] | null; spacing: Spacing }   // null = the style's
+  canvas: DashboardCanvas
   visuals: Visual[]
+}
+
+type DashboardCanvas = {
+  background: Paint[] | null        // null = the style's
+  spacing: Spacing
 }
 ```
 
@@ -311,7 +316,7 @@ type VisualDefinition<V extends Visual> = {
   Content: ComponentType<VisualContentProps<V>>
   elements: { [K in keyof V['appearance']]: ElementEntry<V, K> }
   Setup?: ComponentType<SetupProps<V>>   // Setup tab (piece 9)
-  fieldSlots: (visual: V) => FieldSlot[]
+  getFieldSlots: (visual: V) => FieldSlot[]
   setField: (visual: V, slot: string, field: DataField | null)
     => VisualPatch<V>
 }
@@ -404,7 +409,7 @@ Fehlt ein Schritt, meldet TypeScript einen Fehler.
 | `create`, `restyle`, `createActions`, `reduce`, `groupsQuickEdits` im Bauplan | entfallen bzw. allgemein |
 | `formatElements`, `ObjectFormatElementEntry` | `elements` |
 | `renderData` | `Setup` |
-| `getDropSlots`, `dropField` | `fieldSlots`, `setField` |
+| `getDropSlots`, `dropField` | `getFieldSlots`, `setField` |
 | `ActionsOf`, `FormatElementOf`, `DefinitionOf`, `isObjectContentAction`, `reduceObjectContent` | entfallen |
 | `getObjectTitle` | `getVisualTitle` |
 | `ObjectSize` | `Size` |
@@ -611,7 +616,7 @@ und `value`/`onChange`.
 - Reihenfolge der Groups = Reihenfolge der Schlüssel im Typ. Typen
   werden so geschrieben:
   `place → size → spacing → surface (shape, material, border, shadows)
-  → text → fill → stroke → effect → value format → own parts`.
+  → text → fill → stroke → effect → number format → own parts`.
 
 ### 6.5 Aussehen
 
@@ -790,7 +795,7 @@ scrollt ins Bild.
 | `chartLayout.ts`, `CHART_GRID` | `visuals/place.ts`, `DASHBOARD_GRID` |
 | `ChartGrid.tsx` (exportiert `ObjectGrid`) | `DashboardGrid` |
 | `ObjectDropOverlay`, `ObjectDropSlot`, `ObjectDropTarget` | `FieldDropOverlay`, `FieldSlot`, `DropTarget` |
-| `getDropSlots`/`dropField`, `setEncodingField`, `getSemanticCompatibility`, `getCompatibleFields`, `CompatibilityLevel` | `fieldSlots`, `setField`, `fit` |
+| `getDropSlots`/`dropField`, `setEncodingField`, `getSemanticCompatibility`, `getCompatibleFields`, `CompatibilityLevel` | `getFieldSlots`, `setField`, `fit` |
 | `chartDropSlots.ts`, `cardDropSlots.ts` | je Art eine Datei für die Feld-Slots |
 | `DragPreviewOverlay` mit nachgebautem Chip, `DraggableFieldChip` | `FieldDragOverlay`, `FieldChip` |
 | `object-layout`, `ObjectLayoutMode` | `place`, `PlaceMode` |
@@ -822,13 +827,13 @@ type ChartData = {
 
 ```ts
 type ChartTypeDefinition = VisualTypeDefinition & {
-  coordinates: 'cartesian' | 'radial'
-  dataMode: 'aggregated' | 'points'
-  mark: 'bar' | 'line' | 'point' | 'slice'
+  coordinates: ChartCoordinates              // 'cartesian' | 'radial'
+  dataMode: ChartDataMode                    // 'aggregated' | 'points'
+  mark: ChartMark                            // 'bar' | 'line' | 'point' | 'slice'
   hasHole: boolean
-  encodings: EncodingDefinition[]          // become the field slots
-  dataLabelPositions: DataLabelPosition[]  // first = default
-  tooltipTrigger: 'item' | 'axis'
+  encodings: EncodingDefinition[]            // become the field slots
+  dataLabelPlacements: DataLabelPlacement[]  // first = default
+  tooltipTrigger: TooltipTrigger             // 'item' | 'axis'
 }
 ```
 
@@ -846,7 +851,7 @@ type ResolvedChartData = {
             size?: DataField }        // only the type's encodings
   valueField: DataField | undefined
   aggregation: Aggregation | null     // null for points
-  colorMode: 'constant' | 'categorical' | 'continuous'
+  colorMode: ColorMode         // 'constant' | 'categorical' | 'continuous'
   colorAggregation: Aggregation | null
   timeGrain: TimeGrain | null
   order: { sort: ChartData['sort']; limit: ChartData['limit'] } | null
@@ -900,7 +905,7 @@ type DataColor = {
 
 type DataLabels = {
   visible: boolean
-  placement: 'top' | 'right' | 'inside' | null   // null = type default
+  placement: DataLabelPlacement | null   // 'top' | 'right' | 'inside'; null = type default
   textStyle: TextStyle
   numberFormat: NumberFormat
 }
@@ -964,7 +969,10 @@ type TooltipAppearance = Surface & {
 | `slice` | color, fill, border, effect, sliceShape (mit `hasHole`), labels |
 
 Jeder Baustein wird ganz gelesen oder gar nicht. Beim Typwechsel bleibt
-alles gespeichert.
+alles gespeichert. Im Code ist die Tabelle die Konstante `MARK_KEYS`
+(`satisfies Record<ChartMark, (keyof MarksAppearance)[]>`); `MarksFormat`
+zeigt die Groups dieser Schlüssel, eine Group je Baustein
+(`BarShapeGroup`, `LineShapeGroup`, `PointShapeGroup`, `SliceShapeGroup`).
 
 ### 8.5 Zeichnen
 
@@ -991,8 +999,11 @@ function ChartContent({ visual: chart, onSelectData }) {
    sie für „Auto (Right)“).
 2. **Abfragen:** ein Hook für alle Abfragen, Eingabe ist
    `ResolvedChartData`.
-3. **Option bauen:** reine Funktionen, je Element eine. Der Inhalt wird
-   nach `dataMode`, `coordinates` und `mark` gewählt.
+3. **Option bauen:** reine Funktionen, je Element eine. Den Datenteil
+   der Option (`PlotOption`: Serien, Achsen, Farbskala) baut `createPlot`;
+   es wählt nach `dataMode` und `coordinates` zwischen
+   `createCartesianPlot`, `createRadialPlot` und `createPointsPlot`.
+   Innerhalb entscheidet `mark`.
 4. **Zeichnen:** dünne Hülle um ECharts, meldet Klicks als
    Datenauswahl.
 
@@ -1044,8 +1055,10 @@ type CardAppearance = {
 type CardValue = {
   textStyle: TextStyle
   numberFormat: NumberFormat
-  selectionLabel: { visible: boolean; textStyle: TextStyle }  // group
+  selectionLabel: SelectionLabel   // a group of the element value
 }
+
+type SelectionLabel = { visible: boolean; textStyle: TextStyle }
 ```
 
 Gliederung im Panel: Container, Title, Value.
@@ -1061,14 +1074,15 @@ type ResolvedCardData = {
 function resolveCardData(card: Card, fields: DataField[])
   : ResolvedCardData
 
-fieldSlots: (card) =>
+getFieldSlots: (card) =>
   [{ key: 'field', label: 'Value', fieldName: card.data.field, fit }]
 setField: (card, _slot, field) =>
   ({ data: { field: field?.name ?? null } })     // aggregation untouched
 ```
 
 - `setField` setzt nur das Feld; `count` entsteht beim Auflösen.
-- Zeichnen: auflösen, abfragen, HTML. `resolveCardAppearance(card,
+- Zeichnen: auflösen, abfragen (`useCardResult`, wie `useChartResult`),
+  HTML. `resolveCardAppearance(card,
   style)` löst die Farben aus dem Stil auf (Stück 10); vom Typ hängt
   nichts ab.
 - Mehrzeilige Karten: jetzt kein Listenmodell. Kommt die Funktion,
@@ -1143,7 +1157,7 @@ Setup
 ```
 
 - Die Zeilen der Feld-Slots sind für alle Arten gleich, kommen aus
-  `fieldSlots`, sind nach `fit` sortiert und nehmen abgelegte Felder
+  `getFieldSlots`, sind nach `fit` sortiert und nehmen abgelegte Felder
   an. Ablegen hier und auf dem Canvas geht über `setField`.
 - Die Einstellungen der Art zeigen nur, was laut `resolve…Data` gilt
   (z. B. das Zeitraster nur bei einer Datumsachse).
@@ -1191,7 +1205,7 @@ type CevynAction =
 - Geprüft wird über den Bauplan: Typ in `types`, Felder vorhanden,
   nach dem Patch kein Slot `invalid` (`fit`).
 - Kontext an das Backend: Visuals (`id`, `kind`, `type`, `title`,
-  `data`) und Regeln je Typ aus `typeDefinitions` und `fieldSlots`.
+  `data`) und Regeln je Typ aus `typeDefinitions` und `getFieldSlots`.
 - Das Backend zieht mit: gleiche Aktionen, `series` geht in `color`
   auf, ohne `'none'`, `Aggregation` als Name.
 - Ask Cevyn zieht als Tab „Ask“ ins linke Panel, wie heute, ohne
@@ -1227,8 +1241,8 @@ Ebenen-Baum und Verlauf von Ask Cevyn bleiben eigene Slices für später.
 ```ts
 type Dashboard = {
   …
-  style: StyleRecipe                                  // the one style
-  canvas: { background: Paint[] | null; spacing: Spacing }
+  style: StyleRecipe                  // the one style
+  canvas: DashboardCanvas             // background null = the style's
 }
 ```
 
@@ -1432,7 +1446,7 @@ function styleToTokens(style: ResolvedStyle): CSSProperties
 | `createDefaultContainer(style)`, `createDefaultTitle(style)` | `createContainer(place)`, `DEFAULT_TITLE` |
 | `ResolvedStyle.container`, `ResolvedStyle.tooltip`, `createBoxSurface`, `createTooltip` | `ResolvedStyle.surfaces` |
 | `createMaterialContainer`, `StyleMaterial`, `StyleContainer` | `createStyleSurfaces`, `MaterialPreset`, `StyleSurface` |
-| `DashboardCanvas`, Canvas als Kopie beim Anwenden | `canvas.background: null`, `resolveCanvas` |
+| Canvas als Kopie beim Anwenden (`createCanvas`) | `canvas.background: null`, `resolveCanvas` |
 | `SurfaceEffect` (`shadow`, `innerShadow`, `backgroundBlur`, `noise`), `getSurfaceEffects`, `SINGLE_EFFECTS`, `AnyEffect` | `Material` (`fill`, `blur`, `grain`), `SurfaceShadow` |
 | `background: Fill[]` an Container, Legende, Tooltip | `material.fill` |
 | `SURFACE_CAPABILITIES`, `SurfaceRenderer` | eine Zeichnung für alle Flächen |

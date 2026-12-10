@@ -19,9 +19,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `actions` | 0 / 4 | 1 / 9 |
 | `ai` | 0 / 4 | 1 / 6 |
 | `app` | 0 / 12 | 0 / 19 |
-| `cards` | 0 / 15 | 17 / 29 |
+| `cards` | 15 / 15 | 29 / 29 |
 | `charts` | 91 / 91 | 250 / 250 |
-| `dashboardStyle` | 0 / 8 | 5 / 19 |
+| `dashboardStyle` | 8 / 8 | 19 / 19 |
 | `datasets` | 0 / 17 | 2 / 39 |
 | `objects` | 13 / 13 | 76 / 76 |
 | `queries` | 0 / 5 | 1 / 13 |
@@ -29,7 +29,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `styles` | 0 / 6 | 0 / 0 |
 | `table` | 0 / 14 | 0 / 23 |
 | `workspace` | 16 / 16 | 42 / 42 |
-| **gesamt** | **120 / 341** | **434 / 870** |
+| **gesamt** | **143 / 341** | **460 / 870** |
 
 ## `actions/`
 
@@ -163,106 +163,106 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `cards/`
 
-**`CardItem.css`** – *offen*
+**`CardItem.css`** – **umbenannt** → `CardContent.css` (S8)
 
-**`CardItem.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `CardContent` | Komponente | *offen* | | | |
-
-**`CardSelectionGroup.tsx`** – *offen*
+**`CardItem.tsx`** – **umbenannt** → `CardContent.tsx` (S8)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `CardSelectionGroupProps` | Typ, intern | *offen* | | | |
-| `CardSelectionGroup` | Komponente | ersetzt | `CardContent.tsx`, `ValueFormat`, `SelectionLabelGroup` | S8 | Tabelle |
+| `CardContent` | Komponente | bleibt | auflösen, abfragen, HTML | S8 | manuell |
 
-**`CardValueElement.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `CardValueElementProps` | Typ, intern | *offen* | | | |
-| `CardValueElement` | Komponente | ersetzt | `CardContent.tsx`, `ValueFormat`, `SelectionLabelGroup` | S8 | Tabelle |
-
-**`cardDropSlots.ts`** – *offen*
+**`CardSelectionGroup.tsx`** – **umbenannt** → `SelectionLabelGroup.tsx` (S8)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getCardDropSlots` | Funktion | *offen* | | | |
-| `dropCardField` | Funktion | ersetzt | `setField` | S8 | Tabelle |
+| `CardSelectionGroupProps` | Typ, intern | entfällt | `Part<SelectionLabel>` | S11 | manuell |
+| `CardSelectionGroup` | Komponente | umbenannt | `SelectionLabelGroup` | S8 | manuell |
 
-**`cardFormatElements.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `CardFormatElementEntry` | Typ, intern | *offen* | | | |
-| `cardFormatElements` | Konstante | *offen* | | | |
-
-**`cardObject.ts`** – *offen*
+**`CardValueElement.tsx`** – **umbenannt** → `ValueFormat.tsx` (S5, S8)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `cardObject` | Konstante | ersetzt | `chartDefinition`, `cardDefinition` | S3 | Tabelle |
+| `CardValueElementProps` | Typ, intern | entfällt | `ElementFormatProps` | S5, S11 | manuell |
+| `CardValueElement` | Komponente | umbenannt | `ValueFormat` | S5, S8 | manuell |
 
-**`cardReducer.ts`** – *offen*
+**`cardDropSlots.ts`** – **umbenannt** → `cardFieldSlots.ts` (S6)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `getCardDropSlots` | Funktion | umbenannt | `getCardFieldSlots` | S6, S11 | manuell |
+| `dropCardField` | Funktion | umbenannt | `setCardField` (setzt nur das Feld) | S8 | manuell |
+
+**`cardFormatElements.tsx`** – **umbenannt** → `cardElements.tsx` (`elements` im Bauplan) (S3, S5)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `CardFormatElementEntry` | Typ, intern | entfällt | `ElementEntry` | S5 | manuell |
+| `cardFormatElements` | Konstante | umbenannt | `cardElements` | S3, S5 | manuell |
+
+**`cardObject.ts`** – **umbenannt** → `cardDefinition.ts` (S3)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `cardObject` | Konstante | umbenannt | `cardDefinition` | S3 | manuell |
+
+**`cardReducer.ts`** – **entfällt** → ein Reducer, `updateVisual` (S2)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `reduceCard` | Funktion | ersetzt | `updateVisual` | S2 | Tabelle |
 
-**`cardsApi.ts`** – *offen*
+**`cardsApi.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `fetchCardQuery` | Funktion | *offen* | | | |
+| `fetchCardQuery` | Funktion | bleibt |  |  | manuell |
 
-**`createCardActions.ts`** – *offen*
+**`createCardActions.ts`** – **entfällt** → keine gebundenen Aktionsobjekte (S2)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `createCardActions` | Funktion | entfällt | entfallen | S2 | Tabelle |
 
-**`createCardInstance.ts`** – *offen*
+**`createCardInstance.ts`** – **ersetzt** → `DEFAULT_CARD_DATA`, `DEFAULT_CARD_APPEARANCE` im Bauplan (S1, S10)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `CreateCardInstanceParams` | Typ, intern | *offen* | | | |
-| `createDefaultCardSpec` | Funktion | ersetzt | `defaultData`, `defaultAppearance` | S1 | Tabelle |
-| `createCardInstance` | Funktion | ersetzt | `createVisual` | S1 | Tabelle |
+| `CreateCardInstanceParams` | Typ, intern | entfällt | `createVisual` | S1 | manuell |
+| `createDefaultCardSpec` | Funktion | ersetzt | `DEFAULT_CARD_DATA`, `DEFAULT_CARD_APPEARANCE` | S1, S10 | manuell |
+| `createCardInstance` | Funktion | ersetzt | `createVisual` | S1 | manuell |
 
-**`getCardAggregations.ts`** – *offen*
+**`getCardAggregations.ts`** – **geht auf** → in `resolveCardData` (S8)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `getCardAggregations` | Funktion | ersetzt | `resolveCardData` | S8 | Tabelle |
 
-**`getCardTitle.ts`** – *offen*
+**`getCardTitle.ts`** – **bleibt** → Eingabe `ResolvedCardData` (S8)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getDefaultCardTitle` | Funktion | *offen* | | | |
+| `getDefaultCardTitle` | Funktion | bleibt | `getDefaultTitle` im Bauplan | S3, S8 | manuell |
 
-**`types.ts`** – *offen*
+**`types.ts`** – **bleibt** → neue Form aus Stück 8 (S8)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `CardInstance` | Typ | ersetzt | `Visual`, `Chart`, `Card` | S1 | Tabelle |
+| `CardInstance` | Typ | ersetzt | `Card` | S1 | manuell |
 | `CardTemplate` | Typ | entfällt | entfallen | S1 | Tabelle |
 | `CardSpec` | Typ | ersetzt | die Teile stehen oben | S1 | Tabelle |
-| `CardDataSpec` | Typ | ersetzt | `Card`, `CardData`, `CardAppearance` | S8 | Tabelle |
-| `CardAppearanceSpec` | Typ, intern | ersetzt | `Card`, `CardData`, `CardAppearance` | S8 | Tabelle |
-| `CardSelectionLabelAppearance` | Typ | *offen* | | | |
-| `CardValueAppearance` | Typ | *offen* | | | |
+| `CardDataSpec` | Typ | umbenannt | `CardData` | S8 | manuell |
+| `CardAppearanceSpec` | Typ, intern | umbenannt | `CardAppearance` | S8 | manuell |
+| `CardSelectionLabelAppearance` | Typ | umbenannt | `SelectionLabel` (Group im Element `value`) | S8, S11 | manuell |
+| `CardValueAppearance` | Typ | umbenannt | `CardValue` | S8 | manuell |
 | `CardFormatElement` | Typ | ersetzt | `VisualElement<V>` | S5 | Tabelle |
 | `CardAction` | Typ | ersetzt | `visual/update` | S2 | Tabelle |
 | `CardActions` | Typ | entfällt | entfallen | S2 | Tabelle |
 
-**`useCardQuery.ts`** – *offen*
+**`useCardQuery.ts`** – **umbenannt** → `useCardResult.ts` (S8, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `useCardQuery` | Hook | *offen* | | | |
+| `useCardQuery` | Hook | umbenannt | `useCardResult`: gleiche Rolle wie `useChartResult` (Grundregel 8) | S8, S11 | manuell |
 
 ## `charts/`
 
@@ -947,62 +947,62 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `dashboardStyle/`
 
-**`StyleGallery.css`** – *offen*
+**`StyleGallery.css`** – **bleibt**
 
-**`StyleGallery.tsx`** – *offen*
+**`StyleGallery.tsx`** – **bleibt** → Vorschau liest `ResolvedStyle.surfaces` (S10)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `StyleGalleryProps` | Typ, intern | *offen* | | | |
-| `StylePreviewProps` | Typ, intern | *offen* | | | |
-| `PreviewContainerProps` | Typ, intern | *offen* | | | |
-| `StylePreviewStyle` | Typ, intern | *offen* | | | |
-| `StyleGallery` | Komponente | *offen* | | | |
+| `StyleGalleryProps` | Typ, intern | bleibt |  | S10 | manuell |
+| `StylePreviewProps` | Typ, intern | bleibt |  | S10 | manuell |
+| `PreviewContainerProps` | Typ, intern | bleibt | zeichnet die Fläche wie alle anderen | S10 | manuell |
+| `StylePreviewStyle` | Typ, intern | bleibt |  | S10 | manuell |
+| `StyleGallery` | Komponente | bleibt | Anwenden: ein `dashboard/update` | S10 | manuell |
 
-**`applyDashboardStyle.ts`** – *offen*
+**`applyDashboardStyle.ts`** – **entfällt** → ein `dashboard/update` mit `style` (S10)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `createApplyStyleActions` | Funktion | ersetzt | ein `dashboard/update` mit `style`; `null` folgt dem Stil | S10 | Tabelle |
 
-**`materials.ts`** – *offen*
+**`materials.ts`** – **bleibt** → baut `StyleSurface` je Stelle (S10)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `StyleContainer` | Typ, intern | ersetzt | `createStyleSurfaces`, `MaterialPreset`, `StyleSurface` | S10 | Tabelle |
-| `createMaterialContainer` | Funktion | ersetzt | `createStyleSurfaces`, `MaterialPreset`, `StyleSurface` | S10 | Tabelle |
+| `StyleContainer` | Typ, intern | ersetzt | `StyleSurface` | S10 | manuell |
+| `createMaterialContainer` | Funktion | ersetzt | `createStyleSurfaces` | S10 | manuell |
 
-**`resolveStyle.ts`** – *offen*
+**`resolveStyle.ts`** – **bleibt** → neue Form von `ResolvedStyle` (S10)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `createTooltip` | Funktion, intern | ersetzt | `ResolvedStyle.surfaces` | S10 | Tabelle |
-| `resolveStyle` | Funktion | *offen* | | | |
+| `resolveStyle` | Funktion | bleibt |  | S10 | manuell |
 
-**`styleColorPresets.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `createStyleColorPresets` | Funktion | *offen* | | | |
-
-**`styleRecipes.ts`** – *offen*
+**`styleColorPresets.ts`** – **bleibt** → Farben des Stils als feste Werte im Farbwähler (S10)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `GRAPHITE` | Konstante | *offen* | | | |
-| `STYLE_RECIPES` | Konstante | *offen* | | | |
+| `createStyleColorPresets` | Funktion | bleibt | unter „Auto“ | S10 | manuell |
 
-**`types.ts`** – *offen*
+**`styleRecipes.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ColorScheme` | Typ | *offen* | | | |
-| `StyleMaterial` | Typ, intern | ersetzt | `createStyleSurfaces`, `MaterialPreset`, `StyleSurface` | S10 | Tabelle |
-| `CanvasGlow` | Typ | *offen* | | | |
-| `StyleRecipe` | Typ | *offen* | | | |
-| `DashboardCanvas` | Typ | ersetzt | `canvas.background: null`, `resolveCanvas` | S10 | Tabelle |
-| `StyleColors` | Typ | *offen* | | | |
-| `ResolvedStyle` | Typ | *offen* | | | |
+| `GRAPHITE` | Konstante | bleibt |  |  | manuell |
+| `STYLE_RECIPES` | Konstante | bleibt |  |  | manuell |
+
+**`types.ts`** – **bleibt** → neue Form aus Stück 10 (S10)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `ColorScheme` | Typ | bleibt |  |  | manuell |
+| `StyleMaterial` | Typ, intern | umbenannt | `MaterialPreset` | S10 | manuell |
+| `CanvasGlow` | Typ | bleibt |  |  | manuell |
+| `StyleRecipe` | Typ | bleibt |  | S10 | manuell |
+| `DashboardCanvas` | Typ | bleibt | neue Form: `{ background: Paint[] \| null; spacing: Spacing }`, zieht zum Dashboard-Typ | S2, S10, S11 | manuell |
+| `StyleColors` | Typ | bleibt |  |  | manuell |
+| `ResolvedStyle` | Typ | bleibt | neue Form mit `surfaces` | S10 | manuell |
 
 ## `datasets/`
 
