@@ -658,10 +658,6 @@ und `value`/`onChange`.
 | `TextStyle` | [Gewicht/Stil] [Größe], dann `Color` |
 | `Color` | [Farbe] [Deckkraft] |
 | `Paint` / `Fill` | [Farbe oder Verlauf] [Deckkraft bzw. Winkel]; Klick öffnet den Paint-Editor mit Stopps |
-
-Wo nur eine Farbe erlaubt ist (Text, Schattenfarbe), ist der Typ
-`Color`; wo ein `Paint` steht, ist auch ein Verlauf erlaubt. Der Typ
-entscheidet, es gibt keine Optionen dafür (Stück 11).
 | `Paint[]` (Canvas-Hintergrund) | je Eintrag [Paint] [Deckkraft] − |
 | `Material` | [Fill] [Deckkraft bzw. Winkel], breiter Regler Blur, [Grain-Deckkraft] [Grain-Größe] |
 | `Stroke` | [Breite] [Strichart], dann `Color` bzw. `Paint` |
@@ -669,6 +665,10 @@ entscheidet, es gibt keine Optionen dafür (Stück 11).
 | `MarkEffect` | breite Auswahl (Shadow, Glow); Klick öffnet das Popover |
 | `NumberFormat` | wie heute: Auswahl, [Dezimalen] [kompakt], Präfix/Suffix breit |
 | `DateFormat` | breite Auswahl |
+
+Wo nur eine Farbe erlaubt ist (Text, Schattenfarbe), ist der Typ
+`Color`; wo ein `Paint` steht, ist auch ein Verlauf erlaubt. Der Typ
+entscheidet, es gibt keine Optionen dafür (Stück 11).
 
 ### 6.7 Was wegfällt
 
