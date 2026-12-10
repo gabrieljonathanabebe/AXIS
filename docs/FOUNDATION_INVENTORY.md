@@ -15,151 +15,151 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Bereich | Dateien entschieden | Symbole entschieden |
 |---|---|---|
-| `(src)` | 0 / 2 | 0 / 0 |
-| `actions` | 0 / 4 | 1 / 9 |
-| `ai` | 0 / 4 | 1 / 6 |
-| `app` | 0 / 12 | 0 / 19 |
+| `(src)` | 2 / 2 | 0 / 0 |
+| `actions` | 4 / 4 | 9 / 9 |
+| `ai` | 4 / 4 | 6 / 6 |
+| `app` | 12 / 12 | 19 / 19 |
 | `cards` | 15 / 15 | 29 / 29 |
 | `charts` | 91 / 91 | 250 / 250 |
 | `dashboardStyle` | 8 / 8 | 19 / 19 |
-| `datasets` | 0 / 17 | 2 / 39 |
+| `datasets` | 17 / 17 | 39 / 39 |
 | `objects` | 13 / 13 | 76 / 76 |
-| `queries` | 0 / 5 | 1 / 13 |
-| `shared` | 27 / 134 | 137 / 345 |
-| `styles` | 0 / 6 | 0 / 0 |
-| `table` | 0 / 14 | 0 / 23 |
+| `queries` | 5 / 5 | 13 / 13 |
+| `shared` | 29 / 134 | 181 / 345 |
+| `styles` | 6 / 6 | 0 / 0 |
+| `table` | 14 / 14 | 23 / 23 |
 | `workspace` | 16 / 16 | 42 / 42 |
-| **gesamt** | **170 / 341** | **558 / 870** |
+| **gesamt** | **236 / 341** | **706 / 870** |
 
 ## `actions/`
 
-**`parseCevynActions.ts`** – *offen*
+**`parseCevynActions.ts`** – **bleibt** → neue Aktionen `visual/create`, `visual/update`, `visual/remove` (S9)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `PropertyRule` | Typ, intern | *offen* | | | |
-| `ActionShapes` | Typ, intern | *offen* | | | |
-| `parseCevynActions` | Funktion | *offen* | | | |
+| `PropertyRule` | Typ, intern | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
+| `ActionShapes` | Typ, intern | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
+| `parseCevynActions` | Funktion | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
 
-**`translateCevynActions.ts`** – *offen*
+**`translateCevynActions.ts`** – **bleibt** → über `createVisual` und `visual/update` (S9)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `createChart` | Funktion, intern | ersetzt | `createVisual`, Patch auf `title` | S9 | Tabelle |
 | `setChartTitle` | Funktion, intern | ersetzt | `createVisual`, Patch auf `title` | S9 | Tabelle |
-| `translateCevynActions` | Funktion | *offen* | | | |
+| `translateCevynActions` | Funktion | bleibt | über `createVisual` und `visual/update` | S9 | manuell |
 
-**`types.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `CevynAction` | Typ | *offen* | | | |
-| `CevynActionError` | Typ | *offen* | | | |
-| `CevynActionParseResult` | Typ | *offen* | | | |
-| `CevynActionResult` | Typ | *offen* | | | |
-
-**`validateCevynAction.ts`** – *offen*
+**`types.ts`** – **bleibt** → neue Aktionen `visual/create`, `visual/update`, `visual/remove` (S9)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `validateCevynAction` | Funktion | ersetzt | Prüfung über den Bauplan | S9 | Tabelle |
+| `CevynAction` | Typ | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
+| `CevynActionError` | Typ | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
+| `CevynActionParseResult` | Typ | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
+| `CevynActionResult` | Typ | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
+
+**`validateCevynAction.ts`** – **bleibt** → Prüfung über den Bauplan (S9)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `validateCevynAction` | Funktion | bleibt | Prüfung über den Bauplan: `types`, Felder, `fit` | S9 | manuell |
 
 ## `ai/`
 
-**`AskCevynBar.css`** – *offen*
+**`AskCevynBar.css`** – **umbenannt** → `AskCevyn.css` (S9, S11)
 
-**`AskCevynBar.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `AskCevynBarProps` | Typ, intern | *offen* | | | |
-| `AskCevynBar` | Komponente | ersetzt | Tab „Ask“ im linken Panel | S9 | Tabelle |
-
-**`aiApi.ts`** – *offen*
+**`AskCevynBar.tsx`** – **umbenannt** → `AskCevyn.tsx`: Inhalt des Tabs „Ask“ im linken Panel (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `postAiCommand` | Funktion | *offen* | | | |
+| `AskCevynBarProps` | Typ, intern | umbenannt | `AskCevynProps` | S11 | manuell |
+| `AskCevynBar` | Komponente | umbenannt | `AskCevyn` (Tab „Ask“) | S9, S11 | manuell |
 
-**`useAskCevyn.ts`** – *offen*
+**`aiApi.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `UseAskCevynParams` | Typ, intern | *offen* | | | |
-| `AskCevynState` | Typ | *offen* | | | |
-| `useAskCevyn` | Hook | *offen* | | | |
+| `postAiCommand` | Funktion | bleibt |  |  | manuell |
+
+**`useAskCevyn.ts`** – **bleibt** → Kontext: Visuals und Regeln je Typ (S9)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `UseAskCevynParams` | Typ, intern | bleibt | Kontext aus Visuals und Bauplan | S9 | manuell |
+| `AskCevynState` | Typ | bleibt | Kontext aus Visuals und Bauplan | S9 | manuell |
+| `useAskCevyn` | Hook | bleibt | Kontext aus Visuals und Bauplan | S9 | manuell |
 
 ## `app/`
 
-**`App.css`** – *offen*
+**`App.css`** – **bleibt**
 
-**`App.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `App` | Komponente | *offen* | | | |
-
-**`CommandButton.tsx`** – *offen*
+**`App.tsx`** – **bleibt** → ohne Format-Element-Logik; Workspaces als Komponenten (S5, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `CommandButtonProps` | Typ, intern | *offen* | | | |
-| `CommandButton` | Komponente | *offen* | | | |
+| `App` | Komponente | bleibt |  |  | manuell |
 
-**`NavigationRail.css`** – *offen*
-
-**`NavigationRail.tsx`** – *offen*
+**`CommandButton.tsx`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `NavigationRailProps` | Typ, intern | *offen* | | | |
-| `NavigationRailItem` | Typ, intern | *offen* | | | |
-| `NavigationRail` | Komponente | *offen* | | | |
+| `CommandButtonProps` | Typ, intern | bleibt |  |  | manuell |
+| `CommandButton` | Komponente | bleibt |  |  | manuell |
 
-**`TopBar.css`** – *offen*
+**`NavigationRail.css`** – **bleibt**
 
-**`TopBar.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `TopBar` | Komponente | *offen* | | | |
-
-**`formatShortcut.ts`** – *offen*
+**`NavigationRail.tsx`** – **bleibt** → wechselt die Workspaces (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `formatShortcut` | Funktion | *offen* | | | |
+| `NavigationRailProps` | Typ, intern | bleibt |  |  | manuell |
+| `NavigationRailItem` | Typ, intern | bleibt |  |  | manuell |
+| `NavigationRail` | Komponente | bleibt |  |  | manuell |
 
-**`types.ts`** – *offen*
+**`TopBar.css`** – **bleibt**
 
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `CommandScope` | Typ, intern | *offen* | | | |
-| `CommandShortcut` | Typ | *offen* | | | |
-| `WorkspaceCommandId` | Typ, intern | *offen* | | | |
-| `WorkspaceCommand` | Typ | *offen* | | | |
-| `WorkspaceCommands` | Typ | *offen* | | | |
-| `WorkspaceView` | Typ | *offen* | | | |
-
-**`useCommandShortcuts.ts`** – *offen*
+**`TopBar.tsx`** – **bleibt** → nutzt `useDocumentTheme` aus `app/` (S10)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `useCommandShortcuts` | Hook | *offen* | | | |
+| `TopBar` | Komponente | bleibt |  |  | manuell |
 
-**`useWorkspaceCommands.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `UseWorkspaceCommandsParams` | Typ, intern | *offen* | | | |
-| `useWorkspaceCommands` | Hook | *offen* | | | |
-
-**`useWorkspaceLayout.ts`** – *offen*
+**`formatShortcut.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `useWorkspaceLayoutResults` | Typ, intern | *offen* | | | |
-| `useWorkspaceLayout` | Hook | *offen* | | | |
+| `formatShortcut` | Funktion | bleibt |  |  | manuell |
+
+**`types.ts`** – **bleibt** → Befehle `visual.*`, Workspace-Ids (S6, S9, S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `CommandScope` | Typ, intern | bleibt | `'global' \| 'visual'` | S11 | manuell |
+| `CommandShortcut` | Typ | bleibt |  |  | manuell |
+| `WorkspaceCommandId` | Typ, intern | bleibt | `visual.delete`, `visual.duplicate`, `visual.format`; Panel-Befehle nach den neuen Panel-Namen | S6, S9, S11 | manuell |
+| `WorkspaceCommand` | Typ | bleibt |  |  | manuell |
+| `WorkspaceCommands` | Typ | bleibt |  |  | manuell |
+| `WorkspaceView` | Typ | umbenannt | `WorkspaceId`: `'visualize' \| 'datasets'` | S9, S11 | manuell |
+
+**`useCommandShortcuts.ts`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `useCommandShortcuts` | Hook | bleibt |  |  | manuell |
+
+**`useWorkspaceCommands.ts`** – **bleibt** → neue Befehls-Ids (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `UseWorkspaceCommandsParams` | Typ, intern | bleibt |  |  | manuell |
+| `useWorkspaceCommands` | Hook | bleibt |  |  | manuell |
+
+**`useWorkspaceLayout.ts`** – **bleibt** → aktiver Workspace und eingeklappte Panels (S9)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `useWorkspaceLayoutResults` | Typ, intern | umbenannt | `UseWorkspaceLayoutResult` (Typen in PascalCase) | S11 | manuell |
+| `useWorkspaceLayout` | Hook | bleibt |  |  | manuell |
 
 ## `cards/`
 
@@ -449,6 +449,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
+| `isCategoryField` | Funktion, intern | zieht um | nach `datasets/` zu den Feld-Prüfungen, exportiert | S11 | manuell |
 | `isCategoryX` | Funktion | entfällt | `isCategoryField(data.fields.x)` | S7, S11 | manuell |
 | `getEffectiveCategoryOrder` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
 
@@ -459,7 +460,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `DateAxis` | Typ | entfällt | `ResolvedChartData`: `timeGrain`, `fields.x` | S7 | manuell |
-| `isDateField` | Funktion | zieht um | nach `datasets/` zu den Feld-Prüfungen (wie `isCategoryField`) | S11 | manuell |
+| `isDateField` | Funktion | zieht um | nach `datasets/semanticRoles.ts` zu den Feld-Prüfungen | S11 | manuell |
 | `showsDateLabels` | Funktion | entfällt | Datumsformat gilt, wenn das Feld ein Datum ist (`isDateField`) | S7 | manuell |
 | `getEffectiveTimeGrain` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
 | `getDateAxis` | Funktion | entfällt | `ResolvedChartData`: `timeGrain`, `fields.x` | S7 | manuell |
@@ -1007,121 +1008,121 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `datasets/`
 
-**`DataPanel.css`** – *offen*
+**`DataPanel.css`** – **umbenannt** → `DatasetsWorkspace.css` (S9, S11)
 
-**`DataPanel.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `DataPanelProps` | Typ, intern | *offen* | | | |
-| `DataPanel` | Komponente | *offen* | | | |
-
-**`DataProfile.css`** – *offen*
-
-**`DatasetProfileView.tsx`** – *offen*
+**`DataPanel.tsx`** – **umbenannt** → `DatasetsWorkspace.tsx`: der Workspace „Datasets“ (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `DatasetProfileViewProps` | Typ, intern | *offen* | | | |
-| `DatasetStat` | Typ, intern | *offen* | | | |
-| `DatasetProfileView` | Komponente | *offen* | | | |
+| `DataPanelProps` | Typ, intern | umbenannt | `DatasetsWorkspaceProps` | S11 | manuell |
+| `DataPanel` | Komponente | umbenannt | `DatasetsWorkspace` | S9, S11 | manuell |
 
-**`DatasetTile.css`** – *offen*
+**`DataProfile.css`** – **bleibt** → gehört zu `DataProfile` (S11)
 
-**`DatasetTile.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `DatasetTileProps` | Typ, intern | *offen* | | | |
-| `DatasetTile` | Komponente | ersetzt | `TreeView` im Panel „Data“, Upload im Panel-Kopf | S9 | Tabelle |
-
-**`FieldList.css`** – *offen*
-
-**`FieldList.tsx`** – *offen*
+**`DatasetProfileView.tsx`** – **umbenannt** → `DataProfile.tsx` (neben `DataTable`; ändert Feldrollen, also keine „View“) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `FieldListProps` | Typ, intern | *offen* | | | |
-| `DraggableFieldChipProps` | Typ, intern | *offen* | | | |
+| `DatasetProfileViewProps` | Typ, intern | umbenannt | `DataProfileProps` | S11 | manuell |
+| `DatasetStat` | Typ, intern | bleibt |  |  | manuell |
+| `DatasetProfileView` | Komponente | umbenannt | `DataProfile` | S11 | manuell |
+
+**`DatasetTile.css`** – **entfällt** → mit `DatasetTile` (S9)
+
+**`DatasetTile.tsx`** – **entfällt** → Upload im Kopf des linken Panels (S9)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `DatasetTileProps` | Typ, intern | entfällt | mit `DatasetTile` | S9 | manuell |
+| `DatasetTile` | Komponente | entfällt | Upload im Kopf des linken Panels | S9 | manuell |
+
+**`FieldList.css`** – **ersetzt** → `DatasetTree.css`, `FieldChip.css` (S9)
+
+**`FieldList.tsx`** – **ersetzt** → `DatasetTree` (Tab „Data“, nutzt `TreeView`) und `FieldChip` (S9, S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `FieldListProps` | Typ, intern | ersetzt | `DatasetTreeProps` | S11 | manuell |
+| `DraggableFieldChipProps` | Typ, intern | ersetzt | `FieldChipProps` | S6 | manuell |
 | `DraggableFieldChip` | Komponente, intern | ersetzt | `FieldDragOverlay`, `FieldChip` | S6 | Tabelle |
-| `FieldList` | Komponente | ersetzt | `TreeView` im Panel „Data“, Upload im Panel-Kopf | S9 | Tabelle |
+| `FieldList` | Komponente | ersetzt | `DatasetTree` | S9, S11 | manuell |
 
-**`FieldProfileTile.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `FieldProfileTileProps` | Typ, intern | *offen* | | | |
-| `FieldProfileTile` | Komponente | *offen* | | | |
-
-**`StatTile.css`** – *offen*
-
-**`StatTile.tsx`** – *offen*
+**`FieldProfileTile.tsx`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `StatTileProps` | Typ, intern | *offen* | | | |
-| `StatTile` | Komponente | *offen* | | | |
+| `FieldProfileTileProps` | Typ, intern | bleibt |  |  | manuell |
+| `FieldProfileTile` | Komponente | bleibt |  |  | manuell |
 
-**`datasetsApi.ts`** – *offen*
+**`StatTile.css`** – **bleibt**
 
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `DEMO_DATASET_ID` | Konstante | *offen* | | | |
-| `uploadDataset` | Funktion | *offen* | | | |
-| `fetchDatasetSummary` | Funktion | *offen* | | | |
-| `fetchDatasetProfile` | Funktion | *offen* | | | |
-
-**`fieldDistribution.ts`** – *offen*
+**`StatTile.tsx`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `createDistributionBars` | Funktion | *offen* | | | |
+| `StatTileProps` | Typ, intern | bleibt |  |  | manuell |
+| `StatTile` | Komponente | bleibt |  |  | manuell |
 
-**`fieldGroups.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `FieldGroupKey` | Typ, intern | *offen* | | | |
-| `FieldGroupDefinition` | Typ | *offen* | | | |
-| `FieldGroup` | Typ | *offen* | | | |
-| `getFieldGroupDefinition` | Funktion | *offen* | | | |
-| `groupFields` | Funktion | *offen* | | | |
-| `groupFieldProfiles` | Funktion | *offen* | | | |
-
-**`semanticRoles.ts`** – *offen*
+**`datasetsApi.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `semanticRoleLabels` | Konstante | *offen* | | | |
-| `applySemanticRoleOverrides` | Funktion | *offen* | | | |
-| `getAllowedSemanticRoles` | Funktion | *offen* | | | |
-| `getSemanticRole` | Funktion | *offen* | | | |
+| `DEMO_DATASET_ID` | Konstante | bleibt |  |  | manuell |
+| `uploadDataset` | Funktion | bleibt |  |  | manuell |
+| `fetchDatasetSummary` | Funktion | bleibt |  |  | manuell |
+| `fetchDatasetProfile` | Funktion | bleibt |  |  | manuell |
 
-**`types.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `DataField` | Typ | *offen* | | | |
-| `SemanticRoleOverrides` | Typ | *offen* | | | |
-| `Dataset` | Typ | *offen* | | | |
-| `DataRow` | Typ | *offen* | | | |
-| `DataValue` | Typ | *offen* | | | |
-| `FieldStatistics` | Typ | *offen* | | | |
-| `DataView` | Typ | *offen* | | | |
-
-**`useDatasets.ts`** – *offen*
+**`fieldDistribution.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `useDatasetsResults` | Typ, intern | *offen* | | | |
-| `LoadedDataset` | Typ, intern | *offen* | | | |
-| `useDatasets` | Hook | *offen* | | | |
+| `createDistributionBars` | Funktion | bleibt |  |  | manuell |
+
+**`fieldGroups.ts`** – **bleibt** → Gruppen im Baum des Tabs „Data“ (S9)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `FieldGroupKey` | Typ, intern | bleibt |  | S9 | manuell |
+| `FieldGroupDefinition` | Typ | bleibt |  | S9 | manuell |
+| `FieldGroup` | Typ | bleibt |  | S9 | manuell |
+| `getFieldGroupDefinition` | Funktion | bleibt |  | S9 | manuell |
+| `groupFields` | Funktion | bleibt |  | S9 | manuell |
+| `groupFieldProfiles` | Funktion | bleibt |  | S9 | manuell |
+
+**`semanticRoles.ts`** – **bleibt** → neu dazu: `isDateField`, `isCategoryField` (Feld-Prüfungen) (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `semanticRoleLabels` | Konstante | bleibt |  |  | manuell |
+| `applySemanticRoleOverrides` | Funktion | bleibt |  |  | manuell |
+| `getAllowedSemanticRoles` | Funktion | bleibt |  |  | manuell |
+| `getSemanticRole` | Funktion | bleibt |  |  | manuell |
+
+**`types.ts`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `DataField` | Typ | bleibt |  |  | manuell |
+| `SemanticRoleOverrides` | Typ | bleibt | gehören zum Datensatz | S9 | manuell |
+| `Dataset` | Typ | bleibt |  |  | manuell |
+| `DataRow` | Typ | bleibt |  |  | manuell |
+| `DataValue` | Typ | bleibt |  |  | manuell |
+| `FieldStatistics` | Typ | bleibt |  |  | manuell |
+| `DataView` | Typ | umbenannt | `DatasetTab` (`'profile' \| 'table'`); „View“ ist Rollenwort | S11 | manuell |
+
+**`useDatasets.ts`** – **bleibt** → mehrere Datensätze, `dashboard.datasetIds` (S9)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `useDatasetsResults` | Typ, intern | umbenannt | `UseDatasetsResult` (Typen in PascalCase) | S11 | manuell |
+| `LoadedDataset` | Typ, intern | bleibt | mehrere Datensätze | S9 | manuell |
+| `useDatasets` | Hook | bleibt | mehrere Datensätze | S9 | manuell |
 
 ## `(src)/`
 
-**`index.css`** – *offen*
+**`index.css`** – **bleibt** → Importe folgen den neuen Orten (S11)
 
-**`main.tsx`** – *offen*
+**`main.tsx`** – **bleibt**
 
 ## `objects/`
 
@@ -1277,42 +1278,42 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `queries/`
 
-**`aggregations.ts`** – *offen*
+**`aggregations.ts`** – **bleibt** → ohne `'none'` (S1)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `GROUP_AGGREGATIONS` | Konstante | *offen* | | | |
-| `getAggregationOptions` | Funktion | *offen* | | | |
-| `getAggregatedLabel` | Funktion | *offen* | | | |
+| `GROUP_AGGREGATIONS` | Konstante | umbenannt | `AGGREGATIONS` | S1 | manuell |
+| `getAggregationOptions` | Funktion | bleibt |  | S1 | manuell |
+| `getAggregatedLabel` | Funktion | bleibt |  | S1 | manuell |
 
-**`types.ts`** – *offen*
+**`types.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `Aggregation` | Typ | ersetzt | `Aggregation` (auch Backend-Enum und KI-Schema) | S1 | Tabelle |
-| `QueryFilter` | Typ | *offen* | | | |
+| `Aggregation` | Typ | bleibt | ohne `'none'`, gleicher Name im Backend | S1 | manuell |
+| `QueryFilter` | Typ | bleibt |  |  | manuell |
 
 ## `queries/selection/`
 
-**`dataSelection.test.ts`** – *offen*
+**`dataSelection.test.ts`** – **bleibt**
 
-**`dataSelection.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `getSelectionQueryFilters` | Funktion | *offen* | | | |
-| `isSameSelection` | Funktion | *offen* | | | |
-| `matchesSelectionFilter` | Funktion | *offen* | | | |
-| `isRowInSelection` | Funktion | *offen* | | | |
-| `getRowSelection` | Funktion | *offen* | | | |
-| `formatSelectionLabel` | Funktion | *offen* | | | |
-
-**`types.ts`** – *offen*
+**`dataSelection.ts`** – **bleibt** → `sourceVisualId` (S2)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `SelectionFilter` | Typ | *offen* | | | |
-| `DataSelection` | Typ | *offen* | | | |
+| `getSelectionQueryFilters` | Funktion | bleibt |  |  | manuell |
+| `isSameSelection` | Funktion | bleibt |  |  | manuell |
+| `matchesSelectionFilter` | Funktion | bleibt |  |  | manuell |
+| `isRowInSelection` | Funktion | bleibt |  |  | manuell |
+| `getRowSelection` | Funktion | bleibt |  |  | manuell |
+| `formatSelectionLabel` | Funktion | bleibt |  |  | manuell |
+
+**`types.ts`** – **bleibt** → `sourceVisualId` (S2)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `SelectionFilter` | Typ | bleibt |  |  | manuell |
+| `DataSelection` | Typ | bleibt | `sourceVisualId` statt `sourceChartId` | S2 | manuell |
 
 ## `shared/`
 
@@ -1518,63 +1519,63 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `shared/api/`
 
-**`client.ts`** – *offen*
+**`client.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `RequestOptions` | Typ, intern | *offen* | | | |
-| `get` | Funktion | *offen* | | | |
-| `post` | Funktion | *offen* | | | |
-| `postJson` | Funktion | *offen* | | | |
+| `RequestOptions` | Typ, intern | bleibt |  |  | manuell |
+| `get` | Funktion | bleibt |  |  | manuell |
+| `post` | Funktion | bleibt |  |  | manuell |
+| `postJson` | Funktion | bleibt |  |  | manuell |
 
-**`schema.ts`** – *offen*
+**`schema.ts`** – **bleibt** → wird aus dem Backend erzeugt; die Namen ziehen mit dem Backend mit (S9)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `paths` | Typ | *offen* | | | |
-| `webhooks` | Typ | *offen* | | | |
-| `components` | Typ | *offen* | | | |
-| `AiChartContext` | Typ | ersetzt | `AiVisualContext`, `AiTypeRule` | S9 | Tabelle |
-| `AiChartRule` | Typ | ersetzt | `AiVisualContext`, `AiTypeRule` | S9 | Tabelle |
-| `AiCommandRequest` | Typ | *offen* | | | |
-| `AiCommandResult` | Typ | *offen* | | | |
-| `AiEncodingRule` | Typ | ersetzt | `AiVisualContext`, `AiTypeRule` | S9 | Tabelle |
-| `BodyCreateDatasetDatasetsPost` | Typ | *offen* | | | |
-| `CardQueryRequest` | Typ | *offen* | | | |
-| `CardQueryResult` | Typ | *offen* | | | |
-| `ChartEncoding` | Typ | *offen* | | | |
-| `ChartLimit` | Typ | *offen* | | | |
-| `ChartQueryPoint` | Typ | *offen* | | | |
-| `ChartQueryRequest` | Typ | *offen* | | | |
-| `ChartQueryResult` | Typ | *offen* | | | |
-| `ChartSort` | Typ | *offen* | | | |
-| `ChartType` | Typ | *offen* | | | |
-| `DatasetProfile` | Typ | *offen* | | | |
-| `DatasetSummary` | Typ | *offen* | | | |
-| `DateRangeFilter` | Typ | *offen* | | | |
-| `DimensionStatistics` | Typ | *offen* | | | |
-| `Field` | Typ | *offen* | | | |
-| `FieldProfile` | Typ | *offen* | | | |
-| `FieldValues` | Typ | *offen* | | | |
-| `GroupAggregation` | Typ | ersetzt | `Aggregation` (auch Backend-Enum und KI-Schema) | S1 | Tabelle |
-| `HttpValidationError` | Typ | *offen* | | | |
-| `MeasureStatistics` | Typ | *offen* | | | |
-| `PhysicalType` | Typ | *offen* | | | |
-| `PointsQueryRequest` | Typ | *offen* | | | |
-| `PointsQueryResult` | Typ | *offen* | | | |
-| `RangeFilter` | Typ | *offen* | | | |
-| `SemanticRole` | Typ | *offen* | | | |
-| `SortDirection` | Typ | *offen* | | | |
-| `TableQueryRequest` | Typ | *offen* | | | |
-| `TableQueryResult` | Typ | *offen* | | | |
-| `TableSort` | Typ | *offen* | | | |
-| `TemporalStatistics` | Typ | *offen* | | | |
-| `TimeGrain` | Typ | *offen* | | | |
-| `ValidationError` | Typ | *offen* | | | |
-| `ValueCount` | Typ | *offen* | | | |
-| `ValuesFilter` | Typ | *offen* | | | |
-| `$defs` | Typ | *offen* | | | |
-| `operations` | Typ | *offen* | | | |
+| `paths` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `webhooks` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `components` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `AiChartContext` | Typ | umbenannt | `AiVisualContext` (im Backend) | S9 | manuell |
+| `AiChartRule` | Typ | umbenannt | `AiTypeRule` (im Backend) | S9 | manuell |
+| `AiCommandRequest` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `AiCommandResult` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `AiEncodingRule` | Typ | geht auf | in `AiTypeRule` (Feld-Slots je Typ) | S9 | manuell |
+| `BodyCreateDatasetDatasetsPost` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `CardQueryRequest` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `CardQueryResult` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `ChartEncoding` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `ChartLimit` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `ChartQueryPoint` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `ChartQueryRequest` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `ChartQueryResult` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `ChartSort` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `ChartType` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `DatasetProfile` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `DatasetSummary` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `DateRangeFilter` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `DimensionStatistics` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `Field` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `FieldProfile` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `FieldValues` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `GroupAggregation` | Typ | umbenannt | `Aggregation` (im Backend) | S1 | manuell |
+| `HttpValidationError` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `MeasureStatistics` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `PhysicalType` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `PointsQueryRequest` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `PointsQueryResult` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `RangeFilter` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `SemanticRole` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `SortDirection` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `TableQueryRequest` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `TableQueryResult` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `TableSort` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `TemporalStatistics` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `TimeGrain` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `ValidationError` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `ValueCount` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `ValuesFilter` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `$defs` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
+| `operations` | Typ | bleibt | erzeugt aus dem Backend |  | manuell |
 
 ## `shared/format/`
 
@@ -2219,111 +2220,111 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `styles/`
 
-**`base.css`** – *offen*
+**`base.css`** – **zieht um** → zu `shared/ui` (Fundament des Designsystems; Ort in Schritt 4) (S11)
 
-**`glass.css`** – *offen*
+**`glass.css`** – **zieht um** → zu `shared/ui` (Fundament des Designsystems; Ort in Schritt 4) (S11)
 
-**`themes.css`** – *offen*
+**`themes.css`** – **zieht um** → zu `shared/ui` (Fundament des Designsystems; Ort in Schritt 4) (S11)
 
-**`tokens.css`** – *offen*
+**`tokens.css`** – **zieht um** → zu `shared/ui` (Fundament des Designsystems; Ort in Schritt 4) (S11)
 
-**`utilities.css`** – *offen*
+**`utilities.css`** – **zieht um** → zu `shared/ui` (Fundament des Designsystems; Ort in Schritt 4) (S11)
 
 ## `styles/canvas/`
 
-**`ChartItem.css`** – *offen*
+**`ChartItem.css`** – **ersetzt** → CSS von `VisualView` und `GridItem` (`visual-…`) (S6)
 
 ## `table/`
 
-**`DataTable.css`** – *offen*
+**`DataTable.css`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
 
-**`DataTable.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `DataTableProps` | Typ, intern | *offen* | | | |
-| `DataTable` | Komponente | *offen* | | | |
-
-**`DataTableColumnHeader.tsx`** – *offen*
+**`DataTable.tsx`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `DataTableColumnHeaderProps` | Typ, intern | *offen* | | | |
-| `DataTableColumnHeader` | Komponente | *offen* | | | |
+| `DataTableProps` | Typ, intern | bleibt |  |  | manuell |
+| `DataTable` | Komponente | bleibt |  |  | manuell |
 
-**`DataTableFilterControl.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `DataTableFilterControl` | Komponente | *offen* | | | |
-
-**`DataTableFilterEditor.tsx`** – *offen*
+**`DataTableColumnHeader.tsx`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `DataTableFilterEditorProps` | Typ | *offen* | | | |
-| `FilterFormProps` | Typ, intern | *offen* | | | |
-| `DataTableFilterEditor` | Komponente | *offen* | | | |
+| `DataTableColumnHeaderProps` | Typ, intern | bleibt |  |  | manuell |
+| `DataTableColumnHeader` | Komponente | bleibt |  |  | manuell |
 
-**`DataTableRow.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `DataTableRowProps` | Typ, intern | *offen* | | | |
-| `DataTableRow` | Komponente | *offen* | | | |
-
-**`DataTableToolbar.tsx`** – *offen*
+**`DataTableFilterControl.tsx`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `DataTableToolbarProps` | Typ, intern | *offen* | | | |
-| `DataTableToolbar` | Komponente | *offen* | | | |
+| `DataTableFilterControl` | Komponente | bleibt |  |  | manuell |
 
-**`measureSteps.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `createMeasureSteps` | Funktion | *offen* | | | |
-
-**`tableApi.ts`** – *offen*
+**`DataTableFilterEditor.tsx`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `fetchTableQuery` | Funktion | *offen* | | | |
-| `fetchFieldValues` | Funktion | *offen* | | | |
+| `DataTableFilterEditorProps` | Typ | bleibt |  |  | manuell |
+| `FilterFormProps` | Typ, intern | bleibt |  |  | manuell |
+| `DataTableFilterEditor` | Komponente | bleibt |  |  | manuell |
 
-**`tableFilters.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `formatTableFilter` | Funktion | *offen* | | | |
-| `setFieldFilter` | Funktion | *offen* | | | |
-
-**`temporalSteps.ts`** – *offen*
+**`DataTableRow.tsx`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `createTemporalSteps` | Funktion | *offen* | | | |
+| `DataTableRowProps` | Typ, intern | bleibt |  |  | manuell |
+| `DataTableRow` | Komponente | bleibt |  |  | manuell |
 
-**`types.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `DataTableColumn` | Typ | *offen* | | | |
-
-**`useFieldValues.ts`** – *offen*
+**`DataTableToolbar.tsx`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `useFieldValues` | Hook | *offen* | | | |
+| `DataTableToolbarProps` | Typ, intern | bleibt |  |  | manuell |
+| `DataTableToolbar` | Komponente | bleibt |  |  | manuell |
 
-**`useTableRows.ts`** – *offen*
+**`measureSteps.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `TableRowsState` | Typ, intern | *offen* | | | |
-| `TableRows` | Typ | *offen* | | | |
-| `useTableRows` | Hook | *offen* | | | |
+| `createMeasureSteps` | Funktion | bleibt |  |  | manuell |
+
+**`tableApi.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `fetchTableQuery` | Funktion | bleibt |  |  | manuell |
+| `fetchFieldValues` | Funktion | bleibt |  |  | manuell |
+
+**`tableFilters.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `formatTableFilter` | Funktion | bleibt |  |  | manuell |
+| `setFieldFilter` | Funktion | bleibt |  |  | manuell |
+
+**`temporalSteps.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `createTemporalSteps` | Funktion | bleibt |  |  | manuell |
+
+**`types.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `DataTableColumn` | Typ | bleibt |  |  | manuell |
+
+**`useFieldValues.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `useFieldValues` | Hook | bleibt |  |  | manuell |
+
+**`useTableRows.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `TableRowsState` | Typ, intern | bleibt |  |  | manuell |
+| `TableRows` | Typ | bleibt |  |  | manuell |
+| `useTableRows` | Hook | bleibt |  |  | manuell |
 
 ## `workspace/`
 
