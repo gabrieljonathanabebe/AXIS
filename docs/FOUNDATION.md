@@ -658,6 +658,10 @@ und `value`/`onChange`.
 | `TextStyle` | [Gewicht/Stil] [Größe], dann `Color` |
 | `Color` | [Farbe] [Deckkraft] |
 | `Paint` / `Fill` | [Farbe oder Verlauf] [Deckkraft bzw. Winkel]; Klick öffnet den Paint-Editor mit Stopps |
+
+Wo nur eine Farbe erlaubt ist (Text, Schattenfarbe), ist der Typ
+`Color`; wo ein `Paint` steht, ist auch ein Verlauf erlaubt. Der Typ
+entscheidet, es gibt keine Optionen dafür (Stück 11).
 | `Paint[]` (Canvas-Hintergrund) | je Eintrag [Paint] [Deckkraft] − |
 | `Material` | [Fill] [Deckkraft bzw. Winkel], breiter Regler Blur, [Grain-Deckkraft] [Grain-Größe] |
 | `Stroke` | [Breite] [Strichart], dann `Color` bzw. `Paint` |
@@ -1410,9 +1414,10 @@ Shadows ＋
 ### 11.8 Flächen zeichnen
 
 - **Eine Zeichnung für alle Flächen.** Container, Legende und Tooltip
-  werden mit denselben CSS-Ebenen gezeichnet (Reihenfolge wie heute).
-  Der Tooltip setzt sie als HTML in den ECharts-Formatter. Jede Fläche
-  kann damit alles, auch Verlaufsrand und Körnung.
+  werden mit denselben CSS-Ebenen gezeichnet (`SurfaceLayers`,
+  Reihenfolge wie heute). Der Tooltip-Formatter gibt einen DOM-Knoten
+  zurück (das kann ECharts), in den React dieselbe Komponente zeichnet.
+  Jede Fläche kann damit alles, auch Verlaufsrand und Körnung.
 - **Zwei Effekt-Bausteine bleiben getrennt:**
   - `MarkEffect`: ein Effekt mit Auge, Shadow oder Glow, gezeichnet von
     ECharts.

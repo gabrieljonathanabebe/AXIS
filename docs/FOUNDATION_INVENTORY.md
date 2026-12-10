@@ -25,11 +25,11 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `datasets` | 0 / 17 | 2 / 39 |
 | `objects` | 13 / 13 | 76 / 76 |
 | `queries` | 0 / 5 | 1 / 13 |
-| `shared` | 0 / 134 | 39 / 345 |
+| `shared` | 27 / 134 | 137 / 345 |
 | `styles` | 0 / 6 | 0 / 0 |
 | `table` | 0 / 14 | 0 / 23 |
 | `workspace` | 16 / 16 | 42 / 42 |
-| **gesamt** | **143 / 341** | **460 / 870** |
+| **gesamt** | **170 / 341** | **558 / 870** |
 
 ## `actions/`
 
@@ -715,15 +715,15 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `TextStyleOption` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 | `createTextStyleOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 
-**`createTooltipFormatter.ts`** – **bleibt** → zeichnet die Fläche als HTML-Ebenen (S10)
+**`createTooltipFormatter.ts`** – **bleibt** → gibt einen DOM-Knoten zurück; React zeichnet darin die Fläche (`SurfaceLayers`) (S10)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `TooltipValue` | Typ, intern | bleibt | Fläche als HTML-Ebenen | S10 | manuell |
-| `TooltipParam` | Typ, intern | bleibt | Fläche als HTML-Ebenen | S10 | manuell |
-| `TooltipFormatter` | Typ | bleibt | Fläche als HTML-Ebenen | S10 | manuell |
-| `CreateTooltipFormatterParams` | Typ, intern | bleibt | Fläche als HTML-Ebenen | S10 | manuell |
-| `createTooltipFormatter` | Funktion | bleibt | Fläche als HTML-Ebenen | S10 | manuell |
+| `TooltipValue` | Typ, intern | bleibt | DOM-Knoten mit `SurfaceLayers` | S10 | manuell |
+| `TooltipParam` | Typ, intern | bleibt | DOM-Knoten mit `SurfaceLayers` | S10 | manuell |
+| `TooltipFormatter` | Typ | bleibt | DOM-Knoten mit `SurfaceLayers` | S10 | manuell |
+| `CreateTooltipFormatterParams` | Typ, intern | bleibt | DOM-Knoten mit `SurfaceLayers` | S10 | manuell |
+| `createTooltipFormatter` | Funktion | bleibt | DOM-Knoten mit `SurfaceLayers` | S10 | manuell |
 
 **`createTooltipOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
@@ -976,6 +976,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
+| `createCanvas` | Funktion, intern | ersetzt | `canvas.background: null`, `resolveCanvas` | S10 | Tabelle |
 | `createTooltip` | Funktion, intern | ersetzt | `ResolvedStyle.surfaces` | S10 | Tabelle |
 | `resolveStyle` | Funktion | bleibt |  | S10 | manuell |
 
@@ -1315,205 +1316,205 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `shared/`
 
-**`alignment.ts`** – *offen*
+**`alignment.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `Alignment` | Typ | *offen* | | | |
+| `Alignment` | Typ | bleibt | Auswahlliste | S4 | manuell |
 
-**`colorValue.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `ColorValue` | Typ | ersetzt | `Color` | S4 | Tabelle |
-| `SERIES_COLOR` | Konstante | ersetzt | `Color` | S4 | Tabelle |
-| `createColorValue` | Funktion | ersetzt | `Color` | S4 | Tabelle |
-| `isColorValue` | Funktion | *offen* | | | |
-| `getColorCss` | Funktion | *offen* | | | |
-| `normalizeHex` | Funktion | *offen* | | | |
-| `mixColorValues` | Funktion | *offen* | | | |
-| `getColorValueKey` | Funktion | *offen* | | | |
-
-**`config.ts`** – *offen*
+**`colorValue.ts`** – **umbenannt** → `color.ts` (S4)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `LOCALE` | Konstante | *offen* | | | |
+| `ColorValue` | Typ | ersetzt | `Color` (`hex`, `opacity`) | S4 | manuell |
+| `SERIES_COLOR` | Konstante | entfällt | `hex: null` | S4 | manuell |
+| `createColorValue` | Funktion | entfällt | `Color` ist ein einfaches Objekt | S4 | manuell |
+| `isColorValue` | Funktion | entfällt | nur für `takeStyleColors` | S10 | manuell |
+| `getColorCss` | Funktion | bleibt | nimmt `Color` | S4 | manuell |
+| `normalizeHex` | Funktion | bleibt |  |  | manuell |
+| `mixColorValues` | Funktion | umbenannt | `mixColors` | S4 | manuell |
+| `getColorValueKey` | Funktion | umbenannt | `getColorKey` | S4 | manuell |
 
-**`effect.ts`** – *offen*
+**`config.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `Shadow` | Typ | *offen* | | | |
-| `Effect` | Typ | ersetzt | `MarkEffect` (mit Auge); an Flächen `Material` und `SurfaceShadow` (Stück 10) | S4 | Tabelle |
-| `MarkEffect` | Typ | *offen* | | | |
-| `SurfaceEffect` | Typ | ersetzt | `MarkEffect` (mit Auge); an Flächen `Material` und `SurfaceShadow` (Stück 10) | S4 | Tabelle |
-| `AnyEffect` | Typ | ersetzt | `MarkEffect` (mit Auge); an Flächen `Material` und `SurfaceShadow` (Stück 10) | S4 | Tabelle |
+| `LOCALE` | Konstante | bleibt |  |  | manuell |
+
+**`effect.ts`** – **aufgeteilt** → `MarkEffect` und `Shadow` hier, Flächen-Bausteine zur Fläche; Datei in Schritt 4 (ein Baustein je Datei) (S4, S10)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `Shadow` | Typ | bleibt | Deckkraft in `color` | S4 | manuell |
+| `Effect` | Typ | entfällt | `MarkEffect` | S4 | manuell |
+| `MarkEffect` | Typ | bleibt | mit Auge, Shadow oder Glow | S4 | manuell |
+| `SurfaceEffect` | Typ | ersetzt | `Material`, `SurfaceShadow` | S10 | manuell |
+| `AnyEffect` | Typ | entfällt | zwei getrennte Bausteine | S4, S10 | manuell |
 | `SINGLE_EFFECTS` | Konstante, intern | ersetzt | `Material` (`fill`, `blur`, `grain`), `SurfaceShadow` | S10 | Tabelle |
-| `DEFAULT_INNER_SHADOW` | Konstante | *offen* | | | |
-| `DEFAULT_NOISE_SIZE` | Konstante | *offen* | | | |
-| `createEffect` | Funktion | *offen* | | | |
-| `getShadowsCss` | Funktion | *offen* | | | |
-| `isEffectTaken` | Funktion | *offen* | | | |
-| `isMarkEffect` | Funktion | *offen* | | | |
+| `DEFAULT_INNER_SHADOW` | Konstante | bleibt | Standard eines inneren `SurfaceShadow` | S10 | manuell |
+| `DEFAULT_NOISE_SIZE` | Konstante | ersetzt | `DEFAULT_GRAIN` | S10 | manuell |
+| `createEffect` | Funktion | aufgeteilt | `createMarkEffect(kind)`, `createSurfaceShadow(type)` | S10 | manuell |
+| `getShadowsCss` | Funktion | bleibt | nimmt `SurfaceShadow[]` | S10 | manuell |
+| `isEffectTaken` | Funktion | entfällt | Blur und Grain sind keine Listeneinträge mehr | S10 | manuell |
+| `isMarkEffect` | Funktion | entfällt | keine gemeinsame Union mehr | S10 | manuell |
 
-**`fill.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `Fill` | Typ | *offen* | | | |
-| `addFill` | Funktion | *offen* | | | |
-| `getFillsCss` | Funktion | *offen* | | | |
-
-**`layout.ts`** – *offen*
+**`fill.ts`** – **bleibt** → neue Form `{ visible, paint }` (S4)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `Layout` | Typ | ersetzt | `Size`, `Spacing` | S4 | Tabelle |
+| `Fill` | Typ | bleibt | neue Form `{ visible, paint }` | S4 | manuell |
+| `addFill` | Funktion | umbenannt | `addPaint` (Canvas-Hintergrund) | S10 | manuell |
+| `getFillsCss` | Funktion | umbenannt | `getPaintsCss` (Canvas-Hintergrund, `material.fill`) | S10 | manuell |
+
+**`layout.ts`** – **aufgeteilt** → `size.ts`, `spacing.ts`; Datei in Schritt 4 (ein Baustein je Datei) (S4)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `Layout` | Typ | ersetzt | `Size`, `Spacing` | S4 | manuell |
 | `PartialLayout` | Typ | ersetzt | `Size`, `Spacing` | S4 | Tabelle |
 
-**`optionItem.ts`** – *offen*
+**`optionItem.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `OptionItem` | Typ | *offen* | | | |
+| `OptionItem` | Typ | bleibt |  |  | manuell |
 
-**`paint.test.ts`** – *offen*
+**`paint.test.ts`** – **bleibt**
 
-**`paint.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `GradientType` | Typ, intern | *offen* | | | |
-| `GradientStop` | Typ | *offen* | | | |
-| `RadialShape` | Typ | *offen* | | | |
-| `Paint` | Typ | *offen* | | | |
-| `PaintType` | Typ | *offen* | | | |
-| `PaintColors` | Typ, intern | ersetzt | Panel bietet Datenfarbe nur, wo es sie gibt | S4 | Tabelle |
-| `PaintOptions` | Typ | ersetzt | Panel bietet Datenfarbe nur, wo es sie gibt | S4 | Tabelle |
-| `DEFAULT_GRADIENT_ANGLE` | Konstante | *offen* | | | |
-| `DEFAULT_RADIAL_SHAPE` | Konstante | *offen* | | | |
-| `PAINT_TYPES` | Konstante | *offen* | | | |
-| `SURFACE_PAINT_OPTIONS` | Konstante | *offen* | | | |
-| `STROKE_PAINT_OPTIONS` | Konstante | *offen* | | | |
-| `SOLID_PAINT_OPTIONS` | Konstante | *offen* | | | |
-| `PAINT_TYPE_LABELS` | Konstante | *offen* | | | |
-| `createSolidPaint` | Funktion | *offen* | | | |
-| `hasSeriesColor` | Funktion | *offen* | | | |
-| `hasPaintChoice` | Funktion | *offen* | | | |
-| `createLinearPaint` | Funktion | *offen* | | | |
-| `getPaintColor` | Funktion | *offen* | | | |
-| `getPaintType` | Funktion | *offen* | | | |
-| `createColorStops` | Funktion | *offen* | | | |
-| `changePaintType` | Funktion | *offen* | | | |
-| `getSortedStops` | Funktion | *offen* | | | |
-| `getGradientStopAt` | Funktion | *offen* | | | |
-| `placeGradientStop` | Funktion | *offen* | | | |
-| `getAddedStopPosition` | Funktion | *offen* | | | |
-| `getGradientStopsCss` | Funktion | *offen* | | | |
-| `getPaintCss` | Funktion | *offen* | | | |
-| `getLinearGradientPoints` | Funktion | *offen* | | | |
-
-**`platform.ts`** – *offen*
+**`paint.ts`** – **bleibt** → Deckkraft nur in `Color` (S4)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `isMac` | Konstante | *offen* | | | |
-| `formatKeyLabel` | Konstante | *offen* | | | |
+| `GradientType` | Typ, intern | bleibt |  | S4 | manuell |
+| `GradientStop` | Typ | bleibt |  | S4 | manuell |
+| `RadialShape` | Typ | bleibt |  | S4 | manuell |
+| `Paint` | Typ | bleibt |  | S4 | manuell |
+| `PaintType` | Typ | bleibt |  | S4 | manuell |
+| `PaintColors` | Typ, intern | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
+| `PaintOptions` | Typ | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
+| `DEFAULT_GRADIENT_ANGLE` | Konstante | bleibt |  | S4 | manuell |
+| `DEFAULT_RADIAL_SHAPE` | Konstante | bleibt |  | S4 | manuell |
+| `PAINT_TYPES` | Konstante | bleibt |  | S4 | manuell |
+| `SURFACE_PAINT_OPTIONS` | Konstante | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
+| `STROKE_PAINT_OPTIONS` | Konstante | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
+| `SOLID_PAINT_OPTIONS` | Konstante | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
+| `PAINT_TYPE_LABELS` | Konstante | bleibt |  | S4 | manuell |
+| `createSolidPaint` | Funktion | bleibt |  | S4 | manuell |
+| `hasSeriesColor` | Funktion | umbenannt | `hasDataColor` (`hex: null`) | S4 | manuell |
+| `hasPaintChoice` | Funktion | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
+| `createLinearPaint` | Funktion | bleibt |  | S4 | manuell |
+| `getPaintColor` | Funktion | bleibt |  | S4 | manuell |
+| `getPaintType` | Funktion | bleibt |  | S4 | manuell |
+| `createColorStops` | Funktion | bleibt |  | S4 | manuell |
+| `changePaintType` | Funktion | bleibt |  | S4 | manuell |
+| `getSortedStops` | Funktion | bleibt |  | S4 | manuell |
+| `getGradientStopAt` | Funktion | bleibt |  | S4 | manuell |
+| `placeGradientStop` | Funktion | bleibt |  | S4 | manuell |
+| `getAddedStopPosition` | Funktion | bleibt |  | S4 | manuell |
+| `getGradientStopsCss` | Funktion | bleibt |  | S4 | manuell |
+| `getPaintCss` | Funktion | bleibt |  | S4 | manuell |
+| `getLinearGradientPoints` | Funktion | bleibt |  | S4 | manuell |
+
+**`platform.ts`** – **bleibt** → ohne Format-Klick (S6)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `isMac` | Konstante | bleibt |  |  | manuell |
+| `formatKeyLabel` | Konstante | entfällt | Format-Klick | S6 | manuell |
 | `isFormatClick` | Funktion | entfällt | entfällt | S6 | Tabelle |
 
-**`position.ts`** – *offen*
+**`position.ts`** – **aufgeteilt** → `position.ts` (`Position`), `anchor.ts` (`Anchor`, `Side`); Datei in Schritt 4 (ein Baustein je Datei) (S4)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `Side` | Typ | *offen* | | | |
-| `Orientation` | Typ | *offen* | | | |
-| `Position` | Typ | ersetzt | `Position`, `Anchor` | S4 | Tabelle |
+| `Side` | Typ | bleibt | in `Anchor` | S4 | manuell |
+| `Orientation` | Typ | bleibt |  |  | manuell |
+| `Position` | Typ | bleibt | nur `{ x, y }`; Seite und Ausrichtung in `Anchor` | S4 | manuell |
 | `PartialPosition` | Typ | ersetzt | `Position`, `Anchor` | S4 | Tabelle |
-| `getSideOrientation` | Funktion | *offen* | | | |
-| `isSide` | Funktion | *offen* | | | |
-| `getPositionLabel` | Funktion | *offen* | | | |
+| `getSideOrientation` | Funktion | bleibt |  |  | manuell |
+| `isSide` | Funktion | bleibt |  |  | manuell |
+| `getPositionLabel` | Funktion | umbenannt | `getAnchorLabel` („Right · Center“) | S4, S5 | manuell |
 
-**`strokeStyle.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `LineStyle` | Typ | *offen* | | | |
-| `StrokeStyle` | Typ | ersetzt | `Stroke` | S4 | Tabelle |
-| `StrokeAppearance` | Typ | ersetzt | `Stroke` | S4 | Tabelle |
-
-**`surface.ts`** – *offen*
+**`strokeStyle.ts`** – **umbenannt** → `stroke.ts` (S4)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `SurfaceShape` | Typ | ersetzt | `Shape` | S4 | Tabelle |
-| `Surface` | Typ | *offen* | | | |
-| `SurfaceRenderer` | Typ | ersetzt | eine Zeichnung für alle Flächen | S10 | Tabelle |
-| `SurfaceCapabilities` | Typ, intern | *offen* | | | |
-| `SurfaceStyle` | Typ | *offen* | | | |
-| `SURFACE_CAPABILITIES` | Konstante | ersetzt | eine Zeichnung für alle Flächen | S10 | Tabelle |
-| `getSurfaceEffects` | Funktion | ersetzt | `Material` (`fill`, `blur`, `grain`), `SurfaceShadow` | S10 | Tabelle |
-| `getSurfaceStyle` | Funktion | *offen* | | | |
-| `getSurfaceCssText` | Funktion | *offen* | | | |
+| `LineStyle` | Typ | bleibt |  |  | manuell |
+| `StrokeStyle` | Typ | ersetzt | `Stroke` | S4 | manuell |
+| `StrokeAppearance` | Typ | ersetzt | `Stroke` | S4 | manuell |
 
-**`takeStyleColors.test.ts`** – *offen*
+**`surface.ts`** – **bleibt** → Fläche: `Surface`, `Shape`, `Material`, `Grain`, `SurfaceShadow` und ihre CSS-Zeichnung (S4, S10)
 
-**`takeStyleColors.ts`** – *offen*
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `SurfaceShape` | Typ | umbenannt | `Shape` | S4 | manuell |
+| `Surface` | Typ | bleibt | neue Form: `shape`, `material`, `border`, `shadows` | S10 | manuell |
+| `SurfaceRenderer` | Typ | entfällt | eine Zeichnung für alle Flächen | S10 | manuell |
+| `SurfaceCapabilities` | Typ, intern | entfällt | eine Zeichnung für alle Flächen | S10 | manuell |
+| `SurfaceStyle` | Typ | bleibt | CSS-Variablen der Fläche | S10 | manuell |
+| `SURFACE_CAPABILITIES` | Konstante | entfällt | eine Zeichnung für alle Flächen | S10 | manuell |
+| `getSurfaceEffects` | Funktion | entfällt | Material und Schatten sind getrennt | S10 | manuell |
+| `getSurfaceStyle` | Funktion | bleibt | die eine Zeichnung (Container, Legende, Galerie) | S10 | manuell |
+| `getSurfaceCssText` | Funktion | ersetzt | `SurfaceLayers` im Tooltip: der Formatter gibt einen DOM-Knoten zurück, den React füllt | S10, S11 | manuell |
+
+**`takeStyleColors.test.ts`** – **entfällt** → mit `takeStyleColors` (S10)
+
+**`takeStyleColors.ts`** – **entfällt** → `null` folgt dem Stil (S10)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `takeStyleColors` | Funktion | ersetzt | ein `dashboard/update` mit `style`; `null` folgt dem Stil | S10 | Tabelle |
 
-**`textStyle.ts`** – *offen*
+**`textStyle.ts`** – **bleibt** → ohne `textAlign`; Farbe ist `Color` (S4)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `FontStyle` | Typ | *offen* | | | |
-| `FontWeight` | Typ | *offen* | | | |
-| `TextStyle` | Typ | *offen* | | | |
+| `FontStyle` | Typ | bleibt |  |  | manuell |
+| `FontWeight` | Typ | bleibt |  |  | manuell |
+| `TextStyle` | Typ | bleibt | ohne `textAlign` | S4 | manuell |
 | `PartialTextStyle` | Typ | ersetzt | `TextStyle` ohne Ausrichtung, `Title.alignment` | S4 | Tabelle |
-| `TextFace` | Typ | *offen* | | | |
-| `FONT_WEIGHT_VALUES` | Konstante | *offen* | | | |
-| `getTextFaceCss` | Funktion | *offen* | | | |
-| `getTextStyleCss` | Funktion | *offen* | | | |
+| `TextFace` | Typ | bleibt |  |  | manuell |
+| `FONT_WEIGHT_VALUES` | Konstante | bleibt |  |  | manuell |
+| `getTextFaceCss` | Funktion | bleibt |  |  | manuell |
+| `getTextStyleCss` | Funktion | bleibt |  |  | manuell |
 
-**`timeGrain.test.ts`** – *offen*
+**`timeGrain.test.ts`** – **bleibt**
 
-**`timeGrain.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `toIsoDate` | Funktion | *offen* | | | |
-| `addTimeGrain` | Funktion | *offen* | | | |
-| `getPeriodEnd` | Funktion | *offen* | | | |
-
-**`title.ts`** – *offen*
+**`timeGrain.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `Title` | Typ | *offen* | | | |
-| `toTitleText` | Funktion | *offen* | | | |
+| `toIsoDate` | Funktion | bleibt |  |  | manuell |
+| `addTimeGrain` | Funktion | bleibt |  |  | manuell |
+| `getPeriodEnd` | Funktion | bleibt |  |  | manuell |
 
-**`useDraftValue.ts`** – *offen*
+**`title.ts`** – **bleibt** → mit `alignment` (S4)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `useDraftValue` | Hook | *offen* | | | |
+| `Title` | Typ | bleibt | mit `alignment` | S4 | manuell |
+| `toTitleText` | Funktion | bleibt |  |  | manuell |
 
-**`useIsFormatKeyHeld.ts`** – *offen*
+**`useDraftValue.ts`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `useDraftValue` | Hook | bleibt |  |  | manuell |
+
+**`useIsFormatKeyHeld.ts`** – **entfällt** → Format-Klick (S6)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `useIsFormatKeyHeld` | Hook | entfällt | entfällt | S6 | Tabelle |
 
-**`useQuery.ts`** – *offen*
+**`useQuery.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `QueryOptions` | Typ, intern | *offen* | | | |
-| `QueryState` | Typ, intern | *offen* | | | |
-| `Query` | Typ | *offen* | | | |
-| `useQuery` | Hook | *offen* | | | |
+| `QueryOptions` | Typ, intern | bleibt | Grundlage von `useChartResult` und `useCardResult` |  | manuell |
+| `QueryState` | Typ, intern | bleibt | Grundlage von `useChartResult` und `useCardResult` |  | manuell |
+| `Query` | Typ | bleibt | Grundlage von `useChartResult` und `useCardResult` |  | manuell |
+| `useQuery` | Hook | bleibt | Grundlage von `useChartResult` und `useCardResult` |  | manuell |
 
 ## `shared/api/`
 
@@ -1577,51 +1578,51 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `shared/format/`
 
-**`capitalize.ts`** – *offen*
+**`capitalize.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `capitalize` | Funktion | *offen* | | | |
+| `capitalize` | Funktion | bleibt |  |  | manuell |
 
-**`formatDate.test.ts`** – *offen*
+**`formatDate.test.ts`** – **bleibt**
 
-**`formatDate.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `DateFormatter` | Typ | *offen* | | | |
-| `PresetFormat` | Typ, intern | *offen* | | | |
-| `parseDateValue` | Funktion | *offen* | | | |
-| `resolveDatePreset` | Funktion | *offen* | | | |
-| `createDateFormatter` | Funktion | *offen* | | | |
-| `formatDate` | Funktion | *offen* | | | |
-
-**`formatNumber.ts`** – *offen*
+**`formatDate.ts`** – **bleibt** → `DateFormat` ist `DatePreset | null` (S4)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `NumberFormatter` | Typ | *offen* | | | |
-| `formatCompactNumber` | Funktion | *offen* | | | |
-| `formatNumber` | Funktion | *offen* | | | |
-| `formatPercent` | Funktion | *offen* | | | |
-| `createNumberFormatter` | Funktion | *offen* | | | |
-| `resolveNumberFormat` | Funktion | *offen* | | | |
+| `DateFormatter` | Typ | bleibt |  | S4 | manuell |
+| `PresetFormat` | Typ, intern | bleibt |  | S4 | manuell |
+| `parseDateValue` | Funktion | bleibt |  | S4 | manuell |
+| `resolveDatePreset` | Funktion | bleibt |  | S4 | manuell |
+| `createDateFormatter` | Funktion | bleibt |  | S4 | manuell |
+| `formatDate` | Funktion | bleibt |  | S4 | manuell |
 
-**`valueFormats.ts`** – *offen*
+**`formatNumber.ts`** – **bleibt** → `NumberFormat.type` mit `null` (S4)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `CurrencyCode` | Typ | *offen* | | | |
-| `DateFormat` | Typ | ersetzt | `DatePreset \| null` | S4 | Tabelle |
-| `DatePreset` | Typ | *offen* | | | |
-| `NumberFormat` | Typ | *offen* | | | |
-| `NumberStyle` | Typ | *offen* | | | |
+| `NumberFormatter` | Typ | bleibt |  | S4 | manuell |
+| `formatCompactNumber` | Funktion | bleibt |  | S4 | manuell |
+| `formatNumber` | Funktion | bleibt |  | S4 | manuell |
+| `formatPercent` | Funktion | bleibt |  | S4 | manuell |
+| `createNumberFormatter` | Funktion | bleibt |  | S4 | manuell |
+| `resolveNumberFormat` | Funktion | bleibt |  | S4 | manuell |
+
+**`valueFormats.ts`** – **aufgeteilt** → `numberFormat.ts`, `dateFormat.ts`; Datei in Schritt 4 (ein Baustein je Datei) (S4)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `CurrencyCode` | Typ | bleibt |  |  | manuell |
+| `DateFormat` | Typ | bleibt | `DatePreset \| null` | S4 | manuell |
+| `DatePreset` | Typ | bleibt |  |  | manuell |
+| `NumberFormat` | Typ | bleibt | `type` statt `style` | S4 | manuell |
+| `NumberStyle` | Typ | umbenannt | `NumberFormatType` (Schlüssel heißt `type`) | S4, S11 | manuell |
 | `ValueFormat` | Typ | ersetzt | `NumberFormat.type` mit `null` | S4 | Tabelle |
-| `DATE_PRESETS_BY_GRAIN` | Konstante | *offen* | | | |
-| `DEFAULT_DATE_FORMAT` | Konstante | *offen* | | | |
-| `DEFAULT_NUMBER_FORMAT` | Konstante | *offen* | | | |
-| `CURRENCY_OPTIONS` | Konstante | *offen* | | | |
-| `TIME_GRAIN_OPTIONS` | Konstante | *offen* | | | |
+| `DATE_PRESETS_BY_GRAIN` | Konstante | bleibt |  |  | manuell |
+| `DEFAULT_DATE_FORMAT` | Konstante | entfällt | Standard ist `null` | S4 | manuell |
+| `DEFAULT_NUMBER_FORMAT` | Konstante | bleibt | `type: null` | S4 | manuell |
+| `CURRENCY_OPTIONS` | Konstante | bleibt |  |  | manuell |
+| `TIME_GRAIN_OPTIONS` | Konstante | bleibt | für `TimeGrainGroup` | S9 | manuell |
 
 ## `shared/ui/`
 
