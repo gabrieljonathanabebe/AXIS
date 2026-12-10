@@ -20,7 +20,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ai` | 0 / 4 | 1 / 6 |
 | `app` | 0 / 12 | 0 / 19 |
 | `cards` | 0 / 15 | 17 / 29 |
-| `charts` | 0 / 91 | 55 / 250 |
+| `charts` | 91 / 91 | 250 / 250 |
 | `dashboardStyle` | 0 / 8 | 5 / 19 |
 | `datasets` | 0 / 17 | 2 / 39 |
 | `objects` | 13 / 13 | 76 / 76 |
@@ -29,7 +29,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `styles` | 0 / 6 | 0 / 0 |
 | `table` | 0 / 14 | 0 / 23 |
 | `workspace` | 16 / 16 | 42 / 42 |
-| **gesamt** | **29 / 341** | **239 / 870** |
+| **gesamt** | **120 / 341** | **434 / 870** |
 
 ## `actions/`
 
@@ -266,89 +266,89 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/`
 
-**`ChartColorScale.css`** – *offen*
+**`ChartColorScale.css`** – **bleibt**
 
-**`ChartColorScale.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `ScaleStyle` | Typ, intern | *offen* | | | |
-| `ChartColorScaleProps` | Typ, intern | *offen* | | | |
-| `TicksStyle` | Typ, intern | *offen* | | | |
-| `TickStyle` | Typ, intern | *offen* | | | |
-| `ChartColorScale` | Komponente | *offen* | | | |
-
-**`ChartItem.tsx`** – *offen*
+**`ChartColorScale.tsx`** – **bleibt** → Zeichenteil der Farbskala (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ChartContent` | Komponente | *offen* | | | |
+| `ScaleStyle` | Typ, intern | bleibt |  |  | manuell |
+| `ChartColorScaleProps` | Typ, intern | bleibt | neu: `appearance`, `data`, `result` | S7 | manuell |
+| `TicksStyle` | Typ, intern | bleibt |  |  | manuell |
+| `TickStyle` | Typ, intern | bleibt |  |  | manuell |
+| `ChartColorScale` | Komponente | bleibt |  | S7 | manuell |
 
-**`ChartLegend.css`** – *offen*
-
-**`ChartLegend.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `LegendSymbol` | Typ, intern | *offen* | | | |
-| `ChartLegendProps` | Typ, intern | *offen* | | | |
-| `ChartLegend` | Komponente | *offen* | | | |
-
-**`EChartCanvas.css`** – *offen*
-
-**`EChartCanvas.tsx`** – *offen*
+**`ChartItem.tsx`** – **umbenannt** → `ChartContent.tsx` (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `EChartCanvasProps` | Typ, intern | *offen* | | | |
-| `EChartCanvas` | Komponente | ersetzt | vier Schritte | S7 | Tabelle |
+| `ChartContent` | Komponente | bleibt | vier Schritte: auflösen, abfragen, Option bauen, zeichnen | S7 | manuell |
 
-**`chartDefinitions.ts`** – *offen*
+**`ChartLegend.css`** – **bleibt**
 
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `ChartCoordinates` | Typ | *offen* | | | |
-| `ChartDataMode` | Typ | *offen* | | | |
-| `ChartDefinition` | Typ | ersetzt | `ChartTypeDefinition`, `chartTypeDefinitions`, `getChartTypeDefinition` | S3 | Tabelle |
-| `CompatibilityLevel` | Typ | ersetzt | `fieldSlots`, `setField`, `fit` | S6 | Tabelle |
-| `EncodingDefinition` | Typ | *offen* | | | |
-| `EncodingKey` | Typ | *offen* | | | |
-| `chartDefinitions` | Konstante | *offen* | | | |
-| `chartDefinitionList` | Konstante | ersetzt | `ChartTypeDefinition`, `chartTypeDefinitions`, `getChartTypeDefinition` | S3 | Tabelle |
-| `getChartDefinition` | Funktion | ersetzt | `ChartTypeDefinition`, `chartTypeDefinitions`, `getChartTypeDefinition` | S3 | Tabelle |
-| `getSemanticCompatibility` | Funktion | ersetzt | `fieldSlots`, `setField`, `fit` | S6 | Tabelle |
-| `hasAggregatedColor` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
-| `isPointsChartType` | Funktion | ersetzt | `mark`, `hasHole`, `dataMode`, `coordinates` | S7 | Tabelle |
-| `isRadialChartType` | Funktion | ersetzt | `mark`, `hasHole`, `dataMode`, `coordinates` | S7 | Tabelle |
-| `getMissingEncodings` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
-
-**`chartDropSlots.ts`** – *offen*
+**`ChartLegend.tsx`** – **bleibt** → Zeichenteil der Legende (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getChartDropSlots` | Funktion | *offen* | | | |
-| `dropChartField` | Funktion | *offen* | | | |
+| `LegendSymbol` | Typ, intern | zieht um | zu den Chart-Typen (`legend.items.symbol`) | S7 | manuell |
+| `ChartLegendProps` | Typ, intern | bleibt | neu: `entries`, `appearance` | S7 | manuell |
+| `ChartLegend` | Komponente | bleibt |  | S7 | manuell |
 
-**`chartIcons.ts`** – *offen*
+**`EChartCanvas.css`** – **umbenannt** → `EChart.css` (S7)
 
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `IconElement` | Typ, intern | *offen* | | | |
-| `BarLabelInside` | Konstante | *offen* | | | |
-| `BarLabelTop` | Konstante | *offen* | | | |
-| `PointLabelInside` | Konstante | *offen* | | | |
-| `PointLabelRight` | Konstante | *offen* | | | |
-| `PointLabelTop` | Konstante | *offen* | | | |
-| `SliceLabelInside` | Konstante | *offen* | | | |
-| `SliceLabelOutside` | Konstante | *offen* | | | |
-
-**`chartObject.ts`** – *offen*
+**`EChartCanvas.tsx`** – **aufgeteilt** → `ChartContent` (Ablauf) und `EChart` (dünne Hülle um ECharts) (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `chartObject` | Konstante | ersetzt | `chartDefinition`, `cardDefinition` | S3 | Tabelle |
+| `EChartCanvasProps` | Typ, intern | umbenannt | `EChartProps` | S7 | manuell |
+| `EChartCanvas` | Komponente | aufgeteilt | `ChartContent`, `EChart` | S7 | manuell |
 
-**`chartReducer.ts`** – *offen*
+**`chartDefinitions.ts`** – **umbenannt** → `chartTypeDefinitions.ts` (S3, S7)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `ChartCoordinates` | Typ | bleibt | in `ChartTypeDefinition` | S7 | manuell |
+| `ChartDataMode` | Typ | bleibt | in `ChartTypeDefinition` | S7 | manuell |
+| `ChartDefinition` | Typ | umbenannt | `ChartTypeDefinition` | S3 | manuell |
+| `CompatibilityLevel` | Typ | ersetzt | Rückgabe von `fit` | S6 | manuell |
+| `EncodingDefinition` | Typ | bleibt | wird zu Feld-Slots | S7 | manuell |
+| `EncodingKey` | Typ | bleibt | ohne `series` | S7 | manuell |
+| `chartDefinitions` | Konstante | umbenannt | `chartTypeDefinitions` | S3 | manuell |
+| `chartDefinitionList` | Konstante | entfällt | `chartTypeDefinitions` | S3 | manuell |
+| `getChartDefinition` | Funktion | umbenannt | `getChartTypeDefinition` | S3 | manuell |
+| `getSemanticCompatibility` | Funktion | ersetzt | `fit` eines Feld-Slots | S6 | manuell |
+| `hasAggregatedColor` | Funktion | ersetzt | `resolveChartData` (`colorAggregation`) | S7 | manuell |
+| `isPointsChartType` | Funktion | ersetzt | `dataMode` | S7 | manuell |
+| `isRadialChartType` | Funktion | ersetzt | `coordinates` | S7 | manuell |
+| `getMissingEncodings` | Funktion | ersetzt | `resolveChartData` (`missing`) | S7 | manuell |
+
+**`chartDropSlots.ts`** – **umbenannt** → `chartFieldSlots.ts` (S6)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `getChartDropSlots` | Funktion | umbenannt | `getChartFieldSlots` | S6, S11 | manuell |
+| `dropChartField` | Funktion | umbenannt | `setChartField` | S6 | manuell |
+
+**`chartIcons.ts`** – **bleibt** → Icons der Label-Platzierungen
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `IconElement` | Typ, intern | bleibt |  |  | manuell |
+| `BarLabelInside` | Konstante | bleibt |  |  | manuell |
+| `BarLabelTop` | Konstante | bleibt |  |  | manuell |
+| `PointLabelInside` | Konstante | bleibt |  |  | manuell |
+| `PointLabelRight` | Konstante | bleibt |  |  | manuell |
+| `PointLabelTop` | Konstante | bleibt |  |  | manuell |
+| `SliceLabelInside` | Konstante | bleibt |  |  | manuell |
+| `SliceLabelOutside` | Konstante | bleibt |  |  | manuell |
+
+**`chartObject.ts`** – **umbenannt** → `chartDefinition.ts` (S3)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `chartObject` | Konstante | umbenannt | `chartDefinition` | S3 | manuell |
+
+**`chartReducer.ts`** – **entfällt** → ein Reducer, `updateVisual` (S2)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -359,125 +359,125 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `reduceChart` | Funktion | ersetzt | `updateVisual` | S2 | Tabelle |
 | `groupsQuickChartEdits` | Funktion | ersetzt | eine Regel in der History | S2 | Tabelle |
 
-**`chartsApi.ts`** – *offen*
+**`chartsApi.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `fetchChartQuery` | Funktion | *offen* | | | |
-| `fetchPointsQuery` | Funktion | *offen* | | | |
+| `fetchChartQuery` | Funktion | bleibt |  |  | manuell |
+| `fetchPointsQuery` | Funktion | bleibt |  |  | manuell |
 
-**`colorPalettes.ts`** – *offen*
+**`colorPalettes.ts`** – **bleibt** → Palette „Style“ heißt `null` (S10)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `CategoricalColorPalette` | Typ | *offen* | | | |
-| `getCategoricalPalettes` | Funktion | *offen* | | | |
+| `CategoricalColorPalette` | Typ | bleibt | Palette „Style“ heißt `null` | S10 | manuell |
+| `getCategoricalPalettes` | Funktion | bleibt | Palette „Style“ heißt `null` | S10 | manuell |
 
-**`createChartActions.ts`** – *offen*
+**`createChartActions.ts`** – **entfällt** → keine gebundenen Aktionsobjekte (S2)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `createChartActions` | Funktion | entfällt | entfallen | S2 | Tabelle |
 
-**`createChartInstance.ts`** – *offen*
+**`createChartInstance.ts`** – **ersetzt** → `DEFAULT_CHART_DATA`, `DEFAULT_CHART_APPEARANCE` im Bauplan (S1, S10)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `createBoxSurface` | Funktion, intern | ersetzt | `ResolvedStyle.surfaces` | S10 | Tabelle |
-| `CreateChartInstanceParams` | Typ, intern | *offen* | | | |
-| `createDefaultChartSpec` | Funktion | ersetzt | `defaultData`, `defaultAppearance` | S1 | Tabelle |
-| `createChartInstance` | Funktion | ersetzt | `createVisual` | S1 | Tabelle |
+| `CreateChartInstanceParams` | Typ, intern | entfällt | `createVisual` | S1 | manuell |
+| `createDefaultChartSpec` | Funktion | ersetzt | `DEFAULT_CHART_DATA`, `DEFAULT_CHART_APPEARANCE` | S1, S10 | manuell |
+| `createChartInstance` | Funktion | ersetzt | `createVisual` | S1 | manuell |
 
-**`createChartQuery.test.ts`** – *offen*
+**`createChartQuery.test.ts`** – **bleibt** → Fälle bleiben, Eingabe aufgelöst (S7)
 
-**`createChartQuery.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `createChartQuery` | Funktion | *offen* | | | |
-| `createPointsQuery` | Funktion | *offen* | | | |
-| `createHighlightQuery` | Funktion | *offen* | | | |
-
-**`getChartTitle.ts`** – *offen*
+**`createChartQuery.ts`** – **bleibt** → neue Eingabe: `ResolvedChartData` statt Spec (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getDefaultChartTitle` | Funktion | *offen* | | | |
-| `getDefaultAxisTitle` | Funktion | *offen* | | | |
-| `getDefaultColorScaleTitle` | Funktion | *offen* | | | |
+| `createChartQuery` | Funktion | bleibt | neue Eingabe: `ResolvedChartData` statt Spec | S7 | manuell |
+| `createPointsQuery` | Funktion | bleibt | neue Eingabe: `ResolvedChartData` statt Spec | S7 | manuell |
+| `createHighlightQuery` | Funktion | bleibt | neue Eingabe: `ResolvedChartData` statt Spec | S7 | manuell |
 
-**`getColorEncodingMode.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `ColorEncodingMode` | Typ | *offen* | | | |
-| `getColorEncodingMode` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
-
-**`getColorScaleRange.ts`** – *offen*
+**`getChartTitle.ts`** – **bleibt** → neue Eingabe: `ResolvedChartData` statt Spec (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ColorScaleRangeParams` | Typ, intern | *offen* | | | |
-| `getColorScaleRange` | Funktion | *offen* | | | |
+| `getDefaultChartTitle` | Funktion | bleibt | `getDefaultTitle` im Bauplan | S3 | manuell |
+| `getDefaultAxisTitle` | Funktion | bleibt | genutzt von `resolveChartAppearance` | S7 | manuell |
+| `getDefaultColorScaleTitle` | Funktion | bleibt | genutzt von `resolveChartAppearance` | S7 | manuell |
 
-**`getColorScaleTicks.test.ts`** – *offen*
-
-**`getColorScaleTicks.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `getColorScaleTicks` | Funktion | *offen* | | | |
-
-**`getCompatibleFields.ts`** – *offen*
+**`getColorEncodingMode.ts`** – **geht auf** → in `resolveChartData` (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getCompatibleFields` | Funktion | ersetzt | `fieldSlots`, `setField`, `fit` | S6 | Tabelle |
+| `ColorEncodingMode` | Typ | umbenannt | `ColorMode` | S7 | manuell |
+| `getColorEncodingMode` | Funktion | ersetzt | `resolveChartData` (`colorMode`) | S7 | manuell |
 
-**`getEffectiveAggregation.ts`** – *offen*
+**`getColorScaleRange.ts`** – **bleibt** → neue Eingabe: `ResolvedChartData` statt Spec (S7)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `ColorScaleRangeParams` | Typ, intern | bleibt | neue Eingabe: `ResolvedChartData` statt Spec | S7 | manuell |
+| `getColorScaleRange` | Funktion | bleibt | neue Eingabe: `ResolvedChartData` statt Spec | S7 | manuell |
+
+**`getColorScaleTicks.test.ts`** – **bleibt**
+
+**`getColorScaleTicks.ts`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `getColorScaleTicks` | Funktion | bleibt |  |  | manuell |
+
+**`getCompatibleFields.ts`** – **entfällt** → `fit` (S6)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `getCompatibleFields` | Funktion | ersetzt | `fit` eines Feld-Slots | S6 | manuell |
+
+**`getEffectiveAggregation.ts`** – **geht auf** → in `resolveChartData`; `getValueLabel` bleibt (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `getValueField` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
 | `isCountOnly` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
 | `getEffectiveAggregation` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
-| `getValueLabel` | Funktion | *offen* | | | |
+| `getValueLabel` | Funktion | bleibt | neue Eingabe: `ResolvedChartData` statt Spec | S7 | manuell |
 
-**`getEffectiveCategoryOrder.test.ts`** – *offen*
+**`getEffectiveCategoryOrder.test.ts`** – **geht auf** → Tests ziehen zu `resolveChartData` (S7)
 
-**`getEffectiveCategoryOrder.ts`** – *offen*
+**`getEffectiveCategoryOrder.ts`** – **geht auf** → in `resolveChartData` (`order`) (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `isCategoryX` | Funktion | *offen* | | | |
+| `isCategoryX` | Funktion | entfällt | `isCategoryField(data.fields.x)` | S7, S11 | manuell |
 | `getEffectiveCategoryOrder` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
 
-**`getEffectiveTimeGrain.test.ts`** – *offen*
+**`getEffectiveTimeGrain.test.ts`** – **geht auf** → Tests ziehen zu `resolveChartData` (S7)
 
-**`getEffectiveTimeGrain.ts`** – *offen*
+**`getEffectiveTimeGrain.ts`** – **geht auf** → in `resolveChartData` (`timeGrain`) (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `DateAxis` | Typ | *offen* | | | |
-| `isDateField` | Funktion | *offen* | | | |
-| `showsDateLabels` | Funktion | *offen* | | | |
+| `DateAxis` | Typ | entfällt | `ResolvedChartData`: `timeGrain`, `fields.x` | S7 | manuell |
+| `isDateField` | Funktion | zieht um | nach `datasets/` zu den Feld-Prüfungen (wie `isCategoryField`) | S11 | manuell |
+| `showsDateLabels` | Funktion | entfällt | Datumsformat gilt, wenn das Feld ein Datum ist (`isDateField`) | S7 | manuell |
 | `getEffectiveTimeGrain` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
-| `getDateAxis` | Funktion | *offen* | | | |
+| `getDateAxis` | Funktion | entfällt | `ResolvedChartData`: `timeGrain`, `fields.x` | S7 | manuell |
 
-**`getNumericDomain.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `NumericDomain` | Typ | *offen* | | | |
-| `getNumericDomain` | Funktion | *offen* | | | |
-
-**`isLegendRelevant.ts`** – *offen*
+**`getNumericDomain.ts`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `isLegendRelevant` | Funktion | *offen* | | | |
+| `NumericDomain` | Typ | bleibt |  |  | manuell |
+| `getNumericDomain` | Funktion | bleibt |  |  | manuell |
 
-**`types.ts`** – *offen*
+**`isLegendRelevant.ts`** – **geht auf** → `isShown` des Legenden-Eintrags (S5)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `isLegendRelevant` | Funktion | ersetzt | `isShown`: `colorMode === 'categorical'` | S5, S7 | manuell |
+
+**`types.ts`** – **bleibt** → neue Form aus Stück 7 (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -488,100 +488,100 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `SetEncodingField` | Typ | entfällt | entfallen | S2 | Tabelle |
 | `ChartActions` | Typ | entfällt | entfallen | S2 | Tabelle |
 | `ChartFormatProps` | Typ | ersetzt | `ElementFormatProps` | S5 | Tabelle |
-| `AxisAppearance` | Typ | *offen* | | | |
-| `AxisLabelsAppearance` | Typ | ersetzt | `AxisLabels`; `valueType` aus dem Feld | S7 | Tabelle |
+| `AxisAppearance` | Typ | bleibt | neue Form | S7 | manuell |
+| `AxisLabelsAppearance` | Typ | umbenannt | `AxisLabels` | S7 | manuell |
 | `AxisTitleAppearance` | Typ | ersetzt | `Title` | S4 | Tabelle |
-| `AxisValueType` | Typ, intern | *offen* | | | |
-| `BarAppearance` | Typ, intern | *offen* | | | |
+| `AxisValueType` | Typ, intern | entfällt | Wertart kommt aus dem Feld | S7 | manuell |
+| `BarAppearance` | Typ, intern | ersetzt | `MarksAppearance` | S7 | manuell |
 | `ChartAggregationKey` | Typ | entfällt | entfallen | S2 | Tabelle |
-| `ChartAppearanceSpec` | Typ | *offen* | | | |
+| `ChartAppearanceSpec` | Typ | umbenannt | `ChartAppearance` | S1, S7 | manuell |
 | `ChartCategoryOrder` | Typ | ersetzt | `order` | S7 | Tabelle |
-| `ChartDataSpec` | Typ | *offen* | | | |
+| `ChartDataSpec` | Typ | umbenannt | `ChartData` | S1, S7 | manuell |
 | `ChartDataPatch` | Typ | entfällt | entfallen | S2 | Tabelle |
-| `ChartEncoding` | Typ | *offen* | | | |
+| `ChartEncoding` | Typ | bleibt | `{ x?, y?, color?, size? }`, ohne `series` | S7 | manuell |
 | `ChartFormatElement` | Typ | ersetzt | `VisualElement<V>` | S5 | Tabelle |
-| `ChartInstance` | Typ | ersetzt | `Visual`, `Chart`, `Card` | S1 | Tabelle |
+| `ChartInstance` | Typ | ersetzt | `Chart` | S1 | manuell |
 | `ChartTemplate` | Typ | entfällt | entfallen | S1 | Tabelle |
 | `ChartInteractionSpec` | Typ | ersetzt | Tooltip: `visible`, `numberFormat`, `behavior` | S7 | Tabelle |
-| `ChartLimit` | Typ | *offen* | | | |
-| `ChartSort` | Typ | *offen* | | | |
+| `ChartLimit` | Typ | bleibt | `{ from, count }` | S7 | manuell |
+| `ChartSort` | Typ | bleibt | `{ by, direction }` | S7 | manuell |
 | `ChartSpec` | Typ | ersetzt | die Teile stehen oben | S1 | Tabelle |
-| `ChartType` | Typ | *offen* | | | |
-| `ColorScaleAppearance` | Typ | *offen* | | | |
-| `DataColor` | Typ, intern | *offen* | | | |
-| `DataColorScale` | Typ | ersetzt | `marks.color` (`single`, `palette`, `scale`) | S7 | Tabelle |
-| `DataPalette` | Typ, intern | ersetzt | `marks.color` (`single`, `palette`, `scale`) | S7 | Tabelle |
-| `ColorScaleLabelsAppearance` | Typ, intern | ersetzt | `AxisLabels`; `valueType` aus dem Feld | S7 | Tabelle |
-| `TooltipAppearance` | Typ | *offen* | | | |
-| `TooltipTrigger` | Typ | *offen* | | | |
-| `DataLabelPosition` | Typ | *offen* | | | |
-| `DataLabelsAppearance` | Typ | *offen* | | | |
-| `LegendAppearance` | Typ | *offen* | | | |
-| `LegendEntry` | Typ | *offen* | | | |
-| `LineAppearance` | Typ, intern | *offen* | | | |
-| `LinePoints` | Typ | ersetzt | `null` für Auto, `points: boolean \ | S7 | Tabelle |
-| `PieAppearance` | Typ, intern | *offen* | | | |
-| `ScatterAppearance` | Typ, intern | *offen* | | | |
+| `ChartType` | Typ | bleibt |  |  | manuell |
+| `ColorScaleAppearance` | Typ | bleibt | neue Form | S7 | manuell |
+| `DataColor` | Typ, intern | bleibt | `marks.color`: `single`, `palette`, `scale` | S7 | manuell |
+| `DataColorScale` | Typ | ersetzt | `DataColor.scale` | S7 | manuell |
+| `DataPalette` | Typ, intern | ersetzt | `DataColor.palette` | S7 | manuell |
+| `ColorScaleLabelsAppearance` | Typ, intern | ersetzt | `AxisLabels` | S7 | manuell |
+| `TooltipAppearance` | Typ | bleibt | neue Form, eigenes Element | S7 | manuell |
+| `TooltipTrigger` | Typ | bleibt | in `ChartTypeDefinition` | S7 | manuell |
+| `DataLabelPosition` | Typ | umbenannt | `DataLabelPlacement` | S7, S11 | manuell |
+| `DataLabelsAppearance` | Typ | umbenannt | `DataLabels` | S7 | manuell |
+| `LegendAppearance` | Typ | bleibt | neue Form | S7 | manuell |
+| `LegendEntry` | Typ | bleibt | Rückgabe von `createEChartOption` | S7 | manuell |
+| `LineAppearance` | Typ, intern | ersetzt | `MarksAppearance` | S7 | manuell |
+| `LinePoints` | Typ | ersetzt | `null` für Auto, `points: boolean \| null` | S7 | Tabelle |
+| `PieAppearance` | Typ, intern | ersetzt | `MarksAppearance` | S7 | manuell |
+| `ScatterAppearance` | Typ, intern | ersetzt | `MarksAppearance` | S7 | manuell |
 | `ScatterSizeRange` | Typ | ersetzt | in `pointShape` | S7 | Tabelle |
-| `ScatterSymbol` | Typ | *offen* | | | |
+| `ScatterSymbol` | Typ | umbenannt | `PointSymbol` | S7 | manuell |
 
-**`useChartQuery.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `useChartQuery` | Hook | *offen* | | | |
-
-**`useDocumentTheme.ts`** – *offen*
+**`useChartQuery.ts`** – **geht auf** → in `useChartResult` (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `useDocumentTheme` | Hook | *offen* | | | |
+| `useChartQuery` | Hook | ersetzt | `useChartResult` (ein Hook für alle Abfragen) | S7 | manuell |
 
-**`usePointsQuery.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `usePointsQuery` | Hook | *offen* | | | |
-
-**`usePrefersReducedMotion.ts`** – *offen*
+**`useDocumentTheme.ts`** – **zieht um** → nach `app/` (nur noch `TopBar`; Charts folgen dem Stil) (S10)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `usePrefersReducedMotion` | Hook | *offen* | | | |
+| `useDocumentTheme` | Hook | zieht um | nach `app/` | S10 | manuell |
+
+**`usePointsQuery.ts`** – **geht auf** → in `useChartResult` (S7)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `usePointsQuery` | Hook | ersetzt | `useChartResult` | S7 | manuell |
+
+**`usePrefersReducedMotion.ts`** – **zieht um** → nach `shared/` (nicht chart-spezifisch) (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `usePrefersReducedMotion` | Hook | zieht um | nach `shared/` | S11 | manuell |
 
 ## `charts/data/`
 
-**`AggregationGroup.tsx`** – *offen*
+**`AggregationGroup.tsx`** – **bleibt** → Teil von `ChartSetup` (S9)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `AggregationGroupProps` | Typ, intern | *offen* | | | |
-| `AggregationGroup` | Komponente | *offen* | | | |
+| `AggregationGroupProps` | Typ, intern | bleibt | `Part<Aggregation>` | S11 | manuell |
+| `AggregationGroup` | Komponente | bleibt | erlaubte Aggregationen aus `dataMode` | S7, S9 | manuell |
 
-**`EncodingsGroup.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `EncodingsGroupProps` | Typ, intern | *offen* | | | |
-| `GrainChoice` | Typ, intern | *offen* | | | |
-| `EncodingsGroup` | Komponente | ersetzt | `FieldSlotsGroup` (geteilt) | S9 | Tabelle |
-
-**`categoryOrderOptions.test.ts`** – *offen*
-
-**`categoryOrderOptions.ts`** – *offen*
+**`EncodingsGroup.tsx`** – **aufgeteilt** → `FieldSlotsGroup` (visuals/), `TimeGrainGroup`, `OrderGroup` (in `ChartSetup`) (S9)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `SortChoice` | Typ | *offen* | | | |
-| `LimitChoice` | Typ | *offen* | | | |
-| `SORT_OPTIONS` | Konstante | *offen* | | | |
-| `toSortChoice` | Funktion | *offen* | | | |
-| `fromSortChoice` | Funktion | *offen* | | | |
-| `toLimitChoice` | Funktion | *offen* | | | |
-| `fromLimitChoice` | Funktion | *offen* | | | |
-| `getLimitOptions` | Funktion | *offen* | | | |
+| `EncodingsGroupProps` | Typ, intern | entfällt | mit `EncodingsGroup` | S9 | manuell |
+| `GrainChoice` | Typ, intern | zieht um | nach `TimeGrainGroup` | S9 | manuell |
+| `EncodingsGroup` | Komponente | aufgeteilt | `FieldSlotsGroup`, `TimeGrainGroup`, `OrderGroup` | S9 | manuell |
 
-**`chartData.tsx`** – *offen*
+**`categoryOrderOptions.test.ts`** – **umbenannt** → `orderOptions.test.ts` (S7)
+
+**`categoryOrderOptions.ts`** – **umbenannt** → `orderOptions.ts`, neben `OrderGroup` (S7)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `SortChoice` | Typ | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
+| `LimitChoice` | Typ | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
+| `SORT_OPTIONS` | Konstante | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
+| `toSortChoice` | Funktion | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
+| `fromSortChoice` | Funktion | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
+| `toLimitChoice` | Funktion | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
+| `fromLimitChoice` | Funktion | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
+| `getLimitOptions` | Funktion | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
+
+**`chartData.tsx`** – **ersetzt** → `ChartSetup` (S9)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -589,361 +589,361 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/echarts/`
 
-**`chartTheme.ts`** – *offen*
+**`chartTheme.ts`** – **entfällt** → Hülle ohne eigene Bedeutung: `style` direkt (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ChartTheme` | Typ | *offen* | | | |
+| `ChartTheme` | Typ | entfällt | `ResolvedStyle` direkt | S11 | manuell |
 
-**`createAxesOptions.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `CreateAxesOptionsParams` | Typ, intern | *offen* | | | |
-| `AxesOptions` | Typ, intern | *offen* | | | |
-| `createAxesOptions` | Funktion | *offen* | | | |
-
-**`createAxisLabelFormatter.ts`** – *offen*
+**`createAxesOptions.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `AxisLabelValue` | Typ, intern | *offen* | | | |
-| `AxisLabelFormatter` | Typ | *offen* | | | |
-| `createAxisDateFormatter` | Funktion | *offen* | | | |
-| `createAxisLabelFormatter` | Funktion | *offen* | | | |
-| `createAxisNumberFormatter` | Funktion | *offen* | | | |
+| `CreateAxesOptionsParams` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `AxesOptions` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createAxesOptions` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 
-**`createBrushOption.ts`** – *offen*
+**`createAxisLabelFormatter.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `createBrushOption` | Funktion | *offen* | | | |
-| `syncBrush` | Funktion | *offen* | | | |
+| `AxisLabelValue` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `AxisLabelFormatter` | Typ | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createAxisDateFormatter` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createAxisLabelFormatter` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createAxisNumberFormatter` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 
-**`createContinuousColorVisualMap.test.ts`** – *offen*
-
-**`createContinuousColorVisualMap.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `CreateContinuousColorVisualMapParams` | Typ, intern | *offen* | | | |
-| `getVisualMapColors` | Funktion | *offen* | | | |
-| `createContinuousColorVisualMap` | Funktion | *offen* | | | |
-
-**`createEChartOption.ts`** – *offen*
+**`createBrushOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `EChartOptionContext` | Typ, intern | *offen* | | | |
-| `EChartRender` | Typ | *offen* | | | |
-| `createEChartOption` | Funktion | *offen* | | | |
+| `createBrushOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `syncBrush` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 
-**`createEffectOption.ts`** – *offen*
+**`createContinuousColorVisualMap.test.ts`** – **bleibt**
 
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `EffectOption` | Typ, intern | *offen* | | | |
-| `createEffectOption` | Funktion | *offen* | | | |
-
-**`createFillOption.ts`** – *offen*
+**`createContinuousColorVisualMap.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `FillOption` | Typ, intern | *offen* | | | |
-| `createFillOption` | Funktion | *offen* | | | |
+| `CreateContinuousColorVisualMapParams` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `getVisualMapColors` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createContinuousColorVisualMap` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 
-**`createFormatHintFromEvent.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `ChartFormatHint` | Typ, intern | *offen* | | | |
-| `createFormatHintFromEvent` | Funktion | entfällt | entfällt | S6 | Tabelle |
-
-**`createGridOption.ts`** – *offen*
+**`createEChartOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `createGridOption` | Funktion | *offen* | | | |
-| `getPlotInsets` | Funktion | *offen* | | | |
+| `EChartOptionContext` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `EChartRender` | Typ | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createEChartOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 
-**`createLegendOption.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `createLegendOption` | Funktion | *offen* | | | |
-
-**`createPaintColor.test.ts`** – *offen*
-
-**`createPaintColor.ts`** – *offen*
+**`createEffectOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `PaintColor` | Typ | *offen* | | | |
-| `ColorStops` | Typ, intern | *offen* | | | |
-| `createPaintColor` | Funktion | *offen* | | | |
+| `EffectOption` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createEffectOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 
-**`createSelectionFromEvent.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `BrushEndEvent` | Typ, intern | *offen* | | | |
-| `createSelectionFromEvent` | Funktion | *offen* | | | |
-| `createSelectionFromBrush` | Funktion | *offen* | | | |
-
-**`createSeriesLabelOption.ts`** – *offen*
+**`createFillOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `SeriesLabelOption` | Typ, intern | *offen* | | | |
-| `LabelParams` | Typ, intern | *offen* | | | |
-| `createSeriesLabelOption` | Funktion | *offen* | | | |
-| `createLabelNumberFormatter` | Funktion | *offen* | | | |
+| `FillOption` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createFillOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 
-**`createStrokeStyleOption.ts`** – *offen*
+**`createFormatHintFromEvent.ts`** – **entfällt** → Format-Klick (S6)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `BorderOption` | Typ, intern | *offen* | | | |
-| `StrokeStyleOption` | Typ, intern | *offen* | | | |
-| `createBorderOption` | Funktion | *offen* | | | |
-| `createStrokeStyleOption` | Funktion | *offen* | | | |
+| `ChartFormatHint` | Typ, intern | entfällt | Format-Klick | S6 | manuell |
+| `createFormatHintFromEvent` | Funktion | entfällt | Format-Klick | S6 | manuell |
 
-**`createTextStyleOption.ts`** – *offen*
+**`createGridOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `TextStyleOption` | Typ, intern | *offen* | | | |
-| `createTextStyleOption` | Funktion | *offen* | | | |
+| `createGridOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `getPlotInsets` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 
-**`createTooltipFormatter.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `TooltipValue` | Typ, intern | *offen* | | | |
-| `TooltipParam` | Typ, intern | *offen* | | | |
-| `TooltipFormatter` | Typ | *offen* | | | |
-| `CreateTooltipFormatterParams` | Typ, intern | *offen* | | | |
-| `createTooltipFormatter` | Funktion | *offen* | | | |
-
-**`createTooltipOption.ts`** – *offen*
+**`createLegendOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `CreateTooltipOptionsParams` | Typ, intern | *offen* | | | |
-| `createTooltipOption` | Funktion | *offen* | | | |
+| `createLegendOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 
-**`getElementRect.ts`** – *offen*
+**`createPaintColor.test.ts`** – **bleibt**
 
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `ChartElement` | Typ, intern | *offen* | | | |
-| `getElementRect` | Funktion | entfällt | entfällt | S6 | Tabelle |
-
-**`measureFocusRects.ts`** – *offen*
+**`createPaintColor.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ChartElement` | Typ, intern | *offen* | | | |
-| `ChartGroup` | Typ, intern | *offen* | | | |
-| `SeriesData` | Typ, intern | *offen* | | | |
-| `SeriesModel` | Typ, intern | *offen* | | | |
-| `ComponentModel` | Typ, intern | *offen* | | | |
-| `ChartInternals` | Typ, intern | *offen* | | | |
-| `measureFocusRects` | Funktion | entfällt | entfällt | S6 | Tabelle |
+| `PaintColor` | Typ | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `ColorStops` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createPaintColor` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 
-**`resolveColor.ts`** – *offen*
+**`createSelectionFromEvent.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `resolveColor` | Funktion | *offen* | | | |
-| `resolvePalette` | Funktion | *offen* | | | |
-| `getPaletteColor` | Funktion | *offen* | | | |
+| `BrushEndEvent` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createSelectionFromEvent` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createSelectionFromBrush` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+
+**`createSeriesLabelOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `SeriesLabelOption` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `LabelParams` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createSeriesLabelOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createLabelNumberFormatter` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+
+**`createStrokeStyleOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `BorderOption` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `StrokeStyleOption` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createBorderOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createStrokeStyleOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+
+**`createTextStyleOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `TextStyleOption` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createTextStyleOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+
+**`createTooltipFormatter.ts`** – **bleibt** → zeichnet die Fläche als HTML-Ebenen (S10)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `TooltipValue` | Typ, intern | bleibt | Fläche als HTML-Ebenen | S10 | manuell |
+| `TooltipParam` | Typ, intern | bleibt | Fläche als HTML-Ebenen | S10 | manuell |
+| `TooltipFormatter` | Typ | bleibt | Fläche als HTML-Ebenen | S10 | manuell |
+| `CreateTooltipFormatterParams` | Typ, intern | bleibt | Fläche als HTML-Ebenen | S10 | manuell |
+| `createTooltipFormatter` | Funktion | bleibt | Fläche als HTML-Ebenen | S10 | manuell |
+
+**`createTooltipOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `CreateTooltipOptionsParams` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createTooltipOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+
+**`getElementRect.ts`** – **entfällt** → Format-Klick (S6)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `ChartElement` | Typ, intern | entfällt | Format-Klick | S6 | manuell |
+| `getElementRect` | Funktion | entfällt | Format-Klick | S6 | manuell |
+
+**`measureFocusRects.ts`** – **entfällt** → Format-Klick (S6)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `ChartElement` | Typ, intern | entfällt | Format-Klick | S6 | manuell |
+| `ChartGroup` | Typ, intern | entfällt | Format-Klick | S6 | manuell |
+| `SeriesData` | Typ, intern | entfällt | Format-Klick | S6 | manuell |
+| `SeriesModel` | Typ, intern | entfällt | Format-Klick | S6 | manuell |
+| `ComponentModel` | Typ, intern | entfällt | Format-Klick | S6 | manuell |
+| `ChartInternals` | Typ, intern | entfällt | Format-Klick | S6 | manuell |
+| `measureFocusRects` | Funktion | entfällt | Format-Klick | S6 | manuell |
+
+**`resolveColor.ts`** – **umbenannt** → `createColor.ts` (S4, S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `resolveColor` | Funktion | umbenannt | `createColor`: `Color` → ECharts-Farbe, `hex: null` = Datenfarbe | S4, S11 | manuell |
+| `resolvePalette` | Funktion | entfällt | Palette ist `string[]` | S4, S10 | manuell |
+| `getPaletteColor` | Funktion | bleibt |  |  | manuell |
 
 ## `charts/echarts/content/`
 
-**`chartContentTypes.ts`** – *offen*
+**`chartContentTypes.ts`** – **umbenannt** → `plotTypes.ts` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ChartContent` | Typ | *offen* | | | |
-| `ChartContentContext` | Typ | ersetzt | `ChartContent.tsx`, Eingaben `data`/`appearance`/`result`, Auswahl nach Eigenschaften | S7 | Tabelle |
-| `ChartContentBuilder` | Typ | *offen* | | | |
+| `ChartContent` | Typ | umbenannt | `PlotOption` (Name gehört der Komponente) | S11 | manuell |
+| `ChartContentContext` | Typ | umbenannt | `PlotInput`: `data`, `appearance`, `result`, `selection`, `style` | S7, S11 | manuell |
+| `ChartContentBuilder` | Typ | entfällt | Auswahl nach Eigenschaften statt Tabelle nach Typnamen | S7 | manuell |
 
-**`createAggregatedChartContent.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `createAggregatedChartContent` | Funktion | *offen* | | | |
-
-**`createAggregatedSeriesOption.ts`** – *offen*
+**`createAggregatedChartContent.ts`** – **umbenannt** → `createCartesianPlot.ts` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `AggregatedSeriesData` | Typ | *offen* | | | |
-| `AggregatedChartType` | Typ, intern | *offen* | | | |
-| `CreateAggregatedSeriesOptionParams` | Typ, intern | *offen* | | | |
-| `AggregatedSeriesOption` | Typ, intern | *offen* | | | |
-| `createAggregatedSeriesOption` | Funktion | *offen* | | | |
+| `createAggregatedChartContent` | Funktion | umbenannt | `createCartesianPlot` | S11 | manuell |
 
-**`createChartContent.test.ts`** – *offen*
-
-**`createChartContent.ts`** – *offen*
+**`createAggregatedSeriesOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `chartContentBuilders` | Konstante, intern | ersetzt | `ChartContent.tsx`, Eingaben `data`/`appearance`/`result`, Auswahl nach Eigenschaften | S7 | Tabelle |
-| `createChartContent` | Funktion | *offen* | | | |
+| `AggregatedSeriesData` | Typ | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `AggregatedChartType` | Typ, intern | ersetzt | `ChartMark` (`bar`, `line`) | S7 | manuell |
+| `CreateAggregatedSeriesOptionParams` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `AggregatedSeriesOption` | Typ, intern | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
+| `createAggregatedSeriesOption` | Funktion | bleibt | neue Eingaben: aufgelöste Daten und Optik | S7 | manuell |
 
-**`createPieChartContent.ts`** – *offen*
+**`createChartContent.test.ts`** – **umbenannt** → `createPlot.test.ts` (S11)
 
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `createPieChartContent` | Funktion | *offen* | | | |
-
-**`createScatterChartContent.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `ScatterValue` | Typ, intern | *offen* | | | |
-| `ScatterData` | Typ, intern | *offen* | | | |
-| `ScatterSymbolSize` | Typ, intern | *offen* | | | |
-| `CreateScatterSeriesParams` | Typ, intern | *offen* | | | |
-| `createScatterChartContent` | Funktion | *offen* | | | |
-
-**`selectionStyle.ts`** – *offen*
+**`createChartContent.ts`** – **umbenannt** → `createPlot.ts` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `HIGHLIGHT_SERIES_PREFIX` | Konstante | *offen* | | | |
+| `chartContentBuilders` | Konstante, intern | entfällt | `createPlot` wählt nach `dataMode` und `coordinates` | S7, S11 | manuell |
+| `createChartContent` | Funktion | umbenannt | `createPlot`: nach `dataMode` und `coordinates` | S7, S11 | manuell |
+
+**`createPieChartContent.ts`** – **umbenannt** → `createRadialPlot.ts` (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `createPieChartContent` | Funktion | umbenannt | `createRadialPlot` | S11 | manuell |
+
+**`createScatterChartContent.ts`** – **umbenannt** → `createPointsPlot.ts` (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `ScatterValue` | Typ, intern | umbenannt | `PointValue` | S11 | manuell |
+| `ScatterData` | Typ, intern | umbenannt | `PointsData` | S11 | manuell |
+| `ScatterSymbolSize` | Typ, intern | umbenannt | `PointSymbolSize` | S11 | manuell |
+| `CreateScatterSeriesParams` | Typ, intern | umbenannt | `CreatePointsSeriesParams` | S11 | manuell |
+| `createScatterChartContent` | Funktion | umbenannt | `createPointsPlot` | S11 | manuell |
+
+**`selectionStyle.ts`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `HIGHLIGHT_SERIES_PREFIX` | Konstante | bleibt |  |  | manuell |
 
 ## `charts/format/`
 
-**`AxisElement.tsx`** – *offen*
+**`AxisElement.tsx`** – **umbenannt** → `AxisFormat.tsx` (S5)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `AxisElementProps` | Typ, intern | *offen* | | | |
-| `AxisElement` | Komponente | ersetzt | `…Format` | S5 | Tabelle |
+| `AxisElementProps` | Typ, intern | entfällt | `ElementFormatProps` | S5, S11 | manuell |
+| `AxisElement` | Komponente | umbenannt | `AxisFormat` | S5 | manuell |
 
-**`AxisLabelsGroup.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `AxisLabelsParts` | Typ, intern | *offen* | | | |
-| `AxisLabelsGroupProps` | Typ, intern | *offen* | | | |
-| `AxisLabelsGroup` | Komponente | *offen* | | | |
-
-**`ColorScaleElement.tsx`** – *offen*
+**`AxisLabelsGroup.tsx`** – **bleibt** → Group des Bausteins `AxisLabels` (Achsen und Farbskala) (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ColorScaleElementProps` | Typ, intern | *offen* | | | |
-| `ColorScaleElement` | Komponente | ersetzt | `…Format` | S5 | Tabelle |
+| `AxisLabelsParts` | Typ, intern | bleibt |  |  | manuell |
+| `AxisLabelsGroupProps` | Typ, intern | bleibt | `Part<AxisLabels>` plus Feld | S11 | manuell |
+| `AxisLabelsGroup` | Komponente | bleibt | Datumsformat, wenn das Feld ein Datum ist | S7 | manuell |
 
-**`DataColorGroup.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `DataColorGroup` | Komponente | *offen* | | | |
-
-**`DataLabelsGroup.tsx`** – *offen*
+**`ColorScaleElement.tsx`** – **umbenannt** → `ColorScaleFormat.tsx` (S5)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `DataLabelsGroupProps` | Typ, intern | *offen* | | | |
-| `DataLabelsGroup` | Komponente | *offen* | | | |
+| `ColorScaleElementProps` | Typ, intern | entfällt | `ElementFormatProps` | S5, S11 | manuell |
+| `ColorScaleElement` | Komponente | umbenannt | `ColorScaleFormat` | S5 | manuell |
 
-**`LegendElement.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `LegendElementProps` | Typ, intern | *offen* | | | |
-| `LegendElement` | Komponente | ersetzt | `…Format` | S5 | Tabelle |
-
-**`TooltipGroup.tsx`** – *offen*
+**`DataColorGroup.tsx`** – **bleibt** → Group des Bausteins `DataColor` (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `TooltipGroupProps` | Typ, intern | *offen* | | | |
-| `TooltipGroup` | Komponente | *offen* | | | |
+| `DataColorGroup` | Komponente | bleibt |  | S7 | manuell |
 
-**`chartFormatElements.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `ChartFormatElementProps` | Typ, intern | *offen* | | | |
-| `ChartFormatElementEntry` | Typ, intern | *offen* | | | |
-| `VisibleAppearanceKey` | Typ, intern | *offen* | | | |
-| `chartFormatElements` | Konstante | *offen* | | | |
-
-**`colorScaleSize.test.ts`** – *offen*
-
-**`colorScaleSize.ts`** – *offen*
+**`DataLabelsGroup.tsx`** – **bleibt** → Group des Bausteins `DataLabels` (S7)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `LayoutSize` | Typ, intern | *offen* | | | |
-| `SideSize` | Typ, intern | *offen* | | | |
-| `toLayoutSize` | Funktion | *offen* | | | |
-| `toSideSize` | Funktion | *offen* | | | |
-| `createSizeLayout` | Funktion | *offen* | | | |
+| `DataLabelsGroupProps` | Typ, intern | bleibt | `Part<DataLabels>` | S11 | manuell |
+| `DataLabelsGroup` | Komponente | bleibt | Platzierungen aus `dataLabelPlacements` | S7 | manuell |
 
-**`paletteOptions.css`** – *offen*
-
-**`paletteOptions.test.ts`** – *offen*
-
-**`paletteOptions.tsx`** – *offen*
+**`LegendElement.tsx`** – **umbenannt** → `LegendFormat.tsx` (S5)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getPaletteOptions` | Funktion | *offen* | | | |
-| `toPaletteName` | Funktion | *offen* | | | |
-| `toPaletteColors` | Funktion | *offen* | | | |
-| `renderPaletteOption` | Funktion | *offen* | | | |
+| `LegendElementProps` | Typ, intern | entfällt | `ElementFormatProps` | S5, S11 | manuell |
+| `LegendElement` | Komponente | umbenannt | `LegendFormat` | S5 | manuell |
+
+**`TooltipGroup.tsx`** – **umbenannt** → `TooltipFormat.tsx`: eigenes Element statt Group in den Marks (S5, S7)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `TooltipGroupProps` | Typ, intern | entfällt | `ElementFormatProps` | S5, S11 | manuell |
+| `TooltipGroup` | Komponente | umbenannt | `TooltipFormat` | S5, S7 | manuell |
+
+**`chartFormatElements.tsx`** – **umbenannt** → `chartElements.tsx` (`elements` im Bauplan) (S3, S5)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `ChartFormatElementProps` | Typ, intern | entfällt | `ElementFormatProps` | S5 | manuell |
+| `ChartFormatElementEntry` | Typ, intern | entfällt | `ElementEntry` | S5 | manuell |
+| `VisibleAppearanceKey` | Typ, intern | entfällt | Auge aus dem Modell | S5 | manuell |
+| `chartFormatElements` | Konstante | umbenannt | `chartElements` | S3, S5 | manuell |
+
+**`colorScaleSize.test.ts`** – **bleibt**
+
+**`colorScaleSize.ts`** – **bleibt** → zeigt `length`/`thickness` als B × H je nach Seite
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `LayoutSize` | Typ, intern | bleibt | Seite aus dem aufgelösten `anchor` | S7 | manuell |
+| `SideSize` | Typ, intern | bleibt | Seite aus dem aufgelösten `anchor` | S7 | manuell |
+| `toLayoutSize` | Funktion | bleibt | Seite aus dem aufgelösten `anchor` | S7 | manuell |
+| `toSideSize` | Funktion | bleibt | Seite aus dem aufgelösten `anchor` | S7 | manuell |
+| `createSizeLayout` | Funktion | bleibt | Seite aus dem aufgelösten `anchor` | S7 | manuell |
+
+**`paletteOptions.css`** – **bleibt**
+
+**`paletteOptions.test.ts`** – **bleibt**
+
+**`paletteOptions.tsx`** – **bleibt** → Palette „Style“ heißt `null` (S10)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `getPaletteOptions` | Funktion | bleibt | Palette „Style“ heißt `null` | S10 | manuell |
+| `toPaletteName` | Funktion | bleibt | Palette „Style“ heißt `null` | S10 | manuell |
+| `toPaletteColors` | Funktion | bleibt | Palette „Style“ heißt `null` | S10 | manuell |
+| `renderPaletteOption` | Funktion | bleibt | Palette „Style“ heißt `null` | S10 | manuell |
 
 ## `charts/format/marks/`
 
-**`MarksElement.tsx`** – *offen*
+**`MarksElement.tsx`** – **umbenannt** → `MarksFormat.tsx`: Groups nach `MARK_KEYS` (S5, S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `MarksElement` | Komponente | ersetzt | `…Format` | S5 | Tabelle |
+| `MarksElement` | Komponente | umbenannt | `MarksFormat` | S5 | manuell |
 
-**`barMarks.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `getBarMarkGroups` | Funktion | *offen* | | | |
-
-**`lineMarks.tsx`** – *offen*
+**`barMarks.tsx`** – **ersetzt** → `BarShapeGroup` und eine Zeile in `MARK_KEYS` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `LineCurve` | Typ, intern | *offen* | | | |
-| `getLineMarkGroups` | Funktion | *offen* | | | |
+| `getBarMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `BarShapeGroup` | S7, S11 | manuell |
 
-**`pieMarks.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `getPieMarkGroups` | Funktion | *offen* | | | |
-
-**`scatterMarks.tsx`** – *offen*
+**`lineMarks.tsx`** – **ersetzt** → `LineShapeGroup` und eine Zeile in `MARK_KEYS` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getScatterMarkGroups` | Funktion | *offen* | | | |
+| `LineCurve` | Typ, intern | entfällt | `lineShape.smooth: boolean` | S7 | manuell |
+| `getLineMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `LineShapeGroup` | S7, S11 | manuell |
 
-**`sharedMarkGroups.tsx`** – *offen*
+**`pieMarks.tsx`** – **ersetzt** → `SliceShapeGroup` und eine Zeile in `MARK_KEYS` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `MarkGroupKey` | Typ | *offen* | | | |
-| `MarkGroups` | Typ | *offen* | | | |
-| `MarkGroupsProps` | Typ | *offen* | | | |
-| `SCALED_MARK_PAINT_OPTIONS` | Konstante | *offen* | | | |
-| `getFillGroup` | Funktion | *offen* | | | |
-| `getEffectGroup` | Funktion | *offen* | | | |
+| `getPieMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `SliceShapeGroup` | S7, S11 | manuell |
+
+**`scatterMarks.tsx`** – **ersetzt** → `PointShapeGroup` und eine Zeile in `MARK_KEYS` (S7, S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `getScatterMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `PointShapeGroup` | S7, S11 | manuell |
+
+**`sharedMarkGroups.tsx`** – **entfällt** → eine Group je Baustein (`FillGroup`, `StrokeGroup`, `EffectGroup`) (S4)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `MarkGroupKey` | Typ | ersetzt | `keyof MarksAppearance` | S11 | manuell |
+| `MarkGroups` | Typ | ersetzt | `MARK_KEYS` | S11 | manuell |
+| `MarkGroupsProps` | Typ | entfällt | `ElementFormatProps` | S5 | manuell |
+| `SCALED_MARK_PAINT_OPTIONS` | Konstante | entfällt | Panel bietet Datenfarbe nur, wo es sie gibt | S4 | manuell |
+| `getFillGroup` | Funktion | ersetzt | `FillGroup` | S4 | manuell |
+| `getEffectGroup` | Funktion | ersetzt | `EffectGroup` (für `MarkEffect`) | S4 | manuell |
 
 ## `dashboardStyle/`
 
@@ -1612,7 +1612,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `CurrencyCode` | Typ | *offen* | | | |
-| `DateFormat` | Typ | ersetzt | { style: 'preset'; … }` | S4 | Tabelle |
+| `DateFormat` | Typ | ersetzt | `DatePreset \| null` | S4 | Tabelle |
 | `DatePreset` | Typ | *offen* | | | |
 | `NumberFormat` | Typ | *offen* | | | |
 | `NumberStyle` | Typ | *offen* | | | |
@@ -2407,7 +2407,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ObjectLayoutMode` | Typ | umbenannt | `PlaceMode` | S6 | manuell |
 | `ObjectResizeDirection` | Typ, intern | umbenannt | `ResizeDirection` | S6 | manuell |
 | `DragPayload` | Typ | bleibt | neue Form | S6 | manuell |
-| `ActiveDrag` | Typ | entfällt | Alias ohne Mehrwert: `DragPayload | null` |  | manuell |
+| `ActiveDrag` | Typ | entfällt | Alias ohne Mehrwert: `DragPayload \| null` |  | manuell |
 
 **`useChartWorkspace.ts`** – **umbenannt** → `useWorkspace.ts` mit Context und Provider (S2)
 

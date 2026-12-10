@@ -563,15 +563,19 @@ type ElementEntry<V extends Visual, K extends keyof V['appearance']> = {
 }
 
 type ElementFormatProps<V extends Visual, K extends keyof V['appearance']>
-  = {
-    value: V['appearance'][K]
-    onChange: (value: V['appearance'][K]) => void
+  = Part<V['appearance'][K]> & {
     visual: V   // read only, e.g. the chart type for the marks
   }
+
+type Part<T> = { label: string; value: T; onChange: (value: T) => void }
+// shared/ui: what every Group gets; ContainerFormat: Part<VisualContainer>,
+// TitleFormat: Part<Title>
 ```
 
 - Container und Titel sind für alle Arten gleich; ihre Einträge liegen
   in `visuals/`.
+- Format und Group werden gleich gefüttert: Ein `…Format` reicht seine
+  Props direkt an `createParts` weiter (Stück 11).
 - Hat ein Element `visible`, hat sein Kopf ein Auge.
 
 ### 6.3 Verbindung zur Änderung
@@ -1511,7 +1515,7 @@ ein `idea`-Issue.
 | `Overlay` | Schicht über etwas, nur während einer Handlung | `FieldDragOverlay`, `FieldDropOverlay` |
 | `Format` | Abschnitt eines Elements im Format-Tab; `VisualFormat` ist der ganze Tab | `LegendFormat`, `VisualFormat` |
 | `Setup` | Inhalt des Setup-Tabs einer Art; `VisualSetup` ist der ganze Tab | `ChartSetup`, `VisualSetup` |
-| `Panel`, `Group`, `Row`, `Control` | die Ebenen des Panels | `FormatPanel`, `StrokeGroup` |
+| `Panel`, `Group`, `Row`, `Control` | die Ebenen des Panels | `InspectorPanel`, `StrokeGroup` |
 | `Slot` | Platz für ein Feld in den Daten | `FieldSlot` |
 | `Definition` | Bauplan einer Art oder eines Typs | `chartDefinition`, `ChartTypeDefinition` |
 | `resolve…` | macht aus Gespeichertem, was gerade gilt | `resolveChartData`, `resolveStyle` |
@@ -1536,5 +1540,6 @@ ein `idea`-Issue.
   Funktionen mit Vermerk; Bereiche außerhalb der Stücke (`datasets`,
   `queries`, `table`, `shared/ui`).
 - **Stück 12: Regeln und Glossar.** Ersetzt §21 in `DEVELOPMENT.md`.
+  Aus Stück 11: kein Alias und keine Hülle ohne eigene Bedeutung.
 - **Stück 13: Reihenfolge der Umsetzung.** Löschen, Commits, Tests,
   Smoke.
