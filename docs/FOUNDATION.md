@@ -12,7 +12,7 @@ Format-Panel und Canvas. Sie ist der einzige Maßstab für diesen Umbau.
 - Code, Kommentare und Commit-Messages sind Englisch, Erklärungen
   Deutsch.
 
-**Stand:** Stücke 1–9 entschieden. Stücke 10–13 offen (Abschnitt 15).
+**Stand:** Stücke 1–10 entschieden. Stücke 11–13 offen (Abschnitt 16).
 Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 über den Ist-Zustand stehen in den anderen Dokumenten.
 
@@ -27,7 +27,7 @@ Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 | 7 | Chart | entschieden |
 | 8 | Card | entschieden |
 | 9 | Panels und Ask Cevyn | entschieden |
-| 10 | Stil | offen |
+| 10 | Stil | entschieden |
 | 11 | Alle Dateien, Typ-Inventar | offen |
 | 12 | Regeln und Glossar | offen |
 | 13 | Reihenfolge der Umsetzung | offen |
@@ -40,7 +40,8 @@ Diese Regeln gelten in allen Stücken.
    eine Änderung schreibt nichts um. Was ein Typ nicht nutzen kann,
    ignoriert er beim Lesen. Was wirklich gilt, berechnet eine
    `resolve…`-Funktion bei jedem Zeichnen neu und speichert es nie.
-2. **`null` heißt abgeleitet („Auto“).** Nie `'auto'` als Wert.
+2. **`null` heißt abgeleitet („Auto“):** aus dem Typ oder aus dem Stil.
+   Nie `'auto'` als Wert.
 3. **Feste Bausteine.** In gespeicherten Typen gibt es kein `Pick`,
    `Omit` oder `Partial`. Braucht ein Element nur einen Teil eines
    Bausteins, ist der Baustein zu groß und wird geteilt. Jedes Feld
@@ -74,7 +75,7 @@ Diese Regeln gelten in allen Stücken.
     nie umgekehrt. Die Registry ist die einzige Datei in `visuals/`,
     die die Arten importiert; die Arten importieren nie die Registry.
 12. **Ein Begriff pro Sache** (Ubiquitous Language). Jedes Wort hat
-    genau eine Bedeutung, in Code und Gespräch gleich (Abschnitt 14).
+    genau eine Bedeutung, in Code und Gespräch gleich (Abschnitt 15).
 
 ## 2. Stück 1: Das Visual
 
@@ -119,23 +120,24 @@ type Visual = Chart | Card
 ### 2.2 Anlegen: ein Weg
 
 ```ts
-function createVisual(kind, type, data, place, style): Visual {
+function createVisual(kind, type, data, place): Visual {
   const definition = getVisualDefinition(kind)
   return {
     id: crypto.randomUUID(),
     kind,
     type,
-    container: createContainer(style, place),
-    title: createTitle(style),
+    container: createContainer(place),
+    title: DEFAULT_TITLE,
     data: { ...definition.defaultData, ...data },
-    appearance: definition.createAppearance(style),
+    appearance: definition.defaultAppearance,
   }
 }
 ```
 
 - Picker, Ask Cevyn und alle anderen rufen nur `createVisual` auf.
 - `create…` baut aus Eingaben. Ein Standardwert ohne Eingabe ist eine
-  Konstante (`defaultData`).
+  Konstante (`defaultData`, `defaultAppearance`, `DEFAULT_TITLE`).
+- Der Stil ist keine Eingabe: Was vom Stil kommt, ist `null` (Stück 10).
 - Standardwerte kennen den Typ nicht. Was vom Typ abhängt, ist `null`
   und wird beim Lesen aufgelöst.
 - Es gibt keine Templates. Eine Picker-Option ist `{ kind, type }` plus
@@ -160,8 +162,8 @@ Dass Scatter einzelne Punkte zeigt, sagt `dataMode: 'points'`.
 | `ObjectKind` | `VisualKind` |
 | `ChartTemplate`, `CardTemplate`, `ObjectTemplate` | entfallen |
 | `createChartInstance`, `createCardInstance`, `createObject` | `createVisual` |
-| `createDefaultChartSpec`, `createDefaultCardSpec` | `defaultData`, `createAppearance` |
-| `createDefaultContainer`, `createDefaultTitle` | `createContainer`, `createTitle` |
+| `createDefaultChartSpec`, `createDefaultCardSpec` | `defaultData`, `defaultAppearance` |
+| `createDefaultContainer`, `createDefaultTitle` | `createContainer(place)`, `DEFAULT_TITLE` |
 | `container.title` | `visual.title` |
 | `GroupAggregation`, `Aggregation` mit `'none'` | `Aggregation` (auch Backend-Enum und KI-Schema) |
 | Prüfungen auf `'none'` (6 Dateien) | Prüfung auf `dataMode` |
@@ -174,7 +176,7 @@ Dass Scatter einzelne Punkte zeigt, sagt `dataMode: 'points'`.
 ```ts
 type WorkspaceState = {
   dashboard: Dashboard              // document: what is saved
-  activeVisualId: string | null     // session: whose Format panel is open
+  activeVisualId: string | null     // session: whose inspector is open
   selection: DataSelection | null   // session: what was clicked in a chart
 }
 
@@ -183,7 +185,7 @@ type Dashboard = {
   name: string
   datasetIds: string[]             // datasets added to this dashboard
   style: StyleRecipe
-  canvas: { background: Paint[]; spacing: Spacing }
+  canvas: { background: Paint[] | null; spacing: Spacing }   // null = the style's
   visuals: Visual[]
 }
 ```
@@ -250,7 +252,8 @@ type WorkspaceSnapshot = Pick<WorkspaceState, 'dashboard' | 'activeVisualId'>
   Schlüssel innerhalb von 500 ms werden ein Schritt, nur bei
   `container`, `title`, `appearance` und `dashboard`. Änderungen an
   `type` und `data` sind immer eigene Schritte.
-- Stapel (Ask Cevyn, Stil) sind ein Schritt.
+- Stapel (Ask Cevyn) sind ein Schritt. Ein Stilwechsel ist eine
+  Aktion (Stück 10).
 
 ### 3.5 Wer ändert wie
 
@@ -261,7 +264,7 @@ const { state, dispatch, dispatchBatch, undo, redo, canUndo, canRedo }
 ```
 
 - Der Workspace hält nur Zustand und Verlauf. Was Aktionen erzeugt
-  (Stil, Ask Cevyn), liegt in seiner Domäne und nutzt `dispatchBatch`.
+  (Ask Cevyn), liegt in seiner Domäne und nutzt `dispatchBatch`.
 - Es gibt keine gebundenen Aktionsobjekte. Komponenten in `visuals/`
   und in den Arten bekommen `onUpdate` bzw. `value`/`onChange`.
 
@@ -284,7 +287,8 @@ const { state, dispatch, dispatchBatch, undo, redo, canUndo, canRedo }
 | `groupsQuickEdits`, `groupsQuickChartEdits`, `groupsQuickObjectContentEdits`, `isAggregationPatch`, `AGGREGATION_KEYS`, `isObjectContentAction` | eine Regel in der History |
 | `object/duplicate`, `duplicateObject` | `copyVisual` + `visual/add` |
 | `dashboard/updateLayout`, `updateDashboardLayout`, `updateDashboard`, `renameDashboard` | `dashboard/update` |
-| `applyStyle`, `runActions`, `charts` im Hook | in ihre Domäne (Stücke 9, 10) |
+| `applyStyle` | `dashboard/update` mit `style` (Stück 10) |
+| `runActions`, `charts` im Hook | in ihre Domäne (Stück 9) |
 | `useChartWorkspace` | `useWorkspace` mit Context |
 | Dateien `chartReducer.ts`, `cardReducer.ts`, `createChartActions.ts`, `createCardActions.ts` | entfallen |
 
@@ -302,7 +306,7 @@ type VisualDefinition<V extends Visual> = {
   defaultSize: Size
   minSize: Size
   defaultData: V['data']
-  createAppearance: (style: ResolvedStyle) => V['appearance']
+  defaultAppearance: V['appearance']     // style values are null
   getDefaultTitle: (visual: V, fields: DataField[]) => string
   Content: ComponentType<VisualContentProps<V>>
   elements: { [K in keyof V['appearance']]: ElementEntry<V, K> }
@@ -361,7 +365,7 @@ function getVisualDefinition(kind: VisualKind): VisualDefinition<Visual>
 ### 4.4 Allgemeine Funktionen
 
 ```ts
-createVisual(kind, type, data, place, style): Visual
+createVisual(kind, type, data, place): Visual
 updateVisual(visual, patch): Visual
 copyVisual(source, visuals): Visual
 getVisualTitle(visual, fields): string
@@ -421,7 +425,8 @@ type Spacing = { padding: number; gap: number }        // px
 type Anchor = { side: Side; alignment: Alignment }     // docked at a side
 
 // color and paint
-type Color = { hex: string | null; opacity: number }   // null = data color
+type Color = { hex: string | null; opacity: number }
+// hex null: on marks the data color, elsewhere the style's color for that place
 type Paint =
   | { kind: 'solid'; color: Color }
   | { kind: 'gradient'; type: 'linear' | 'radial'; angle: number
@@ -434,15 +439,20 @@ type Stroke = {
   width: number; lineStyle: LineStyle
 }
 type Shadow = { color: Color; blur: number; offsetX: number; offsetY: number }
-type MarkEffect = { visible: boolean } & (
+type MarkEffect = { visible: boolean } & (               // drawn by ECharts
   | ({ kind: 'shadow' } & Shadow)
   | { kind: 'glow'; blur: number }
 )
-type SurfaceEffect =                                    // list entry, no eye
-  | ({ kind: 'shadow' | 'innerShadow' } & Shadow)
-  | { kind: 'backgroundBlur'; blur: number }
-  | { kind: 'noise'; opacity: number; size: number }
+
+// surface (piece 10)
 type Shape = { borderRadius: number }
+type Material = {
+  fill: Paint                  // color of the sheet
+  blur: number                 // px, how blurred the view through it is; 0 = clear
+  grain: Grain
+}
+type Grain = { opacity: number; size: number }          // opacity 0 = smooth; px
+type SurfaceShadow = Shadow & { type: 'drop' | 'inner' } // list entry, no eye; CSS
 
 // text
 type TextStyle = {
@@ -475,11 +485,11 @@ Eine Kombination hat einen Namen, aber keinen Schlüssel und keine
 eigene Group. Sie wird flach eingesetzt.
 
 ```ts
-type Surface = {
-  background: Paint[]          // list entry = a paint; removing hides it
-  border: Stroke
-  shape: Shape
-  effects: SurfaceEffect[]
+type Surface = {                     // the sheet the content sits on
+  shape: Shape                       // form; a fixed default, not from the style
+  material: Material | null          // null = the style's
+  border: Stroke | null              // null = the style's
+  shadows: SurfaceShadow[] | null    // null = the style's
 }
 type Place = { position: Position; size: Size }
 
@@ -503,8 +513,8 @@ type VisualContainer = Surface & Place & {
 ### 5.4 Augen und Listen
 
 - Einzelne Füllungen, Striche und Mark-Effekte haben ein Auge.
-- Einträge einer Liste (Hintergrund, Surface-Effekte) haben kein Auge;
-  entfernen heißt ausblenden.
+- Einträge einer Liste (Canvas-Hintergrund, Schatten einer Fläche) haben
+  kein Auge; entfernen heißt ausblenden.
 
 ### 5.5 Was wegfällt
 
@@ -515,9 +525,9 @@ type VisualContainer = Surface & Place & {
 | `container.layout`, `ObjectPlace` | `container.size`, `container.spacing`, `Place` |
 | `ColorValue` (`custom`/`series`), `SERIES_COLOR`, `createColorValue` | `Color` |
 | `Fill.opacity`, `Stroke.opacity`, `GradientStop.opacity`, `Shadow.opacity` | `Color.opacity` |
-| `background: Fill[]` | `background: Paint[]` |
+| `background: Fill[]` | Container, Legende, Tooltip: `material.fill`; Canvas: `background: Paint[]` |
 | `StrokeStyle`, `StrokeAppearance` | `Stroke` |
-| `Effect` mit `'none'`, `AnyEffect` | `MarkEffect` (mit Auge), `SurfaceEffect` |
+| `Effect` mit `'none'`, `AnyEffect`, `SurfaceEffect` | `MarkEffect` (mit Auge); an Flächen `Material` und `SurfaceShadow` (Stück 10) |
 | `areaFill: boolean` + `area: Fill` | `area: Fill` |
 | `TextStyle.textAlign`, 26× `Omit<TextStyle, 'textAlign'>`, `PartialTextStyle` | `TextStyle` ohne Ausrichtung, `Title.alignment` |
 | `AxisTitleAppearance`, `Pick<Title, …>` | `Title` |
@@ -596,8 +606,8 @@ und `value`/`onChange`.
   Liste → ＋). Es gibt keine `visibility`-Props an Aufrufen.
 - Reihenfolge der Groups = Reihenfolge der Schlüssel im Typ. Typen
   werden so geschrieben:
-  `place → size → spacing → shape → text → fill → stroke → effects →
-  value format → own parts`.
+  `place → size → spacing → surface (shape, material, border, shadows)
+  → text → fill → stroke → effect → value format → own parts`.
 
 ### 6.5 Aussehen
 
@@ -639,9 +649,11 @@ und `value`/`onChange`.
 | `TextStyle` | [Gewicht/Stil] [Größe], dann `Color` |
 | `Color` | [Farbe] [Deckkraft] |
 | `Paint` / `Fill` | [Farbe oder Verlauf] [Deckkraft bzw. Winkel]; Klick öffnet den Paint-Editor mit Stopps |
-| `Paint[]` (Hintergrund) | je Eintrag [Paint] [Deckkraft] − |
+| `Paint[]` (Canvas-Hintergrund) | je Eintrag [Paint] [Deckkraft] − |
+| `Material` | [Fill] [Deckkraft bzw. Winkel], breiter Regler Blur, [Grain-Deckkraft] [Grain-Größe] |
 | `Stroke` | [Breite] [Strichart], dann `Color` bzw. `Paint` |
-| Effekte | je Eintrag breite Auswahl − ; Klick öffnet den Effekt-Editor |
+| `SurfaceShadow[]` | je Eintrag breite Auswahl (Drop, Inner) − ; Klick öffnet das Popover (Offset X/Y, Blur, Color) |
+| `MarkEffect` | breite Auswahl (Shadow, Glow); Klick öffnet das Popover |
 | `NumberFormat` | wie heute: Auswahl, [Dezimalen] [kompakt], Präfix/Suffix breit |
 | `DateFormat` | breite Auswahl |
 
@@ -877,7 +889,7 @@ type MarksAppearance = {
 
 type DataColor = {
   single: Color              // hex null = first palette color
-  palette: string[]          // one hex per category, in order
+  palette: string[] | null   // one hex per category; null = the style's
   scale: { stops: GradientStop[]; min: number | null
            max: number | null }
 }
@@ -955,7 +967,7 @@ alles gespeichert.
 ```tsx
 function ChartContent({ visual: chart, onSelectData }) {
   const data = resolveChartData(chart, fields)
-  const appearance = resolveChartAppearance(chart, data)
+  const appearance = resolveChartAppearance(chart, data, style)
   const result = useChartResult(data, selection)
   const { option, legend } =
     createEChartOption({ data, appearance, result, style })
@@ -971,8 +983,8 @@ function ChartContent({ visual: chart, onSelectData }) {
 ```
 
 1. **Auflösen:** `resolveChartData` und `resolveChartAppearance`
-   (macht jedes typabhängige `null` zu einem Wert; das Panel nutzt sie
-   für „Auto (Right)“).
+   (macht jedes `null` aus Typ und Stil zu einem Wert; das Panel nutzt
+   sie für „Auto (Right)“).
 2. **Abfragen:** ein Hook für alle Abfragen, Eingabe ist
    `ResolvedChartData`.
 3. **Option bauen:** reine Funktionen, je Element eine. Der Inhalt wird
@@ -1004,7 +1016,7 @@ Die Option-Funktion eines Elements liegt in seinem Ordner, neben seiner
 | `tooltip.layout` | `spacing` |
 | `symbol`/`overflow` mit `'auto'`, `LinePoints` | `null` für Auto, `points: boolean \| null` |
 | `ScatterSizeRange` | in `pointShape` |
-| `createDefaultChartSpec(type, style)` mit Typabfragen | `createAppearance(style)`, `resolveChartAppearance` |
+| `createDefaultChartSpec(type, style)` mit Typabfragen | `defaultAppearance`, `resolveChartAppearance` |
 | `EChartCanvas` (abfragen, rechnen, zeichnen, Format-Klick) | vier Schritte |
 | `ChartItem.tsx`, `ChartContentContext` mit `spec`, `chartContentBuilders` nach Typnamen | `ChartContent.tsx`, Eingaben `data`/`appearance`/`result`, Auswahl nach Eigenschaften |
 
@@ -1052,8 +1064,9 @@ setField: (card, _slot, field) =>
 ```
 
 - `setField` setzt nur das Feld; `count` entsteht beim Auflösen.
-- Zeichnen: auflösen, abfragen, HTML. Kein `resolveCardAppearance`,
-  weil nichts vom Typ abhängt (Grundregel 9).
+- Zeichnen: auflösen, abfragen, HTML. `resolveCardAppearance(card,
+  style)` löst die Farben aus dem Stil auf (Stück 10); vom Typ hängt
+  nichts ab.
 - Mehrzeilige Karten: jetzt kein Listenmodell. Kommt die Funktion,
   wird sie über `Dashboard.version` migriert.
 
@@ -1067,7 +1080,7 @@ setField: (card, _slot, field) =>
 | `CardFormatElement`, `CardAction`, `CardActions`, `createCardActions`, `cardReducer` | entfallen |
 | `dropCardField` (schreibt Aggregation um) | `setField` |
 | `getCardAggregations` | `resolveCardData` |
-| `createCardInstance` | `defaultData`, `createAppearance` |
+| `createCardInstance` | `defaultData`, `defaultAppearance` |
 | `numberFormat.style === 'auto'` | `numberFormat.type === null` |
 | `CardItem.tsx`, `CardValueElement`, `CardSelectionGroup` | `CardContent.tsx`, `ValueFormat`, `SelectionLabelGroup` |
 | `getCardTitle.ts` | `getDefaultTitle` im Bauplan |
@@ -1203,7 +1216,250 @@ type CevynAction =
 
 Ebenen-Baum und Verlauf von Ask Cevyn bleiben eigene Slices für später.
 
-## 11. Neue Wirkungen und Verhaltensänderungen
+## 11. Stück 10: Stil
+
+### 11.1 Verweis statt Kopie
+
+```ts
+type Dashboard = {
+  …
+  style: StyleRecipe                                  // the one style
+  canvas: { background: Paint[] | null; spacing: Spacing }
+}
+```
+
+- Der Stil steht einmal im Dashboard. Visuals verweisen mit `null` auf
+  ihn und kopieren nichts.
+- `null` heißt „wie im Stil“: an einem ganzen Baustein (`material`,
+  `border`, `shadows`, Canvas-Hintergrund, Palette) oder an einer Farbe
+  (`hex: null`).
+- `hex: null` an Marks heißt Datenfarbe. Überall sonst heißt es die
+  Farbe des Stils für diese Stelle (Text, Achse, Gitterlinie, Rand,
+  inaktiv).
+- Was nicht vom Stil kommt, hat einen festen Standard: Form, Abstände,
+  Schriftgrößen.
+
+### 11.2 Was ein Stil ist
+
+```ts
+type StyleRecipe = {                 // stored in the dashboard
+  name: string
+  scheme: 'dark' | 'light'
+  accent: string                     // hex
+  surface: string                    // hex, the color of every sheet
+  material: MaterialPreset
+  canvas: { base: string; glows: CanvasGlow[] }
+}
+type MaterialPreset = 'solid' | 'frosted' | 'glass'   // named values of a Material
+
+type ResolvedStyle = {               // computed from the recipe, never stored
+  colors: StyleColors                // text, textMuted, accent, axis, gridLine,
+                                     // border, inactive
+  palette: string[]
+  dimmedOpacity: number
+  canvas: Paint[]
+  surfaces: Record<SurfacePlace, StyleSurface>
+}
+type SurfacePlace = 'container' | 'legend' | 'tooltip'
+type StyleSurface = { material: Material; border: Stroke; shadows: SurfaceShadow[] }
+```
+
+- `resolveStyle(recipe)` baut alle Werte. Die Detailarbeit je Material
+  liegt einmal in `materials.ts` (`createStyleSurfaces`).
+- Ein Stil wählt ein Material und dazu passende Ränder und Schatten je
+  Stelle. Die Legende bekommt keine Scheibe (Fill mit Deckkraft 0).
+- Die Galerie zeigt die Rezepte. Ihre Vorschau liest `ResolvedStyle`
+  wie das Dashboard.
+
+### 11.3 Fläche und Material
+
+Das Bild: eine getönte Glasscheibe mit runden Ecken.
+
+| In der Welt | Im Modell | gehört zum Material |
+|---|---|---|
+| die Scheibe, auf der der Inhalt liegt | `Surface` | – |
+| ihre Form | `shape` | nein |
+| ihre Farbe | `material.fill` | ja |
+| wie verschwommen man durchschaut | `material.blur` | ja |
+| wie rau sie ist | `material.grain` | ja |
+| ihre Kante | `border` | nein |
+| das Licht um sie herum | `shadows` | nein |
+
+```ts
+type Surface = {
+  shape: Shape
+  material: Material | null
+  border: Stroke | null
+  shadows: SurfaceShadow[] | null
+}
+type Material = { fill: Paint; blur: number; grain: Grain }
+type Grain = { opacity: number; size: number }
+type SurfaceShadow = Shadow & { type: 'drop' | 'inner' }
+```
+
+(Bausteine in 5.1, Kombination in 5.2.)
+
+- „Glass“ ist ein Material: bestimmte Werte für `fill`, `blur` und
+  `grain` (`MaterialPreset`).
+- `SurfaceShadow` braucht `type`, weil `Shadow` auch an Marks vorkommt
+  und ECharts keinen Innenschatten zeichnet (Grundregel 3).
+- Gleiche Namen in Code und UI: Material (Fill, Blur, Grain mit Opacity
+  und Size), Shadows (Drop, Inner; Offset X/Y, Blur, Color). `blur` ist
+  überall ein Radius in px: am Material, am Schatten und am Glow.
+- Der Canvas ist keine Scheibe, sondern die Seite dahinter. Er behält
+  `background: Paint[]` für Grundfarbe und Lichtflecken.
+
+### 11.4 Anlegen ohne Stil
+
+```ts
+function createContainer(place: Place): VisualContainer
+// { ...place, spacing: DEFAULT_SPACING, shape: DEFAULT_SHAPE,
+//   material: null, border: null, shadows: null }
+```
+
+- `createVisual(kind, type, data, place)` nimmt keinen Stil (2.2).
+  `defaultAppearance` ist eine Konstante im Bauplan, `DEFAULT_TITLE` ist
+  der Titel jedes neuen Visuals.
+- Ein neues Visual sieht trotzdem sofort richtig aus, weil es beim
+  Zeichnen aufgelöst wird.
+
+### 11.5 Auflösen je Stelle
+
+| Funktion | löst auf | liegt in |
+|---|---|---|
+| `resolveStyle(recipe)` | Rezept → `ResolvedStyle` | `dashboardStyle/` |
+| `resolveCanvas(canvas, style)` | Hintergrund | `dashboardStyle/` |
+| `resolveSurface(surface, place, style)` | `material`, `border`, `shadows` | `dashboardStyle/` |
+| `resolveContainer(container, style)` | die Fläche (über `resolveSurface`) | `visuals/` |
+| `resolveTitle(title, style)` | Textfarbe | `visuals/` |
+| `resolveChartAppearance(chart, data, style)` | Typ-`null` (8.5) und Stil-`null`: Achsen, Legende, Tooltip, Palette | `charts/` |
+| `resolveCardAppearance(card, style)` | Textfarben | `cards/` |
+
+- Welche Stilfarbe an welche Stelle gehört, zieht 1:1 aus den heutigen
+  `create…`-Funktionen in die Resolver.
+- Aufgelöste Werte haben denselben Typ wie gespeicherte. Nach dem
+  Auflösen ist kein `null` aus dem Stil übrig. Ein Test je Resolver
+  prüft das mit einem frisch angelegten Visual.
+- Bleibende `null` haben eine feste Bedeutung beim Zeichnen: `hex` an
+  Marks heißt Datenfarbe, `range` und `tickCount` überlässt ECharts,
+  `limit` heißt alle.
+- Begründung: Eigene `Resolved…`-Typen würden jeden Baustein
+  verdoppeln. `ResolvedChartData` ist kein Gegenbeispiel, weil dort
+  neue Inhalte entstehen (Felder statt Namen).
+- Das Panel nutzt dieselben Resolver, um Auto-Werte gedämpft zu zeigen.
+
+### 11.6 Stil anwenden
+
+```ts
+dispatch({ type: 'dashboard/update', patch: { style: recipe } })
+```
+
+- Eine Aktion, ein Undo-Schritt.
+- Alles auf `null` zieht mit: Material, Rand, Schatten, Texte, Achsen,
+  Datenfarben, Canvas. Was jemand gesetzt hat, bleibt; ein eigener Wert
+  schlägt den geerbten (wie in CSS).
+
+### 11.7 Panel: Auto und eigen
+
+- **Auto:** Ein Baustein auf `null` zeigt die Werte des Stils gedämpft.
+  Sein Group-Kopf ist grau.
+- **Eigen:** Die erste Änderung schreibt den ganzen Baustein (die Werte
+  des Stils plus die Änderung). Ab dann ist er eigen, und der Kopf wird
+  farbig.
+- **Zurück auf Auto:** Ein Klick auf den Kopf setzt `null`. Ein Tooltip
+  zeigt „Reset to Auto“. Es gibt dafür kein Icon.
+- **Listen** (`shadows`, Canvas-Hintergrund) sind als Ganzes Auto oder
+  eigen.
+- **Farben:** Der Farbwähler bietet „Auto“ zuerst (`hex: null`). Die
+  Farben des Stils darunter sind feste Werte. Bei der Palette heißt
+  „Style“ `palette: null`.
+
+```text
+Position   [X 0]       [Y 0]
+Size       [W 12]      [H 14]
+Spacing    [⛶ 12]      [↕ 8]
+Shape      [◜ ────●──── 8 px]
+Material                              ← grey head = Auto, colored = own
+           [■ Fill]    [70 %]
+           [◌ ────●──── 32 px]        ← blur
+           [▦ 4 %]     [⤢ 2 px]       ← grain: opacity · size
+Border 👁  [1 px]      [Solid ▾]
+           [■ Color]   [100 %]
+Shadows ＋
+           [Drop ▾               ] −  ← popover: Offset X/Y, Blur, Color
+```
+
+### 11.8 Flächen zeichnen
+
+- **Eine Zeichnung für alle Flächen.** Container, Legende und Tooltip
+  werden mit denselben CSS-Ebenen gezeichnet (Reihenfolge wie heute).
+  Der Tooltip setzt sie als HTML in den ECharts-Formatter. Jede Fläche
+  kann damit alles, auch Verlaufsrand und Körnung.
+- **Zwei Effekt-Bausteine bleiben getrennt:**
+  - `MarkEffect`: ein Effekt mit Auge, Shadow oder Glow, gezeichnet von
+    ECharts.
+  - `SurfaceShadow[]`: eine Liste, gezeichnet von CSS.
+  
+  Sie haben verschiedene Zeichner und verschiedene Möglichkeiten.
+
+### 11.9 Tokens der Seite
+
+```ts
+// dashboardStyle/
+function styleToTokens(style: ResolvedStyle): CSSProperties
+```
+
+- Die Dashboard-Seite setzt die semantischen Tokens der App neu
+  (`--color-text-primary`, `--color-text-secondary`, `--color-accent`,
+  `--color-border-…`, `--color-surface-…`).
+- Controls lesen nur diese Tokens. Ein Control sieht damit im Panel aus
+  wie die App und auf der Seite wie der Stil (verschachteltes Theming
+  wie bei Radix Themes).
+- Das ersetzt `--canvas-text` und `--canvas-text-muted`. Es ersetzt
+  auch den Plan „Bausteine im Stil des Rahmens“ (`--control-*`) in
+  `ARCHITECTURE.md`; die Datei wird nach dem Umbau angepasst.
+
+### 11.10 Was wegfällt
+
+| Heute | Neu |
+|---|---|
+| `createApplyStyleActions`, `applyDashboardStyle.ts`, `restyle` im Bauplan, `takeStyleColors` | ein `dashboard/update` mit `style`; `null` folgt dem Stil |
+| Stilfarben als Kopie in jedem Visual (`createColorValue(style.colors.…)` in `createChartInstance`, `createCardInstance`, `object.ts`) | `hex: null`, aufgelöst je Stelle |
+| `createDefaultContainer(style)`, `createDefaultTitle(style)` | `createContainer(place)`, `DEFAULT_TITLE` |
+| `ResolvedStyle.container`, `ResolvedStyle.tooltip`, `createBoxSurface`, `createTooltip` | `ResolvedStyle.surfaces` |
+| `createMaterialContainer`, `StyleMaterial`, `StyleContainer` | `createStyleSurfaces`, `MaterialPreset`, `StyleSurface` |
+| `DashboardCanvas`, Canvas als Kopie beim Anwenden | `canvas.background: null`, `resolveCanvas` |
+| `SurfaceEffect` (`shadow`, `innerShadow`, `backgroundBlur`, `noise`), `getSurfaceEffects`, `SINGLE_EFFECTS`, `AnyEffect` | `Material` (`fill`, `blur`, `grain`), `SurfaceShadow` |
+| `background: Fill[]` an Container, Legende, Tooltip | `material.fill` |
+| `SURFACE_CAPABILITIES`, `SurfaceRenderer` | eine Zeichnung für alle Flächen |
+| Palette als Kopie, Palette „Style“ als Liste | `palette: null` |
+| `EFFECT_KIND_OPTIONS` mit fünf Arten | Marks: Shadow, Glow; Flächen: Drop, Inner |
+| „Noise“, „Intensity“ bei Grain und Glow | „Grain“, „Opacity“, „Blur“ |
+| `--canvas-text`, `--canvas-text-muted`, geplante `--control-*` | `styleToTokens` |
+
+### 11.11 Angepasst in früheren Stücken
+
+- **Grundregel 2:** `null` heißt abgeleitet, aus dem Typ oder aus dem
+  Stil.
+- **Stücke 1 und 3:** `createVisual` ohne Stil, `defaultAppearance`
+  statt `createAppearance`, `DEFAULT_TITLE`.
+- **Stück 2:**
+  - `canvas.background` kann `null` sein.
+  - Der Stilwechsel ist eine Aktion, kein Stapel.
+- **Stück 4:**
+  - Neue Bausteine `Material`, `Grain`, `SurfaceShadow`.
+  - Neue `Surface`.
+  - `SurfaceEffect` entfällt.
+- **Stück 5:**
+  - Reihenfolge: die Fläche vor dem Text.
+  - Zeilen für Material, Schatten und Mark-Effekt.
+- **Stück 7:**
+  - `palette` kann `null` sein.
+  - `resolveChartAppearance` bekommt den Stil.
+- **Stück 8:** Die Card bekommt `resolveCardAppearance` für die
+  Stilfarben.
+
+## 12. Neue Wirkungen und Verhaltensänderungen
 
 Jede neue Wirkung wird an genau einer Stelle umgesetzt (im Umrechner
 nach CSS bzw. ECharts).
@@ -1221,25 +1477,29 @@ nach CSS bzw. ECharts).
 | Datenlabels | starten bei allen Typen aus (heute bei Pie an) |
 | Undo bei Aggregation | jeder Wechsel ein eigener Schritt |
 | Card: Feld ablegen | Aggregation bleibt gespeichert, `count` beim Lesen |
+| Stilwechsel | eigene Werte bleiben (heute überschreibt der Stil alles) |
+| Tooltip | Fläche wie der Container, mit Körnung und Verlaufsrand; eigene Werte bleiben beim Stilwechsel |
+| Controls auf der Dashboard-Seite | folgen dem Stil über `styleToTokens` |
 
-## 12. Wo was liegt (vorläufig, Stück 11 legt es fest)
+## 13. Wo was liegt (vorläufig, Stück 11 legt es fest)
 
 | Domäne | Inhalt |
 |---|---|
 | `visuals/` | Visual-Typen, Registry, `createVisual`/`updateVisual`/`copyVisual`, `place.ts`, `VisualView`, `VisualTitle`, `VisualSetup`, `VisualFormat`, `FieldSlotsGroup`, `VisualPicker`, `FieldDropOverlay`, `VisualContext`, Einträge für Container und Titel |
 | `workspace/` | Zustand, Reducer, History, Context, `CanvasPanel`, `DashboardGrid`, `GridItem`, `VisualHandles`, `VisualToolbar`, `InspectorPanel`, `DashboardFormat`, `FieldDragOverlay`, Drag-and-drop |
 | `charts/`, `cards/` | je Art: Typen, Bauplan, Typdefinitionen, `resolve…Data`, Feld-Slots, `…Content`, `…Setup`, ein Ordner je Element |
-| `shared/` | Bausteine und ihre Groups und Controls |
+| `shared/` | Bausteine (auch `Material`, `SurfaceShadow`), ihre Groups und Controls, die CSS-Zeichnung einer Fläche |
+| `dashboardStyle/` | Rezepte, Galerie, `resolveStyle`, `materials.ts`, `resolveSurface`, `resolveCanvas`, `styleToTokens` |
 | `datasets/` | Panel „Data“, `FieldChip`, `DatasetView` |
 | `shared/ui` | `TreeView` |
 
-## 13. Format-Klick (gelöscht)
+## 14. Format-Klick (gelöscht)
 
 Formatieren per Klick auf den Canvas entfällt ganz. Kommt es zurück,
 meldet ein Klickziel einfach seinen Element-Schlüssel. Dafür gibt es
 ein `idea`-Issue.
 
-## 14. Begriffe (Vorgriff auf Stück 12)
+## 15. Begriffe (Vorgriff auf Stück 12)
 
 | Rollenwort | genau eine Bedeutung | Beispiele |
 |---|---|---|
@@ -1263,13 +1523,14 @@ ein `idea`-Issue.
   **Feld-Slot** = Platz für ein Feld in den Daten. **aktiv** = wird
   bearbeitet. **selection** = Datenauswahl.
 - `kind` = Art (Ebene 1), `type` = Variante (Ebene 2).
+- **Fläche** (`Surface`) = die Scheibe, auf der Inhalt liegt: Form,
+  Material, Rand, Schatten. **Material** = woraus sie besteht: Fill,
+  Blur, Grain. **Preset** = benannte Werte (`MaterialPreset`).
+- **Stil** = das eine Rezept des Dashboards. **Auto** = `null`, aus Typ
+  oder Stil abgeleitet. **eigen** = gesetzt.
 
-## 15. Offen
+## 16. Offen
 
-- **Stück 10: Stil.** `StyleRecipe`/`ResolvedStyle`, `createAppearance`
-  aus dem Stil, Galerie, allgemeines Neu-Einfärben statt `restyle` je
-  Art, `takeStyleColors`, `SURFACE_CAPABILITIES`,
-  `ResolvedStyle.container`.
 - **Stück 11: Alle Dateien und Typ-Inventar.** Ordnerbaum, Dateirollen
   je Art (per Skript geprüft), Inventar aller Typen und exportierten
   Funktionen mit Vermerk; Bereiche außerhalb der Stücke (`datasets`,
