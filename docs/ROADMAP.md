@@ -91,6 +91,10 @@ Ist/Soll-Liste in `DESIGN_SYSTEM.md` („Style-Bausteine und Abdeckung“).
 
 ### 3.14 Refactoring: Struktur und Modelle vor der Persistenz (in Arbeit)
 
+> **Abgelöst durch `docs/FOUNDATION.md`; nicht mehr danach arbeiten.**
+> Die Roadmap wird mit Stück 13 des Fundaments neu geschrieben. Bis
+> dahin gilt für den Umbau nur `FOUNDATION.md`.
+
 Die Struktur ist seit dem letzten Refactoring wieder auseinandergelaufen,
 `shared/ui` liegt flach, CSS liegt zentral statt bei den Komponenten, und
 einiges ist doppelt. Vor der Persistenz (3.24) ist außerdem die letzte
