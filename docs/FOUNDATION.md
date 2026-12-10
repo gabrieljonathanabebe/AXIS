@@ -12,7 +12,7 @@ Format-Panel und Canvas. Sie ist der einzige Maßstab für diesen Umbau.
 - Code, Kommentare und Commit-Messages sind Englisch, Erklärungen
   Deutsch.
 
-**Stand:** Stücke 1–8 entschieden. Stücke 9–13 offen (Abschnitt 14).
+**Stand:** Stücke 1–9 entschieden. Stücke 10–13 offen (Abschnitt 15).
 Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 über den Ist-Zustand stehen in den anderen Dokumenten.
 
@@ -26,7 +26,7 @@ Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 | 6 | Canvas | entschieden |
 | 7 | Chart | entschieden |
 | 8 | Card | entschieden |
-| 9 | Build-Panel und Ask Cevyn | offen |
+| 9 | Panels und Ask Cevyn | entschieden |
 | 10 | Stil | offen |
 | 11 | Alle Dateien, Typ-Inventar | offen |
 | 12 | Regeln und Glossar | offen |
@@ -74,7 +74,7 @@ Diese Regeln gelten in allen Stücken.
     nie umgekehrt. Die Registry ist die einzige Datei in `visuals/`,
     die die Arten importiert; die Arten importieren nie die Registry.
 12. **Ein Begriff pro Sache** (Ubiquitous Language). Jedes Wort hat
-    genau eine Bedeutung, in Code und Gespräch gleich (Abschnitt 13).
+    genau eine Bedeutung, in Code und Gespräch gleich (Abschnitt 14).
 
 ## 2. Stück 1: Das Visual
 
@@ -181,6 +181,7 @@ type WorkspaceState = {
 type Dashboard = {
   version: number                   // schema version of the saved document
   name: string
+  datasetIds: string[]             // datasets added to this dashboard
   style: StyleRecipe
   canvas: { background: Paint[]; spacing: Spacing }
   visuals: Visual[]
@@ -305,7 +306,7 @@ type VisualDefinition<V extends Visual> = {
   getDefaultTitle: (visual: V, fields: DataField[]) => string
   Content: ComponentType<VisualContentProps<V>>
   elements: { [K in keyof V['appearance']]: ElementEntry<V, K> }
-  DataPanel?: ComponentType<VisualDataPanelProps<V>>   // piece 9
+  Setup?: ComponentType<SetupProps<V>>   // Setup tab (piece 9)
   fieldSlots: (visual: V) => FieldSlot[]
   setField: (visual: V, slot: string, field: DataField | null)
     => VisualPatch<V>
@@ -398,7 +399,7 @@ Fehlt ein Schritt, meldet TypeScript einen Fehler.
 | `group`, `ObjectGroup`, `objectGroups`, `ObjectGroupDefinition`, `getGroupPickerOptions` | ein Abschnitt je Art |
 | `create`, `restyle`, `createActions`, `reduce`, `groupsQuickEdits` im Bauplan | entfallen bzw. allgemein |
 | `formatElements`, `ObjectFormatElementEntry` | `elements` |
-| `renderData` | `DataPanel` |
+| `renderData` | `Setup` |
 | `getDropSlots`, `dropField` | `fieldSlots`, `setField` |
 | `ActionsOf`, `FormatElementOf`, `DefinitionOf`, `isObjectContentAction`, `reduceObjectContent` | entfallen |
 | `getObjectTitle` | `getVisualTitle` |
@@ -567,7 +568,7 @@ type ElementFormatProps<V extends Visual, K extends keyof V['appearance']>
 
 ```tsx
 // workspace/
-<VisualFormatPanel
+<InspectorPanel
   visual={visual}
   onUpdate={(patch) =>
     dispatch({ type: 'visual/update', id: visual.id, patch })}
@@ -648,7 +649,7 @@ und `value`/`onChange`.
 
 | Heute | Neu |
 |---|---|
-| `ObjectFormatPanel` | `VisualFormatPanel` |
+| `ObjectFormatPanel` | `InspectorPanel` mit den Tabs `VisualSetup` und `VisualFormat` |
 | `ObjectFormatElementEntry` (`label`, `groups`, `isShown`, `visibility`, `render`) | `ElementEntry` (`label`, `Format`, `isShown`) |
 | `getVisibility`, `FormatVisibility` an Aufrufen | Auge aus dem Modell |
 | `groups` (kleine Elemente als Groups ihres Elternteils) | Element-Test |
@@ -712,7 +713,7 @@ type VisualContentProps<V extends Visual> = {
 
 // visuals/: read-only environment, provided by workspace/
 const VisualContext = createContext<{
-  dataset: Dataset; style: ResolvedStyle; selection: DataSelection | null
+  datasets: Dataset[]; style: ResolvedStyle; selection: DataSelection | null
 }>(…)
 ```
 
@@ -786,6 +787,7 @@ scrollt ins Bild.
 
 ```ts
 type ChartData = {
+  datasetId: string | null             // the dataset it reads
   encoding: { x?: string; y?: string; color?: string; size?: string }
   aggregation: Aggregation
   colorAggregation: Aggregation         // when the color field is a measure
@@ -1014,6 +1016,7 @@ Die Option-Funktion eines Elements liegt in seinem Ordner, neben seiner
 type CardType = 'singleValue'
 
 type CardData = {
+  datasetId: string | null    // the dataset it reads
   field: string | null        // null = count rows
   aggregation: Aggregation
 }
@@ -1069,7 +1072,138 @@ setField: (card, _slot, field) =>
 | `CardItem.tsx`, `CardValueElement`, `CardSelectionGroup` | `CardContent.tsx`, `ValueFormat`, `SelectionLabelGroup` |
 | `getCardTitle.ts` | `getDefaultTitle` im Bauplan |
 
-## 10. Neue Wirkungen und Verhaltensänderungen
+## 10. Stück 9: Panels und Ask Cevyn
+
+### 10.1 Aufteilung der Oberfläche
+
+```text
+left: Data panel                canvas                       right: Inspector
+[ Data ] [ Ask ]                toolbar: ＋ Insert            title · type of the visual
+▾ Sales.csv                     → VisualPicker (popover):    [ Setup ]  [ Format ]
+  ▾ Measures                      Charts: icon buttons        Setup  → field slots + settings
+      # Revenue                   Cards:  icon buttons        Format → outline of the elements
+  ▸ Dimensions
+▸ Customers.xlsx
+```
+
+- **Links, Panel „Data“:** woher die Daten kommen. Ein Baum mit
+  Datensatz, Gruppe (`fieldGroups`: Measures, Dimensions, Time,
+  Identifiers) und Feld. Felder lassen sich aus dem Baum ziehen. Der
+  Upload ist ein Knopf im Panel-Kopf. Tabs: Data und Ask; später kommt
+  der Ebenen-Baum dazu.
+- **Toolbar, „＋ Insert“:** ein kompaktes Popover mit `VisualPicker`:
+  je Art eine kleine Überschrift, darunter die Typen als `IconButton`
+  mit Tooltip (Label aus `VisualTypeDefinition`). Keine Kacheln, keine
+  Suche. Details in der Umsetzung.
+- **Rechts, Inspector:** das aktive Visual mit den Tabs **Setup**
+  (bearbeitet `data`) und **Format** (bearbeitet `appearance`). Ohne
+  aktives Visual nur Format mit dem Dashboard (Style, Canvas).
+- Eine geteilte Komponente `TreeView` (in `shared/ui`) für das
+  Panel „Data“ und den späteren Ebenen-Baum.
+- Der Arbeitsbereich „Data“ der Navigationsleiste heißt „Datasets“
+  (`WorkspaceView` `'datasets'`); seine Komponente heißt `DatasetView`.
+
+### 10.2 Der Setup-Tab
+
+```ts
+// in the blueprint
+Setup?: ComponentType<SetupProps<V>>
+
+type SetupProps<V extends Visual> = {
+  value: V['data']
+  onChange: (data: V['data']) => void
+  visual: V
+}
+```
+
+```text
+Setup
+├─ Fields   one row per field slot: label · field ▾ · −   (shared: FieldSlotsGroup)
+│           each row is also a drop target
+└─ Setup    the kind's own settings                        (ChartSetup, CardSetup)
+   chart: Aggregation · Time grain · Order (sort, limit)
+   card:  Aggregation
+```
+
+- Die Zeilen der Feld-Slots sind für alle Arten gleich, kommen aus
+  `fieldSlots`, sind nach `fit` sortiert und nehmen abgelegte Felder
+  an. Ablegen hier und auf dem Canvas geht über `setField`.
+- Die Einstellungen der Art zeigen nur, was laut `resolve…Data` gilt
+  (z. B. das Zeitraster nur bei einer Datumsachse).
+- Die Aggregation der Card zieht vom Format-Tab in den Setup-Tab.
+
+### 10.3 Mehrere Datensätze
+
+```ts
+type ChartData = { datasetId: string | null; … }
+type CardData = { datasetId: string | null; … }
+
+type Dashboard = {
+  …
+  datasetIds: string[]   // the datasets added to this dashboard
+}
+```
+
+- Die Quelle steht in `data` (wie bei Vega-Lite).
+- Ein Visual liest genau einen Datensatz; Verknüpfungen gibt es nicht.
+- Feld-Slots passen nur zu Feldern des eigenen Datensatzes. Ein Feld
+  aus einem anderen Datensatz auf einem leeren Visual wechselt dessen
+  Datensatz; hat das Visual schon Felder, ist der Slot `invalid`.
+- `createVisual` nimmt den Datensatz des abgelegten Felds oder den
+  ersten des Dashboards. Ein Upload fügt zu `datasetIds` hinzu.
+- `VisualContext` liefert alle Datensätze; `resolve…Data` nimmt den des
+  Visuals.
+- Überschriebene Feldrollen (`semanticRoleOverrides`) gehören zum
+  Datensatz, nicht zum Dashboard (mit der Persistenz klären).
+
+### 10.4 Ask Cevyn
+
+```ts
+// intent level, the same names as the workspace actions
+type CevynAction =
+  | { type: 'visual/create'; kind: VisualKind; visualType: string
+      data?: Partial<VisualData> }
+  | { type: 'visual/update'; id: string; visualType?: string
+      title?: string; data?: Partial<VisualData> }
+  | { type: 'visual/remove'; id: string }
+```
+
+- Ein Wortschatz für alle Arten; Ask Cevyn kann auch Cards anlegen.
+- `visual/create` geht über `createVisual`; der Titel wird ein Patch
+  auf `title`. Optik kommt später (3.22) als `appearance`.
+- Geprüft wird über den Bauplan: Typ in `types`, Felder vorhanden,
+  nach dem Patch kein Slot `invalid` (`fit`).
+- Kontext an das Backend: Visuals (`id`, `kind`, `type`, `title`,
+  `data`) und Regeln je Typ aus `typeDefinitions` und `fieldSlots`.
+- Das Backend zieht mit: gleiche Aktionen, `series` geht in `color`
+  auf, ohne `'none'`, `Aggregation` als Name.
+- Ask Cevyn zieht als Tab „Ask“ ins linke Panel, wie heute, ohne
+  Verlauf. Den Verlauf bringt 3.22.
+
+### 10.5 Was wegfällt
+
+| Heute | Neu |
+|---|---|
+| `BuildPanel` (Picker, Datensatz, Felder, Objektdaten in einer Spalte) | Panel „Data“ links, `VisualPicker` im Insert-Popover, `InspectorPanel` rechts |
+| `ObjectPicker`, `ObjectOptionTile` (Kacheln) | `VisualPicker` mit `IconButton` |
+| `FieldList` (flach mit Gruppen), `DatasetTile` | `TreeView` im Panel „Data“, Upload im Panel-Kopf |
+| `renderData` | `Setup` im Bauplan |
+| `renderChartData` (`chartData.tsx`) | `ChartSetup` |
+| `EncodingsGroup` | `FieldSlotsGroup` (geteilt) |
+| Aggregation der Card im Format-Element Value | `CardSetup` |
+| `AskCevynBar` unten auf dem Canvas | Tab „Ask“ im linken Panel |
+| 6 Cevyn-Aktionen `chart/…` | `visual/create`, `visual/update`, `visual/remove` |
+| `createChart` (an `createObject` vorbei), `setChartTitle` mit `createDefaultTitle` | `createVisual`, Patch auf `title` |
+| `validateCevynAction` je Chart | Prüfung über den Bauplan |
+| `AiChartContext`, `AiChartRule`, `AiEncodingRule` | `AiVisualContext`, `AiTypeRule` |
+| aktiver Datensatz im App-Zustand | `data.datasetId`, `dashboard.datasetIds` |
+| Arbeitsbereich „Data“, `datasets/DataPanel.tsx` | „Datasets“, `DatasetView` |
+| Befehl `layout.toggleBuildPanel` | `layout.toggleDataPanel` |
+| Knopf „Calculated field“ (deaktiviert) | entfällt, Idee als `idea`-Issue |
+
+Ebenen-Baum und Verlauf von Ask Cevyn bleiben eigene Slices für später.
+
+## 11. Neue Wirkungen und Verhaltensänderungen
 
 Jede neue Wirkung wird an genau einer Stelle umgesetzt (im Umrechner
 nach CSS bzw. ECharts).
@@ -1088,23 +1222,24 @@ nach CSS bzw. ECharts).
 | Undo bei Aggregation | jeder Wechsel ein eigener Schritt |
 | Card: Feld ablegen | Aggregation bleibt gespeichert, `count` beim Lesen |
 
-## 11. Wo was liegt (vorläufig, Stück 11 legt es fest)
+## 12. Wo was liegt (vorläufig, Stück 11 legt es fest)
 
 | Domäne | Inhalt |
 |---|---|
-| `visuals/` | Visual-Typen, Registry, `createVisual`/`updateVisual`/`copyVisual`, `place.ts`, `VisualView`, `VisualTitle`, `VisualFormatPanel`, `FieldDropOverlay`, `VisualContext`, Einträge für Container und Titel |
-| `workspace/` | Zustand, Reducer, History, Context, `CanvasPanel`, `DashboardGrid`, `GridItem`, `VisualHandles`, `VisualToolbar`, `FieldDragOverlay`, Drag-and-drop |
-| `charts/`, `cards/` | je Art: Typen, Bauplan, Typdefinitionen, `resolve…Data`, Feld-Slots, `…Content`, ein Ordner je Element |
+| `visuals/` | Visual-Typen, Registry, `createVisual`/`updateVisual`/`copyVisual`, `place.ts`, `VisualView`, `VisualTitle`, `VisualSetup`, `VisualFormat`, `FieldSlotsGroup`, `VisualPicker`, `FieldDropOverlay`, `VisualContext`, Einträge für Container und Titel |
+| `workspace/` | Zustand, Reducer, History, Context, `CanvasPanel`, `DashboardGrid`, `GridItem`, `VisualHandles`, `VisualToolbar`, `InspectorPanel`, `DashboardFormat`, `FieldDragOverlay`, Drag-and-drop |
+| `charts/`, `cards/` | je Art: Typen, Bauplan, Typdefinitionen, `resolve…Data`, Feld-Slots, `…Content`, `…Setup`, ein Ordner je Element |
 | `shared/` | Bausteine und ihre Groups und Controls |
-| `datasets/` | `FieldChip`, Feldliste |
+| `datasets/` | Panel „Data“, `FieldChip`, `DatasetView` |
+| `shared/ui` | `TreeView` |
 
-## 12. Format-Klick (gelöscht)
+## 13. Format-Klick (gelöscht)
 
 Formatieren per Klick auf den Canvas entfällt ganz. Kommt es zurück,
 meldet ein Klickziel einfach seinen Element-Schlüssel. Dafür gibt es
 ein `idea`-Issue.
 
-## 13. Begriffe (Vorgriff auf Stück 12)
+## 14. Begriffe (Vorgriff auf Stück 12)
 
 | Rollenwort | genau eine Bedeutung | Beispiele |
 |---|---|---|
@@ -1114,7 +1249,8 @@ ein `idea`-Issue.
 | `Handles` | Griffe zum Verschieben und für die Größe | `VisualHandles` |
 | `Toolbar` | Leiste mit Befehlen | `VisualToolbar` |
 | `Overlay` | Schicht über etwas, nur während einer Handlung | `FieldDragOverlay`, `FieldDropOverlay` |
-| `Format` | Abschnitt eines Elements im Format-Panel | `LegendFormat` |
+| `Format` | Abschnitt eines Elements im Format-Tab; `VisualFormat` ist der ganze Tab | `LegendFormat`, `VisualFormat` |
+| `Setup` | Inhalt des Setup-Tabs einer Art; `VisualSetup` ist der ganze Tab | `ChartSetup`, `VisualSetup` |
 | `Panel`, `Group`, `Row`, `Control` | die Ebenen des Panels | `FormatPanel`, `StrokeGroup` |
 | `Slot` | Platz für ein Feld in den Daten | `FieldSlot` |
 | `Definition` | Bauplan einer Art oder eines Typs | `chartDefinition`, `ChartTypeDefinition` |
@@ -1128,11 +1264,8 @@ ein `idea`-Issue.
   bearbeitet. **selection** = Datenauswahl.
 - `kind` = Art (Ebene 1), `type` = Variante (Ebene 2).
 
-## 14. Offen
+## 15. Offen
 
-- **Stück 9: Build-Panel und Ask Cevyn.** Daten-Panel je Art
-  (`DataPanel`), Feld-Slots im Panel, Ask Cevyn auf `createVisual` und
-  `visual/update`, Vokabular des Backends.
 - **Stück 10: Stil.** `StyleRecipe`/`ResolvedStyle`, `createAppearance`
   aus dem Stil, Galerie, allgemeines Neu-Einfärben statt `restyle` je
   Art, `takeStyleColors`, `SURFACE_CAPABILITIES`,
