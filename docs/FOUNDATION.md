@@ -28,7 +28,7 @@ Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 | 8 | Card | entschieden |
 | 9 | Panels und Ask Cevyn | entschieden |
 | 10 | Stil | entschieden |
-| 11 | Alle Dateien, Typ-Inventar | offen |
+| 11 | Alle Dateien, Typ-Inventar | in Arbeit (`FOUNDATION_INVENTORY.md`) |
 | 12 | Regeln und Glossar | offen |
 | 13 | Reihenfolge der Umsetzung | offen |
 
