@@ -70,8 +70,8 @@ Diese Regeln gelten in allen Stücken.
 10. **Context für Umgebung, Props für Änderungen.** Was nur gelesen
     wird (Datensatz, Stil, Datenauswahl), kommt aus einem Context.
     Änderungen laufen über Props (`onChange`, `onUpdate`). Den
-    Workspace-Context liest nur `workspace/`.
-11. **Abhängigkeiten in eine Richtung.** `workspace/` nutzt `visuals/`,
+    Editor-Context liest nur `editor/`.
+11. **Abhängigkeiten in eine Richtung.** `editor/` nutzt `visuals/`,
     nie umgekehrt. Die Registry ist die einzige Datei in `visuals/`,
     die die Arten importiert; die Arten importieren nie die Registry.
 12. **Ein Begriff pro Sache** (Ubiquitous Language). Jedes Wort hat
@@ -174,7 +174,7 @@ Dass Scatter einzelne Punkte zeigt, sagt `dataMode: 'points'`.
 ### 3.1 Zustand: Dokument und Sitzung
 
 ```ts
-type WorkspaceState = {
+type EditorState = {
   dashboard: Dashboard              // document: what is saved
   activeVisualId: string | null     // session: whose inspector is open
   selection: DataSelection | null   // session: what was clicked in a chart
@@ -207,7 +207,7 @@ type DashboardPage = {              // the sheet the visuals sit on
 ### 3.2 Aktionen
 
 ```ts
-type WorkspaceAction =
+type EditorAction =
   | { type: 'dashboard/update'
       patch: Partial<Omit<Dashboard, 'visuals' | 'version'>> }
   | { type: 'visual/add'; visual: Visual }
@@ -235,8 +235,8 @@ type VisualPatch<V extends Visual = Visual> = {
 ### 3.3 Reducer
 
 ```ts
-function workspaceReducer(state: WorkspaceState, action: WorkspaceAction)
-  : WorkspaceState
+function editorReducer(state: EditorState, action: EditorAction)
+  : EditorState
 function updateVisual(visual: Visual, patch: VisualPatch): Visual
 function copyVisual(source: Visual, visuals: Visual[]): Visual
 ```
@@ -252,7 +252,7 @@ function copyVisual(source: Visual, visuals: Visual[]): Visual
 ### 3.4 Undo
 
 ```ts
-type WorkspaceSnapshot = Pick<WorkspaceState, 'dashboard' | 'activeVisualId'>
+type EditorSnapshot = Pick<EditorState, 'dashboard' | 'activeVisualId'>
 ```
 
 - Nicht rückgängig zu machen: `activeVisual/set`, `selection/set`.
@@ -266,12 +266,12 @@ type WorkspaceSnapshot = Pick<WorkspaceState, 'dashboard' | 'activeVisualId'>
 ### 3.5 Wer ändert wie
 
 ```ts
-// workspace/ only
+// editor/ only
 const { state, dispatch, dispatchBatch, undo, redo, canUndo, canRedo }
-  = useWorkspace()
+  = useEditor()
 ```
 
-- Der Workspace hält nur Zustand und Verlauf. Was Aktionen erzeugt
+- Der Editor hält nur Zustand und Verlauf. Was Aktionen erzeugt
   (Ask Cevyn), liegt in seiner Domäne und nutzt `dispatchBatch`.
 - Es gibt keine gebundenen Aktionsobjekte. Komponenten in `visuals/`
   und in den Arten bekommen `onUpdate` bzw. `value`/`onChange`.
@@ -297,7 +297,7 @@ const { state, dispatch, dispatchBatch, undo, redo, canUndo, canRedo }
 | `dashboard/updateLayout`, `updateDashboardLayout`, `updateDashboard`, `renameDashboard` | `dashboard/update` |
 | `applyStyle` | `dashboard/update` mit `style` (Stück 10) |
 | `runActions`, `charts` im Hook | in ihre Domäne (Stück 9) |
-| `useChartWorkspace` | `useWorkspace` mit Context |
+| `useChartWorkspace` | `useEditor` mit Context (`EditorProvider`) |
 | Dateien `chartReducer.ts`, `cardReducer.ts`, `createChartActions.ts`, `createCardActions.ts` | entfallen |
 
 ## 4. Stück 3: Bauplan und Registry
@@ -589,7 +589,7 @@ type Part<T> = { label: string; value: T; onChange: (value: T) => void }
 ### 6.3 Verbindung zur Änderung
 
 ```tsx
-// workspace/
+// editor/
 <InspectorPanel
   visual={visual}
   onUpdate={(patch) =>
@@ -597,7 +597,7 @@ type Part<T> = { label: string; value: T; onChange: (value: T) => void }
 />
 ```
 
-Nur `workspace/` ruft `dispatch` auf. Darunter gibt es nur `onUpdate`
+Nur `editor/` ruft `dispatch` auf. Darunter gibt es nur `onUpdate`
 und `value`/`onChange`.
 
 ### 6.4 Elemente und Groups
@@ -691,28 +691,28 @@ entscheidet, es gibt keine Optionen dafür (Stück 11).
 | Überschriften in Großbuchstaben (O20), `is-subgroup` | zwei Ebenen, normale Schreibweise |
 | Zeilen mit drei Controls (`has-lead`), halbe Zeilen | Paar oder breit |
 | ⚙ in der Icon-Spalte, 24 px Icon-Spalte, 12 px Innenrand | Editor über das Feld, 20 px, 8 px |
-| `useWorkspace()` in Visual-Komponenten | `onUpdate`, `VisualContext` |
+| `useEditor()` in Visual-Komponenten | `onUpdate`, `VisualContext` |
 
 ## 7. Stück 6: Canvas
 
 ### 7.1 Aufbau
 
 ```text
-CanvasPanel                 workspace/   toolbar, page with the name, Ask bar
-└─ DashboardGrid            workspace/   grid, drag preview, empty click
-   └─ GridItem              workspace/   place in the grid, activate, keys
+CanvasPanel                 editor/      toolbar, the page with its name
+└─ DashboardGrid            editor/      grid, drag preview, empty click
+   └─ GridItem              editor/      place in the grid, activate, keys
       ├─ VisualView         visuals/     what viewers see
       │  ├─ VisualTitle     visuals/     editable only with onChange
       │  └─ Content         per kind
       ├─ FieldDropOverlay   visuals/     one drop box per field slot
-      └─ (active) VisualHandles · VisualToolbar   workspace/
-FieldDragOverlay            workspace/   the FieldChip under the pointer
+      └─ (active) VisualHandles · VisualToolbar   editor/
+FieldDragOverlay            editor/      the FieldChip under the pointer
 ```
 
 - `VisualView` zeichnet nur und kennt weder Aktivierung noch Griffe. Sie
   dient später unverändert für eine Ansicht ohne Bearbeitung und für den
   Bild-Export.
-- Bearbeiten liegt in `workspace/`.
+- Bearbeiten liegt in `editor/`.
 - `FieldChip` (in `datasets/`) ist eine Komponente für die Feldliste
   und für `FieldDragOverlay`.
 
@@ -739,7 +739,7 @@ type VisualContentProps<V extends Visual> = {
   onSelectData: (selection: DataSelection | null) => void
 }
 
-// visuals/: read-only environment, provided by workspace/
+// visuals/: read-only environment, provided by editor/
 const VisualContext = createContext<{
   datasets: Dataset[]; style: ResolvedStyle; selection: DataSelection | null
 }>(…)
@@ -1124,22 +1124,26 @@ left: Data panel                canvas                       right: Inspector
 ▸ Customers.xlsx
 ```
 
-- **Links, Panel „Data“:** woher die Daten kommen. Ein Baum mit
+- **Links, `NavigatorPanel`:** Tabs Data (`DatasetTree`) und Ask
+  (`AskCevyn`); später kommt der Ebenen-Baum dazu. Wie links und rechts
+  in Xcode: Navigator und Inspector.
+- **Tab Data:** woher die Daten kommen. Ein Baum mit
   Datensatz, Gruppe (`fieldGroups`: Measures, Dimensions, Time,
   Identifiers) und Feld. Felder lassen sich aus dem Baum ziehen. Der
-  Upload ist ein Knopf im Panel-Kopf. Tabs: Data und Ask; später kommt
-  der Ebenen-Baum dazu.
+  Upload ist ein Knopf im Panel-Kopf.
 - **Toolbar, „＋ Insert“:** ein kompaktes Popover mit `VisualPicker`:
   je Art eine kleine Überschrift, darunter die Typen als `IconButton`
   mit Tooltip (Label aus `VisualTypeDefinition`). Keine Kacheln, keine
   Suche. Details in der Umsetzung.
-- **Rechts, Inspector:** das aktive Visual mit den Tabs **Setup**
+- **Rechts, `InspectorPanel`:** das aktive Visual mit den Tabs **Setup**
   (bearbeitet `data`) und **Format** (bearbeitet `appearance`). Ohne
   aktives Visual nur Format mit dem Dashboard (Style, Page).
-- Eine geteilte Komponente `TreeView` (in `shared/ui`) für das
-  Panel „Data“ und den späteren Ebenen-Baum.
-- Der Arbeitsbereich „Data“ der Navigationsleiste heißt „Datasets“
-  (`WorkspaceView` `'datasets'`); seine Komponente heißt `DatasetView`.
+- Eine geteilte Komponente `TreeView` (in `shared/ui`) für den Tab
+  Data und den späteren Ebenen-Baum.
+- **Workspace** heißt ein Bereich der Navigationsleiste:
+  `WorkspaceId = 'visualize' | 'datasets'`, Komponenten
+  `VisualizeWorkspace` und `DatasetsWorkspace` (darin `DataProfile` und
+  `DataTable`). Der Bereich „Data“ heißt „Datasets“ (Stück 11).
 
 ### 10.2 Der Setup-Tab
 
@@ -1197,7 +1201,7 @@ type Dashboard = {
 ### 10.4 Ask Cevyn
 
 ```ts
-// intent level, the same names as the workspace actions
+// intent level, the same names as the editor actions
 type CevynAction =
   | { type: 'visual/create'; kind: VisualKind; visualType: string
       data?: Partial<VisualData> }
@@ -1222,21 +1226,21 @@ type CevynAction =
 
 | Heute | Neu |
 |---|---|
-| `BuildPanel` (Picker, Datensatz, Felder, Objektdaten in einer Spalte) | Panel „Data“ links, `VisualPicker` im Insert-Popover, `InspectorPanel` rechts |
+| `BuildPanel` (Picker, Datensatz, Felder, Objektdaten in einer Spalte) | `NavigatorPanel` links, `VisualPicker` im Insert-Popover, `InspectorPanel` rechts |
 | `ObjectPicker`, `ObjectOptionTile` (Kacheln) | `VisualPicker` mit `IconButton` |
-| `FieldList` (flach mit Gruppen), `DatasetTile` | `TreeView` im Panel „Data“, Upload im Panel-Kopf |
+| `FieldList` (flach mit Gruppen), `DatasetTile` | `DatasetTree` mit `TreeView` im Tab Data, Upload im Panel-Kopf |
 | `renderData` | `Setup` im Bauplan |
 | `renderChartData` (`chartData.tsx`) | `ChartSetup` |
 | `EncodingsGroup` | `FieldSlotsGroup` (geteilt) |
 | Aggregation der Card im Format-Element Value | `CardSetup` |
-| `AskCevynBar` unten auf dem Canvas | Tab „Ask“ im linken Panel |
+| `AskCevynBar` unten auf dem Canvas | `AskCevyn` im Tab Ask des `NavigatorPanel` |
 | 6 Cevyn-Aktionen `chart/…` | `visual/create`, `visual/update`, `visual/remove` |
 | `createChart` (an `createObject` vorbei), `setChartTitle` mit `createDefaultTitle` | `createVisual`, Patch auf `title` |
 | `validateCevynAction` je Chart | Prüfung über den Bauplan |
 | `AiChartContext`, `AiChartRule`, `AiEncodingRule` | `AiVisualContext`, `AiTypeRule` |
 | aktiver Datensatz im App-Zustand | `data.datasetId`, `dashboard.datasetIds` |
-| Arbeitsbereich „Data“, `datasets/DataPanel.tsx` | „Datasets“, `DatasetView` |
-| Befehl `layout.toggleBuildPanel` | `layout.toggleDataPanel` |
+| Arbeitsbereich „Data“, `datasets/DataPanel.tsx`, `WorkspaceView` | „Datasets“, `DatasetsWorkspace`, `WorkspaceId` |
+| Befehle `layout.toggleBuildPanel`, `layout.toggleFormatPanel` | `layout.toggleNavigator`, `layout.toggleInspector` |
 | Knopf „Calculated field“ (deaktiviert) | entfällt, Idee als `idea`-Issue |
 
 Ebenen-Baum und Verlauf von Ask Cevyn bleiben eigene Slices für später.
@@ -1512,11 +1516,11 @@ nach CSS bzw. ECharts).
 | Domäne | Inhalt |
 |---|---|
 | `visuals/` | Visual-Typen, Registry, `createVisual`/`updateVisual`/`copyVisual`, `place.ts`, `VisualView`, `VisualTitle`, `VisualSetup`, `VisualFormat`, `FieldSlotsGroup`, `VisualPicker`, `FieldDropOverlay`, `VisualContext`, Einträge für Container und Titel |
-| `workspace/` | Zustand, Reducer, History, Context, `CanvasPanel`, `DashboardGrid`, `GridItem`, `VisualHandles`, `VisualToolbar`, `InspectorPanel`, `DashboardFormat`, `FieldDragOverlay`, Drag-and-drop |
+| `editor/` | Zustand, Reducer, History, Context, `CanvasPanel`, `DashboardGrid`, `GridItem`, `VisualHandles`, `VisualToolbar`, `InspectorPanel`, `DashboardFormat`, `FieldDragOverlay`, Drag-and-drop |
 | `charts/`, `cards/` | je Art: Typen, Bauplan, Typdefinitionen, `resolve…Data`, Feld-Slots, `…Content`, `…Setup`, ein Ordner je Element |
 | `shared/` | Bausteine (auch `Material`, `SurfaceShadow`), ihre Groups und Controls, die CSS-Zeichnung einer Fläche |
 | `dashboardStyle/` | Rezepte, Galerie, `resolveStyle`, `materials.ts`, `resolveSurface`, `resolvePage`, `styleToTokens` (Name des Ordners in Schritt 4) |
-| `datasets/` | Panel „Data“, `FieldChip`, `DatasetView` |
+| `datasets/` | `DatasetTree`, `FieldChip`, `DatasetsWorkspace`, `DataProfile` |
 | `shared/ui` | `TreeView` |
 
 ## 14. Format-Klick (gelöscht)
@@ -1557,6 +1561,11 @@ ein `idea`-Issue.
   **eigen** = gesetzt.
 - **Canvas** = Arbeitsfläche des Editors. **Page** = Blatt des
   Dashboards, das Betrachter sehen.
+- **Workspace** = Bereich der Navigationsleiste (Visualize, Datasets).
+  **Editor** = das Bearbeiten eines Dashboards (`editor/`). Nirgends
+  sonst heißt etwas „Editor“, auch nicht der Inhalt eines Popovers.
+- **View** = zeichnet nur, ohne Bearbeitung. Kann man darin etwas
+  ändern, ist es kein View.
 
 ## 16. Offen
 

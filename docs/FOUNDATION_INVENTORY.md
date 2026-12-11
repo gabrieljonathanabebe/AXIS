@@ -68,7 +68,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`AskCevynBar.css`** – **umbenannt** → `AskCevyn.css` (S9, S11)
 
-**`AskCevynBar.tsx`** – **umbenannt** → `AskCevyn.tsx`: Inhalt des Tabs „Ask“ im linken Panel (S9, S11)
+**`AskCevynBar.tsx`** – **umbenannt** → `AskCevyn.tsx`: Tab Ask im `NavigatorPanel` (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -93,7 +93,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`App.css`** – **bleibt**
 
-**`App.tsx`** – **bleibt** → ohne Format-Element-Logik; Workspaces als Komponenten (S5, S11)
+**`App.tsx`** – **bleibt** → ohne Format-Element-Logik; `VisualizeWorkspace` und `DatasetsWorkspace` (S5, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -130,15 +130,15 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `formatShortcut` | Funktion | bleibt |  |  | manuell |
 
-**`types.ts`** – **bleibt** → Befehle `visual.*`, Workspace-Ids (S6, S9, S11)
+**`types.ts`** – **bleibt** → Editor-Befehle `visual.*`, `WorkspaceId` (S6, S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `CommandScope` | Typ, intern | bleibt | `'global' \| 'visual'` | S11 | manuell |
 | `CommandShortcut` | Typ | bleibt |  |  | manuell |
-| `WorkspaceCommandId` | Typ, intern | bleibt | `visual.delete`, `visual.duplicate`, `visual.format`; Panel-Befehle nach den neuen Panel-Namen | S6, S9, S11 | manuell |
-| `WorkspaceCommand` | Typ | bleibt |  |  | manuell |
-| `WorkspaceCommands` | Typ | bleibt |  |  | manuell |
+| `WorkspaceCommandId` | Typ, intern | umbenannt | `EditorCommandId`: `visual.delete`, `visual.duplicate`, `visual.format`, `layout.toggleNavigator`, `layout.toggleInspector` | S6, S9, S11 | manuell |
+| `WorkspaceCommand` | Typ | umbenannt | `EditorCommand` | S11 | manuell |
+| `WorkspaceCommands` | Typ | umbenannt | `EditorCommands` | S11 | manuell |
 | `WorkspaceView` | Typ | umbenannt | `WorkspaceId`: `'visualize' \| 'datasets'` | S9, S11 | manuell |
 
 **`useCommandShortcuts.ts`** – **bleibt**
@@ -147,12 +147,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `useCommandShortcuts` | Hook | bleibt |  |  | manuell |
 
-**`useWorkspaceCommands.ts`** – **bleibt** → neue Befehls-Ids (S11)
+**`useWorkspaceCommands.ts`** – **umbenannt** → `useEditorCommands.ts` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `UseWorkspaceCommandsParams` | Typ, intern | bleibt |  |  | manuell |
-| `useWorkspaceCommands` | Hook | bleibt |  |  | manuell |
+| `UseWorkspaceCommandsParams` | Typ, intern | umbenannt | `UseEditorCommandsParams` | S11 | manuell |
+| `useWorkspaceCommands` | Hook | umbenannt | `useEditorCommands` | S11 | manuell |
 
 **`useWorkspaceLayout.ts`** – **bleibt** → aktiver Workspace und eingeklappte Panels (S9)
 
@@ -1029,12 +1029,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`DatasetTile.css`** – **entfällt** → mit `DatasetTile` (S9)
 
-**`DatasetTile.tsx`** – **entfällt** → Upload im Kopf des linken Panels (S9)
+**`DatasetTile.tsx`** – **entfällt** → Upload im Kopf des `NavigatorPanel` (S9)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `DatasetTileProps` | Typ, intern | entfällt | mit `DatasetTile` | S9 | manuell |
-| `DatasetTile` | Komponente | entfällt | Upload im Kopf des linken Panels | S9 | manuell |
+| `DatasetTile` | Komponente | entfällt | Upload im Kopf des `NavigatorPanel` | S9 | manuell |
 
 **`FieldList.css`** – **ersetzt** → `DatasetTree.css`, `FieldChip.css` (S9)
 
@@ -1144,14 +1144,14 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `DropSlotBox` | Komponente, intern | umbenannt | `FieldDropBox` (eine Box je Feld-Slot) | S6 | manuell |
 | `ObjectDropOverlay` | Komponente | umbenannt | `FieldDropOverlay` | S6 | manuell |
 
-**`ObjectFormatPanel.tsx`** – **ersetzt** → `InspectorPanel` (workspace/) mit `VisualSetup` und `VisualFormat` (visuals/) (S5, S9)
+**`ObjectFormatPanel.tsx`** – **ersetzt** → `InspectorPanel` (editor/) mit `VisualSetup` und `VisualFormat` (visuals/) (S5, S9)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `ObjectFormatPanelProps` | Typ, intern | umbenannt | `InspectorPanelProps` | S5 | manuell |
 | `ObjectFormatPanel` | Komponente | ersetzt | `InspectorPanel` mit den Tabs `VisualSetup` und `VisualFormat` | S5 | Tabelle |
 
-**`ObjectFrame.tsx`** – **aufgeteilt** → `VisualView` (visuals/); `GridItem`, `VisualHandles`, `VisualToolbar` (workspace/) (S6)
+**`ObjectFrame.tsx`** – **aufgeteilt** → `VisualView` (visuals/); `GridItem`, `VisualHandles`, `VisualToolbar` (editor/) (S6)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -2330,16 +2330,16 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`BuildPanel.css`** – **aufgeteilt** → wie `BuildPanel.tsx` (S9)
 
-**`BuildPanel.tsx`** – **aufgeteilt** → Panel „Data“ (datasets/), `VisualPicker`, `InspectorPanel` (S9)
+**`BuildPanel.tsx`** – **aufgeteilt** → `NavigatorPanel` (editor/) mit `DatasetTree` (datasets/), `VisualPicker`, `InspectorPanel` (S9)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `BuildPanelProps` | Typ, intern | entfällt | mit `BuildPanel` | S9 | manuell |
-| `BuildPanel` | Komponente | ersetzt | Panel „Data“ links, `VisualPicker` im Insert-Popover, `InspectorPanel` rechts | S9 | Tabelle |
+| `BuildPanel` | Komponente | ersetzt | `NavigatorPanel` links, `VisualPicker` im Insert-Popover, `InspectorPanel` rechts | S9 | Tabelle |
 
-**`CanvasPanel.css`** – **bleibt**
+**`CanvasPanel.css`** – **zieht um** → nach `editor/` (S11)
 
-**`CanvasPanel.tsx`** – **bleibt**
+**`CanvasPanel.tsx`** – **zieht um** → nach `editor/` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -2347,7 +2347,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `DashboardPageStyle` | Typ, intern | entfällt | `styleToTokens` und `resolvePage` | S10 | manuell |
 | `CanvasPanel` | Komponente | bleibt | Arbeitsfläche: Toolbar und die Page mit Namen, ohne Ask-Leiste | S6, S9 | manuell |
 
-**`ChartGrid.tsx`** – **umbenannt** → `DashboardGrid.tsx` (S6)
+**`ChartGrid.tsx`** – **umbenannt** → `editor/DashboardGrid.tsx` (S6, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -2360,16 +2360,16 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `getDraggedPlace` | Funktion, intern | bleibt | in `DashboardGrid` | S6 | manuell |
 | `ObjectGrid` | Komponente | umbenannt | `DashboardGrid` | S6 | manuell |
 
-**`DashboardFormatPanel.tsx`** – **umbenannt** → `DashboardFormat.tsx` (S5, S9)
+**`DashboardFormatPanel.tsx`** – **umbenannt** → `editor/DashboardFormat.tsx` (S5, S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `DashboardFormatPanelProps` | Typ, intern | umbenannt | `DashboardFormatProps` | S5 | manuell |
 | `DashboardFormatPanel` | Komponente | umbenannt | `DashboardFormat` | S5, S9 | manuell |
 
-**`DragPreviewOverlay.css`** – **umbenannt** → `FieldDragOverlay.css` (S6)
+**`DragPreviewOverlay.css`** – **umbenannt** → `editor/FieldDragOverlay.css` (S6, S11)
 
-**`DragPreviewOverlay.tsx`** – **umbenannt** → `FieldDragOverlay.tsx` (S6)
+**`DragPreviewOverlay.tsx`** – **umbenannt** → `editor/FieldDragOverlay.tsx` (S6, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -2394,16 +2394,16 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `movePlace` | Funktion | zieht um | nach `visuals/place.ts` | S6 | manuell |
 | `resizePlace` | Funktion | zieht um | nach `visuals/place.ts` | S6 | manuell |
 
-**`types.ts`** – **bleibt** → neue Form (S2)
+**`types.ts`** – **zieht um** → `editor/types.ts`, neue Form (S2, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `WorkspaceState` | Typ | bleibt | neue Form | S2 | manuell |
-| `WorkspaceAction` | Typ | bleibt | neue Form | S2 | manuell |
+| `WorkspaceState` | Typ | umbenannt | `EditorState`, neue Form | S2, S11 | manuell |
+| `WorkspaceAction` | Typ | umbenannt | `EditorAction`, neue Form | S2, S11 | manuell |
 | `CanvasActions` | Typ | entfällt | entfallen | S2 | Tabelle |
-| `WorkspaceSnapshot` | Typ | bleibt | neue Form | S2 | manuell |
-| `WorkspaceHistoryState` | Typ | bleibt |  | S2 | manuell |
-| `WorkspaceHistoryAction` | Typ | bleibt |  | S2 | manuell |
+| `WorkspaceSnapshot` | Typ | umbenannt | `EditorSnapshot`, neue Form | S2, S11 | manuell |
+| `WorkspaceHistoryState` | Typ | umbenannt | `EditorHistoryState`, neue Form | S2, S11 | manuell |
+| `WorkspaceHistoryAction` | Typ | umbenannt | `EditorHistoryAction`, neue Form | S2, S11 | manuell |
 | `DashboardLayout` | Typ | ersetzt | `page.spacing` (`Spacing`) | S2, S11 | manuell |
 | `DashboardSpec` | Typ | umbenannt | `Dashboard` | S2 | manuell |
 | `ObjectLayoutMode` | Typ | umbenannt | `PlaceMode` | S6 | manuell |
@@ -2411,31 +2411,31 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `DragPayload` | Typ | bleibt | neue Form | S6 | manuell |
 | `ActiveDrag` | Typ | entfällt | Alias ohne Mehrwert: `DragPayload \| null` |  | manuell |
 
-**`useChartWorkspace.ts`** – **umbenannt** → `useWorkspace.ts` mit Context und Provider (S2)
+**`useChartWorkspace.ts`** – **umbenannt** → `editor/useEditor.ts` mit Context und `EditorProvider` (S2, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `UseChartWorkspaceParams` | Typ, intern | entfällt | Datensätze über `dashboard.datasetIds` | S9 | manuell |
 | `EMPTY_DATASET` | Konstante, intern | entfällt | Datensätze über `dashboard.datasetIds` | S9 | manuell |
-| `useChartWorkspace` | Hook | ersetzt | `useWorkspace` mit `WorkspaceProvider` (Context) | S2 | manuell |
+| `useChartWorkspace` | Hook | ersetzt | `useEditor` mit `EditorProvider` (Context) | S2, S11 | manuell |
 
-**`useWorkspaceDnd.ts`** – **bleibt**
+**`useWorkspaceDnd.ts`** – **umbenannt** → `editor/useEditorDnd.ts` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `getDragPayload` | Funktion, intern | bleibt |  |  | manuell |
 | `getDropTarget` | Funktion, intern | bleibt |  |  | manuell |
-| `useWorkspaceDnd` | Hook | bleibt |  |  | manuell |
+| `useWorkspaceDnd` | Hook | umbenannt | `useEditorDnd` | S11 | manuell |
 
-**`workspaceHistory.test.ts`** – **bleibt** → neue Aktionen und eine Regel fürs Zusammenfassen (S2)
+**`workspaceHistory.test.ts`** – **umbenannt** → `editor/editorHistory.test.ts` (S2, S11)
 
-**`workspaceHistory.ts`** – **bleibt** → neue Aktionen und eine Regel fürs Zusammenfassen (S2)
+**`workspaceHistory.ts`** – **umbenannt** → `editor/editorHistory.ts` (S2, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `COALESCE_WINDOW_MS` | Konstante, intern | bleibt |  | S2 | manuell |
 | `HISTORY_LIMIT` | Konstante, intern | bleibt |  | S2 | manuell |
-| `initialWorkspaceHistory` | Konstante | bleibt |  | S2 | manuell |
+| `initialWorkspaceHistory` | Konstante | umbenannt | `initialEditorHistory` | S11 | manuell |
 | `isUndoableAction` | Funktion, intern | bleibt |  | S2 | manuell |
 | `getCoalesceKey` | Funktion, intern | bleibt | eine Regel: `container`, `title`, `appearance`, `dashboard` | S2 | manuell |
 | `createSnapshot` | Funktion, intern | bleibt |  | S2 | manuell |
@@ -2444,17 +2444,17 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `applyBatch` | Funktion, intern | bleibt |  | S2 | manuell |
 | `undo` | Funktion, intern | bleibt |  | S2 | manuell |
 | `redo` | Funktion, intern | bleibt |  | S2 | manuell |
-| `workspaceHistoryReducer` | Funktion | bleibt |  | S2 | manuell |
+| `workspaceHistoryReducer` | Funktion | umbenannt | `editorHistoryReducer` | S11 | manuell |
 
-**`workspaceReducer.test.ts`** – **bleibt** → neue Aktionen (S2)
+**`workspaceReducer.test.ts`** – **umbenannt** → `editor/editorReducer.test.ts` (S2, S11)
 
-**`workspaceReducer.ts`** – **bleibt** → neue Aktionen (S2)
+**`workspaceReducer.ts`** – **umbenannt** → `editor/editorReducer.ts` (S2, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `ObjectUpdater` | Typ, intern | entfällt | entfallen | S2 | Tabelle |
-| `initialWorkspaceState` | Konstante | bleibt |  | S2 | manuell |
+| `initialWorkspaceState` | Konstante | umbenannt | `initialEditorState` | S11 | manuell |
 | `updateObject` | Funktion, intern | ersetzt | `updateVisual` (visuals/) | S2 | manuell |
 | `duplicateObject` | Funktion, intern | ersetzt | `copyVisual` + `visual/add` | S2 | Tabelle |
-| `workspaceReducer` | Funktion | bleibt | ein Reducer | S2 | manuell |
+| `workspaceReducer` | Funktion | umbenannt | `editorReducer`, ein Reducer | S2, S11 | manuell |
 
