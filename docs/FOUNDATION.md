@@ -604,11 +604,16 @@ type GroupEntry<T> = {
   limits?: Limits      // other bounds at this place, e.g. gap max 40
 }
 
-type GroupForm<T, K extends keyof T = keyof T> = {
-  eye?: BooleanKeyOf<T>                      // the eye in the group head
-  rows: RowForm<K>[]
-  controls: { [P in Exclude<K, eye>]: ControlForm<T[P]> }   // each once
-}
+type GroupForm<T, K extends keyof T = keyof T> =
+  | {
+      eye?: BooleanKeyOf<T>                  // the eye in the group head
+      rows: RowForm<K>[]
+      controls: { [P in Exclude<K, eye>]: ControlForm<T[P]> }   // each once
+    }
+  | {                                        // a block with variants
+      by: DiscriminantOf<T>                  // e.g. 'kind' of MarkEffect
+      variants: { [V in T[by]]: GroupForm<VariantOf<T, V>> }
+    }                                        // first row: the switch
 
 type RowForm<K> = [K] | [K, K]               // wide or pair, nothing else
 
@@ -629,6 +634,9 @@ type FormContext<V extends Visual> = {      // what options and conditions read
   `controls` ein Schlüssel, ist das ein Typfehler. Ein Test je Section
   prüft, dass jeder Schlüssel des Werts genau einmal vorkommt und jedes
   Control in genau einer Zeile steht.
+- **Bausteine mit Varianten** (`MarkEffect`: Shadow oder Glow) haben
+  `by` und `variants`. Die Group zeigt zuerst die Auswahl der Variante,
+  darunter die Zeilen der gewählten.
 - **Optionen und Bedingungen dürfen den Kontext lesen:**
   `options: (ctx) => ctx.type.dataLabelPlacements`,
   `when: (block, ctx) => ctx.data.colorMode === 'categorical'`. So
@@ -679,6 +687,10 @@ type FormContext<V extends Visual> = {      // what options and conditions read
 - **Ein Baustein in einem Baustein** (`kind: 'group'`) zeigt seine
   Zeilen in der Group des äußeren, ohne eigenen Kopf.
 - **Das Auge** kommt aus `eye`, das ＋ einer Liste aus `kind: 'list'`.
+- **Optionen einer Auswahl liegen neben ihrem Typ**
+  (`ALIGNMENT_OPTIONS` in `shared/alignment.ts`, `LINE_STYLE_OPTIONS` in
+  `shared/stroke.ts`), nie in `shared/ui`. Ein Control kennt nur seinen
+  Werttyp.
   Es gibt keine `visibility`-Props an Aufrufen.
 - **Reihenfolge** der Groups ist die Reihenfolge in der `SectionForm`:
   `place → size → spacing → surface (shape, material, border, shadows)
@@ -732,7 +744,7 @@ type FormContext<V extends Visual> = {      // what options and conditions read
 | `segmented` | `SegmentedControl` | einen Wert aus wenigen, als Feld |
 | `color` | `ColorControl` | `Color` |
 | `paint` | `PaintControl` | `Paint` |
-| `stops` | `StopsControl` | `GradientStop[]` |
+| `stops` | `StopsControl` | `GradientStop[]`: ein Balken (Stopp wählen, ziehen, Pfeiltasten in 1-%-Schritten); darunter `COLOR_GROUP` des gewählten Stopps, − entfernt ihn |
 | `anchor` | `AnchorControl` | `Anchor` (Positionsraster) |
 | `field` | `FieldControl` | ein Datenfeld; Auswahl oder Ablegen, ✕ im Feld |
 | `list` | `ListControl` | eine Liste; ein Eintrag öffnet seine `GroupForm` im Popover |
@@ -792,6 +804,8 @@ entscheidet, es gibt keine Optionen dafür (Stück 11).
 | Größe der Farbskala als B × H mit Umrechnung (`colorScaleSize`) | Length · Thickness, ohne Umrechnung |
 | kombinierte Auswahl für Gewicht und Stil (`TextFace`, `toFontFaceKey`) | ein Wert `fontFace` (Stück 11) |
 | `FieldSlotsGroup`, `EncodingsGroup` | Zeilen mit `FieldControl` |
+| `GradientStopsGroup` mit einer Zeile je Stopp (Position, Farbe, Deckkraft, −) | Balken für die Position, darunter nur der gewählte Stopp (Color · Opacity) |
+| Options-Dateien in `shared/ui` (`alignmentOptions`, `fontFaceOptions`, `effectKindOptions`, `positionOptions`) | neben ihrem Typ, im Control oder in der Form |
 | `SOLID_PAINT_OPTIONS`, `toSolidPaintPart`, `paintParts` | der Typ entscheidet (`Color` oder `Paint`) |
 | Titel als Group im Container | Section `title` |
 | Auswahlliste im Panel-Kopf, „Chart format“/„Card format“ | Gliederung, Titel und Typ im Kopf |

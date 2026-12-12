@@ -1907,7 +1907,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `EffectsGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `EffectsGroup` | Komponente | ersetzt | `shadows`: `kind: 'list'` mit `SURFACE_SHADOW_GROUP` | S11 | manuell |
 
-**`GradientStopsGroup.tsx`** – **geht auf** → in `StopsControl` (S11)
+**`GradientStopsGroup.tsx`** – **geht auf** → in `StopsControl`: Balken, darunter der gewählte Stopp (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -1967,6 +1967,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `StrokeGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `lineStyleOptions` | Konstante, intern | zieht um | `LINE_STYLE_OPTIONS` in `shared/stroke.ts` | S11 | manuell |
 | `StrokeGroup` | Komponente | ersetzt | `STROKE_GROUP` | S11 | manuell |
 
 **`TextStyleGroup.tsx`** – **ersetzt** → `TEXT_STYLE_GROUP` (Daten) (S11)
@@ -1984,11 +1985,11 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `TitleGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `TitleGroup` | Komponente | ersetzt | `TITLE_SECTION` (visuals/) | S11 | manuell |
 
-**`alignmentOptions.ts`** – **bleibt** → Optionen in `TITLE_SECTION`
+**`alignmentOptions.ts`** – **zieht um** → nach `shared/alignment.ts`, neben `Alignment` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ALIGNMENT_OPTIONS` | Konstante | bleibt |  |  | manuell |
+| `ALIGNMENT_OPTIONS` | Konstante | zieht um | nach `shared/alignment.ts` | S11 | manuell |
 
 **`createParts.test.ts`** – **bleibt**
 
