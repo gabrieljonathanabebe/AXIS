@@ -436,11 +436,13 @@ type Anchor = { side: Side; alignment: Alignment }     // docked at a side
 // color and paint
 type Color = { hex: string | null; opacity: number }
 // hex null: on marks the data color, elsewhere the style's color for that place
-type Paint =                                // one kind, as in Figma (Stück 11)
-  | { kind: 'solid'; color: Color }
+type Paint = { opacity: number } & (        // as in Figma (Stück 11)
+  | { kind: 'solid'; hex: string | null }     // hex null: data or style color
   | { kind: 'linear'; angle: number; stops: GradientStop[] }
   | { kind: 'radial'; centerX: number; centerY: number; radius: number
       stops: GradientStop[] }
+)
+// opacity: of the whole paint, also of a gradient; each stop has its own
 // switching linear ↔ radial keeps the stops (changePaintKind)
 type GradientStop = { color: Color; position: number }
 type Fill = { visible: boolean; paint: Paint }          // single fills only
@@ -477,13 +479,14 @@ type Title = {
   text: string | null          // null = default text
   textStyle: TextStyle
   alignment: Alignment
+  wrap: boolean                // long text: wrap to a new line, else cut with …
 }
 
 // values
 type NumberFormat = {
-  type: 'number' | 'percent' | 'currency' | null   // null = auto
+  type: 'number' | 'percent' | CurrencyCode | null   // 'EUR' = currency; null = auto
   decimals: number | null
-  compact: boolean; currency: CurrencyCode
+  compact: boolean
   prefix: string; suffix: string
 }
 type DateFormat = DatePreset | null                // null = auto
@@ -514,8 +517,10 @@ type VisualContainer = Surface & Place & {
 ### 5.3 Farbe in drei Ebenen
 
 - **`Color`** ist eine Farbe: Farbwert plus Deckkraft, immer zusammen.
-  Deckkraft steht nur hier.
-- **`Paint`** ist, womit gemalt wird: eine Farbe oder ein Verlauf.
+  Sie steht dort, wo nur eine Farbe erlaubt ist: Text, Schatten, Stopp.
+- **`Paint`** ist, womit gemalt wird: eine Farbe oder ein Verlauf, mit
+  einer Deckkraft für das Ganze (Stück 11). Eine einfarbige Paint hat
+  nur `hex`, damit die Deckkraft nicht doppelt steht.
 - **`Fill` und `Stroke`** sagen, wohin gemalt wird, mit Auge (und beim
   Strich mit Breite und Strichart).
 - Text hat eine `Color`, kein `Paint`: ECharts kann Text nicht mit
@@ -537,7 +542,8 @@ type VisualContainer = Surface & Place & {
 | `Position` (alignment, side, x, y), `PartialPosition`, 8× `Pick<Position, …>` | `Position`, `Anchor` |
 | `container.layout`, `ObjectPlace` | `container.size`, `container.spacing`, `Place` |
 | `ColorValue` (`custom`/`series`), `SERIES_COLOR`, `createColorValue` | `Color` |
-| `Fill.opacity`, `Stroke.opacity`, `GradientStop.opacity`, `Shadow.opacity` | `Color.opacity` |
+| `Fill.opacity`, `Stroke.opacity` | `Paint.opacity` (das Ganze, auch ein Verlauf) |
+| `GradientStop.opacity`, `Shadow.opacity` | `Color.opacity` |
 | `background: Fill[]` | Container, Legende, Tooltip: `material.fill`; Page: `background: Paint[]` |
 | `StrokeStyle`, `StrokeAppearance` | `Stroke` |
 | `Effect` mit `'none'`, `AnyEffect`, `SurfaceEffect` | `MarkEffect` (mit Auge); an Flächen `Material` und `SurfaceShadow` (Stück 10) |
@@ -603,6 +609,7 @@ type GroupEntry<T> = {
   title: string        // 'Border'
   form: GroupForm      // of T[key], or of some keys of T
   limits?: Limits      // other bounds at this place, e.g. gap max 40
+  when?: (ctx: FormContext) => boolean   // the whole group shown only if read
 }
 
 type GroupForm<T, K extends keyof T = keyof T> =
@@ -620,7 +627,7 @@ type RowForm<K> = [K] | [K, K]               // wide or pair, nothing else
 
 type ControlForm<V> = ControlKindForm<V> & { // the kinds: 6.6
   label: string                              // always; shown above the field
-  when?: (block, ctx: FormContext) => boolean
+  enabled?: (block, ctx: FormContext) => boolean   // else dimmed, never hidden
 }
 
 type FormContext<V extends Visual> = {      // what options and conditions read
@@ -640,9 +647,13 @@ type FormContext<V extends Visual> = {      // what options and conditions read
   darunter die Zeilen der gewählten.
 - **Optionen und Bedingungen dürfen den Kontext lesen:**
   `options: (ctx) => ctx.type.dataLabelPlacements`,
-  `when: (block, ctx) => ctx.data.colorMode === 'categorical'`. So
-  entscheidet der Typ, was gelesen wird (Grundregel 5), ohne eigene
-  Komponente.
+  `when: (ctx) => ctx.data.colorMode === 'categorical'`. So entscheidet
+  der Typ, was gelesen wird (Grundregel 5), ohne eigene Komponente.
+- **Felder springen nicht.** Innerhalb einer Group bleibt jedes Feld an
+  seinem Platz. Was gerade nicht gelesen wird, ist gedämpft und gesperrt
+  (`enabled`). Ganz weg dürfen nur Groups und Sections (`when`). Die
+  einzige Ausnahme sind Varianten: Die Auswahl steht oben, darunter
+  wechselt der Inhalt wie bei Tabs.
 - **Eine Section aus nur einem Baustein** (z. B. `title`) hat einen
   Eintrag ohne `key`. Dessen Zeilen stehen direkt unter dem Kopf der
   Section, ohne Kopf der Group.
@@ -741,11 +752,11 @@ type FormContext<V extends Visual> = {      // what options and conditions read
 | `slider` | `SliderControl` | Zahl auf einer Skala (Form, Blur) |
 | `text` | `TextControl` | Text |
 | `toggle` | `ToggleControl` | Ja/Nein, außer dem Auge |
-| `select` | `SelectControl` | einen Wert aus einer Liste, auch einen ganzen Baustein (Sortierung) |
+| `select` | `SelectControl` | einen Wert aus einer Liste, auch einen ganzen Baustein (Sortierung); Untermenüs (Währung) |
 | `segmented` | `SegmentedControl` | einen Wert aus wenigen, als Feld |
-| `color` | `ColorControl` | `Color` |
-| `paint` | `PaintControl` | `Paint` |
-| `stops` | `StopsControl` | `GradientStop[]`: ein Balken (Stopp wählen, ziehen, Pfeiltasten in 1-%-Schritten); darunter `COLOR_GROUP` des gewählten Stopps, − entfernt ihn |
+| `color` | `ColorControl` | `Color`: ein breites Feld [■ Hex · Deckkraft]; das Farbfeld öffnet den Farbwähler |
+| `paint` | `PaintControl` | `Paint`: ein breites Feld [■ Hex oder Name · Deckkraft]; öffnet das Popover mit Solid · Linear · Radial |
+| `stops` | `StopsControl` | `GradientStop[]`: ein Balken (Stopp wählen, ziehen, Pfeiltasten in 1-%-Schritten); darunter die Farbe des gewählten Stopps (`ColorControl`), − entfernt ihn |
 | `anchor` | `AnchorControl` | `Anchor` (Positionsraster) |
 | `field` | `FieldControl` | ein Datenfeld; Auswahl oder Ablegen, ✕ im Feld |
 | `list` | `ListControl` | eine Liste; ein Eintrag öffnet seine `GroupForm` im Popover |
@@ -768,16 +779,15 @@ Abschnitt mit allen Beschreibungen):
 | `Spacing` | Padding · Gap |
 | `Anchor` | ein breites `AnchorControl`; der Kopf ist das Label |
 | `Shape` | ein breiter Regler; der Kopf „Corner radius“ ist das Label |
-| `Title` | Text (breit, Ausrichtungs-Icons im Feld), dann `TextStyle` |
-| `TextStyle` | Font · Size, dann `Color` |
-| `Color` | Color · Opacity |
-| `Fill` | Fill · Opacity bzw. Angle |
-| `Paint[]` (Page-Hintergrund) | Einträge [Paint] [Deckkraft] −, ohne Label |
-| `Material` | Fill · Opacity / Blur (breit) / Grain · Grain size |
-| `Stroke` | Width · Style, dann Color · Opacity |
-| `SurfaceShadow[]` | Einträge [Drop ▾] −; Popover: X · Y / Blur · Color |
+| `Title` | Text (breit) / Alignment · Wrap, dann `TextStyle` |
+| `TextStyle` | Font · Size / Color (breit) |
+| `Fill` | ein breites `PaintControl`; der Kopf mit Auge ist das Label |
+| `Paint[]` (Page-Hintergrund) | Einträge: ein breites `PaintControl` −, ohne Label |
+| `Material` | Fill (breit) / Blur (Regler, breit) / Grain · Grain size |
+| `Stroke` | Width · Style / Paint (breit) |
+| `SurfaceShadow[]` | Einträge als Kurzansicht −; Popover: [Drop \| Inner] / X · Y / Blur (Regler) / Color |
 | `MarkEffect` | inline: [Shadow \| Glow], darunter die Zeilen der Variante; kein Popover |
-| `NumberFormat` | Format (breit) / Decimals · Notation / Prefix · Suffix |
+| `NumberFormat` | Format (breit; Währung im Untermenü) / Decimals · Notation (immer da, Notation bei Percent gedämpft) / Prefix · Suffix |
 | `DateFormat` | eine breite Auswahl; der Kopf ist das Label |
 
 Wo nur eine Farbe erlaubt ist (Text, Schattenfarbe), ist der Typ
@@ -800,12 +810,15 @@ entscheidet, es gibt keine Optionen dafür (Stück 11).
 | `ObjectPanelProps`, `ChartFormatProps` | `Section` zeichnet die Form |
 | `getObjectFormatElementOptions`, `getObjectParentFormatElement`, `resolveObjectFormatElement` | `sections` im Bauplan |
 | `revealedGroup`, `data-format-group`, `FormatTarget` | entfallen |
-| `isShown` | `when` |
+| `isShown` | `when` (nur Groups und Sections) |
+| Felder erscheinen oder werden breit je nach Option | Felder bleiben, gedämpft über `enabled` |
+| `NumberFormat.currency` | die Währung ist `type` (`'EUR'`) |
+| `COLOR_GROUP` | Feldart `color` in anderen Groups |
 | Präfix/Suffix im eigenen Popover | Zeile Prefix · Suffix |
 | Größe der Farbskala als B × H mit Umrechnung (`colorScaleSize`) | Length · Thickness, ohne Umrechnung |
 | kombinierte Auswahl für Gewicht und Stil (`TextFace`, `toFontFaceKey`) | ein Wert `fontFace` (Stück 11) |
 | `FieldSlotsGroup`, `EncodingsGroup` | Zeilen mit `FieldControl` |
-| `GradientStopsGroup` mit einer Zeile je Stopp (Position, Farbe, Deckkraft, −) | Balken für die Position, darunter nur der gewählte Stopp (Color · Opacity) |
+| `GradientStopsGroup` mit einer Zeile je Stopp (Position, Farbe, Deckkraft, −) | Balken für die Position, darunter nur die Farbe des gewählten Stopps |
 | Options-Dateien in `shared/ui` (`alignmentOptions`, `fontFaceOptions`, `effectKindOptions`, `positionOptions`) | neben ihrem Typ, im Control oder in der Form |
 | `SOLID_PAINT_OPTIONS`, `toSolidPaintPart`, `paintParts` | der Typ entscheidet (`Color` oder `Paint`) |
 | Titel als Group im Container | Section `title` |

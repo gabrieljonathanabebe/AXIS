@@ -1363,7 +1363,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `Fill` | Typ | bleibt | neue Form `{ visible, paint }` | S4 | manuell |
+| `Fill` | Typ | bleibt | neue Form `{ visible, paint }`; Deckkraft in `Paint` | S4, S11 | manuell |
 | `addFill` | Funktion | umbenannt | `addPaint` (Page-Hintergrund) | S10 | manuell |
 | `getFillsCss` | Funktion | umbenannt | `getPaintsCss` (Page-Hintergrund, `material.fill`) | S10 | manuell |
 
@@ -1493,7 +1493,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `Title` | Typ | bleibt | mit `alignment` | S4 | manuell |
+| `Title` | Typ | bleibt | mit `alignment` und `wrap` | S4, S11 | manuell |
 | `toTitleText` | Funktion | bleibt |  |  | manuell |
 
 **`useDraftValue.ts`** – **bleibt**
@@ -1613,16 +1613,16 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `CurrencyCode` | Typ | bleibt |  |  | manuell |
+| `CurrencyCode` | Typ | bleibt | ist selbst ein Wert von `NumberFormat.type` | S11 | manuell |
 | `DateFormat` | Typ | bleibt | `DatePreset \| null` | S4 | manuell |
 | `DatePreset` | Typ | bleibt |  |  | manuell |
-| `NumberFormat` | Typ | bleibt | `type` statt `style` | S4 | manuell |
+| `NumberFormat` | Typ | bleibt | `type` statt `style`; Währung als `type`, kein `currency` | S4, S11 | manuell |
 | `NumberStyle` | Typ | umbenannt | `NumberFormatType` (Schlüssel heißt `type`) | S4, S11 | manuell |
 | `ValueFormat` | Typ | ersetzt | `NumberFormat.type` mit `null` | S4 | Tabelle |
 | `DATE_PRESETS_BY_GRAIN` | Konstante | bleibt |  |  | manuell |
 | `DEFAULT_DATE_FORMAT` | Konstante | entfällt | Standard ist `null` | S4 | manuell |
 | `DEFAULT_NUMBER_FORMAT` | Konstante | bleibt | `type: null` | S4 | manuell |
-| `CURRENCY_OPTIONS` | Konstante | bleibt |  |  | manuell |
+| `CURRENCY_OPTIONS` | Konstante | bleibt | Untermenü „Currency“ der Format-Auswahl | S11 | manuell |
 | `TIME_GRAIN_OPTIONS` | Konstante | bleibt | Optionen von `TIME_GRAIN_GROUP` | S9, S11 | manuell |
 
 ## `shared/ui/`
