@@ -783,7 +783,10 @@ entscheidet, es gibt keine Optionen dafür (Stück 11).
 | `PaintRow`, `EffectRow`, `DateFormatRow`, `Row label="…"` (Label links) | eine `Row`, Labels über den Feldern |
 | `getVisibility`, `FormatVisibility` an Aufrufen | `eye` in der Form |
 | `groups` (kleine Elemente als Groups ihres Elternteils) | Section-Test |
-| `VisualElement<V>`, `ChartFormatElement`, `CardFormatElement`, … | `SectionKey<V>` |
+| `VisualElement<V>`, `ChartFormatElement`, `CardFormatElement`, `ContainerFormatElement`, `ObjectFormatElement` | `SectionKey<V>` |
+| `ObjectPanelProps`, `ChartFormatProps` | `Section` zeichnet die Form |
+| `getObjectFormatElementOptions`, `getObjectParentFormatElement`, `resolveObjectFormatElement` | `sections` im Bauplan |
+| `revealedGroup`, `data-format-group`, `FormatTarget` | entfallen |
 | `isShown` | `when` |
 | Präfix/Suffix im eigenen Popover | Zeile Prefix · Suffix |
 | Größe der Farbskala als B × H mit Umrechnung (`colorScaleSize`) | Length · Thickness, ohne Umrechnung |
@@ -1693,7 +1696,8 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 
 - **Stück 11 (in Arbeit): Inventar, Beschreibungen, Ordner.**
   - Inventar aller Typen und exportierten Symbole:
-    `FOUNDATION_INVENTORY.md`; offen ist noch `shared/ui`.
+    `FOUNDATION_INVENTORY.md`; alle 341 Dateien und 870 Symbole haben
+    ein Urteil.
   - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile.
   - Ordnerbaum mit Dateirollen; offen: Ordner `dashboard/` fürs
     Dokument, Name `style/` statt `dashboardStyle/`, Ort von `table/`,

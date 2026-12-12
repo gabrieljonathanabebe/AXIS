@@ -20,16 +20,16 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ai` | 4 / 4 | 6 / 6 |
 | `app` | 12 / 12 | 19 / 19 |
 | `cards` | 15 / 15 | 29 / 29 |
-| `charts` | 91 / 91 | 249 / 250 |
+| `charts` | 91 / 91 | 250 / 250 |
 | `dashboardStyle` | 8 / 8 | 19 / 19 |
 | `datasets` | 17 / 17 | 39 / 39 |
-| `objects` | 13 / 13 | 69 / 76 |
+| `objects` | 13 / 13 | 76 / 76 |
 | `queries` | 5 / 5 | 13 / 13 |
-| `shared` | 29 / 134 | 189 / 345 |
+| `shared` | 134 / 134 | 345 / 345 |
 | `styles` | 6 / 6 | 0 / 0 |
 | `table` | 14 / 14 | 23 / 23 |
 | `workspace` | 16 / 16 | 42 / 42 |
-| **gesamt** | **236 / 341** | **706 / 870** |
+| **gesamt** | **341 / 341** | **870 / 870** |
 
 ## `actions/`
 
@@ -488,7 +488,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `SetChartType` | Typ | entfällt | entfallen | S2 | Tabelle |
 | `SetEncodingField` | Typ | entfällt | entfallen | S2 | Tabelle |
 | `ChartActions` | Typ | entfällt | entfallen | S2 | Tabelle |
-| `ChartFormatProps` | Typ | *offen* | | | |
+| `ChartFormatProps` | Typ | ersetzt | `Section` zeichnet die Form | S5 | Tabelle |
 | `AxisAppearance` | Typ | bleibt | neue Form | S7 | manuell |
 | `AxisLabelsAppearance` | Typ | umbenannt | `AxisLabels` | S7 | manuell |
 | `AxisTitleAppearance` | Typ | ersetzt | `Title` | S4 | Tabelle |
@@ -1212,7 +1212,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ObjectContainer` | Typ | umbenannt | `VisualContainer` | S4 | manuell |
 | `ObjectBase` | Typ | ersetzt | `VisualBase` (mit `title`) | S1 | Tabelle |
 | `ElementRect` | Typ | entfällt | entfällt | S6 | Tabelle |
-| `ContainerFormatElement` | Typ | *offen* | | | |
+| `ContainerFormatElement` | Typ | ersetzt | `SectionKey<V>` | S5 | Tabelle |
 | `TitleFormatElement` | Typ | entfällt | `SectionKey<V>` enthält `'title'` | S5, S11 | manuell |
 | `ObjectFormatHint` | Typ | entfällt | Format-Klick | S6 | manuell |
 | `ShowFormatHint` | Typ | entfällt | Format-Klick | S6 | manuell |
@@ -1231,7 +1231,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ObjectGroup` | Typ | ersetzt | ein Abschnitt je Art | S3 | Tabelle |
 | `ObjectPickerOption` | Typ | ersetzt | `types`, abgeleitetes Label | S3 | Tabelle |
 | `ObjectContentProps` | Typ | ersetzt | `VisualContentProps` + `VisualContext` | S6 | Tabelle |
-| `ObjectPanelProps` | Typ | *offen* | | | |
+| `ObjectPanelProps` | Typ | ersetzt | `Section` zeichnet die Form | S5 | Tabelle |
 | `ObjectFormatElementEntry` | Typ | ersetzt | `sections` | S3 | Tabelle |
 | `ObjectDefinition` | Typ | ersetzt | `VisualDefinition<V>` | S3 | Tabelle |
 
@@ -1240,9 +1240,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `getObjectFormatElementEntries` | Funktion, intern | entfällt | Elementliste aus dem Modell | S5 | manuell |
-| `getObjectFormatElementOptions` | Funktion | *offen* | | | |
-| `getObjectParentFormatElement` | Funktion | *offen* | | | |
-| `resolveObjectFormatElement` | Funktion | *offen* | | | |
+| `getObjectFormatElementOptions` | Funktion | ersetzt | `sections` im Bauplan | S5 | Tabelle |
+| `getObjectParentFormatElement` | Funktion | ersetzt | `sections` im Bauplan | S5 | Tabelle |
+| `resolveObjectFormatElement` | Funktion | ersetzt | `sections` im Bauplan | S5 | Tabelle |
 
 **`objectList.ts`** – **geht auf** → in `visuals/` (Schritt 4) (S1)
 
@@ -1261,8 +1261,8 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ObjectContentAction` | Typ | ersetzt | `visual/update` | S2 | Tabelle |
 | `ActionsOf` | Typ, intern | entfällt | entfallen | S2 | Tabelle |
 | `FormatElementOf` | Typ, intern | entfällt | entfallen | S3 | Tabelle |
-| `ObjectFormatElement` | Typ | *offen* | | | |
-| `FormatTarget` | Typ | *offen* | | | |
+| `ObjectFormatElement` | Typ | ersetzt | `SectionKey<V>` | S5 | Tabelle |
+| `FormatTarget` | Typ | entfällt | entfallen | S5 | Tabelle |
 | `ObjectDropTarget` | Typ | umbenannt | `DropTarget` | S6 | manuell |
 | `DefinitionOf` | Typ, intern | entfällt | entfallen | S3 | Tabelle |
 | `objectDefinitions` | Konstante | umbenannt | `visualDefinitions` | S3 | manuell |
@@ -1627,596 +1627,602 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `shared/ui/`
 
-**`EditableText.css`** – *offen*
+**`EditableText.css`** – **bleibt**
 
-**`EditableText.tsx`** – *offen*
+**`EditableText.tsx`** – **bleibt** → Titel und Name direkt bearbeiten
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `EditableTextProps` | Typ, intern | *offen* | | | |
-| `EditableText` | Komponente | *offen* | | | |
+| `EditableTextProps` | Typ, intern | bleibt |  |  | manuell |
+| `EditableText` | Komponente | bleibt |  |  | manuell |
 
 ## `shared/ui/containers/`
 
-**`Editor.css`** – *offen*
+**`Editor.css`** – **entfällt** → Rahmen gehört zu `Popover` (`title`, ✕) (S11)
 
-**`Editor.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `EditorProps` | Typ, intern | *offen* | | | |
-| `Editor` | Komponente | ersetzt | `Popover` mit `title`, Inhalt aus der `GroupForm` | S5 | Tabelle |
-
-**`EffectEditor.tsx`** – *offen*
+**`Editor.tsx`** – **entfällt** → Rahmen gehört zu `Popover` (`title`, ✕) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `EffectEditorProps` | Typ, intern | *offen* | | | |
-| `EffectEditor` | Komponente | ersetzt | `Popover` mit `title`, Inhalt aus der `GroupForm` | S5 | Tabelle |
+| `EditorProps` | Typ, intern | entfällt | Rahmen gehört zu `Popover` | S11 | manuell |
+| `Editor` | Komponente | entfällt | Rahmen gehört zu `Popover` | S11 | manuell |
 
-**`FormatPanel.css`** – *offen*
-
-**`FormatPanel.tsx`** – *offen*
+**`EffectEditor.tsx`** – **ersetzt** → `MARK_EFFECT_GROUP`, `SURFACE_SHADOW_GROUP`, `SHADOW_GROUP` (Daten) (S10, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `FormatElementOption` | Typ | *offen* | | | |
-| `FormatElementSelect` | Typ, intern | *offen* | | | |
-| `FormatPanelProps` | Typ, intern | *offen* | | | |
-| `FormatPanel` | Komponente | *offen* | | | |
+| `EffectEditorProps` | Typ, intern | entfällt | Popover zeichnet die `GroupForm` des Schattens | S11 | manuell |
+| `MIN_NOISE_SIZE` | Konstante, intern | zieht um | als Grenzen in die `GroupForm` | S11 | manuell |
+| `MAX_NOISE_SIZE` | Konstante, intern | zieht um | als Grenzen in die `GroupForm` | S11 | manuell |
+| `MAX_SHADOW_OFFSET` | Konstante, intern | zieht um | als Grenzen in die `GroupForm` | S11 | manuell |
+| `EffectEditor` | Komponente | entfällt | Popover zeichnet die `GroupForm` des Schattens | S11 | manuell |
 
-**`PaintEditor.css`** – *offen*
+**`FormatPanel.css`** – **ersetzt** → CSS von `InspectorPanel` und `Section` (S11)
 
-**`PaintEditor.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `PaintEditorProps` | Typ, intern | *offen* | | | |
-| `PaintEditor` | Komponente | ersetzt | `Popover` mit `title`, Inhalt aus der `GroupForm` | S5 | Tabelle |
-
-**`Panel.css`** – *offen*
-
-**`Panel.tsx`** – *offen*
+**`FormatPanel.tsx`** – **ersetzt** → `InspectorPanel` (editor/) und `VisualFormat` mit seinen Sections (S5, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `PanelSide` | Typ, intern | *offen* | | | |
-| `PanelProps` | Typ, intern | *offen* | | | |
-| `Panel` | Komponente | *offen* | | | |
+| `FormatElementOption` | Typ | entfällt | Gliederung der Sections statt Auswahlliste | S5, S11 | manuell |
+| `FormatElementSelect` | Typ, intern | entfällt | Gliederung der Sections statt Auswahlliste | S5, S11 | manuell |
+| `FormatPanelProps` | Typ, intern | entfällt | Gliederung der Sections statt Auswahlliste | S5, S11 | manuell |
+| `FormatPanel` | Komponente | entfällt | Gliederung der Sections statt Auswahlliste | S5, S11 | manuell |
+
+**`PaintEditor.css`** – **geht auf** → in das CSS von `PaintControl` (S11)
+
+**`PaintEditor.tsx`** – **geht auf** → in `PaintControl` (Popover: Art, dann Farbe oder Stopps und Winkel) (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `PaintEditorProps` | Typ, intern | entfällt | Popover von `PaintControl` | S11 | manuell |
+| `MAX_GRADIENT_ANGLE` | Konstante, intern | zieht um | nach `PaintControl` | S11 | manuell |
+| `RADIAL_CENTER_RANGE` | Konstante, intern | zieht um | nach `PaintControl` | S11 | manuell |
+| `MAX_RADIAL_RADIUS` | Konstante, intern | zieht um | nach `PaintControl` | S11 | manuell |
+| `PaintEditor` | Komponente | entfällt | Popover von `PaintControl` | S11 | manuell |
+
+**`Panel.css`** – **bleibt**
+
+**`Panel.tsx`** – **bleibt** → Rahmen von `NavigatorPanel` und `InspectorPanel` (S9)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `PanelSide` | Typ, intern | bleibt |  | S9 | manuell |
+| `PanelProps` | Typ, intern | bleibt |  | S9 | manuell |
+| `Panel` | Komponente | bleibt |  | S9 | manuell |
 
 ## `shared/ui/controls/`
 
-**`CheckList.css`** – *offen*
+**`CheckList.css`** – **bleibt**
 
-**`CheckList.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `CheckListOption` | Typ | *offen* | | | |
-| `CheckListSearch` | Typ, intern | *offen* | | | |
-| `CheckListProps` | Typ, intern | *offen* | | | |
-| `CheckList` | Komponente | *offen* | | | |
-
-**`Control.css`** – *offen*
-
-**`DetailsControl.tsx`** – *offen*
+**`CheckList.tsx`** – **bleibt** → Filter der Datentabelle
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `DetailsControlProps` | Typ, intern | *offen* | | | |
-| `DetailsControl` | Komponente | *offen* | | | |
+| `CheckListOption` | Typ | bleibt |  |  | manuell |
+| `CheckListSearch` | Typ, intern | bleibt |  |  | manuell |
+| `CheckListProps` | Typ, intern | bleibt |  |  | manuell |
+| `CheckList` | Komponente | bleibt |  |  | manuell |
 
-**`GradientBarControl.css`** – *offen*
+**`Control.css`** – **bleibt** → gemeinsamer Rahmen aller Controls
 
-**`GradientBarControl.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `GradientBarControlProps` | Typ, intern | *offen* | | | |
-| `GradientBarControl` | Komponente | *offen* | | | |
-
-**`NumberControl.css`** – *offen*
-
-**`NumberControl.tsx`** – *offen*
+**`DetailsControl.tsx`** – **entfällt** → der Auslöser steckt in den Controls mit Popover (`ColorControl`, `PaintControl`, `AnchorControl`, `ListControl`) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `NumberControlProps` | Typ, intern | *offen* | | | |
-| `NumberControl` | Komponente | *offen* | | | |
+| `DetailsControlProps` | Typ, intern | entfällt | Auslöser in den Controls mit Popover | S11 | manuell |
+| `DetailsControl` | Komponente | entfällt | Auslöser in den Controls mit Popover | S11 | manuell |
 
-**`PaintControl.tsx`** – *offen*
+**`GradientBarControl.css`** – **umbenannt** → `StopsControl.css` (S11)
 
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `PaintControlProps` | Typ, intern | *offen* | | | |
-| `PaintControl` | Komponente | *offen* | | | |
-
-**`RangeControl.css`** – *offen*
-
-**`RangeControl.tsx`** – *offen*
+**`GradientBarControl.tsx`** – **umbenannt** → `StopsControl.tsx` (`kind: 'stops'`) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `RangeControlProps` | Typ, intern | *offen* | | | |
-| `RangeControlStyle` | Typ, intern | *offen* | | | |
-| `RangeControl` | Komponente | *offen* | | | |
+| `GradientBarControlProps` | Typ, intern | umbenannt | `StopsControlProps` | S11 | manuell |
+| `GradientBarControl` | Komponente | umbenannt | `StopsControl` | S11 | manuell |
 
-**`SegmentedControl.css`** – *offen*
+**`NumberControl.css`** – **bleibt**
 
-**`SegmentedControl.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `SegmentedControlProps` | Typ, intern | *offen* | | | |
-| `SegmentedControlStyle` | Typ, intern | *offen* | | | |
-| `SegmentedControl` | Komponente | *offen* | | | |
-
-**`SelectControl.css`** – *offen*
-
-**`SelectControl.tsx`** – *offen*
+**`NumberControl.tsx`** – **bleibt** → `kind: 'number'` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `SelectControlVariant` | Typ, intern | *offen* | | | |
-| `SelectControlProps` | Typ, intern | *offen* | | | |
-| `SelectControl` | Komponente | *offen* | | | |
+| `NumberControlProps` | Typ, intern | bleibt | `kind: 'number'` | S11 | manuell |
+| `NumberControl` | Komponente | bleibt | `kind: 'number'` | S11 | manuell |
 
-**`VisibilityControl.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `VisibilityControlProps` | Typ, intern | *offen* | | | |
-| `VisibilityControl` | Komponente | *offen* | | | |
-
-**`colorPresets.ts`** – *offen*
+**`PaintControl.tsx`** – **bleibt** → `kind: 'paint'`; Popover aus `PaintEditor` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ColorPreset` | Typ | *offen* | | | |
-| `SharedColorPresets` | Konstante | *offen* | | | |
-| `DATA_COLOR_PRESET` | Konstante | *offen* | | | |
-| `joinColorPresets` | Funktion | *offen* | | | |
+| `PaintControlProps` | Typ, intern | bleibt | `kind: 'paint'` | S11 | manuell |
+| `PaintControl` | Komponente | bleibt | `kind: 'paint'` | S11 | manuell |
 
-**`numberUnits.test.ts`** – *offen*
+**`RangeControl.css`** – **bleibt**
 
-**`numberUnits.tsx`** – *offen*
+**`RangeControl.tsx`** – **bleibt** → Bereich von bis im Filter der Datentabelle
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `NumberUnit` | Typ | *offen* | | | |
-| `NumberUnitSpec` | Typ, intern | *offen* | | | |
-| `ShownNumber` | Typ, intern | *offen* | | | |
-| `NUMBER_UNITS` | Konstante | *offen* | | | |
-| `getShownNumber` | Funktion | *offen* | | | |
-| `toStoredNumber` | Funktion | *offen* | | | |
+| `RangeControlProps` | Typ, intern | bleibt |  |  | manuell |
+| `RangeControlStyle` | Typ, intern | bleibt |  |  | manuell |
+| `RangeControl` | Komponente | bleibt |  |  | manuell |
 
-**`rangeSteps.test.ts`** – *offen*
+**`SegmentedControl.css`** – **bleibt**
 
-**`rangeSteps.ts`** – *offen*
+**`SegmentedControl.tsx`** – **bleibt** → `kind: 'segmented'` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `toStepIndices` | Funktion | *offen* | | | |
-| `toStepRange` | Funktion | *offen* | | | |
+| `SegmentedControlProps` | Typ, intern | bleibt | `kind: 'segmented'` | S11 | manuell |
+| `SegmentedControlStyle` | Typ, intern | bleibt | `kind: 'segmented'` | S11 | manuell |
+| `SegmentedControl` | Komponente | bleibt | `kind: 'segmented'` | S11 | manuell |
 
-**`useScrub.test.ts`** – *offen*
+**`SelectControl.css`** – **bleibt**
 
-**`useScrub.ts`** – *offen*
+**`SelectControl.tsx`** – **bleibt** → `kind: 'select'`, auch ganze Bausteine als Wert (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ScrubOptions` | Typ, intern | *offen* | | | |
-| `DragState` | Typ, intern | *offen* | | | |
-| `getScrubValue` | Funktion | *offen* | | | |
-| `useScrub` | Hook | *offen* | | | |
+| `SelectControlVariant` | Typ, intern | bleibt | `kind: 'select'` | S11 | manuell |
+| `SelectControlProps` | Typ, intern | bleibt | `kind: 'select'` | S11 | manuell |
+| `SelectControl` | Komponente | bleibt | `kind: 'select'` | S11 | manuell |
+
+**`VisibilityControl.tsx`** – **bleibt** → das Auge im Kopf von Section und Group (S5)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `VisibilityControlProps` | Typ, intern | bleibt | Auge aus `eye` | S11 | manuell |
+| `VisibilityControl` | Komponente | bleibt | Auge aus `eye` | S11 | manuell |
+
+**`colorPresets.ts`** – **bleibt** → Vorgaben in `ColorControl` (S10)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `ColorPreset` | Typ | bleibt |  | S10 | manuell |
+| `SharedColorPresets` | Konstante | bleibt |  | S10 | manuell |
+| `DATA_COLOR_PRESET` | Konstante | bleibt |  | S10 | manuell |
+| `joinColorPresets` | Funktion | bleibt |  | S10 | manuell |
+
+**`numberUnits.test.ts`** – **bleibt**
+
+**`numberUnits.tsx`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `NumberUnit` | Typ | bleibt |  |  | manuell |
+| `NumberUnitSpec` | Typ, intern | bleibt |  |  | manuell |
+| `ShownNumber` | Typ, intern | bleibt |  |  | manuell |
+| `NUMBER_UNITS` | Konstante | bleibt |  |  | manuell |
+| `getShownNumber` | Funktion | bleibt |  |  | manuell |
+| `toStoredNumber` | Funktion | bleibt |  |  | manuell |
+
+**`rangeSteps.test.ts`** – **bleibt**
+
+**`rangeSteps.ts`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `toStepIndices` | Funktion | bleibt |  |  | manuell |
+| `toStepRange` | Funktion | bleibt |  |  | manuell |
+
+**`useScrub.test.ts`** – **bleibt**
+
+**`useScrub.ts`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `ScrubOptions` | Typ, intern | bleibt |  |  | manuell |
+| `DragState` | Typ, intern | bleibt |  |  | manuell |
+| `getScrubValue` | Funktion | bleibt |  |  | manuell |
+| `useScrub` | Hook | bleibt |  |  | manuell |
 
 ## `shared/ui/display/`
 
-**`EmptyState.css`** – *offen*
+**`EmptyState.css`** – **bleibt**
 
-**`EmptyState.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `EmptyStateIconVariant` | Typ, intern | *offen* | | | |
-| `EmptyStateSize` | Typ, intern | *offen* | | | |
-| `EmptyStateTone` | Typ, intern | *offen* | | | |
-| `EmptyStateProps` | Typ | *offen* | | | |
-| `EmptyState` | Komponente | *offen* | | | |
-
-**`IconBadge.css`** – *offen*
-
-**`IconBadge.tsx`** – *offen*
+**`EmptyState.tsx`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `IconBadgeProps` | Typ, intern | *offen* | | | |
-| `IconBadge` | Komponente | *offen* | | | |
+| `EmptyStateIconVariant` | Typ, intern | bleibt |  |  | manuell |
+| `EmptyStateSize` | Typ, intern | bleibt |  |  | manuell |
+| `EmptyStateTone` | Typ, intern | bleibt |  |  | manuell |
+| `EmptyStateProps` | Typ | bleibt |  |  | manuell |
+| `EmptyState` | Komponente | bleibt |  |  | manuell |
 
-**`MiniHistogram.css`** – *offen*
+**`IconBadge.css`** – **bleibt**
 
-**`MiniHistogram.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `HistogramBar` | Typ | *offen* | | | |
-| `MiniHistogramProps` | Typ, intern | *offen* | | | |
-| `MiniHistogram` | Komponente | *offen* | | | |
-
-**`OptionLabel.css`** – *offen*
-
-**`OptionLabel.tsx`** – *offen*
+**`IconBadge.tsx`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `OptionLabelProps` | Typ, intern | *offen* | | | |
-| `OptionLabel` | Komponente | *offen* | | | |
+| `IconBadgeProps` | Typ, intern | bleibt |  |  | manuell |
+| `IconBadge` | Komponente | bleibt |  |  | manuell |
 
-**`Surface.css`** – *offen*
+**`MiniHistogram.css`** – **bleibt**
 
-**`SurfaceBorder.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `SurfaceBorderProps` | Typ, intern | *offen* | | | |
-| `SurfaceBorderStyle` | Typ, intern | *offen* | | | |
-| `SurfaceBorder` | Komponente | *offen* | | | |
-
-**`SurfaceLayers.tsx`** – *offen*
+**`MiniHistogram.tsx`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `SurfaceLayersProps` | Typ, intern | *offen* | | | |
-| `SurfaceLayers` | Komponente | *offen* | | | |
+| `HistogramBar` | Typ | bleibt |  |  | manuell |
+| `MiniHistogramProps` | Typ, intern | bleibt |  |  | manuell |
+| `MiniHistogram` | Komponente | bleibt |  |  | manuell |
+
+**`OptionLabel.css`** – **bleibt**
+
+**`OptionLabel.tsx`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `OptionLabelProps` | Typ, intern | bleibt |  |  | manuell |
+| `OptionLabel` | Komponente | bleibt |  |  | manuell |
+
+**`Surface.css`** – **bleibt**
+
+**`SurfaceBorder.tsx`** – **bleibt** → die eine Zeichnung jeder Fläche (S10)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `SurfaceBorderProps` | Typ, intern | bleibt |  |  | manuell |
+| `SurfaceBorderStyle` | Typ, intern | bleibt |  |  | manuell |
+| `SurfaceBorder` | Komponente | bleibt |  |  | manuell |
+
+**`SurfaceLayers.tsx`** – **bleibt** → die eine Zeichnung jeder Fläche (S10)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `SurfaceLayersProps` | Typ, intern | bleibt |  |  | manuell |
+| `SurfaceLayers` | Komponente | bleibt |  |  | manuell |
 
 ## `shared/ui/groups/`
 
-**`BackgroundGroup.tsx`** – *offen*
+**`BackgroundGroup.tsx`** – **ersetzt** → `PAGE_BACKGROUND`: `kind: 'list'` mit `Paint`-Einträgen (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `BackgroundGroupProps` | Typ, intern | *offen* | | | |
-| `BackgroundGroup` | Komponente | *offen* | | | |
+| `BackgroundGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `BackgroundGroup` | Komponente | ersetzt | `PAGE_BACKGROUND`: `kind: 'list'` mit `Paint`-Einträgen | S11 | manuell |
 
-**`BorderGroup.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `BorderGroupProps` | Typ, intern | *offen* | | | |
-| `BorderGroup` | Komponente | ersetzt | `StrokeGroup` | S4 | Tabelle |
-
-**`ColorGroup.css`** – *offen*
-
-**`ColorGroup.tsx`** – *offen*
+**`BorderGroup.tsx`** – **ersetzt** → `STROKE_GROUP` am Schlüssel `border` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ColorGroupProps` | Typ, intern | *offen* | | | |
-| `ColorGroup` | Komponente | ersetzt | `ColorControl` | S4 | Tabelle |
+| `BorderGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `BorderGroup` | Komponente | ersetzt | `STROKE_GROUP` am Schlüssel `border` | S11 | manuell |
 
-**`EffectsGroup.tsx`** – *offen*
+**`ColorGroup.css`** – **geht auf** → in das CSS von `ColorControl` (S11)
 
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `EffectsGroupProps` | Typ, intern | *offen* | | | |
-| `EffectsGroup` | Komponente | ersetzt | eine Group je Baustein, ohne Typparameter | S4 | Tabelle |
-
-**`GradientStopsGroup.tsx`** – *offen*
+**`ColorGroup.tsx`** – **geht auf** → in `ColorControl` (`kind: 'color'`; Popover: Vorgaben, Farbwähler, Hex) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `GradientStopsGroupProps` | Typ, intern | *offen* | | | |
-| `GradientStopsGroup` | Komponente | *offen* | | | |
+| `ColorGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `ColorGroup` | Komponente | ersetzt | `ColorControl` | S11 | manuell |
 
-**`Group.css`** – *offen*
-
-**`Group.tsx`** – *offen*
+**`EffectsGroup.tsx`** – **ersetzt** → `shadows`: `kind: 'list'` mit `SURFACE_SHADOW_GROUP` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `FormatVisibility` | Typ | ersetzt | `eye` in der Form | S5 | Tabelle |
-| `GroupProps` | Typ, intern | *offen* | | | |
-| `GroupHeadProps` | Typ | *offen* | | | |
-| `Group` | Komponente | *offen* | | | |
+| `EffectsGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `EffectsGroup` | Komponente | ersetzt | `shadows`: `kind: 'list'` mit `SURFACE_SHADOW_GROUP` | S11 | manuell |
 
-**`LayoutGroup.tsx`** – *offen*
+**`GradientStopsGroup.tsx`** – **geht auf** → in `StopsControl` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `LayoutGroupProps` | Typ, intern | *offen* | | | |
-| `LayoutGroup` | Komponente | ersetzt | eine Group je Baustein, ohne Typparameter | S4 | Tabelle |
+| `GradientStopsGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `GradientStopsGroup` | Komponente | ersetzt | `StopsControl` | S11 | manuell |
 
-**`NumberFormatGroup.tsx`** – *offen*
+**`Group.css`** – **bleibt**
 
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `FormatChoice` | Typ, intern | *offen* | | | |
-| `Notation` | Typ, intern | *offen* | | | |
-| `DateChoice` | Typ, intern | *offen* | | | |
-| `NumberFormatGroupProps` | Typ, intern | *offen* | | | |
-| `NumberFormatGroup` | Komponente | *offen* | | | |
-
-**`PositionGroup.css`** – *offen*
-
-**`PositionGroup.tsx`** – *offen*
+**`Group.tsx`** – **bleibt** → zeichnet eine `GroupForm` oder nimmt `children` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `PointKey` | Typ, intern | *offen* | | | |
-| `PositionSide` | Typ, intern | *offen* | | | |
-| `PositionGroupProps` | Typ, intern | *offen* | | | |
-| `PositionGroup` | Komponente | ersetzt | eine Group je Baustein, ohne Typparameter | S4 | Tabelle |
+| `FormatVisibility` | Typ | entfällt | `eye` in der Form | S5, S11 | manuell |
+| `GroupProps` | Typ, intern | bleibt | `form` mit Wert oder `children` | S11 | manuell |
+| `GroupHeadProps` | Typ | bleibt | Kopf von Section und Group | S11 | manuell |
+| `Group` | Komponente | bleibt | zeichnet eine `GroupForm`: Kopf (Titel, Auge, Auto/eigen), Zeilen | S10, S11 | manuell |
 
-**`ShapeGroup.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `ShapeGroupProps` | Typ, intern | *offen* | | | |
-| `ShapeGroup` | Komponente | *offen* | | | |
-
-**`StrokeGroup.css`** – *offen*
-
-**`StrokeGroup.tsx`** – *offen*
+**`LayoutGroup.tsx`** – **ersetzt** → `POSITION_GROUP`, `SIZE_GROUP`, `SPACING_GROUP` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `StrokeGroupProps` | Typ, intern | *offen* | | | |
-| `StrokeGroup` | Komponente | ersetzt | `StrokeGroup` | S4 | Tabelle |
+| `LayoutGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `LayoutGroup` | Komponente | ersetzt | `POSITION_GROUP`, `SIZE_GROUP`, `SPACING_GROUP` | S11 | manuell |
 
-**`TextStyleGroup.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `TextStyleGroupProps` | Typ, intern | *offen* | | | |
-| `TextStyleGroup` | Komponente | ersetzt | eine Group je Baustein, ohne Typparameter | S4 | Tabelle |
-
-**`TitleGroup.tsx`** – *offen*
+**`NumberFormatGroup.tsx`** – **ersetzt** → `NUMBER_FORMAT_GROUP` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `TitleParts` | Typ, intern | *offen* | | | |
-| `TitleGroupProps` | Typ, intern | *offen* | | | |
-| `TitleGroup` | Komponente | ersetzt | eine Group je Baustein, ohne Typparameter | S4 | Tabelle |
+| `FormatChoice` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `Notation` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `DateChoice` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `NumberFormatGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `NumberFormatGroup` | Komponente | ersetzt | `NUMBER_FORMAT_GROUP` | S11 | manuell |
 
-**`alignmentOptions.ts`** – *offen*
+**`PositionGroup.css`** – **zieht um** → CSS von `AnchorControl` (S11)
 
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `ALIGNMENT_OPTIONS` | Konstante | *offen* | | | |
-
-**`createParts.test.ts`** – *offen*
-
-**`createParts.ts`** – *offen*
+**`PositionGroup.tsx`** – **ersetzt** → `ANCHOR_GROUP` mit `AnchorControl` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `Part` | Typ | *offen* | | | |
-| `createParts` | Funktion | *offen* | | | |
+| `PointKey` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `PositionSide` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `PositionGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `PositionGroup` | Komponente | ersetzt | `ANCHOR_GROUP` mit `AnchorControl` | S11 | manuell |
 
-**`fontFaceOptions.test.ts`** – *offen*
-
-**`fontFaceOptions.ts`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `FontFaceKey` | Typ | *offen* | | | |
-| `FONT_FACE_OPTIONS` | Konstante | *offen* | | | |
-| `toFontFaceKey` | Funktion | ersetzt | ein Wert `fontFace` (Stück 11) | S5 | Tabelle |
-| `fromFontFaceKey` | Funktion | *offen* | | | |
-
-**`getVisibility.test.ts`** – *offen*
-
-**`getVisibility.ts`** – *offen*
+**`ShapeGroup.tsx`** – **ersetzt** → `SHAPE_GROUP` (ein Regler) (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getVisibility` | Funktion | ersetzt | `eye` in der Form | S5 | Tabelle |
+| `ShapeGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `ShapeGroup` | Komponente | ersetzt | `SHAPE_GROUP` (ein Regler) | S11 | manuell |
 
-**`groupContext.ts`** – *offen*
+**`StrokeGroup.css`** – **zieht um** → Vorschau der Strichart als Option von `SegmentedControl` (S11)
 
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `InsideGroup` | Konstante | *offen* | | | |
-
-**`numberFields.tsx`** – *offen*
+**`StrokeGroup.tsx`** – **ersetzt** → `STROKE_GROUP` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `NumberField` | Typ | *offen* | | | |
-| `NumberFieldsParams` | Typ, intern | *offen* | | | |
-| `renderNumberFields` | Funktion | *offen* | | | |
+| `StrokeGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `StrokeGroup` | Komponente | ersetzt | `STROKE_GROUP` | S11 | manuell |
 
-**`paintParts.test.ts`** – *offen*
-
-**`paintParts.ts`** – *offen*
+**`TextStyleGroup.tsx`** – **ersetzt** → `TEXT_STYLE_GROUP` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `toSolidPaintPart` | Funktion | ersetzt | der Typ entscheidet (`Color` oder `Paint`) | S5 | Tabelle |
-| `toFillPart` | Funktion | *offen* | | | |
+| `TextStyleGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `TextStyleGroup` | Komponente | ersetzt | `TEXT_STYLE_GROUP` | S11 | manuell |
 
-**`positionOptions.test.ts`** – *offen*
-
-**`positionOptions.ts`** – *offen*
+**`TitleGroup.tsx`** – **ersetzt** → `TITLE_SECTION` (visuals/) (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `GridPosition` | Typ | *offen* | | | |
-| `PositionKey` | Typ | *offen* | | | |
-| `toPositionKey` | Funktion | *offen* | | | |
-| `toPosition` | Funktion | *offen* | | | |
-| `getPositionOptions` | Funktion | *offen* | | | |
+| `TitleParts` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `TitleGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
+| `TitleGroup` | Komponente | ersetzt | `TITLE_SECTION` (visuals/) | S11 | manuell |
+
+**`alignmentOptions.ts`** – **bleibt** → Optionen in `TITLE_SECTION`
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `ALIGNMENT_OPTIONS` | Konstante | bleibt |  |  | manuell |
+
+**`createParts.test.ts`** – **bleibt**
+
+**`createParts.ts`** – **bleibt** → verteilt Werte in `Section` und `Group`
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `Part` | Typ | bleibt | Props jedes Controls; genutzt von `Section` und `Group` | S11 | manuell |
+| `createParts` | Funktion | bleibt | Props jedes Controls; genutzt von `Section` und `Group` | S11 | manuell |
+
+**`fontFaceOptions.test.ts`** – **ersetzt** → Test von `FONT_FACES` (S11)
+
+**`fontFaceOptions.ts`** – **ersetzt** → `FONT_FACES` (shared/textStyle) (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `FontFaceKey` | Typ | ersetzt | `FontFace` | S11 | manuell |
+| `FONT_FACE_OPTIONS` | Konstante | ersetzt | `FONT_FACES` | S11 | manuell |
+| `toFontFaceKey` | Funktion | entfällt | ein Wert `fontFace`, keine Umrechnung | S11 | manuell |
+| `fromFontFaceKey` | Funktion | entfällt | ein Wert `fontFace`, keine Umrechnung | S11 | manuell |
+
+**`getVisibility.test.ts`** – **entfällt** → mit `getVisibility` (S11)
+
+**`getVisibility.ts`** – **entfällt** → `eye` in der Form (S5, S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `getVisibility` | Funktion | entfällt | `eye` in der Form | S5, S11 | manuell |
+
+**`groupContext.ts`** – **entfällt** → `Group` zeichnet innere Bausteine selbst inline (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `InsideGroup` | Konstante | entfällt | `kind: 'group'` | S11 | manuell |
+
+**`numberFields.tsx`** – **entfällt** → Zahlenfelder stehen in den Formen (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `NumberField` | Typ | entfällt | Zahlenfelder stehen in den Formen | S11 | manuell |
+| `NumberFieldsParams` | Typ, intern | entfällt | Zahlenfelder stehen in den Formen | S11 | manuell |
+| `renderNumberFields` | Funktion | entfällt | Zahlenfelder stehen in den Formen | S11 | manuell |
+
+**`paintParts.test.ts`** – **entfällt** → mit `paintParts` (S11)
+
+**`paintParts.ts`** – **entfällt** → der Typ entscheidet (`Color` oder `Paint`) (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `toSolidPaintPart` | Funktion | entfällt | der Typ entscheidet | S11 | manuell |
+| `toFillPart` | Funktion | entfällt | der Typ entscheidet | S11 | manuell |
+
+**`positionOptions.test.ts`** – **zieht um** → mit `positionOptions` (S11)
+
+**`positionOptions.ts`** – **zieht um** → nach `AnchorControl` (Raster) (S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `GridPosition` | Typ | zieht um | nach `AnchorControl` | S11 | manuell |
+| `PositionKey` | Typ | zieht um | nach `AnchorControl` | S11 | manuell |
+| `toPositionKey` | Funktion | zieht um | nach `AnchorControl` | S11 | manuell |
+| `toPosition` | Funktion | zieht um | nach `AnchorControl` | S11 | manuell |
+| `getPositionOptions` | Funktion | zieht um | nach `AnchorControl` | S11 | manuell |
 
 ## `shared/ui/primitives/`
 
-**`Button.css`** – *offen*
+**`Button.css`** – **bleibt**
 
-**`Button.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `ButtonContent` | Typ, intern | *offen* | | | |
-| `ButtonKind` | Typ, intern | *offen* | | | |
-| `ButtonSize` | Typ | *offen* | | | |
-| `ButtonVariant` | Typ | *offen* | | | |
-| `ButtonOptions` | Typ | *offen* | | | |
-| `ButtonProps` | Typ, intern | *offen* | | | |
-| `Button` | Komponente | *offen* | | | |
-
-**`Chip.css`** – *offen*
-
-**`Chip.tsx`** – *offen*
+**`Button.tsx`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ChipProps` | Typ, intern | *offen* | | | |
-| `Chip` | Komponente | *offen* | | | |
+| `ButtonContent` | Typ, intern | bleibt |  |  | manuell |
+| `ButtonKind` | Typ, intern | bleibt |  |  | manuell |
+| `ButtonSize` | Typ | bleibt |  |  | manuell |
+| `ButtonVariant` | Typ | bleibt |  |  | manuell |
+| `ButtonOptions` | Typ | bleibt |  |  | manuell |
+| `ButtonProps` | Typ, intern | bleibt |  |  | manuell |
+| `Button` | Komponente | bleibt |  |  | manuell |
 
-**`IconButton.css`** – *offen*
+**`Chip.css`** – **bleibt**
 
-**`IconButton.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `IconButtonProps` | Typ, intern | *offen* | | | |
-| `IconButton` | Komponente | *offen* | | | |
-
-**`Input.tsx`** – *offen*
+**`Chip.tsx`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `InputMode` | Typ, intern | *offen* | | | |
-| `InputProps` | Typ | *offen* | | | |
-| `Input` | Komponente | *offen* | | | |
+| `ChipProps` | Typ, intern | bleibt |  |  | manuell |
+| `Chip` | Komponente | bleibt |  |  | manuell |
 
-**`NumberInput.css`** – *offen*
+**`IconButton.css`** – **bleibt**
 
-**`NumberInput.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `NumberInputProps` | Typ, intern | *offen* | | | |
-| `NumberInput` | Komponente | *offen* | | | |
-
-**`Popover.css`** – *offen*
-
-**`Popover.tsx`** – *offen*
+**`IconButton.tsx`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `PopoverRole` | Typ, intern | *offen* | | | |
-| `PopoverVariant` | Typ, intern | *offen* | | | |
-| `PopoverTriggerProps` | Typ | *offen* | | | |
-| `PopoverProps` | Typ, intern | *offen* | | | |
-| `Popover` | Komponente | *offen* | | | |
+| `IconButtonProps` | Typ, intern | bleibt |  |  | manuell |
+| `IconButton` | Komponente | bleibt |  |  | manuell |
 
-**`SelectButton.css`** – *offen*
-
-**`SelectButton.tsx`** – *offen*
+**`Input.tsx`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `SelectButtonProps` | Typ, intern | *offen* | | | |
-| `SelectButton` | Komponente | *offen* | | | |
+| `InputMode` | Typ, intern | bleibt |  |  | manuell |
+| `InputProps` | Typ | bleibt |  |  | manuell |
+| `Input` | Komponente | bleibt |  |  | manuell |
 
-**`SelectMenu.css`** – *offen*
+**`NumberInput.css`** – **bleibt**
 
-**`SelectMenu.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `SelectMenuProps` | Typ, intern | *offen* | | | |
-| `SelectMenu` | Komponente | *offen* | | | |
-
-**`SwatchButton.css`** – *offen*
-
-**`SwatchButton.tsx`** – *offen*
+**`NumberInput.tsx`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `SwatchButtonProps` | Typ, intern | *offen* | | | |
-| `SwatchButton` | Komponente | *offen* | | | |
+| `NumberInputProps` | Typ, intern | bleibt |  |  | manuell |
+| `NumberInput` | Komponente | bleibt |  |  | manuell |
 
-**`TextInput.css`** – *offen*
+**`Popover.css`** – **bleibt**
 
-**`TextInput.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `TextInputVariant` | Typ, intern | *offen* | | | |
-| `TextInputProps` | Typ, intern | *offen* | | | |
-| `TextInput` | Komponente | *offen* | | | |
-
-**`inputDraft.test.ts`** – *offen*
-
-**`inputDraft.ts`** – *offen*
+**`Popover.tsx`** – **bleibt** → Varianten `menu` und `details`; `title` und ✕ für `details` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `NumberBounds` | Typ | *offen* | | | |
-| `NumberDraft` | Typ | *offen* | | | |
-| `DraftKeyAction` | Typ | *offen* | | | |
-| `readNumberDraft` | Funktion | *offen* | | | |
-| `boundNumber` | Funktion | *offen* | | | |
-| `getArrowSteps` | Funktion | *offen* | | | |
-| `getDraftKeyAction` | Funktion | *offen* | | | |
+| `PopoverRole` | Typ, intern | bleibt |  | S11 | manuell |
+| `PopoverVariant` | Typ, intern | bleibt | `'menu' \| 'details'` statt `'default' \| 'editor'` | S11 | manuell |
+| `PopoverTriggerProps` | Typ | bleibt |  | S11 | manuell |
+| `PopoverProps` | Typ, intern | bleibt | mit `title` | S11 | manuell |
+| `Popover` | Komponente | bleibt |  | S11 | manuell |
 
-**`popoverContext.ts`** – *offen*
+**`SelectButton.css`** – **bleibt**
+
+**`SelectButton.tsx`** – **bleibt**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ClosePopover` | Konstante | *offen* | | | |
+| `SelectButtonProps` | Typ, intern | bleibt |  |  | manuell |
+| `SelectButton` | Komponente | bleibt |  |  | manuell |
+
+**`SelectMenu.css`** – **bleibt**
+
+**`SelectMenu.tsx`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `SelectMenuProps` | Typ, intern | bleibt |  |  | manuell |
+| `SelectMenu` | Komponente | bleibt |  |  | manuell |
+
+**`SwatchButton.css`** – **bleibt**
+
+**`SwatchButton.tsx`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `SwatchButtonProps` | Typ, intern | bleibt |  |  | manuell |
+| `SwatchButton` | Komponente | bleibt |  |  | manuell |
+
+**`TextInput.css`** – **bleibt**
+
+**`TextInput.tsx`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `TextInputVariant` | Typ, intern | bleibt |  |  | manuell |
+| `TextInputProps` | Typ, intern | bleibt |  |  | manuell |
+| `TextInput` | Komponente | bleibt |  |  | manuell |
+
+**`inputDraft.test.ts`** – **bleibt**
+
+**`inputDraft.ts`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `NumberBounds` | Typ | bleibt |  |  | manuell |
+| `NumberDraft` | Typ | bleibt |  |  | manuell |
+| `DraftKeyAction` | Typ | bleibt |  |  | manuell |
+| `readNumberDraft` | Funktion | bleibt |  |  | manuell |
+| `boundNumber` | Funktion | bleibt |  |  | manuell |
+| `getArrowSteps` | Funktion | bleibt |  |  | manuell |
+| `getDraftKeyAction` | Funktion | bleibt |  |  | manuell |
+
+**`popoverContext.ts`** – **bleibt**
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `ClosePopover` | Konstante | bleibt |  |  | manuell |
 
 ## `shared/ui/rows/`
 
-**`DateFormatRow.tsx`** – *offen*
+**`DateFormatRow.tsx`** – **entfällt** → `DateFormat` als Auswahl in der Form (Optionen je Zeitkorn) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `DateFormatRowProps` | Typ, intern | *offen* | | | |
-| `DateFormatChoice` | Typ, intern | *offen* | | | |
-| `DateFormatRow` | Komponente | ersetzt | eine `Row`, Labels über den Feldern | S5 | Tabelle |
+| `DateFormatRowProps` | Typ, intern | entfällt | Auswahl in der Form | S11 | manuell |
+| `DateFormatChoice` | Typ, intern | entfällt | Auswahl in der Form | S11 | manuell |
+| `DateFormatRow` | Komponente | entfällt | Auswahl in der Form | S11 | manuell |
 
-**`EffectRow.tsx`** – *offen*
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `EffectRowProps` | Typ, intern | *offen* | | | |
-| `EffectRow` | Komponente | ersetzt | eine `Row`, Labels über den Feldern | S5 | Tabelle |
-
-**`PaintRow.tsx`** – *offen*
+**`EffectRow.tsx`** – **entfällt** → `kind: 'list'` bzw. Auswahl mit Popover in der Form (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `PaintRowProps` | Typ, intern | *offen* | | | |
-| `PaintRow` | Komponente | ersetzt | eine `Row`, Labels über den Feldern | S5 | Tabelle |
+| `EffectRowProps` | Typ, intern | entfällt | Liste oder Auswahl in der Form | S11 | manuell |
+| `EffectRow` | Komponente | entfällt | Liste oder Auswahl in der Form | S11 | manuell |
 
-**`Row.css`** – *offen*
-
-**`Row.tsx`** – *offen*
+**`PaintRow.tsx`** – **entfällt** → `kind: 'paint'` in einer normalen Zeile (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `RowRemove` | Typ | *offen* | | | |
-| `RowProps` | Typ, intern | *offen* | | | |
-| `Row` | Komponente | *offen* | | | |
+| `PaintRowProps` | Typ, intern | entfällt | `kind: 'paint'` | S11 | manuell |
+| `PaintRow` | Komponente | entfällt | `kind: 'paint'` | S11 | manuell |
 
-**`effectKindOptions.ts`** – *offen*
+**`Row.css`** – **bleibt** → ohne die Variante mit Label links (S11)
+
+**`Row.tsx`** – **bleibt** → ein Layout: ein Feld breit oder zwei als Paar, Labels darüber, ggf. − (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `EFFECT_KIND_OPTIONS` | Konstante | ersetzt | Marks: Shadow, Glow; Flächen: Drop, Inner | S10 | Tabelle |
+| `RowRemove` | Typ | bleibt | ohne `label` links; Labels über den Feldern | S11 | manuell |
+| `RowProps` | Typ, intern | bleibt | ohne `label` links; Labels über den Feldern | S11 | manuell |
+| `Row` | Komponente | bleibt | ohne `label` links; Labels über den Feldern | S11 | manuell |
+
+**`effectKindOptions.ts`** – **entfällt** → Optionen in `MARK_EFFECT_GROUP` (Shadow, Glow) und `SURFACE_SHADOW_GROUP` (Drop, Inner) (S10, S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `EFFECT_KIND_OPTIONS` | Konstante | entfällt | Optionen in den Formen | S10, S11 | manuell |
 
 ## `shared/ui/tiles/`
 
-**`Tile.css`** – *offen*
+**`Tile.css`** – **bleibt**
 
-**`Tile.tsx`** – *offen*
+**`Tile.tsx`** – **bleibt** → Kacheln der Datasets
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `WidgetProps` | Typ, intern | *offen* | | | |
-| `Tile` | Komponente | *offen* | | | |
+| `WidgetProps` | Typ, intern | umbenannt | `TileProps` (Name passt zur Komponente) | S11 | manuell |
+| `Tile` | Komponente | bleibt |  |  | manuell |
 
 ## `styles/`
 
