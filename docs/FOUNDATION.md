@@ -436,11 +436,12 @@ type Anchor = { side: Side; alignment: Alignment }     // docked at a side
 // color and paint
 type Color = { hex: string | null; opacity: number }
 // hex null: on marks the data color, elsewhere the style's color for that place
-type Paint =
+type Paint =                                // one kind, as in Figma (Stück 11)
   | { kind: 'solid'; color: Color }
-  | { kind: 'gradient'; type: 'linear' | 'radial'; angle: number
-      stops: GradientStop[]; centerX: number; centerY: number
-      radius: number }
+  | { kind: 'linear'; angle: number; stops: GradientStop[] }
+  | { kind: 'radial'; centerX: number; centerY: number; radius: number
+      stops: GradientStop[] }
+// switching linear ↔ radial keeps the stops (changePaintKind)
 type GradientStop = { color: Color; position: number }
 type Fill = { visible: boolean; paint: Paint }          // single fills only
 type Stroke = {
@@ -766,7 +767,7 @@ Abschnitt mit allen Beschreibungen):
 | `Size` | Width · Height |
 | `Spacing` | Padding · Gap |
 | `Anchor` | ein breites `AnchorControl`; der Kopf ist das Label |
-| `Shape` | ein breiter Regler; der Kopf ist das Label |
+| `Shape` | ein breiter Regler; der Kopf „Corner radius“ ist das Label |
 | `Title` | Text (breit, Ausrichtungs-Icons im Feld), dann `TextStyle` |
 | `TextStyle` | Font · Size, dann `Color` |
 | `Color` | Color · Opacity |
@@ -775,7 +776,7 @@ Abschnitt mit allen Beschreibungen):
 | `Material` | Fill · Opacity / Blur (breit) / Grain · Grain size |
 | `Stroke` | Width · Style, dann Color · Opacity |
 | `SurfaceShadow[]` | Einträge [Drop ▾] −; Popover: X · Y / Blur · Color |
-| `MarkEffect` | eine breite Auswahl (Shadow, Glow); der Kopf ist das Label; Popover |
+| `MarkEffect` | inline: [Shadow \| Glow], darunter die Zeilen der Variante; kein Popover |
 | `NumberFormat` | Format (breit) / Decimals · Notation / Prefix · Suffix |
 | `DateFormat` | eine breite Auswahl; der Kopf ist das Label |
 
@@ -1705,6 +1706,10 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 | Knopf „Calculated field“ im Tab Data | Stück 9 |
 | Titel der Legende (Text, Schrift) als eigene Group | Stück 11 |
 | Präsentationsmodus und Export der Page (`DashboardView`) | Stück 11 |
+| Radius je Ecke | Stück 11, Corner radius |
+| Schriftart wählbar (heute nur die Schrift des Themes) | Stück 11, Text |
+| Negative Zahlen in Rot oder in Klammern | Stück 11, Number format |
+| „Spread“ beim Schatten | Stück 11, Shadow |
 
 ## 17. Offen
 

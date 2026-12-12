@@ -1386,28 +1386,28 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `GradientType` | Typ, intern | bleibt |  | S4 | manuell |
+| `GradientType` | Typ, intern | entfällt | `kind` ist `linear` oder `radial` | S11 | manuell |
 | `GradientStop` | Typ | bleibt |  | S4 | manuell |
 | `RadialShape` | Typ | bleibt |  | S4 | manuell |
-| `Paint` | Typ | bleibt |  | S4 | manuell |
-| `PaintType` | Typ | bleibt |  | S4 | manuell |
+| `Paint` | Typ | bleibt | eine Art: `solid`, `linear`, `radial` (wie Figma) | S4, S11 | manuell |
+| `PaintType` | Typ | umbenannt | `PaintKind` | S11 | manuell |
 | `PaintColors` | Typ, intern | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
 | `PaintOptions` | Typ | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
 | `DEFAULT_GRADIENT_ANGLE` | Konstante | bleibt |  | S4 | manuell |
 | `DEFAULT_RADIAL_SHAPE` | Konstante | bleibt |  | S4 | manuell |
-| `PAINT_TYPES` | Konstante | bleibt |  | S4 | manuell |
+| `PAINT_TYPES` | Konstante | umbenannt | `PAINT_KINDS` | S11 | manuell |
 | `SURFACE_PAINT_OPTIONS` | Konstante | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
 | `STROKE_PAINT_OPTIONS` | Konstante | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
 | `SOLID_PAINT_OPTIONS` | Konstante | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
-| `PAINT_TYPE_LABELS` | Konstante | bleibt |  | S4 | manuell |
+| `PAINT_TYPE_LABELS` | Konstante | umbenannt | `PAINT_KIND_LABELS` | S11 | manuell |
 | `createSolidPaint` | Funktion | bleibt |  | S4 | manuell |
 | `hasSeriesColor` | Funktion | umbenannt | `hasDataColor` (`hex: null`) | S4 | manuell |
 | `hasPaintChoice` | Funktion | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
 | `createLinearPaint` | Funktion | bleibt |  | S4 | manuell |
 | `getPaintColor` | Funktion | bleibt |  | S4 | manuell |
-| `getPaintType` | Funktion | bleibt |  | S4 | manuell |
+| `getPaintType` | Funktion | entfällt | `paint.kind` direkt | S11 | manuell |
 | `createColorStops` | Funktion | bleibt |  | S4 | manuell |
-| `changePaintType` | Funktion | bleibt |  | S4 | manuell |
+| `changePaintType` | Funktion | umbenannt | `changePaintKind`: Stopps bleiben beim Wechsel | S11 | manuell |
 | `getSortedStops` | Funktion | bleibt |  | S4 | manuell |
 | `getGradientStopAt` | Funktion | bleibt |  | S4 | manuell |
 | `placeGradientStop` | Funktion | bleibt |  | S4 | manuell |
