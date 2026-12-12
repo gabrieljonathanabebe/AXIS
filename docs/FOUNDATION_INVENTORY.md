@@ -20,12 +20,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ai` | 4 / 4 | 6 / 6 |
 | `app` | 12 / 12 | 19 / 19 |
 | `cards` | 15 / 15 | 29 / 29 |
-| `charts` | 91 / 91 | 250 / 250 |
+| `charts` | 91 / 91 | 249 / 250 |
 | `dashboardStyle` | 8 / 8 | 19 / 19 |
 | `datasets` | 17 / 17 | 39 / 39 |
-| `objects` | 13 / 13 | 76 / 76 |
+| `objects` | 13 / 13 | 69 / 76 |
 | `queries` | 5 / 5 | 13 / 13 |
-| `shared` | 29 / 134 | 181 / 345 |
+| `shared` | 29 / 134 | 189 / 345 |
 | `styles` | 6 / 6 | 0 / 0 |
 | `table` | 14 / 14 | 23 / 23 |
 | `workspace` | 16 / 16 | 42 / 42 |
@@ -171,19 +171,19 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `CardContent` | Komponente | bleibt | auflösen, abfragen, HTML | S8 | manuell |
 
-**`CardSelectionGroup.tsx`** – **umbenannt** → `SelectionLabelGroup.tsx` (S8)
+**`CardSelectionGroup.tsx`** – **ersetzt** → `SELECTION_LABEL_GROUP` (Daten) (S8, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `CardSelectionGroupProps` | Typ, intern | entfällt | `Part<SelectionLabel>` | S11 | manuell |
-| `CardSelectionGroup` | Komponente | umbenannt | `SelectionLabelGroup` | S8 | manuell |
+| `CardSelectionGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
+| `CardSelectionGroup` | Komponente | ersetzt | `SELECTION_LABEL_GROUP` | S11 | manuell |
 
-**`CardValueElement.tsx`** – **umbenannt** → `ValueFormat.tsx` (S5, S8)
+**`CardValueElement.tsx`** – **ersetzt** → `VALUE_SECTION` (Daten) (S8, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `CardValueElementProps` | Typ, intern | entfällt | `ElementFormatProps` | S5, S11 | manuell |
-| `CardValueElement` | Komponente | umbenannt | `ValueFormat` | S5, S8 | manuell |
+| `CardValueElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
+| `CardValueElement` | Komponente | ersetzt | `VALUE_SECTION` | S11 | manuell |
 
 **`cardDropSlots.ts`** – **umbenannt** → `cardFieldSlots.ts` (S6)
 
@@ -192,12 +192,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `getCardDropSlots` | Funktion | umbenannt | `getCardFieldSlots` | S6, S11 | manuell |
 | `dropCardField` | Funktion | umbenannt | `setCardField` (setzt nur das Feld) | S8 | manuell |
 
-**`cardFormatElements.tsx`** – **umbenannt** → `cardElements.tsx` (`elements` im Bauplan) (S3, S5)
+**`cardFormatElements.tsx`** – **ersetzt** → `sections` im `cardDefinition` (S3, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `CardFormatElementEntry` | Typ, intern | entfällt | `ElementEntry` | S5 | manuell |
-| `cardFormatElements` | Konstante | umbenannt | `cardElements` | S3, S5 | manuell |
+| `CardFormatElementEntry` | Typ, intern | ersetzt | `SectionForm` | S11 | manuell |
+| `cardFormatElements` | Konstante | ersetzt | `sections` im `cardDefinition` | S11 | manuell |
 
 **`cardObject.ts`** – **umbenannt** → `cardDefinition.ts` (S3)
 
@@ -254,7 +254,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `CardAppearanceSpec` | Typ, intern | umbenannt | `CardAppearance` | S8 | manuell |
 | `CardSelectionLabelAppearance` | Typ | umbenannt | `SelectionLabel` (Group im Element `value`) | S8, S11 | manuell |
 | `CardValueAppearance` | Typ | umbenannt | `CardValue` | S8 | manuell |
-| `CardFormatElement` | Typ | ersetzt | `VisualElement<V>` | S5 | Tabelle |
+| `CardFormatElement` | Typ | ersetzt | `SectionKey<V>` | S5 | Tabelle |
 | `CardAction` | Typ | ersetzt | `visual/update` | S2 | Tabelle |
 | `CardActions` | Typ | entfällt | entfallen | S2 | Tabelle |
 
@@ -488,7 +488,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `SetChartType` | Typ | entfällt | entfallen | S2 | Tabelle |
 | `SetEncodingField` | Typ | entfällt | entfallen | S2 | Tabelle |
 | `ChartActions` | Typ | entfällt | entfallen | S2 | Tabelle |
-| `ChartFormatProps` | Typ | ersetzt | `ElementFormatProps` | S5 | Tabelle |
+| `ChartFormatProps` | Typ | *offen* | | | |
 | `AxisAppearance` | Typ | bleibt | neue Form | S7 | manuell |
 | `AxisLabelsAppearance` | Typ | umbenannt | `AxisLabels` | S7 | manuell |
 | `AxisTitleAppearance` | Typ | ersetzt | `Title` | S4 | Tabelle |
@@ -500,7 +500,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ChartDataSpec` | Typ | umbenannt | `ChartData` | S1, S7 | manuell |
 | `ChartDataPatch` | Typ | entfällt | entfallen | S2 | Tabelle |
 | `ChartEncoding` | Typ | bleibt | `{ x?, y?, color?, size? }`, ohne `series` | S7 | manuell |
-| `ChartFormatElement` | Typ | ersetzt | `VisualElement<V>` | S5 | Tabelle |
+| `ChartFormatElement` | Typ | ersetzt | `SectionKey<V>` | S5 | Tabelle |
 | `ChartInstance` | Typ | ersetzt | `Chart` | S1 | manuell |
 | `ChartTemplate` | Typ | entfällt | entfallen | S1 | Tabelle |
 | `ChartInteractionSpec` | Typ | ersetzt | Tooltip: `visible`, `numberFormat`, `behavior` | S7 | Tabelle |
@@ -552,41 +552,41 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/data/`
 
-**`AggregationGroup.tsx`** – **bleibt** → Teil von `ChartSetup` (S9)
+**`AggregationGroup.tsx`** – **ersetzt** → `AGGREGATION_GROUP` in `setup` (Daten) (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `AggregationGroupProps` | Typ, intern | bleibt | `Part<Aggregation>` | S11 | manuell |
-| `AggregationGroup` | Komponente | bleibt | erlaubte Aggregationen aus `dataMode` | S7, S9 | manuell |
+| `AggregationGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
+| `AggregationGroup` | Komponente | ersetzt | `AGGREGATION_GROUP`; erlaubte Aggregationen über `options(ctx)` | S9, S11 | manuell |
 
-**`EncodingsGroup.tsx`** – **aufgeteilt** → `FieldSlotsGroup` (visuals/), `TimeGrainGroup`, `OrderGroup` (in `ChartSetup`) (S9)
+**`EncodingsGroup.tsx`** – **aufgeteilt** → Zeilen mit `FieldControl` (visuals/), `TIME_GRAIN_GROUP`, `ORDER_GROUP` in `setup` (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `EncodingsGroupProps` | Typ, intern | entfällt | mit `EncodingsGroup` | S9 | manuell |
-| `GrainChoice` | Typ, intern | zieht um | nach `TimeGrainGroup` | S9 | manuell |
-| `EncodingsGroup` | Komponente | aufgeteilt | `FieldSlotsGroup`, `TimeGrainGroup`, `OrderGroup` | S9 | manuell |
+| `GrainChoice` | Typ, intern | entfällt | Optionen von `TIME_GRAIN_GROUP` | S11 | manuell |
+| `EncodingsGroup` | Komponente | aufgeteilt | `FieldControl`, `TIME_GRAIN_GROUP`, `ORDER_GROUP` | S11 | manuell |
 
 **`categoryOrderOptions.test.ts`** – **umbenannt** → `orderOptions.test.ts` (S7)
 
-**`categoryOrderOptions.ts`** – **umbenannt** → `orderOptions.ts`, neben `OrderGroup` (S7)
+**`categoryOrderOptions.ts`** – **umbenannt** → `orderOptions.ts`, Optionen von `ORDER_GROUP` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `SortChoice` | Typ | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
-| `LimitChoice` | Typ | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
-| `SORT_OPTIONS` | Konstante | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
-| `toSortChoice` | Funktion | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
-| `fromSortChoice` | Funktion | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
-| `toLimitChoice` | Funktion | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
-| `fromLimitChoice` | Funktion | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
-| `getLimitOptions` | Funktion | bleibt | zieht mit nach `orderOptions.ts` | S7 | manuell |
+| `SortChoice` | Typ | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
+| `LimitChoice` | Typ | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
+| `SORT_OPTIONS` | Konstante | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
+| `toSortChoice` | Funktion | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
+| `fromSortChoice` | Funktion | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
+| `toLimitChoice` | Funktion | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
+| `fromLimitChoice` | Funktion | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
+| `getLimitOptions` | Funktion | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
 
-**`chartData.tsx`** – **ersetzt** → `ChartSetup` (S9)
+**`chartData.tsx`** – **ersetzt** → `setup` im `chartDefinition` (Daten) (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `renderChartData` | Funktion | ersetzt | `ChartSetup` | S9 | Tabelle |
+| `renderChartData` | Funktion | ersetzt | `setup` im Bauplan (Daten) | S9 | Tabelle |
 
 ## `charts/echarts/`
 
@@ -819,75 +819,75 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/format/`
 
-**`AxisElement.tsx`** – **umbenannt** → `AxisFormat.tsx` (S5)
+**`AxisElement.tsx`** – **ersetzt** → `X_AXIS_SECTION`, `Y_AXIS_SECTION` (Daten) (S5, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `AxisElementProps` | Typ, intern | entfällt | `ElementFormatProps` | S5, S11 | manuell |
-| `AxisElement` | Komponente | umbenannt | `AxisFormat` | S5 | manuell |
+| `AxisElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
+| `AxisElement` | Komponente | ersetzt | Sections der Achsen (Daten) | S11 | manuell |
 
-**`AxisLabelsGroup.tsx`** – **bleibt** → Group des Bausteins `AxisLabels` (Achsen und Farbskala) (S7)
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `AxisLabelsParts` | Typ, intern | bleibt |  |  | manuell |
-| `AxisLabelsGroupProps` | Typ, intern | bleibt | `Part<AxisLabels>` plus Feld | S11 | manuell |
-| `AxisLabelsGroup` | Komponente | bleibt | Datumsformat, wenn das Feld ein Datum ist | S7 | manuell |
-
-**`ColorScaleElement.tsx`** – **umbenannt** → `ColorScaleFormat.tsx` (S5)
+**`AxisLabelsGroup.tsx`** – **ersetzt** → `AXIS_LABELS_GROUP` (Daten; Achsen und Farbskala) (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ColorScaleElementProps` | Typ, intern | entfällt | `ElementFormatProps` | S5, S11 | manuell |
-| `ColorScaleElement` | Komponente | umbenannt | `ColorScaleFormat` | S5 | manuell |
+| `AxisLabelsParts` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
+| `AxisLabelsGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
+| `AxisLabelsGroup` | Komponente | ersetzt | `AXIS_LABELS_GROUP`; Datumsformat über `when` | S7, S11 | manuell |
 
-**`DataColorGroup.tsx`** – **bleibt** → Group des Bausteins `DataColor` (S7)
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `DataColorGroup` | Komponente | bleibt |  | S7 | manuell |
-
-**`DataLabelsGroup.tsx`** – **bleibt** → Group des Bausteins `DataLabels` (S7)
+**`ColorScaleElement.tsx`** – **ersetzt** → `COLOR_SCALE_SECTION` (Daten) (S5, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `DataLabelsGroupProps` | Typ, intern | bleibt | `Part<DataLabels>` | S11 | manuell |
-| `DataLabelsGroup` | Komponente | bleibt | Platzierungen aus `dataLabelPlacements` | S7 | manuell |
+| `ColorScaleElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
+| `ColorScaleElement` | Komponente | ersetzt | `COLOR_SCALE_SECTION` | S11 | manuell |
 
-**`LegendElement.tsx`** – **umbenannt** → `LegendFormat.tsx` (S5)
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `LegendElementProps` | Typ, intern | entfällt | `ElementFormatProps` | S5, S11 | manuell |
-| `LegendElement` | Komponente | umbenannt | `LegendFormat` | S5 | manuell |
-
-**`TooltipGroup.tsx`** – **umbenannt** → `TooltipFormat.tsx`: eigenes Element statt Group in den Marks (S5, S7)
+**`DataColorGroup.tsx`** – **ersetzt** → `DATA_COLOR_GROUP` (Daten; `when` je `colorMode`) (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `TooltipGroupProps` | Typ, intern | entfällt | `ElementFormatProps` | S5, S11 | manuell |
-| `TooltipGroup` | Komponente | umbenannt | `TooltipFormat` | S5, S7 | manuell |
+| `DataColorGroup` | Komponente | ersetzt | `DATA_COLOR_GROUP` | S11 | manuell |
 
-**`chartFormatElements.tsx`** – **umbenannt** → `chartElements.tsx` (`elements` im Bauplan) (S3, S5)
+**`DataLabelsGroup.tsx`** – **ersetzt** → `DATA_LABELS_GROUP` (Daten) (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ChartFormatElementProps` | Typ, intern | entfällt | `ElementFormatProps` | S5 | manuell |
-| `ChartFormatElementEntry` | Typ, intern | entfällt | `ElementEntry` | S5 | manuell |
+| `DataLabelsGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
+| `DataLabelsGroup` | Komponente | ersetzt | `DATA_LABELS_GROUP`; Platzierungen über `options(ctx)` | S7, S11 | manuell |
+
+**`LegendElement.tsx`** – **ersetzt** → `LEGEND_SECTION` (Daten) (S5, S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `LegendElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
+| `LegendElement` | Komponente | ersetzt | `LEGEND_SECTION` | S11 | manuell |
+
+**`TooltipGroup.tsx`** – **ersetzt** → `TOOLTIP_SECTION` (Daten): eigene Section statt Group in den Marks (S7, S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `TooltipGroupProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
+| `TooltipGroup` | Komponente | ersetzt | `TOOLTIP_SECTION` | S11 | manuell |
+
+**`chartFormatElements.tsx`** – **ersetzt** → `sections` im Bauplan: Liste der Chart-Sections (S3, S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `ChartFormatElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
+| `ChartFormatElementEntry` | Typ, intern | ersetzt | `SectionForm` | S11 | manuell |
 | `VisibleAppearanceKey` | Typ, intern | entfällt | Auge aus dem Modell | S5 | manuell |
-| `chartFormatElements` | Konstante | umbenannt | `chartElements` | S3, S5 | manuell |
+| `chartFormatElements` | Konstante | ersetzt | `sections` im `chartDefinition` | S11 | manuell |
 
-**`colorScaleSize.test.ts`** – **bleibt**
+**`colorScaleSize.test.ts`** – **entfällt** → mit `colorScaleSize` (S11)
 
-**`colorScaleSize.ts`** – **bleibt** → zeigt `length`/`thickness` als B × H je nach Seite
+**`colorScaleSize.ts`** – **entfällt** → Length · Thickness direkt, ohne Umrechnung (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `LayoutSize` | Typ, intern | bleibt | Seite aus dem aufgelösten `anchor` | S7 | manuell |
-| `SideSize` | Typ, intern | bleibt | Seite aus dem aufgelösten `anchor` | S7 | manuell |
-| `toLayoutSize` | Funktion | bleibt | Seite aus dem aufgelösten `anchor` | S7 | manuell |
-| `toSideSize` | Funktion | bleibt | Seite aus dem aufgelösten `anchor` | S7 | manuell |
-| `createSizeLayout` | Funktion | bleibt | Seite aus dem aufgelösten `anchor` | S7 | manuell |
+| `LayoutSize` | Typ, intern | entfällt | Length · Thickness direkt | S11 | manuell |
+| `SideSize` | Typ, intern | entfällt | Length · Thickness direkt | S11 | manuell |
+| `toLayoutSize` | Funktion | entfällt | Length · Thickness direkt | S11 | manuell |
+| `toSideSize` | Funktion | entfällt | Length · Thickness direkt | S11 | manuell |
+| `createSizeLayout` | Funktion | entfällt | Length · Thickness direkt | S11 | manuell |
 
 **`paletteOptions.css`** – **bleibt**
 
@@ -904,47 +904,47 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/format/marks/`
 
-**`MarksElement.tsx`** – **umbenannt** → `MarksFormat.tsx`: Groups nach `MARK_KEYS` (S5, S7, S11)
+**`MarksElement.tsx`** – **ersetzt** → `MARKS_SECTION` (Daten): Groups mit `when` nach `MARK_KEYS` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `MarksElement` | Komponente | umbenannt | `MarksFormat` | S5 | manuell |
+| `MarksElement` | Komponente | ersetzt | `MARKS_SECTION` | S11 | manuell |
 
-**`barMarks.tsx`** – **ersetzt** → `BarShapeGroup` und eine Zeile in `MARK_KEYS` (S7, S11)
+**`barMarks.tsx`** – **ersetzt** → `BAR_SHAPE_GROUP` und eine Zeile in `MARK_KEYS` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getBarMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `BarShapeGroup` | S7, S11 | manuell |
+| `getBarMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `BAR_SHAPE_GROUP` | S7, S11 | manuell |
 
-**`lineMarks.tsx`** – **ersetzt** → `LineShapeGroup` und eine Zeile in `MARK_KEYS` (S7, S11)
+**`lineMarks.tsx`** – **ersetzt** → `LINE_SHAPE_GROUP` und eine Zeile in `MARK_KEYS` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `LineCurve` | Typ, intern | entfällt | `lineShape.smooth: boolean` | S7 | manuell |
-| `getLineMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `LineShapeGroup` | S7, S11 | manuell |
+| `getLineMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `LINE_SHAPE_GROUP` | S7, S11 | manuell |
 
-**`pieMarks.tsx`** – **ersetzt** → `SliceShapeGroup` und eine Zeile in `MARK_KEYS` (S7, S11)
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `getPieMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `SliceShapeGroup` | S7, S11 | manuell |
-
-**`scatterMarks.tsx`** – **ersetzt** → `PointShapeGroup` und eine Zeile in `MARK_KEYS` (S7, S11)
+**`pieMarks.tsx`** – **ersetzt** → `SLICE_SHAPE_GROUP` und eine Zeile in `MARK_KEYS` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getScatterMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `PointShapeGroup` | S7, S11 | manuell |
+| `getPieMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `SLICE_SHAPE_GROUP` | S7, S11 | manuell |
 
-**`sharedMarkGroups.tsx`** – **entfällt** → eine Group je Baustein (`FillGroup`, `StrokeGroup`, `EffectGroup`) (S4)
+**`scatterMarks.tsx`** – **ersetzt** → `POINT_SHAPE_GROUP` und eine Zeile in `MARK_KEYS` (S7, S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `getScatterMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `POINT_SHAPE_GROUP` | S7, S11 | manuell |
+
+**`sharedMarkGroups.tsx`** – **entfällt** → eine `GroupForm` je Baustein (`FILL_GROUP`, `STROKE_GROUP`, `MARK_EFFECT_GROUP`) (S4)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `MarkGroupKey` | Typ | ersetzt | `keyof MarksAppearance` | S11 | manuell |
 | `MarkGroups` | Typ | ersetzt | `MARK_KEYS` | S11 | manuell |
-| `MarkGroupsProps` | Typ | entfällt | `ElementFormatProps` | S5 | manuell |
+| `MarkGroupsProps` | Typ | entfällt | `Section` zeichnet die Form | S11 | manuell |
 | `SCALED_MARK_PAINT_OPTIONS` | Konstante | entfällt | Panel bietet Datenfarbe nur, wo es sie gibt | S4 | manuell |
-| `getFillGroup` | Funktion | ersetzt | `FillGroup` | S4 | manuell |
-| `getEffectGroup` | Funktion | ersetzt | `EffectGroup` (für `MarkEffect`) | S4 | manuell |
+| `getFillGroup` | Funktion | ersetzt | `FILL_GROUP` | S11 | manuell |
+| `getEffectGroup` | Funktion | ersetzt | `MARK_EFFECT_GROUP` | S11 | manuell |
 
 ## `dashboardStyle/`
 
@@ -1126,12 +1126,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `objects/`
 
-**`ContainerElement.tsx`** – **umbenannt** → `ContainerFormat.tsx` (S5)
+**`ContainerElement.tsx`** – **ersetzt** → `CONTAINER_SECTION` (Daten, visuals/) (S5, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ContainerElementProps` | Typ, intern | entfällt | `ContainerFormat` nimmt `Part<VisualContainer>` wie jede Group | S5 | manuell |
-| `ContainerElement` | Komponente | umbenannt | `ContainerFormat` | S5 | manuell |
+| `ContainerElementProps` | Typ, intern | entfällt | `Section` zeichnet `CONTAINER_SECTION` | S5, S11 | manuell |
+| `ContainerElement` | Komponente | ersetzt | `CONTAINER_SECTION` | S5, S11 | manuell |
 
 **`ObjectDropOverlay.css`** – **umbenannt** → `FieldDropOverlay.css` (S6)
 
@@ -1212,8 +1212,8 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ObjectContainer` | Typ | umbenannt | `VisualContainer` | S4 | manuell |
 | `ObjectBase` | Typ | ersetzt | `VisualBase` (mit `title`) | S1 | Tabelle |
 | `ElementRect` | Typ | entfällt | entfällt | S6 | Tabelle |
-| `ContainerFormatElement` | Typ | ersetzt | `VisualElement<V>` | S5 | Tabelle |
-| `TitleFormatElement` | Typ | entfällt | `VisualElement<V>` enthält `'title'` | S5 | manuell |
+| `ContainerFormatElement` | Typ | *offen* | | | |
+| `TitleFormatElement` | Typ | entfällt | `SectionKey<V>` enthält `'title'` | S5, S11 | manuell |
 | `ObjectFormatHint` | Typ | entfällt | Format-Klick | S6 | manuell |
 | `ShowFormatHint` | Typ | entfällt | Format-Klick | S6 | manuell |
 | `ObjectFormatFocus` | Typ | entfällt | Format-Klick | S6 | manuell |
@@ -1231,8 +1231,8 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ObjectGroup` | Typ | ersetzt | ein Abschnitt je Art | S3 | Tabelle |
 | `ObjectPickerOption` | Typ | ersetzt | `types`, abgeleitetes Label | S3 | Tabelle |
 | `ObjectContentProps` | Typ | ersetzt | `VisualContentProps` + `VisualContext` | S6 | Tabelle |
-| `ObjectPanelProps` | Typ | ersetzt | `ElementFormatProps` | S5 | Tabelle |
-| `ObjectFormatElementEntry` | Typ | ersetzt | `elements` | S3 | Tabelle |
+| `ObjectPanelProps` | Typ | *offen* | | | |
+| `ObjectFormatElementEntry` | Typ | ersetzt | `sections` | S3 | Tabelle |
 | `ObjectDefinition` | Typ | ersetzt | `VisualDefinition<V>` | S3 | Tabelle |
 
 **`objectFormatElement.ts`** – **entfällt** → Elementliste aus dem Modell (S5)
@@ -1240,9 +1240,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `getObjectFormatElementEntries` | Funktion, intern | entfällt | Elementliste aus dem Modell | S5 | manuell |
-| `getObjectFormatElementOptions` | Funktion | ersetzt | Elementliste aus dem Modell | S5 | Tabelle |
-| `getObjectParentFormatElement` | Funktion | ersetzt | Elementliste aus dem Modell | S5 | Tabelle |
-| `resolveObjectFormatElement` | Funktion | ersetzt | Elementliste aus dem Modell | S5 | Tabelle |
+| `getObjectFormatElementOptions` | Funktion | *offen* | | | |
+| `getObjectParentFormatElement` | Funktion | *offen* | | | |
+| `resolveObjectFormatElement` | Funktion | *offen* | | | |
 
 **`objectList.ts`** – **geht auf** → in `visuals/` (Schritt 4) (S1)
 
@@ -1261,8 +1261,8 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ObjectContentAction` | Typ | ersetzt | `visual/update` | S2 | Tabelle |
 | `ActionsOf` | Typ, intern | entfällt | entfallen | S2 | Tabelle |
 | `FormatElementOf` | Typ, intern | entfällt | entfallen | S3 | Tabelle |
-| `ObjectFormatElement` | Typ | ersetzt | `VisualElement<V>` | S5 | Tabelle |
-| `FormatTarget` | Typ | entfällt | entfallen | S5 | Tabelle |
+| `ObjectFormatElement` | Typ | *offen* | | | |
+| `FormatTarget` | Typ | *offen* | | | |
 | `ObjectDropTarget` | Typ | umbenannt | `DropTarget` | S6 | manuell |
 | `DefinitionOf` | Typ, intern | entfällt | entfallen | S3 | Tabelle |
 | `objectDefinitions` | Konstante | umbenannt | `visualDefinitions` | S3 | manuell |
@@ -1470,13 +1470,13 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `FontStyle` | Typ | bleibt |  |  | manuell |
-| `FontWeight` | Typ | bleibt |  |  | manuell |
-| `TextStyle` | Typ | bleibt | ohne `textAlign` | S4 | manuell |
+| `FontStyle` | Typ | ersetzt | `FontFace` (ein Wert) | S11 | manuell |
+| `FontWeight` | Typ | ersetzt | `FontFace` (ein Wert) | S11 | manuell |
+| `TextStyle` | Typ | bleibt | ohne `textAlign`; `fontFace` statt Gewicht und Stil | S4, S11 | manuell |
 | `PartialTextStyle` | Typ | ersetzt | `TextStyle` ohne Ausrichtung, `Title.alignment` | S4 | Tabelle |
-| `TextFace` | Typ | bleibt |  |  | manuell |
-| `FONT_WEIGHT_VALUES` | Konstante | bleibt |  |  | manuell |
-| `getTextFaceCss` | Funktion | bleibt |  |  | manuell |
+| `TextFace` | Typ | ersetzt | `FontFace` (ein Wert) | S11 | manuell |
+| `FONT_WEIGHT_VALUES` | Konstante | ersetzt | `FONT_FACES` (Gewicht und kursiv je `FontFace`) | S11 | manuell |
+| `getTextFaceCss` | Funktion | bleibt | liest `fontFace` über `FONT_FACES` | S11 | manuell |
 | `getTextStyleCss` | Funktion | bleibt |  |  | manuell |
 
 **`timeGrain.test.ts`** – **bleibt**
@@ -1623,7 +1623,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `DEFAULT_DATE_FORMAT` | Konstante | entfällt | Standard ist `null` | S4 | manuell |
 | `DEFAULT_NUMBER_FORMAT` | Konstante | bleibt | `type: null` | S4 | manuell |
 | `CURRENCY_OPTIONS` | Konstante | bleibt |  |  | manuell |
-| `TIME_GRAIN_OPTIONS` | Konstante | bleibt | für `TimeGrainGroup` | S9 | manuell |
+| `TIME_GRAIN_OPTIONS` | Konstante | bleibt | Optionen von `TIME_GRAIN_GROUP` | S9, S11 | manuell |
 
 ## `shared/ui/`
 
@@ -1645,14 +1645,14 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `EditorProps` | Typ, intern | *offen* | | | |
-| `Editor` | Komponente | *offen* | | | |
+| `Editor` | Komponente | ersetzt | `Popover` mit `title`, Inhalt aus der `GroupForm` | S5 | Tabelle |
 
 **`EffectEditor.tsx`** – *offen*
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `EffectEditorProps` | Typ, intern | *offen* | | | |
-| `EffectEditor` | Komponente | *offen* | | | |
+| `EffectEditor` | Komponente | ersetzt | `Popover` mit `title`, Inhalt aus der `GroupForm` | S5 | Tabelle |
 
 **`FormatPanel.css`** – *offen*
 
@@ -1672,7 +1672,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `PaintEditorProps` | Typ, intern | *offen* | | | |
-| `PaintEditor` | Komponente | *offen* | | | |
+| `PaintEditor` | Komponente | ersetzt | `Popover` mit `title`, Inhalt aus der `GroupForm` | S5 | Tabelle |
 
 **`Panel.css`** – *offen*
 
@@ -1914,7 +1914,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `FormatVisibility` | Typ | ersetzt | Auge aus dem Modell | S5 | Tabelle |
+| `FormatVisibility` | Typ | ersetzt | `eye` in der Form | S5 | Tabelle |
 | `GroupProps` | Typ, intern | *offen* | | | |
 | `GroupHeadProps` | Typ | *offen* | | | |
 | `Group` | Komponente | *offen* | | | |
@@ -2001,7 +2001,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `FontFaceKey` | Typ | *offen* | | | |
 | `FONT_FACE_OPTIONS` | Konstante | *offen* | | | |
-| `toFontFaceKey` | Funktion | *offen* | | | |
+| `toFontFaceKey` | Funktion | ersetzt | ein Wert `fontFace` (Stück 11) | S5 | Tabelle |
 | `fromFontFaceKey` | Funktion | *offen* | | | |
 
 **`getVisibility.test.ts`** – *offen*
@@ -2010,7 +2010,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getVisibility` | Funktion | ersetzt | Auge aus dem Modell | S5 | Tabelle |
+| `getVisibility` | Funktion | ersetzt | `eye` in der Form | S5 | Tabelle |
 
 **`groupContext.ts`** – *offen*
 
@@ -2032,7 +2032,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `toSolidPaintPart` | Funktion | *offen* | | | |
+| `toSolidPaintPart` | Funktion | ersetzt | der Typ entscheidet (`Color` oder `Paint`) | S5 | Tabelle |
 | `toFillPart` | Funktion | *offen* | | | |
 
 **`positionOptions.test.ts`** – *offen*
@@ -2175,21 +2175,21 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `DateFormatRowProps` | Typ, intern | *offen* | | | |
 | `DateFormatChoice` | Typ, intern | *offen* | | | |
-| `DateFormatRow` | Komponente | *offen* | | | |
+| `DateFormatRow` | Komponente | ersetzt | eine `Row`, Labels über den Feldern | S5 | Tabelle |
 
 **`EffectRow.tsx`** – *offen*
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `EffectRowProps` | Typ, intern | *offen* | | | |
-| `EffectRow` | Komponente | *offen* | | | |
+| `EffectRow` | Komponente | ersetzt | eine `Row`, Labels über den Feldern | S5 | Tabelle |
 
 **`PaintRow.tsx`** – *offen*
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `PaintRowProps` | Typ, intern | *offen* | | | |
-| `PaintRow` | Komponente | *offen* | | | |
+| `PaintRow` | Komponente | ersetzt | eine `Row`, Labels über den Feldern | S5 | Tabelle |
 
 **`Row.css`** – *offen*
 
@@ -2360,7 +2360,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `getDraggedPlace` | Funktion, intern | bleibt | in `DashboardGrid` | S6 | manuell |
 | `ObjectGrid` | Komponente | umbenannt | `DashboardGrid` | S6 | manuell |
 
-**`DashboardFormatPanel.tsx`** – **umbenannt** → `editor/DashboardFormat.tsx` (S5, S9, S11)
+**`DashboardFormatPanel.tsx`** – **umbenannt** → `editor/DashboardFormat.tsx`: Sections Style und Page (S5, S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|

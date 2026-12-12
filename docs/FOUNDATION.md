@@ -12,7 +12,7 @@ Format-Panel und Canvas. Sie ist der einzige Maßstab für diesen Umbau.
 - Code, Kommentare und Commit-Messages sind Englisch, Erklärungen
   Deutsch.
 
-**Stand:** Stücke 1–10 entschieden. Stücke 11–13 offen (Abschnitt 16).
+**Stand:** Stücke 1–10 entschieden, Stück 11 in Arbeit. Stücke 12–13 offen (Abschnitt 17). Ideen für später: Abschnitt 16.
 Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 über den Ist-Zustand stehen in den anderen Dokumenten.
 
@@ -43,7 +43,7 @@ Diese Regeln gelten in allen Stücken.
 2. **`null` heißt abgeleitet („Auto“):** aus dem Typ oder aus dem Stil.
    Nie `'auto'` als Wert.
 3. **Feste Bausteine.** In gespeicherten Typen gibt es kein `Pick`,
-   `Omit` oder `Partial`. Braucht ein Element nur einen Teil eines
+   `Omit` oder `Partial`. Braucht eine Section nur einen Teil eines
    Bausteins, ist der Baustein zu groß und wird geteilt. Jedes Feld
    eines Bausteins wirkt überall, wo der Baustein vorkommt.
 4. **Komposition nur nach unten.** Ein Baustein nutzt nur kleinere
@@ -53,7 +53,7 @@ Diese Regeln gelten in allen Stücken.
    - Andere Struktur von `data` oder `appearance`? Eigenes `kind`.
    - Gleiche Struktur, andere Darstellung, im Typ-Wechsler tauschbar?
      Ein `type`.
-   - Ein Zusatz zum Ein- und Ausschalten? Ein Element in `appearance`.
+   - Ein Zusatz zum Ein- und Ausschalten? Eine Section in `appearance`.
 6. **Jede Art hat mindestens einen `type`.** Er heißt nach seiner Form,
    nie `'default'` und nie wie das `kind`.
 7. **Kein Code fragt nach dem Namen eines Typs**, nur nach seinen
@@ -62,7 +62,7 @@ Diese Regeln gelten in allen Stücken.
 8. **Gleiche die Form an, nie den Inhalt.** Card und Chart haben
    dieselbe Form, dieselben Bauplan-Rollen, dieselben Bausteine und
    Regeln. Was in `data` und `appearance` steht, darf verschieden sein.
-   Angeglichen wird an der Grenze (Elemente, Feld-Slots), nicht im
+   Angeglichen wird an der Grenze (Sections, Feld-Slots), nicht im
    Inhalt. Prüfstein ist C7: Würde eine Änderung an der einen Art die
    andere aus demselben Grund ändern?
 9. **Eine Rolle oder Datei gibt es nur, wenn die Art sie braucht.**
@@ -317,8 +317,8 @@ type VisualDefinition<V extends Visual> = {
   defaultAppearance: V['appearance']     // style values are null
   getDefaultTitle: (visual: V, fields: DataField[]) => string
   Content: ComponentType<VisualContentProps<V>>
-  elements: { [K in keyof V['appearance']]: ElementEntry<V, K> }
-  Setup?: ComponentType<SetupProps<V>>   // Setup tab (piece 9)
+  sections: SectionForm<V>[]             // Format tab, in this order (6.2)
+  setup: GroupEntry<V['data']>[]         // Setup tab: the kind's own settings
   getFieldSlots: (visual: V) => FieldSlot[]
   setField: (visual: V, slot: string, field: DataField | null)
     => VisualPatch<V>
@@ -328,7 +328,8 @@ type VisualTypeDefinition = { label: string; icon: LucideIcon }
 ```
 
 - Ein Typparameter. Der Bauplan enthält nur, was je Art verschieden ist.
-- Alles, was der Bauplan zeichnet, ist eine Komponente.
+- Was das Panel zeigt, beschreibt der Bauplan als Daten (Stück 5). Was
+  der Bauplan selbst zeichnet (`Content`), ist eine Komponente.
 - `Definition` ist der Begriff für den Bauplan. `Plugin` bleibt frei
   für Visuals von Dritten.
 
@@ -410,8 +411,8 @@ Fehlt ein Schritt, meldet TypeScript einen Fehler.
 | `options`, `ObjectPickerOption<TTemplate>`, `addLabel` | `types`, abgeleitetes Label |
 | `group`, `ObjectGroup`, `objectGroups`, `ObjectGroupDefinition`, `getGroupPickerOptions` | ein Abschnitt je Art |
 | `create`, `restyle`, `createActions`, `reduce`, `groupsQuickEdits` im Bauplan | entfallen bzw. allgemein |
-| `formatElements`, `ObjectFormatElementEntry` | `elements` |
-| `renderData` | `Setup` |
+| `formatElements`, `ObjectFormatElementEntry` | `sections` |
+| `renderData` | `setup` |
 | `getDropSlots`, `dropField` | `getFieldSlots`, `setField` |
 | `ActionsOf`, `FormatElementOf`, `DefinitionOf`, `isObjectContentAction`, `reduceObjectContent` | entfallen |
 | `getObjectTitle` | `getVisualTitle` |
@@ -465,8 +466,11 @@ type SurfaceShadow = Shadow & { type: 'drop' | 'inner' } // list entry, no eye; 
 // text
 type TextStyle = {
   color: Color; fontSize: number
-  fontWeight: FontWeight; fontStyle: FontStyle
+  fontFace: FontFace           // one value, as in Figma: 'bold-italic'
 }
+type FontFace = 'regular' | 'italic' | 'medium' | 'medium-italic'
+              | 'semibold' | 'semibold-italic' | 'bold' | 'bold-italic'
+// CSS and ECharts get weight and italic from one table, FONT_FACES
 type Title = {
   visible: boolean
   text: string | null          // null = default text
@@ -485,7 +489,7 @@ type DateFormat = DatePreset | null                // null = auto
 ```
 
 Dazu einfache Auswahllisten: `Side`, `Alignment`, `LineStyle`,
-`FontWeight`, `FontStyle`.
+`FontFace`.
 
 ### 5.2 Kombinationen
 
@@ -549,44 +553,98 @@ type VisualContainer = Surface & Place & {
 
 ## 6. Stück 5: Format-Panel
 
-### 6.1 Begriffe
+In Stück 11 umgestellt: **Das Panel wird aus Beschreibungen
+gezeichnet.** Je Baustein und je Section gibt es eine kleine
+Beschreibung (Daten). Ein paar allgemeine Komponenten zeichnen alles.
+Vorbild ist das Format-Panel von Power BI (Cards → Groups → Slices).
 
-- **Element** = sichtbarer Teil eines Visuals mit eigener Optik:
-  `'container'`, `'title'` und die Schlüssel von `appearance`.
-- **`appearance`** = die gespeicherten Werte. **Format** = die
-  Oberfläche. Ihre Komponenten heißen `…Format` (`LegendFormat`).
+### 6.1 Ebenen und Begriffe
+
+| Ebene | Was man sieht | Beschreibung | Komponente |
+|---|---|---|---|
+| Tab | Setup · Format | – | `VisualSetup`, `VisualFormat`, `DashboardFormat` |
+| Section | ein klappbarer Teil, z. B. „Legend“ | `SectionForm` | `Section` |
+| Group | ein Baustein, z. B. „Border“ | `GroupForm` | `Group` |
+| Row | eine Zeile: ein Feld breit oder zwei als Paar | `RowForm` | `Row` |
+| Control | ein Feld | `ControlForm` (`kind`) | `…Control` |
+
+- **Format** = der Tab, Gegenstück zu Setup. **`appearance`** = die
+  gespeicherten Werte.
+- **Section** = ein Teil des Format-Tabs: `'container'`, `'title'` und
+  die Schlüssel von `appearance`. Das Wort „Element“ gibt es im Code
+  nicht.
+- **Jede Komponente zeichnet ihre Form.** `Section` zeichnet Groups,
+  `Group` zeichnet Rows mit Controls. Welches Control, sagt `kind`:
+  `kind: 'number'` → `NumberControl`.
+- **Primitives** (`Button`, `IconButton`, `Input`, `Popover`,
+  `SwatchButton` …) haben keine Form. Sie sind das Material der
+  Controls und wissen nichts von Bausteinen.
+- **Konstanten heißen nach dem, was aus ihnen wird:** `STROKE_GROUP`,
+  `LEGEND_SECTION`.
 
 ```ts
-type VisualElement<V extends Visual> =
-  'container' | 'title' | keyof V['appearance']
+type SectionKey<V extends Visual> = 'container' | 'title' | keyof V['appearance']
 ```
 
-### 6.2 Eintrag eines Elements
+### 6.2 Die Beschreibungen
 
 ```ts
-type ElementEntry<V extends Visual, K extends keyof V['appearance']> = {
-  label: string
-  Format: ComponentType<ElementFormatProps<V, K>>
-  isShown?: (visual: V, fields: DataField[]) => boolean
+type SectionForm<V extends Visual, T> = {
+  key: SectionKey<V>
+  title: string                            // 'Legend'
+  eye?: BooleanKeyOf<T>                    // the eye in the section head
+  groups: GroupEntry<T>[]                  // in this order
+  when?: (ctx: FormContext<V>) => boolean  // shown only if it is read
 }
 
-type ElementFormatProps<V extends Visual, K extends keyof V['appearance']>
-  = Part<V['appearance'][K]> & {
-    visual: V   // read only, e.g. the chart type for the marks
-  }
+type GroupEntry<T> = {
+  key?: keyof T        // a block of T; omitted: the group edits keys of T
+  title: string        // 'Border'
+  form: GroupForm      // of T[key], or of some keys of T
+  limits?: Limits      // other bounds at this place, e.g. gap max 40
+}
 
-type Part<T> = { label: string; value: T; onChange: (value: T) => void }
-// shared/ui: what every Group gets; ContainerFormat: Part<VisualContainer>,
-// TitleFormat: Part<Title>
+type GroupForm<T, K extends keyof T = keyof T> = {
+  eye?: BooleanKeyOf<T>                      // the eye in the group head
+  rows: RowForm<K>[]
+  controls: { [P in Exclude<K, eye>]: ControlForm<T[P]> }   // each once
+}
+
+type RowForm<K> = [K] | [K, K]               // wide or pair, nothing else
+
+type ControlForm<V> = ControlKindForm<V> & { // the kinds: 6.6
+  label: string                              // always; shown above the field
+  when?: (block, ctx: FormContext) => boolean
+}
+
+type FormContext<V extends Visual> = {      // what options and conditions read
+  visual: V
+  data: ResolvedData<V>                     // ResolvedChartData, ResolvedCardData
+  type: TypeDefinitionOf<V>                 // ChartTypeDefinition, …
+  style: ResolvedStyle
+}
 ```
 
-- Container und Titel sind für alle Arten gleich; ihre Einträge liegen
-  in `visuals/`.
-- Format und Group werden gleich gefüttert: Ein `…Format` reicht seine
-  Props direkt an `createParts` weiter (Stück 11).
-- Hat ein Element `visible`, hat sein Kopf ein Auge.
+- **Der Compiler prüft, dass das Panel dem Modell folgt.** Fehlt in
+  `controls` ein Schlüssel, ist das ein Typfehler. Ein Test je Section
+  prüft, dass jeder Schlüssel des Werts genau einmal vorkommt und jedes
+  Control in genau einer Zeile steht.
+- **Optionen und Bedingungen dürfen den Kontext lesen:**
+  `options: (ctx) => ctx.type.dataLabelPlacements`,
+  `when: (block, ctx) => ctx.data.colorMode === 'categorical'`. So
+  entscheidet der Typ, was gelesen wird (Grundregel 5), ohne eigene
+  Komponente.
+- **Eine Section aus nur einem Baustein** (z. B. `title`) hat einen
+  Eintrag ohne `key`. Dessen Zeilen stehen direkt unter dem Kopf der
+  Section, ohne Kopf der Group.
+- **`SURFACE_GROUPS`** (Shape, Material, Border, Shadows) teilen sich
+  Container, Legende und Tooltip.
+- `CONTAINER_SECTION` und `TITLE_SECTION` sind für alle Arten gleich
+  und liegen in `visuals/`.
+- Abweichungen je Stelle (andere Grenzen) stehen in `limits` des
+  Eintrags, nicht in einer eigenen Group.
 
-### 6.3 Verbindung zur Änderung
+### 6.3 Zeichnen und Ändern
 
 ```tsx
 // editor/
@@ -595,79 +653,119 @@ type Part<T> = { label: string; value: T; onChange: (value: T) => void }
   onUpdate={(patch) =>
     dispatch({ type: 'visual/update', id: visual.id, patch })}
 />
+
+// visuals/VisualFormat: one Section per entry of the blueprint
+<Section form={LEGEND_SECTION} value={appearance.legend} context={ctx}
+  onChange={(legend) => onUpdate({ appearance: { ...appearance, legend } })} />
 ```
 
-Nur `editor/` ruft `dispatch` auf. Darunter gibt es nur `onUpdate`
-und `value`/`onChange`.
+- Nur `editor/` ruft `dispatch` auf. Darunter gibt es nur `onUpdate`
+  und `value`/`onChange`.
+- `Section` und `Group` reichen jedem Teil seinen Wert und sein
+  `onChange` weiter. Von Hand verdrahtet niemand mehr etwas.
+- `Group` und `Row` nehmen in seltenen Fällen `children` statt `form`.
+  Das gilt nur für die Stil-Galerie, die gesondert geplant wird.
+- Die Controls wählt eine Tabelle:
+  `CONTROLS satisfies Record<ControlKind, ControlComponent>`.
 
-### 6.4 Elemente und Groups
+### 6.4 Sections und Groups
 
-- **Element-Test:** Enthält ein Teil Bausteine mit eigenem Auge oder ＋
-  (`Fill`, `Stroke`, Effekte, `Title`), ist es ein Element. Sonst ist
-  es eine Group seines Elements.
-- Ein Unterobjekt ohne eigenes Auge, das nur Bausteine bündelt, gibt es
-  nicht. Seine Bausteine stehen direkt im Element.
-- Jeder Schlüssel direkt unter einem Element ist ein Baustein, und
-  jeder Baustein hat eine Group. Geteilte Bausteine liegen in `shared/`,
-  Bausteine eines Elements in dessen Ordner.
-- Ein Baustein in einem Baustein zeigt seine Zeilen in der Group des
-  äußeren, ohne eigene Überschrift, als Block mit kleinem Abstand.
-- Hat ein Element genau einen Baustein, stehen dessen Zeilen direkt
-  unter dem Element-Kopf.
-- Die Group kennt ihr Auge selbst (Baustein mit `visible` → Auge,
-  Liste → ＋). Es gibt keine `visibility`-Props an Aufrufen.
-- Reihenfolge der Groups = Reihenfolge der Schlüssel im Typ. Typen
-  werden so geschrieben:
+- **Section-Test:** Enthält ein Teil Bausteine mit eigenem Auge oder ＋
+  (`Fill`, `Stroke`, Schatten, `Title`), ist es eine Section. Sonst ist
+  es eine Group seiner Section.
+- Jeder Schlüssel direkt unter einer Section ist ein Baustein mit einer
+  `GroupForm`. Geteilte Bausteine und ihre Form liegen in `shared/`,
+  die einer Section in deren Ordner, jeweils neben ihrem Typ.
+- **Ein Baustein in einem Baustein** (`kind: 'group'`) zeigt seine
+  Zeilen in der Group des äußeren, ohne eigenen Kopf.
+- **Das Auge** kommt aus `eye`, das ＋ einer Liste aus `kind: 'list'`.
+  Es gibt keine `visibility`-Props an Aufrufen.
+- **Reihenfolge** der Groups ist die Reihenfolge in der `SectionForm`:
   `place → size → spacing → surface (shape, material, border, shadows)
   → text → fill → stroke → effect → number format → own parts`.
 
 ### 6.5 Aussehen
 
-- **Gliederung statt Auswahlliste:** alle Elemente untereinander,
-  klappbar, von außen nach innen (Container, Title, dann die Elemente
-  der Art). Immer nur ein Element offen; welches, merkt sich das Panel
+- **Gliederung statt Auswahlliste:** alle Sections untereinander,
+  klappbar, von außen nach innen (Container, Title, dann die Sections
+  der Art). Immer nur eine Section offen; welche, merkt sich das Panel
   je Art für die Sitzung.
 - **Panel-Kopf:** Titel des Visuals (eigener oder Standardtitel), darin
   der Typ, dazu Einklappen. Die Breite ist ziehbar (228–360 px).
-- **Zwei Überschriftenebenen:** Element (13 px, kräftig, Pfeil links,
-  Auge rechts) und Group (12 px, normal, gedämpft, normale
-  Schreibweise).
-- **Ausgeblendet:** Element gedämpft und nicht aufklappbar; Group
+- **Drei Schriftstufen:** Section (13 px, kräftig, Pfeil links, Auge
+  rechts), Group (12 px, normal, gedämpft) und Feld-Label (klein,
+  gedämpft, über dem Feld). Alle in normaler Schreibweise.
+- **Auto und eigen** (Stück 10): Ein Baustein auf `null` zeigt die
+  Werte des Stils gedämpft, der Kopf ist grau. Eigen heißt farbiger
+  Kopf, ein Klick darauf setzt zurück.
+- **Ausgeblendet:** Section gedämpft und nicht aufklappbar; Group
   gedämpft, nur der Kopf.
 - **Dashboard ohne Auswahl:** ebenfalls eine Gliederung mit den
-  Elementen Style (Galerie) und Page (Background, Spacing).
+  Sections Style (Galerie) und Page (Background, Spacing).
 - Feinheiten wie Abstände und Luft werden in der Umsetzung geplant.
 
-### 6.6 Zeilen
+### 6.6 Zeilen und Controls
 
 - **Paar oder breit, nie halb.** Breit nur, wo das Control die Breite
-  braucht: Texteingabe, Format-Auswahl, Regler, Positionsraster,
-  Effekt-Auswahl. Wo einem Element das zweite Control fehlt, kommt ein
-  passendes dazu (in der Umsetzung je Fall).
-- **Icon-Spalte** (20 px): nur für −, höchstens ein Icon je Zeile.
-  Auge und ＋ stehen nur im Kopf. Kein ⚙: Ein Klick aufs Feld öffnet
-  seinen Editor.
+  braucht: Texteingabe, Feld-Slot, Format-Auswahl, Regler,
+  Positionsraster, Auswahl eines Listeneintrags.
+- **Jedes Feld hat ein kleines Label darüber** (`label` ist Pflicht).
+  Zwei Ausnahmen:
+  - **Eine Group mit nur einem Feld:** Der Kopf ist das Label.
+    *Unter Vorbehalt; nach der Umsetzung ansehen.*
+  - **Einträge einer Liste:** Der Kopf der Group ist das Label.
+- **Im Feld** stehen nur Einheiten (px, %, °) und Buchstaben wie X und
+  Y. **Die Icon-Spalte** (20 px) gibt es nur für −, höchstens ein Icon
+  je Zeile. Auge und ＋ stehen nur im Kopf. Kein ⚙: Ein Klick aufs Feld
+  öffnet sein Popover.
 - Keine Einrückung, 8 px Innenrand links und rechts.
-- Zeilen mit Text-Label nur in Popovers und im Build-Panel.
 
-| Baustein | Zeilen |
+**Die Control-Arten**, jede zu einem Werttyp, keine ist ein Sonderfall:
+
+| `kind` | Control | bearbeitet |
+|---|---|---|
+| `number` | `NumberControl` | Zahl mit Einheit und Grenzen |
+| `slider` | `SliderControl` | Zahl auf einer Skala (Form, Blur) |
+| `text` | `TextControl` | Text |
+| `toggle` | `ToggleControl` | Ja/Nein, außer dem Auge |
+| `select` | `SelectControl` | einen Wert aus einer Liste, auch einen ganzen Baustein (Sortierung) |
+| `segmented` | `SegmentedControl` | einen Wert aus wenigen, als Feld |
+| `color` | `ColorControl` | `Color` |
+| `paint` | `PaintControl` | `Paint` |
+| `stops` | `StopsControl` | `GradientStop[]` |
+| `anchor` | `AnchorControl` | `Anchor` (Positionsraster) |
+| `field` | `FieldControl` | ein Datenfeld; Auswahl oder Ablegen, ✕ im Feld |
+| `list` | `ListControl` | eine Liste; ein Eintrag öffnet seine `GroupForm` im Popover |
+| `group` | – | ein innerer Baustein, Zeilen inline |
+
+**Das Popover rahmt, die Group füllt:**
+- `Popover` hat zwei Varianten, benannt nach dem Verhalten: `menu`
+  (unter dem Auslöser: Auswahllisten, Filter, Insert) und `details`
+  (neben dem Panel, mit `title` und ✕).
+- Den Inhalt eines `details`-Popovers zeichnet `Group` aus der Form des
+  inneren Bausteins. Eine eigene Sorte „Editor“ gibt es nicht.
+
+**Die Zeilen der geteilten Bausteine** (vorläufig; endgültig im
+Abschnitt mit allen Beschreibungen):
+
+| Baustein | Zeilen (Label über jedem Feld) |
 |---|---|
-| `Position` | [X] [Y] |
-| `Size` | [W] [H] |
-| `Spacing` | [Padding] [Gap] |
-| `Anchor` | breites Feld „Right · Center“, öffnet das Positionsraster |
-| `Shape` | breiter Regler mit Wert |
-| `Title` | breite Texteingabe mit drei Ausrichtungs-Icons im Feld, dann die Zeilen von `TextStyle` |
-| `TextStyle` | [Gewicht/Stil] [Größe], dann `Color` |
-| `Color` | [Farbe] [Deckkraft] |
-| `Paint` / `Fill` | [Farbe oder Verlauf] [Deckkraft bzw. Winkel]; Klick öffnet den Paint-Editor mit Stopps |
-| `Paint[]` (Page-Hintergrund) | je Eintrag [Paint] [Deckkraft] − |
-| `Material` | [Fill] [Deckkraft bzw. Winkel], breiter Regler Blur, [Grain-Deckkraft] [Grain-Größe] |
-| `Stroke` | [Breite] [Strichart], dann `Color` bzw. `Paint` |
-| `SurfaceShadow[]` | je Eintrag breite Auswahl (Drop, Inner) − ; Klick öffnet das Popover (Offset X/Y, Blur, Color) |
-| `MarkEffect` | breite Auswahl (Shadow, Glow); Klick öffnet das Popover |
-| `NumberFormat` | wie heute: Auswahl, [Dezimalen] [kompakt], Präfix/Suffix breit |
-| `DateFormat` | breite Auswahl |
+| `Position` | X · Y |
+| `Size` | Width · Height |
+| `Spacing` | Padding · Gap |
+| `Anchor` | ein breites `AnchorControl`; der Kopf ist das Label |
+| `Shape` | ein breiter Regler; der Kopf ist das Label |
+| `Title` | Text (breit, Ausrichtungs-Icons im Feld), dann `TextStyle` |
+| `TextStyle` | Font · Size, dann `Color` |
+| `Color` | Color · Opacity |
+| `Fill` | Fill · Opacity bzw. Angle |
+| `Paint[]` (Page-Hintergrund) | Einträge [Paint] [Deckkraft] −, ohne Label |
+| `Material` | Fill · Opacity / Blur (breit) / Grain · Grain size |
+| `Stroke` | Width · Style, dann Color · Opacity |
+| `SurfaceShadow[]` | Einträge [Drop ▾] −; Popover: X · Y / Blur · Color |
+| `MarkEffect` | eine breite Auswahl (Shadow, Glow); der Kopf ist das Label; Popover |
+| `NumberFormat` | Format (breit) / Decimals · Notation / Prefix · Suffix |
+| `DateFormat` | eine breite Auswahl; der Kopf ist das Label |
 
 Wo nur eine Farbe erlaubt ist (Text, Schattenfarbe), ist der Typ
 `Color`; wo ein `Paint` steht, ist auch ein Verlauf erlaubt. Der Typ
@@ -678,19 +776,25 @@ entscheidet, es gibt keine Optionen dafür (Stück 11).
 | Heute | Neu |
 |---|---|
 | `ObjectFormatPanel` | `InspectorPanel` mit den Tabs `VisualSetup` und `VisualFormat` |
-| `ObjectFormatElementEntry` (`label`, `groups`, `isShown`, `visibility`, `render`) | `ElementEntry` (`label`, `Format`, `isShown`) |
-| `getVisibility`, `FormatVisibility` an Aufrufen | Auge aus dem Modell |
-| `groups` (kleine Elemente als Groups ihres Elternteils) | Element-Test |
-| `ObjectPanelProps`, `ChartFormatProps` | `ElementFormatProps` |
-| `getObjectFormatElementOptions`, `getObjectParentFormatElement`, `resolveObjectFormatElement` | Elementliste aus dem Modell |
-| `revealedGroup`, `data-format-group`, `FormatTarget` | entfallen |
-| `ChartFormatElement`, `CardFormatElement`, `ContainerFormatElement`, `ObjectFormatElement` | `VisualElement<V>` |
-| `LegendElement`, `AxisElement`, `MarksElement`, `ColorScaleElement`, `ContainerElement`, Card-Elemente | `…Format` |
-| Titel als Group im Container | Element `title` mit `TitleFormat` |
+| `ObjectFormatElementEntry`, `ElementEntry` | `SectionForm` |
+| `ElementFormatProps`, alle `…Format`-Komponenten (`LegendFormat`, `AxisFormat`, …) | `SectionForm` als Daten, gezeichnet von `Section` |
+| alle Groups als Komponenten (`StrokeGroup`, `BorderGroup`, `TextStyleGroup`, …) | `GroupForm` als Daten, gezeichnet von `Group` |
+| `Editor`, `PaintEditor`, `EffectEditor`, Popover-Variante `'editor'` | `Popover` mit `title`, Inhalt aus der `GroupForm` |
+| `PaintRow`, `EffectRow`, `DateFormatRow`, `Row label="…"` (Label links) | eine `Row`, Labels über den Feldern |
+| `getVisibility`, `FormatVisibility` an Aufrufen | `eye` in der Form |
+| `groups` (kleine Elemente als Groups ihres Elternteils) | Section-Test |
+| `VisualElement<V>`, `ChartFormatElement`, `CardFormatElement`, … | `SectionKey<V>` |
+| `isShown` | `when` |
+| Präfix/Suffix im eigenen Popover | Zeile Prefix · Suffix |
+| Größe der Farbskala als B × H mit Umrechnung (`colorScaleSize`) | Length · Thickness, ohne Umrechnung |
+| kombinierte Auswahl für Gewicht und Stil (`TextFace`, `toFontFaceKey`) | ein Wert `fontFace` (Stück 11) |
+| `FieldSlotsGroup`, `EncodingsGroup` | Zeilen mit `FieldControl` |
+| `SOLID_PAINT_OPTIONS`, `toSolidPaintPart`, `paintParts` | der Typ entscheidet (`Color` oder `Paint`) |
+| Titel als Group im Container | Section `title` |
 | Auswahlliste im Panel-Kopf, „Chart format“/„Card format“ | Gliederung, Titel und Typ im Kopf |
-| Überschriften in Großbuchstaben (O20), `is-subgroup` | zwei Ebenen, normale Schreibweise |
+| Überschriften in Großbuchstaben (O20), `is-subgroup` | drei Schriftstufen, normale Schreibweise |
 | Zeilen mit drei Controls (`has-lead`), halbe Zeilen | Paar oder breit |
-| ⚙ in der Icon-Spalte, 24 px Icon-Spalte, 12 px Innenrand | Editor über das Feld, 20 px, 8 px |
+| ⚙ in der Icon-Spalte, 24 px Icon-Spalte, 12 px Innenrand | Popover über das Feld, 20 px, 8 px |
 | `useEditor()` in Visual-Komponenten | `onUpdate`, `VisualContext` |
 
 ## 7. Stück 6: Canvas
@@ -756,16 +860,16 @@ type FieldSlot = {
 }
 ```
 
-Feld-Slots sind auf der Datenseite, was Elemente auf der Optikseite
+Feld-Slots sind auf der Datenseite, was Sections auf der Optikseite
 sind:
 
 ```text
-appearance  → elements     → Format panel (one section each)
-data        → field slots  → Build panel (one row each)
+appearance  → sections     → Format tab (one Section each)
+data        → field slots  → Setup tab (one FieldControl each)
                              and canvas (one drop box each)
 ```
 
-Build-Panel und Canvas lesen dieselbe Liste und setzen über dieselbe
+Setup-Tab und Canvas lesen dieselbe Liste und setzen über dieselbe
 Funktion (`setField`).
 
 ### 7.5 Ziehen
@@ -941,11 +1045,11 @@ type LegendAppearance = Surface & {
   spacing: Spacing
   textStyle: TextStyle
   items: {
-    symbol: LegendSymbol | null
+    symbol: LegendSymbol | null   // null = type decides
     size: number
-    overflow: 'plain' | 'scroll' | null
-    inactiveColor: Color
   }
+  // too many entries: the legend scrolls by itself; a hidden entry takes
+  // the style's inactive color (Stück 11)
 }
 
 type ColorScaleAppearance = {
@@ -977,9 +1081,9 @@ type TooltipAppearance = Surface & {
 
 Jeder Baustein wird ganz gelesen oder gar nicht. Beim Typwechsel bleibt
 alles gespeichert. Im Code ist die Tabelle die Konstante `MARK_KEYS`
-(`satisfies Record<ChartMark, (keyof MarksAppearance)[]>`); `MarksFormat`
-zeigt die Groups dieser Schlüssel, eine Group je Baustein
-(`BarShapeGroup`, `LineShapeGroup`, `PointShapeGroup`, `SliceShapeGroup`).
+(`satisfies Record<ChartMark, (keyof MarksAppearance)[]>`). Jede Group
+in `MARKS_SECTION` hat `when`: Sie erscheint nur, wenn `mark` ihren
+Schlüssel liest (`BAR_SHAPE_GROUP`, `LINE_SHAPE_GROUP` usw.).
 
 ### 8.5 Zeichnen
 
@@ -1006,7 +1110,7 @@ function ChartContent({ visual: chart, onSelectData }) {
    sie für „Auto (Right)“).
 2. **Abfragen:** ein Hook für alle Abfragen, Eingabe ist
    `ResolvedChartData`.
-3. **Option bauen:** reine Funktionen, je Element eine. Den Datenteil
+3. **Option bauen:** reine Funktionen, je Section eine. Den Datenteil
    der Option (`PlotOption`: Serien, Achsen, Farbskala) baut `createPlot`;
    es wählt nach `dataMode` und `coordinates` zwischen
    `createCartesianPlot`, `createRadialPlot` und `createPointsPlot`.
@@ -1014,8 +1118,8 @@ function ChartContent({ visual: chart, onSelectData }) {
 4. **Zeichnen:** dünne Hülle um ECharts, meldet Klicks als
    Datenauswahl.
 
-Die Option-Funktion eines Elements liegt in seinem Ordner, neben seiner
-`…Format`-Komponente und seinem Zeichenteil.
+Die Option-Funktion einer Section liegt in ihrem Ordner, neben ihrer
+`SectionForm` und ihrem Zeichenteil.
 
 ### 8.6 Was wegfällt
 
@@ -1036,7 +1140,8 @@ Die Option-Funktion eines Elements liegt in seinem Ordner, neben seiner
 | `colorScale.bar`, `colorScale.position` | flach: `size`, `shape`, `border`, `anchor` |
 | `legend.layout`, `legend.position`, `itemWidth`, `itemHeight: 14` | `spacing`, `anchor`, `items` (feste Höhe als Konstante) |
 | `tooltip.layout` | `spacing` |
-| `symbol`/`overflow` mit `'auto'`, `LinePoints` | `null` für Auto, `points: boolean \| null` |
+| `symbol` mit `'auto'`, `LinePoints` | `null` für Auto, `points: boolean \| null` |
+| `overflow`, `inactiveColor` der Legende | entfallen: scrollt von selbst, Farbe aus dem Stil |
 | `ScatterSizeRange` | in `pointShape` |
 | `createDefaultChartSpec(type, style)` mit Typabfragen | `defaultAppearance`, `resolveChartAppearance` |
 | `EChartCanvas` (abfragen, rechnen, zeichnen, Format-Klick) | vier Schritte |
@@ -1100,14 +1205,14 @@ setField: (card, _slot, field) =>
 | Heute | Neu |
 |---|---|
 | `CardInstance`, `CardTemplate`, `CardSpec`, `CardDataSpec`, `CardAppearanceSpec` | `Card`, `CardData`, `CardAppearance` |
-| `value` und `selectionLabel` als zwei Elemente | Element `value` mit Group `selectionLabel` |
+| `value` und `selectionLabel` als zwei Elemente | Section `value` mit Group `selectionLabel` |
 | `Omit<TextStyle, 'textAlign'>` | `TextStyle` |
 | `CardFormatElement`, `CardAction`, `CardActions`, `createCardActions`, `cardReducer` | entfallen |
 | `dropCardField` (schreibt Aggregation um) | `setField` |
 | `getCardAggregations` | `resolveCardData` |
 | `createCardInstance` | `defaultData`, `defaultAppearance` |
 | `numberFormat.style === 'auto'` | `numberFormat.type === null` |
-| `CardItem.tsx`, `CardValueElement`, `CardSelectionGroup` | `CardContent.tsx`, `ValueFormat`, `SelectionLabelGroup` |
+| `CardItem.tsx`, `CardValueElement`, `CardSelectionGroup` | `CardContent.tsx`, `VALUE_SECTION`, `SELECTION_LABEL_GROUP` |
 | `getCardTitle.ts` | `getDefaultTitle` im Bauplan |
 
 ## 10. Stück 9: Panels und Ask Cevyn
@@ -1149,27 +1254,26 @@ left: Data panel                canvas                       right: Inspector
 
 ```ts
 // in the blueprint
-Setup?: ComponentType<SetupProps<V>>
-
-type SetupProps<V extends Visual> = {
-  value: V['data']
-  onChange: (data: V['data']) => void
-  visual: V
-}
+setup: GroupEntry<V['data']>[]   // the kind's own settings, as descriptions
 ```
 
 ```text
 Setup
-├─ Fields   one row per field slot: label · field ▾ · −   (shared: FieldSlotsGroup)
-│           each row is also a drop target
-└─ Setup    the kind's own settings                        (ChartSetup, CardSetup)
-   chart: Aggregation · Time grain · Order (sort, limit)
+├─ Fields   one wide FieldControl per field slot, label above   (visuals/)
+│           X axis
+│           [Region                      ×]
+└─ the kind's groups from `setup`
+   chart: Aggregation · Time grain · Order (Sort · Show)
    card:  Aggregation
 ```
 
-- Die Zeilen der Feld-Slots sind für alle Arten gleich, kommen aus
+- Die Feld-Slots sind für alle Arten gleich, kommen aus
   `getFieldSlots`, sind nach `fit` sortiert und nehmen abgelegte Felder
   an. Ablegen hier und auf dem Canvas geht über `setField`.
+- Jeder Feld-Slot ist eine breite Zeile, damit lange Spaltennamen
+  ganz zu lesen sind.
+- „Sort“ und „Show“ sind je eine Auswahl über einen ganzen Baustein
+  (`sort`, `limit`).
 - Die Einstellungen der Art zeigen nur, was laut `resolve…Data` gilt
   (z. B. das Zeitraster nur bei einer Datumsachse).
 - Die Aggregation der Card zieht vom Format-Tab in den Setup-Tab.
@@ -1229,10 +1333,10 @@ type CevynAction =
 | `BuildPanel` (Picker, Datensatz, Felder, Objektdaten in einer Spalte) | `NavigatorPanel` links, `VisualPicker` im Insert-Popover, `InspectorPanel` rechts |
 | `ObjectPicker`, `ObjectOptionTile` (Kacheln) | `VisualPicker` mit `IconButton` |
 | `FieldList` (flach mit Gruppen), `DatasetTile` | `DatasetTree` mit `TreeView` im Tab Data, Upload im Panel-Kopf |
-| `renderData` | `Setup` im Bauplan |
-| `renderChartData` (`chartData.tsx`) | `ChartSetup` |
-| `EncodingsGroup` | `FieldSlotsGroup` (geteilt) |
-| Aggregation der Card im Format-Element Value | `CardSetup` |
+| `renderData` | `setup` im Bauplan |
+| `renderChartData` (`chartData.tsx`) | `setup` im Bauplan (Daten) |
+| `EncodingsGroup` | Zeilen mit `FieldControl` (geteilt) |
+| Aggregation der Card in der Section Value | `setup` der Card |
 | `AskCevynBar` unten auf dem Canvas | `AskCevyn` im Tab Ask des `NavigatorPanel` |
 | 6 Cevyn-Aktionen `chart/…` | `visual/create`, `visual/update`, `visual/remove` |
 | `createChart` (an `createObject` vorbei), `setChartTitle` mit `createDefaultTitle` | `createVisual`, Patch auf `title` |
@@ -1510,15 +1614,19 @@ nach CSS bzw. ECharts).
 | Stilwechsel | eigene Werte bleiben (heute überschreibt der Stil alles) |
 | Tooltip | Fläche wie der Container, mit Körnung und Verlaufsrand; eigene Werte bleiben beim Stilwechsel |
 | Controls auf der Dashboard-Seite | folgen dem Stil über `styleToTokens` |
+| Format-Panel | ein kleines Label über jedem Feld; Präfix/Suffix und Länge/Dicke der Farbskala direkt in einer Zeile |
+| Legende | Symbol und Größe der Einträge sind im Panel einstellbar (heute nur im Modell) |
+| Setup | jeder Feld-Slot eine breite Zeile mit Label |
 
 ## 13. Wo was liegt (vorläufig, Stück 11 legt es fest)
 
 | Domäne | Inhalt |
 |---|---|
-| `visuals/` | Visual-Typen, Registry, `createVisual`/`updateVisual`/`copyVisual`, `place.ts`, `VisualView`, `VisualTitle`, `VisualSetup`, `VisualFormat`, `FieldSlotsGroup`, `VisualPicker`, `FieldDropOverlay`, `VisualContext`, Einträge für Container und Titel |
+| `visuals/` | Visual-Typen, Registry, `createVisual`/`updateVisual`/`copyVisual`, `place.ts`, `VisualView`, `VisualTitle`, `VisualSetup`, `VisualFormat`, `FieldControl`, `CONTAINER_SECTION`, `TITLE_SECTION`, `VisualPicker`, `FieldDropOverlay`, `VisualContext` |
 | `editor/` | Zustand, Reducer, History, Context, `CanvasPanel`, `DashboardGrid`, `GridItem`, `VisualHandles`, `VisualToolbar`, `InspectorPanel`, `DashboardFormat`, `FieldDragOverlay`, Drag-and-drop |
-| `charts/`, `cards/` | je Art: Typen, Bauplan, Typdefinitionen, `resolve…Data`, Feld-Slots, `…Content`, `…Setup`, ein Ordner je Element |
-| `shared/` | Bausteine (auch `Material`, `SurfaceShadow`), ihre Groups und Controls, die CSS-Zeichnung einer Fläche |
+| `charts/`, `cards/` | je Art: Typen, Bauplan, Typdefinitionen, `resolve…Data`, Feld-Slots, `…Content`, `setup`, ein Ordner je Section mit `SectionForm`, Option-Funktion und Zeichenteil |
+| `shared/` | Bausteine (auch `Material`, `SurfaceShadow`) mit ihrer `GroupForm` daneben, die CSS-Zeichnung einer Fläche |
+| `shared/ui` | Primitives, Controls, `Section`, `Group`, `Row`, `Popover` und das App-Theme; nichts über Bausteine |
 | `dashboardStyle/` | Rezepte, Galerie, `resolveStyle`, `materials.ts`, `resolveSurface`, `resolvePage`, `styleToTokens` (Name des Ordners in Schritt 4) |
 | `datasets/` | `DatasetTree`, `FieldChip`, `DatasetsWorkspace`, `DataProfile` |
 | `shared/ui` | `TreeView` |
@@ -1526,8 +1634,7 @@ nach CSS bzw. ECharts).
 ## 14. Format-Klick (gelöscht)
 
 Formatieren per Klick auf den Canvas entfällt ganz. Kommt es zurück,
-meldet ein Klickziel einfach seinen Element-Schlüssel. Dafür gibt es
-ein `idea`-Issue.
+meldet ein Klickziel einfach seinen `SectionKey`. Steht in Abschnitt 16.
 
 ## 15. Begriffe (Vorgriff auf Stück 12)
 
@@ -1539,9 +1646,10 @@ ein `idea`-Issue.
 | `Handles` | Griffe zum Verschieben und für die Größe | `VisualHandles` |
 | `Toolbar` | Leiste mit Befehlen | `VisualToolbar` |
 | `Overlay` | Schicht über etwas, nur während einer Handlung | `FieldDragOverlay`, `FieldDropOverlay` |
-| `Format` | Abschnitt eines Elements im Format-Tab; `VisualFormat` ist der ganze Tab | `LegendFormat`, `VisualFormat` |
-| `Setup` | Inhalt des Setup-Tabs einer Art; `VisualSetup` ist der ganze Tab | `ChartSetup`, `VisualSetup` |
-| `Panel`, `Group`, `Row`, `Control` | die Ebenen des Panels | `InspectorPanel`, `StrokeGroup` |
+| `Format` | der Tab für die Optik | `VisualFormat`, `DashboardFormat` |
+| `Setup` | der Tab für die Daten | `VisualSetup` |
+| `Panel`, `Section`, `Group`, `Row`, `Control` | die Ebenen des Panels | `InspectorPanel`, `Group`, `NumberControl` |
+| `…Form`, `…_SECTION`, `…_GROUP` | Beschreibung einer Ebene, aus der ihre Komponente zeichnet | `GroupForm`, `STROKE_GROUP`, `LEGEND_SECTION` |
 | `Slot` | Platz für ein Feld in den Daten | `FieldSlot` |
 | `Definition` | Bauplan einer Art oder eines Typs | `chartDefinition`, `ChartTypeDefinition` |
 | `resolve…` | macht aus Gespeichertem, was gerade gilt | `resolveChartData`, `resolveStyle` |
@@ -1549,7 +1657,8 @@ ein `idea`-Issue.
 - Nicht mehr verwendet: `Frame`, `Wrapper`, `Box`, `Instance`,
   `Manager`, `Helper`; `Item` nur im Raster.
 - Dateiname = Komponentenname.
-- **Element** = sichtbarer Teil eines Visuals mit eigener Optik.
+- **Section** = ein Teil des Format-Tabs (Container, Titel, je ein
+  Schlüssel von `appearance`); „Element“ gibt es im Code nicht.
   **Feld-Slot** = Platz für ein Feld in den Daten. **aktiv** = wird
   bearbeitet. **selection** = Datenauswahl.
 - `kind` = Art (Ebene 1), `type` = Variante (Ebene 2).
@@ -1567,12 +1676,29 @@ ein `idea`-Issue.
 - **View** = zeichnet nur, ohne Bearbeitung. Kann man darin etwas
   ändern, ist es kein View.
 
-## 16. Offen
+## 16. Ideen für später
 
-- **Stück 11: Alle Dateien und Typ-Inventar.** Ordnerbaum, Dateirollen
-  je Art (per Skript geprüft), Inventar aller Typen und exportierten
-  Funktionen mit Vermerk; Bereiche außerhalb der Stücke (`datasets`,
-  `queries`, `table`, `shared/ui`).
+Was beim Planen auffällt, aber nicht in den Umbau gehört. Beim Merge
+wird jede Zeile ein Issue mit dem Label `idea`. Beim Planen aller
+Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
+
+| Idee | Woher |
+|---|---|
+| Formatieren per Klick auf den Canvas (meldet seinen `SectionKey`) | Stück 6 |
+| Knopf „Calculated field“ im Tab Data | Stück 9 |
+| Titel der Legende (Text, Schrift) als eigene Group | Stück 11 |
+| Präsentationsmodus und Export der Page (`DashboardView`) | Stück 11 |
+
+## 17. Offen
+
+- **Stück 11 (in Arbeit): Inventar, Beschreibungen, Ordner.**
+  - Inventar aller Typen und exportierten Symbole:
+    `FOUNDATION_INVENTORY.md`; offen ist noch `shared/ui`.
+  - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile.
+  - Ordnerbaum mit Dateirollen; offen: Ordner `dashboard/` fürs
+    Dokument, Name `style/` statt `dashboardStyle/`, Ort von `table/`,
+    `ai/` und `actions/` zusammen, App-Theme nach `shared/ui`.
+  - Grenzen als Prüfung (`eslint-plugin-boundaries`) und die Probe.
 - **Stück 12: Regeln und Glossar.** Ersetzt §21 in `DEVELOPMENT.md`.
   Aus Stück 11: kein Alias und keine Hülle ohne eigene Bedeutung.
 - **Stück 13: Reihenfolge der Umsetzung.** Löschen, Commits, Tests,
