@@ -436,16 +436,17 @@ type Anchor = { side: Side; alignment: Alignment }     // docked at a side
 // color and paint
 type Color = { hex: string | null; opacity: number }
 // hex null: on marks the data color, elsewhere the style's color for that place
-type Paint = { opacity: number } & (        // as in Figma (Stück 11)
-  | { kind: 'solid'; hex: string | null }     // hex null: data or style color
-  | { kind: 'linear'; angle: number; stops: GradientStop[] }
-  | { kind: 'radial'; centerX: number; centerY: number; radius: number
-      stops: GradientStop[] }
-)
+type Paint = SolidPaint | LinearPaint | RadialPaint   // as in Figma (Stück 11)
+type SolidPaint = { kind: 'solid'; opacity: number; hex: string | null }
+type LinearPaint = { kind: 'linear'; opacity: number; angle: number
+                     stops: GradientStop[] }
+type RadialPaint = { kind: 'radial'; opacity: number; centerX: number
+                     centerY: number; radius: number; stops: GradientStop[] }
 // opacity: of the whole paint, also of a gradient; each stop has its own
+// hex null: the data color on marks, else the style's color
 // switching linear ↔ radial keeps the stops (changePaintKind)
-type GradientStop = { color: Color; position: number }
-type Fill = { visible: boolean; paint: Paint }          // single fills only
+type GradientStop = { position: number; color: Color }
+type Fill = { visible: boolean; paint: Paint }   // a single fill with eye; opacity is in the paint
 type Stroke = {
   visible: boolean; paint: Paint
   width: number; lineStyle: LineStyle
@@ -785,7 +786,7 @@ Abschnitt mit allen Beschreibungen):
 | `Paint[]` (Page-Hintergrund) | Einträge: ein breites `PaintControl` −, ohne Label |
 | `Material` | Fill (breit) / Blur (Regler, breit) / Grain · Grain size |
 | `Stroke` | Width · Style / Paint (breit) |
-| `SurfaceShadow[]` | Einträge als Kurzansicht −; Popover: [Drop \| Inner] / X · Y / Blur (Regler) / Color |
+| `SurfaceShadow[]` | Einträge [◰ Drop · 12 px] −: Icon und Art, rechts gedämpft der Blur; Popover: [Drop \| Inner] / X · Y / Blur (Regler) / Color |
 | `MarkEffect` | inline: [Shadow \| Glow], darunter die Zeilen der Variante; kein Popover |
 | `NumberFormat` | Format (breit; Währung im Untermenü) / Decimals · Notation (immer da, Notation bei Percent gedämpft) / Prefix · Suffix |
 | `DateFormat` | eine breite Auswahl; der Kopf ist das Label |

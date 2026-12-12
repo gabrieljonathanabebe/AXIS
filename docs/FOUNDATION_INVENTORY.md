@@ -1389,7 +1389,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `GradientType` | Typ, intern | entfällt | `kind` ist `linear` oder `radial` | S11 | manuell |
 | `GradientStop` | Typ | bleibt |  | S4 | manuell |
 | `RadialShape` | Typ | bleibt |  | S4 | manuell |
-| `Paint` | Typ | bleibt | eine Art: `solid`, `linear`, `radial` (wie Figma) | S4, S11 | manuell |
+| `Paint` | Typ | bleibt | `SolidPaint \| LinearPaint \| RadialPaint`, je mit `opacity` (wie Figma) | S4, S11 | manuell |
 | `PaintType` | Typ | umbenannt | `PaintKind` | S11 | manuell |
 | `PaintColors` | Typ, intern | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
 | `PaintOptions` | Typ | entfällt | der Typ entscheidet: nur einfarbig heißt `Color`, sonst `Paint` | S4, S11 | manuell |
