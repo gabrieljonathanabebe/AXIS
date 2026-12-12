@@ -1724,6 +1724,10 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 | Schriftart wählbar (heute nur die Schrift des Themes) | Stück 11, Text |
 | Negative Zahlen in Rot oder in Klammern | Stück 11, Number format |
 | „Spread“ beim Schatten | Stück 11, Shadow |
+| Untertitel unter dem Titel | Stück 11, Title |
+| Trennlinie zwischen Titel und Inhalt | Stück 11, Container |
+| Bild als Füllung (eine weitere Art von `Paint`) | Stück 11, Container und Page |
+| Seitenformat (16:9, A4) für Export und Präsentation | Stück 11, Page |
 
 ## 17. Offen
 
