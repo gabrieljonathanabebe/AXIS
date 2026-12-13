@@ -601,16 +601,17 @@ type SectionForm<V extends Visual, T> = {
   key: SectionKey<V>
   title: string                            // 'Legend'
   eye?: BooleanKeyOf<T>                    // the eye in the section head
-  groups: GroupEntry<T>[]                  // in this order
-  when?: (ctx: FormContext<V>) => boolean  // shown only if it is read
+  groups: GroupEntry<T>[]                  // in this order (6.4)
+  when?: (ctx: SetupContext<V>) => boolean // shown only if it is read
 }
 
 type GroupEntry<T> = {
-  key?: keyof T        // a block of T; omitted: the group edits keys of T
+  key?: keyof T        // a block of T; omitted: the group edits keys of T (Layout)
   title: string        // 'Border'
   form: GroupForm      // of T[key], or of some keys of T
-  limits?: Limits      // other bounds at this place, e.g. gap max 40
-  when?: (ctx: FormContext) => boolean   // the whole group shown only if read
+  limits?: Limits | ((value: T, ctx: FormContext) => Limits)
+                       // other bounds at this place: gap max 40, X max = columns − width
+  when?: (ctx: SetupContext) => boolean  // the whole group shown only if read
 }
 
 type GroupForm<T, K extends keyof T = keyof T> =
@@ -628,13 +629,18 @@ type RowForm<K> = [K] | [K, K]               // wide or pair, nothing else
 
 type ControlForm<V> = ControlKindForm<V> & { // the kinds: 6.6
   label: string                              // always; shown above the field
-  enabled?: (block, ctx: FormContext) => boolean   // else dimmed, never hidden
+  enabled?: (block, ctx: FormContext) => boolean   // else dimmed
+  when?: (ctx: SetupContext) => boolean      // only a wide field or an inner block
 }
 
-type FormContext<V extends Visual> = {      // what options and conditions read
-  visual: V
+type SetupContext<V extends Visual> = {     // what the Setup tab decides
   data: ResolvedData<V>                     // ResolvedChartData, ResolvedCardData
   type: TypeDefinitionOf<V>                 // ChartTypeDefinition, …
+}
+
+type FormContext<V extends Visual> = SetupContext<V> & {  // what options read
+  visual: V
+  definition: VisualDefinition<V>           // the blueprint: minSize, …
   style: ResolvedStyle
 }
 ```
@@ -650,20 +656,34 @@ type FormContext<V extends Visual> = {      // what options and conditions read
   `options: (ctx) => ctx.type.dataLabelPlacements`,
   `when: (ctx) => ctx.data.colorMode === 'categorical'`. So entscheidet
   der Typ, was gelesen wird (Grundregel 5), ohne eigene Komponente.
-- **Felder springen nicht.** Innerhalb einer Group bleibt jedes Feld an
-  seinem Platz. Was gerade nicht gelesen wird, ist gedämpft und gesperrt
-  (`enabled`). Ganz weg dürfen nur Groups und Sections (`when`). Die
-  einzige Ausnahme sind Varianten: Die Auswahl steht oben, darunter
-  wechselt der Inhalt wie bei Tabs.
+- **Das Setup blendet aus, das Format dämpft.** `when` liest nur, was
+  der Setup-Tab entscheidet (`SetupContext`: Felder, Typ). Es verbirgt
+  nur, was ganze Zeilen füllt: Section, Group, ein breites Feld oder
+  einen inneren Baustein. Ein Feld in einem Paar wird nie verborgen,
+  nur gedämpft (`enabled`), z. B. Tick count bei einer Kategorieachse.
+  Was ein Wert im Format-Tab ausschließt, ist ebenfalls gedämpft
+  (Notation bei Percent). Weil sich das Setup im Format-Tab nicht
+  ändert, springt beim Bearbeiten nichts. Ein Test prüft: Ein Feld mit
+  `when` steht allein in seiner Zeile.
+- **Varianten** wechseln wie Tabs: Die Auswahl steht oben, darunter
+  wechselt der Inhalt.
+- **Zeigt eine Group nur ein Feld, ist ihr Kopf das Label.** Sie heißt
+  dann wie das Feld („Corner radius“, „Inner radius“). *Unter Vorbehalt;
+  nach der Umsetzung ansehen.*
 - **Eine Section aus nur einem Baustein** (z. B. `title`) hat einen
   Eintrag ohne `key`. Dessen Zeilen stehen direkt unter dem Kopf der
   Section, ohne Kopf der Group.
-- **`SURFACE_GROUPS`** (Shape, Material, Border, Shadows) teilen sich
-  Container, Legende und Tooltip.
+- **`SURFACE_GROUPS`** (Corner radius, Material, Border, Shadows) teilen
+  sich Container, Legende und Tooltip.
 - `CONTAINER_SECTION` und `TITLE_SECTION` sind für alle Arten gleich
   und liegen in `visuals/`.
 - Abweichungen je Stelle (andere Grenzen) stehen in `limits` des
-  Eintrags, nicht in einer eigenen Group.
+  Eintrags, nicht in einer eigenen Group. Grenzen, die vom Wert
+  abhängen (X höchstens Spalten − Breite), sind eine Funktion.
+- **Eine geteilte Form, die ihren Ort braucht, ist eine Funktion:**
+  `createAxisLabelsGroup('x' | 'y' | 'color')` weiß, welches Feld sie
+  beschriftet (Zahl oder Datum). Standardtexte brauchen das nicht: Ein
+  Feld auf `null` zeigt den aufgelösten Wert als Platzhalter.
 
 ### 6.3 Zeichnen und Ändern
 
@@ -705,9 +725,19 @@ type FormContext<V extends Visual> = {      // what options and conditions read
   `shared/stroke.ts`), nie in `shared/ui`. Ein Control kennt nur seinen
   Werttyp.
   Es gibt keine `visibility`-Props an Aufrufen.
-- **Reihenfolge** der Groups ist die Reihenfolge in der `SectionForm`:
-  `place → size → spacing → surface (shape, material, border, shadows)
-  → text → fill → stroke → effect → number format → own parts`.
+- **Ein Baustein, eine Group. Die einzige Sammel-Group ist „Layout“:**
+  Ort, Größe und Abstände der Section selbst (`position`, `anchor`,
+  `size`, `spacing`), in dieser Reihenfolge. Sie ist ein Eintrag ohne
+  `key`. Ein Test prüft, dass „Layout“ nur diese Schlüssel enthält und
+  dass sie sonst nirgends stehen. Nur Sections mit einer Box haben
+  Layout (Container, Legend, Color scale, Tooltip, Page); Marks und
+  Achsen haben keine. Die Bausteine in Layout sind nie als Ganzes
+  `null`, deshalb kennt ihr Kopf kein Auto (11.7).
+- **Reihenfolge: erst die Box, dann der Inhalt.** Die Box steht immer
+  gleich oben: Layout · Corner radius · Material · Border · Shadows.
+  Danach folgt der Inhalt in der Reihenfolge der `SectionForm`, das
+  Wichtigste zuerst. In einer Group: erst der Ort (Placement, Rotation),
+  dann der Text, dann die Zahlen.
 
 ### 6.5 Aussehen
 
@@ -726,7 +756,7 @@ type FormContext<V extends Visual> = {      // what options and conditions read
 - **Ausgeblendet:** Section gedämpft und nicht aufklappbar; Group
   gedämpft, nur der Kopf.
 - **Dashboard ohne Auswahl:** ebenfalls eine Gliederung mit den
-  Sections Style (Galerie) und Page (Background, Spacing).
+  Sections Style (Galerie) und Page (Layout, Background; 6.7).
 - Feinheiten wie Abstände und Luft werden in der Umsetzung geplant.
 
 ### 6.6 Zeilen und Controls
@@ -736,9 +766,15 @@ type FormContext<V extends Visual> = {      // what options and conditions read
   Positionsraster, Auswahl eines Listeneintrags.
 - **Jedes Feld hat ein kleines Label darüber** (`label` ist Pflicht).
   Zwei Ausnahmen:
-  - **Eine Group mit nur einem Feld:** Der Kopf ist das Label.
+  - **Eine Group, die nur ein Feld zeigt:** Der Kopf ist das Label (6.2).
     *Unter Vorbehalt; nach der Umsetzung ansehen.*
   - **Einträge einer Liste:** Der Kopf der Group ist das Label.
+- **Segmented oder Auswahl:** Segmented, wenn die Optionen jetzt und
+  künftig ins Feld passen und es kein Auto gibt; im breiten Feld zeigt
+  jedes Segment Icon und Label, im Paar nur das Icon (mit Tooltip).
+  Sonst eine Auswahl, mit Icon und Label, wo es ein Icon gibt. Ein Wert
+  mit `null` bekommt immer eine Auswahl, weil Auto zeigt, was es gerade
+  heißt („Auto (Top)“).
 - **Im Feld** stehen nur Einheiten (px, %, °) und Buchstaben wie X und
   Y. **Die Icon-Spalte** (20 px) gibt es nur für −, höchstens ein Icon
   je Zeile. Auge und ＋ stehen nur im Kopf. Kein ⚙: Ein Klick aufs Feld
@@ -754,7 +790,7 @@ type FormContext<V extends Visual> = {      // what options and conditions read
 | `text` | `TextControl` | Text |
 | `toggle` | `ToggleControl` | Ja/Nein, außer dem Auge |
 | `select` | `SelectControl` | einen Wert aus einer Liste, auch einen ganzen Baustein (Sortierung); Untermenüs (Währung) |
-| `segmented` | `SegmentedControl` | einen Wert aus wenigen, als Feld |
+| `segmented` | `SegmentedControl` | einen Wert aus wenigen, festen, ohne Auto (Alignment, Style, Notation, Type des Effekts) |
 | `color` | `ColorControl` | `Color`: ein breites Feld [■ Hex · Deckkraft]; das Farbfeld öffnet den Farbwähler |
 | `paint` | `PaintControl` | `Paint`: ein breites Feld [■ Hex oder Name · Deckkraft]; öffnet das Popover mit Solid · Linear · Radial |
 | `stops` | `StopsControl` | `GradientStop[]`: ein Balken (Stopp wählen, ziehen, Pfeiltasten in 1-%-Schritten); darunter die Farbe des gewählten Stopps (`ColorControl`), − entfernt ihn |
@@ -770,32 +806,138 @@ type FormContext<V extends Visual> = {      // what options and conditions read
 - Den Inhalt eines `details`-Popovers zeichnet `Group` aus der Form des
   inneren Bausteins. Eine eigene Sorte „Editor“ gibt es nicht.
 
-**Die Zeilen der geteilten Bausteine** (vorläufig; endgültig im
-Abschnitt mit allen Beschreibungen):
+**Die Zeilen der geteilten Bausteine:**
 
 | Baustein | Zeilen (Label über jedem Feld) |
 |---|---|
-| `Position` | X · Y |
-| `Size` | Width · Height |
-| `Spacing` | Padding · Gap |
-| `Anchor` | ein breites `AnchorControl`; der Kopf ist das Label |
+| `Position` | X · Y (in Layout) |
+| `Size` | Width · Height (in Layout) |
+| `Spacing` | Padding · Gap (in Layout) |
+| `Anchor` | ein breites `AnchorControl` mit Auto (in Layout) |
 | `Shape` | ein breiter Regler; der Kopf „Corner radius“ ist das Label |
-| `Title` | Text (breit) / Alignment · Wrap, dann `TextStyle` |
+| `Title` | Text (breit) / Alignment · Wrap / Font · Size / Color |
 | `TextStyle` | Font · Size / Color (breit) |
 | `Fill` | ein breites `PaintControl`; der Kopf mit Auge ist das Label |
 | `Paint[]` (Page-Hintergrund) | Einträge: ein breites `PaintControl` −, ohne Label |
 | `Material` | Fill (breit) / Blur (Regler, breit) / Grain · Grain size |
 | `Stroke` | Width · Style / Paint (breit) |
 | `SurfaceShadow[]` | Einträge [◰ Drop · 12 px] −: Icon und Art, rechts gedämpft der Blur; Popover: [Drop \| Inner] / X · Y / Blur (Regler) / Color |
-| `MarkEffect` | inline: [Shadow \| Glow], darunter die Zeilen der Variante; kein Popover |
-| `NumberFormat` | Format (breit; Währung im Untermenü) / Decimals · Notation (immer da, Notation bei Percent gedämpft) / Prefix · Suffix |
+| `MarkEffect` | inline: Type [Shadow \| Glow] (breit, Icon und Label), darunter die Zeilen der Variante; kein Popover |
+| `NumberFormat` | Format (breit; Währung im Untermenü) / Decimals · Notation `[1,200 \| 1.2K]` (Notation bei Percent gedämpft) / Prefix · Suffix |
 | `DateFormat` | eine breite Auswahl; der Kopf ist das Label |
+
+Alignment und Style (Strichart) sind Segmented mit Icons im Paar.
 
 Wo nur eine Farbe erlaubt ist (Text, Schattenfarbe), ist der Typ
 `Color`; wo ein `Paint` steht, ist auch ein Verlauf erlaubt. Der Typ
 entscheidet, es gibt keine Optionen dafür (Stück 11).
 
-### 6.7 Was wegfällt
+### 6.7 Die Sections
+
+Eine Group je Zeile, rechts ihre Zeilen (`/` trennt Zeilen, `·` steht
+zwischen den Feldern eines Paars). 👁 Auge im Kopf, ◐ Kopf zeigt Auto
+oder eigen (11.7), ＋ Liste, `*` nur, wenn das Setup es zulässt (`when`).
+Card-Sections und Setup-Tab: offen (Paket 4). Die Stil-Galerie wird
+danach gesondert geplant.
+
+**Für alle Arten** (`visuals/`):
+
+```text
+▾ Container                 CONTAINER_SECTION, kein Auge
+  Layout          X · Y / Width · Height / Padding · Gap
+  Corner radius   ein Regler
+  Material ◐      Fill / Blur / Grain · Grain size
+  Border ◐ 👁      Width · Style / Paint
+  Shadows ◐ ＋     Einträge [◰ Drop · 12 px] −
+
+▾ Title 👁                   TITLE_SECTION, ein Baustein: ohne Group-Kopf
+                  Text / Alignment · Wrap / Font · Size / Color
+                  Text leer = Standardtitel als Platzhalter
+```
+
+- **Grenzen des Containers** kommen aus `getPlaceBounds` und hängen vom
+  Wert ab: X höchstens Spalten − Breite, Breite höchstens Spalten − X,
+  Mindestgröße aus dem Bauplan (`minSize`: Chart 6 × 10, Card 4 × 5).
+- **Titel:** Size 11–20 px.
+
+**Dashboard ohne Auswahl:**
+
+```text
+▾ Style                     STYLE_SECTION: Galerie, gesondert geplant
+▾ Page                      PAGE_SECTION
+  Layout          Padding · Gap
+  Background ◐ ＋  Einträge [■ Paint] −
+```
+
+**Chart**, Reihenfolge der Sections: Container · Title · Marks · X axis
+· Y axis · Legend · Color scale · Tooltip.
+
+```text
+▾ Marks                     MARKS_SECTION, kein Auge; Groups mit when nach MARK_KEYS
+  Color           eine Farbe*: [■ Auto · 100 %]         kein Farbfeld
+                  Palette*:    [▮▮▮▮▮ Style ▾]          Kategorie
+                  Skala*:      Stops / Min · Max        Zahl
+  Shape           bar: Width · Corner radius
+  Shape           line: Curve · Points                  beide eine Auswahl
+  Shape           point: Symbol · Size / Min size · Max size*
+                  Symbol eine Auswahl; Size gedämpft mit Größenfeld
+  Inner radius    slice, nur mit hasHole; ein Regler
+  Fill 👁          [PaintControl], Auto = Datenfarbe      bar · point · slice
+  Line 👁          Width · Style / Paint                 line
+  Area 👁          [PaintControl], Auge anfangs aus      line
+  Border 👁        Width · Style / Paint                 bar · point · slice
+  Effect 👁        Type [Shadow | Glow] / Zeilen der Variante
+                  Shadow: X · Y / Blur / Color; Glow: Blur
+  Labels 👁        Placement / Font · Size / Color
+                  / Format* / Decimals · Notation* / Prefix · Suffix*
+                  Zahlen nicht bei slice: Kreislabels zeigen den Namen
+
+▾ X axis 👁, Y axis 👁        createAxisSection('x' | 'y'), nur kartesisch
+  Title 👁         Text / Alignment · Wrap / Font · Size / Color
+  Labels 👁        Rotation · Tick count / Font · Size / Color
+                  / Format* / Decimals · Notation* / Prefix · Suffix* / Date format*
+                  createAxisLabelsGroup; Zahlen nur bei einer Zahl, Date
+                  format nur bei einem Datum; Tick count gedämpft bei Kategorien
+  Line 👁          Width · Style / Paint                 Width bis 4 px
+  Gridlines 👁     Width · Style / Paint                 Width bis 4 px
+  Range*          Min · Max                             nur bei einer Zahl
+
+▾ Legend 👁                  nur bei colorMode 'categorical'
+  Layout          Anchor / Padding · Gap                Gap bis 40 px
+  Corner radius   ein Regler
+  Material ◐      Fill / Blur / Grain · Grain size
+  Border ◐ 👁      Width · Style / Paint
+  Shadows ◐ ＋     Einträge [◰ Drop · 12 px] −
+  Text            Font · Size / Color
+  Items           Symbol · Size                         Symbol eine Auswahl (Auto)
+
+▾ Color scale 👁             nur bei colorMode 'continuous'
+  Layout          Anchor / Length · Thickness
+  Corner radius   ein Regler                            des Balkens
+  Border 👁        Width · Style / Paint                 des Balkens
+  Title 👁         wie X axis › Title
+  Labels 👁        createAxisLabelsGroup('color')
+  Ticks 👁         Width · Style / Paint                 Width bis 4 px
+
+▾ Tooltip 👁
+  Layout          Padding · Gap                         Gap bis 24 px
+  Corner radius   ein Regler
+  Material ◐      Fill / Blur / Grain · Grain size
+  Border ◐ 👁      Width · Style / Paint
+  Shadows ◐ ＋     Einträge [◰ Drop · 12 px] −
+  Text            Font · Size / Color
+  Number format   Format / Decimals · Notation / Prefix · Suffix
+```
+
+- **Color** ist eine Group (`marks.color`, `DataColor`). Ihre drei
+  Teile (`single`, `palette`, `scale`) füllen je ganze Zeilen, `when`
+  liest `colorMode`. Es steht immer genau einer da.
+- **Shape** sind vier Einträge (`barShape`, `lineShape`, `pointShape`,
+  `sliceShape`), jeder mit `when` nach `MARK_KEYS`.
+- **Eine Liste für alle Marks:** Color · Shape · Fill · Line · Area ·
+  Border · Effect · Labels. Jede Mark sieht nur ihre Groups.
+
+### 6.8 Was wegfällt
 
 | Heute | Neu |
 |---|---|
@@ -828,6 +970,11 @@ entscheidet, es gibt keine Optionen dafür (Stück 11).
 | Zeilen mit drei Controls (`has-lead`), halbe Zeilen | Paar oder breit |
 | ⚙ in der Icon-Spalte, 24 px Icon-Spalte, 12 px Innenrand | Popover über das Feld, 20 px, 8 px |
 | `useEditor()` in Visual-Komponenten | `onUpdate`, `VisualContext` |
+| `LayoutGroup` für alles mit Maßen (Container, Legende, Tooltip, Farbskala, „Layout“ in den Labels mit Tick count und Rotation) | Group „Layout“ nur für die Box einer Section; Tick count und Rotation in Labels |
+| `MARK_GROUP_ORDER`, `chartTypeMarkGroups` | eine Liste in `MARKS_SECTION`, jede Group mit `when` nach `MARK_KEYS` |
+| Props `dateAxis`, `defaultTitle`, `group="xAxisLabels"` an Aufrufen | `createAxisLabelsGroup(channel)`; Standardtitel als Platzhalter aus dem aufgelösten Wert |
+| Group „Points“ mit Auge an der Linie | Points (Auto · Show · Hide) in der Group Shape |
+| Size oder Min/Max beim Scatter je nach Feld ausgetauscht | Size bleibt (gedämpft mit Größenfeld), Min · Max nur mit Größenfeld |
 
 ## 7. Stück 6: Canvas
 
@@ -1034,7 +1181,7 @@ type MarksAppearance = {
   barShape: { width: number; borderRadius: number }
   pointShape: { symbol: PointSymbol; size: number
                 sizeRange: { min: number; max: number } }
-  lineShape: { smooth: boolean; points: boolean | null }
+  lineShape: { curve: LineCurve; points: boolean | null }   // LineCurve: 'straight' | 'smooth'
   sliceShape: { innerRadius: number }   // read only with hasHole
   labels: DataLabels
 }
@@ -1100,7 +1247,6 @@ type TooltipAppearance = Surface & {
   spacing: Spacing
   textStyle: TextStyle
   numberFormat: NumberFormat
-  behavior: { delay: number }
 }
 ```
 
@@ -1165,7 +1311,8 @@ Die Option-Funktion einer Section liegt in ihrem Ordner, neben ihrer
 | `ChartCategoryOrder` | `order` |
 | `bar`, `line`, `pie`, `scatter` als Optik je Typ in jedem Chart | `marks` |
 | `dataColor`, `DataPalette` (`kind: 'palette'`), `DataColorScale` | `marks.color` (`single`, `palette`, `scale`) |
-| `ChartInteractionSpec`, `interaction` | Tooltip: `visible`, `numberFormat`, `behavior` |
+| `ChartInteractionSpec`, `interaction` | Tooltip: `visible`, `numberFormat`; `delay` entfällt (Idee) |
+| `smooth: boolean`, `LineCurve` nur im Panel | `lineShape.curve: LineCurve` im Modell, ohne Umrechnung; weitere Arten kommen als Wert dazu |
 | `dataLabels` als eigener Schlüssel, `position` | `marks.labels`, `placement` |
 | `min`/`max` direkt in der Achse | `range` |
 | `AxisLabelsAppearance` mit `valueType`, `ColorScaleLabelsAppearance` | `AxisLabels`; `valueType` aus dem Feld |
@@ -1540,18 +1687,29 @@ dispatch({ type: 'dashboard/update', patch: { style: recipe } })
   „Style“ `palette: null`.
 
 ```text
-Position   [X 0]       [Y 0]
-Size       [W 12]      [H 14]
-Spacing    [⛶ 12]      [↕ 8]
-Shape      [◜ ────●──── 8 px]
+Layout                                ← never Auto: no grey head
+  X            Y
+  [0]          [0]
+  Width        Height
+  [12]         [14]
+  Padding      Gap
+  [12 px]      [8 px]
+Corner radius
+  [────●──── 8 px]
 Material                              ← grey head = Auto, colored = own
-           [■ Fill]    [70 %]
-           [◌ ────●──── 32 px]        ← blur
-           [▦ 4 %]     [⤢ 2 px]       ← grain: opacity · size
-Border 👁  [1 px]      [Solid ▾]
-           [■ Color]   [100 %]
-Shadows ＋
-           [Drop ▾               ] −  ← popover: Offset X/Y, Blur, Color
+  Fill
+  [■ Auto · 70 %]
+  Blur
+  [────●──── 32 px]
+  Grain        Grain size
+  [4 %]        [2 px]
+Border                            👁
+  Width        Style
+  [1 px]       [─ ┄ ┈]
+  Paint
+  [■ Auto · 100 %]
+Shadows                           ＋
+  [◰ Drop · 12 px]                −   ← popover: Drop | Inner, X · Y, Blur, Color
 ```
 
 ### 11.8 Flächen zeichnen
@@ -1649,6 +1807,9 @@ nach CSS bzw. ECharts).
 | Format-Panel | ein kleines Label über jedem Feld; Präfix/Suffix und Länge/Dicke der Farbskala direkt in einer Zeile |
 | Legende | Symbol und Größe der Einträge sind im Panel einstellbar (heute nur im Modell) |
 | Setup | jeder Feld-Slot eine breite Zeile mit Label |
+| Achsen | Min · Max (`range`) im Panel einstellbar (heute nur im Modell) |
+| Tooltip | keine Verzögerung mehr im Modell (war immer 0) |
+| Format-Panel | was das Setup ausschließt, fehlt; was ein Wert ausschließt, ist gedämpft |
 
 ## 13. Wo was liegt (vorläufig, Stück 11 legt es fest)
 
@@ -1728,6 +1889,15 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 | Trennlinie zwischen Titel und Inhalt | Stück 11, Container |
 | Bild als Füllung (eine weitere Art von `Paint`) | Stück 11, Container und Page |
 | Seitenformat (16:9, A4) für Export und Präsentation | Stück 11, Page |
+| Inhalt der Datenlabels wählbar (Name, Wert, Anteil); ein Kreis zeigt heute nur den Namen | Stück 11, Marks |
+| Farbe je Kategorie einzeln ändern (nach Kategoriewert, nicht nach Reihenfolge) | Stück 11, Marks |
+| Mitte einer Farbskala (divergierend) | Stück 11, Marks |
+| Abstand und runde Ecken bei Kreissegmenten | Stück 11, Marks |
+| Stufenlinie (neuer Wert von `LineCurve`); Symbol und Größe der Linienpunkte | Stück 11, Marks |
+| Logarithmische und umgekehrte Achse | Stück 11, Achsen |
+| Referenzlinien (Konstante, Mittelwert) als eigene Section | Stück 11, Chart |
+| Hintergrund für Datenlabels; macht die Labels zur Section, Migration über `Dashboard.version` | Stück 11, Marks |
+| Verzögerung des Tooltips einstellbar | Stück 11, Tooltip |
 
 ## 17. Offen
 
@@ -1735,7 +1905,9 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   - Inventar aller Typen und exportierten Symbole:
     `FOUNDATION_INVENTORY.md`; alle 341 Dateien und 870 Symbole haben
     ein Urteil.
-  - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile.
+  - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile: Container,
+    Title, Page und Chart stehen (6.7); offen sind Card und Setup-Tab
+    (Paket 4), danach die Stil-Galerie.
   - Ordnerbaum mit Dateirollen; offen: Ordner `dashboard/` fürs
     Dokument, Name `style/` statt `dashboardStyle/`, Ort von `table/`,
     `ai/` und `actions/` zusammen, App-Theme nach `shared/ui`.

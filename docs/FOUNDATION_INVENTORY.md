@@ -503,7 +503,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ChartFormatElement` | Typ | ersetzt | `SectionKey<V>` | S5 | Tabelle |
 | `ChartInstance` | Typ | ersetzt | `Chart` | S1 | manuell |
 | `ChartTemplate` | Typ | entfällt | entfallen | S1 | Tabelle |
-| `ChartInteractionSpec` | Typ | ersetzt | Tooltip: `visible`, `numberFormat`, `behavior` | S7 | Tabelle |
+| `ChartInteractionSpec` | Typ | ersetzt | Tooltip: `visible`, `numberFormat`; `delay` entfällt (Idee) | S7 | Tabelle |
 | `ChartLimit` | Typ | bleibt | `{ from, count }` | S7 | manuell |
 | `ChartSort` | Typ | bleibt | `{ by, direction }` | S7 | manuell |
 | `ChartSpec` | Typ | ersetzt | die Teile stehen oben | S1 | Tabelle |
@@ -819,20 +819,20 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/format/`
 
-**`AxisElement.tsx`** – **ersetzt** → `X_AXIS_SECTION`, `Y_AXIS_SECTION` (Daten) (S5, S11)
+**`AxisElement.tsx`** – **ersetzt** → `createAxisSection('x' | 'y')` (Daten) (S5, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `AxisElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
 | `AxisElement` | Komponente | ersetzt | Sections der Achsen (Daten) | S11 | manuell |
 
-**`AxisLabelsGroup.tsx`** – **ersetzt** → `AXIS_LABELS_GROUP` (Daten; Achsen und Farbskala) (S7, S11)
+**`AxisLabelsGroup.tsx`** – **ersetzt** → `createAxisLabelsGroup(channel)` (Daten; Achsen und Farbskala) (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `AxisLabelsParts` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
 | `AxisLabelsGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
-| `AxisLabelsGroup` | Komponente | ersetzt | `AXIS_LABELS_GROUP`; Datumsformat über `when` | S7, S11 | manuell |
+| `AxisLabelsGroup` | Komponente | ersetzt | `createAxisLabelsGroup`; Zahlen- und Datumsformat über `when` | S7, S11 | manuell |
 
 **`ColorScaleElement.tsx`** – **ersetzt** → `COLOR_SCALE_SECTION` (Daten) (S5, S11)
 
@@ -908,6 +908,8 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
+| `MARK_GROUP_ORDER` | Konstante, intern | ersetzt | eine Liste in `MARKS_SECTION`, jede Group mit `when` nach `MARK_KEYS` | S5 | Tabelle |
+| `chartTypeMarkGroups` | Konstante, intern | ersetzt | eine Liste in `MARKS_SECTION`, jede Group mit `when` nach `MARK_KEYS` | S5 | Tabelle |
 | `MarksElement` | Komponente | ersetzt | `MARKS_SECTION` | S11 | manuell |
 
 **`barMarks.tsx`** – **ersetzt** → `BAR_SHAPE_GROUP` und eine Zeile in `MARK_KEYS` (S7, S11)
@@ -920,7 +922,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `LineCurve` | Typ, intern | entfällt | `lineShape.smooth: boolean` | S7 | manuell |
+| `LineCurve` | Typ, intern | zieht um | ins Modell: `lineShape.curve: LineCurve` | S11 | manuell |
 | `getLineMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `LINE_SHAPE_GROUP` | S7, S11 | manuell |
 
 **`pieMarks.tsx`** – **ersetzt** → `SLICE_SHAPE_GROUP` und eine Zeile in `MARK_KEYS` (S7, S11)
@@ -1925,12 +1927,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `GroupHeadProps` | Typ | bleibt | Kopf von Section und Group | S11 | manuell |
 | `Group` | Komponente | bleibt | zeichnet eine `GroupForm`: Kopf (Titel, Auge, Auto/eigen), Zeilen | S10, S11 | manuell |
 
-**`LayoutGroup.tsx`** – **ersetzt** → `POSITION_GROUP`, `SIZE_GROUP`, `SPACING_GROUP` (Daten) (S11)
+**`LayoutGroup.tsx`** – **ersetzt** → Group „Layout“ je Section: Eintrag ohne `key` mit `position`, `anchor`, `size`, `spacing` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `LayoutGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
-| `LayoutGroup` | Komponente | ersetzt | `POSITION_GROUP`, `SIZE_GROUP`, `SPACING_GROUP` | S11 | manuell |
+| `LayoutGroup` | Komponente | ersetzt | Group „Layout“ je Section: Eintrag ohne `key` mit `position`, `anchor`, `size`, `spacing` | S11 | manuell |
 
 **`NumberFormatGroup.tsx`** – **ersetzt** → `NUMBER_FORMAT_GROUP` (Daten) (S11)
 
@@ -1944,14 +1946,14 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`PositionGroup.css`** – **zieht um** → CSS von `AnchorControl` (S11)
 
-**`PositionGroup.tsx`** – **ersetzt** → `ANCHOR_GROUP` mit `AnchorControl` (Daten) (S11)
+**`PositionGroup.tsx`** – **ersetzt** → `AnchorControl` in der Group „Layout“ (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `PointKey` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `PositionSide` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `PositionGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
-| `PositionGroup` | Komponente | ersetzt | `ANCHOR_GROUP` mit `AnchorControl` | S11 | manuell |
+| `PositionGroup` | Komponente | ersetzt | `AnchorControl` in der Group „Layout“ | S11 | manuell |
 
 **`ShapeGroup.tsx`** – **ersetzt** → `SHAPE_GROUP` (ein Regler) (Daten) (S11)
 
