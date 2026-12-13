@@ -318,7 +318,9 @@ type VisualDefinition<V extends Visual> = {
   getDefaultTitle: (visual: V, fields: DataField[]) => string
   Content: ComponentType<VisualContentProps<V>>
   sections: SectionForm<V>[]             // Format tab, in this order (6.2)
-  setup: GroupEntry<V['data']>[]         // Setup tab: the kind's own settings
+  setup: GroupEntry<V['data']>[]         // Setup tab: groups after the fields (chart: Order)
+  slotSettings: { [K in keyof V['data']]?: ControlForm<V['data'][K]> }
+                                         // controls shown under a slot (10.2)
   getFieldSlots: (visual: V) => FieldSlot[]
   setField: (visual: V, slot: string, field: DataField | null)
     => VisualPatch<V>
@@ -837,8 +839,8 @@ entscheidet, es gibt keine Optionen dafür (Stück 11).
 Eine Group je Zeile, rechts ihre Zeilen (`/` trennt Zeilen, `·` steht
 zwischen den Feldern eines Paars). 👁 Auge im Kopf, ◐ Kopf zeigt Auto
 oder eigen (11.7), ＋ Liste, `*` nur, wenn das Setup es zulässt (`when`).
-Card-Sections und Setup-Tab: offen (Paket 4). Die Stil-Galerie wird
-danach gesondert geplant.
+Den Setup-Tab beschreibt 10.2. Die Stil-Galerie wird gesondert
+geplant.
 
 **Für alle Arten** (`visuals/`):
 
@@ -927,6 +929,16 @@ danach gesondert geplant.
   Shadows ◐ ＋     Einträge [◰ Drop · 12 px] −
   Text            Font · Size / Color
   Number format   Format / Decimals · Notation / Prefix · Suffix
+```
+
+**Card**, Reihenfolge der Sections: Container · Title · Value.
+
+```text
+▾ Value                     VALUE_SECTION, kein Auge
+  Alignment       [Left | Center | Right]               breit: Icon und Label
+  Text            Font · Size / Color                   Size 16–96 px
+  Number format   Format / Decimals · Notation / Prefix · Suffix
+  Selection label 👁  Alignment · Wrap / Font · Size / Color
 ```
 
 - **Color** ist eine Group (`marks.color`, `DataColor`). Ihre drei
@@ -1036,6 +1048,7 @@ type FieldSlot = {
   label: string
   fieldName: string | null      // the field it holds now
   fit: (field: DataField) => 'recommended' | 'supported' | 'invalid'
+  settings: (keyof VisualData)[] // shown under the slot, e.g. ['aggregation']
 }
 ```
 
@@ -1344,15 +1357,28 @@ type CardAppearance = {
 }
 
 type CardValue = {
+  alignment: Alignment             // the value does not wrap
   textStyle: TextStyle
   numberFormat: NumberFormat
-  selectionLabel: SelectionLabel   // a group of the element value
+  selectionLabel: SelectionLabel   // a group of the section Value
 }
 
-type SelectionLabel = { visible: boolean; textStyle: TextStyle }
+type SelectionLabel = {
+  visible: boolean
+  alignment: Alignment
+  wrap: boolean                    // long text: wrap, else cut with …
+  textStyle: TextStyle
+}
 ```
 
-Gliederung im Panel: Container, Title, Value.
+- Gliederung im Panel: Container, Title, Value (6.7).
+- **Ausrichtung jetzt** (Stück 11): Wert und Auswahl-Label haben je
+  eine Ausrichtung, das Label wie der Titel dazu `wrap`. Beides nutzt
+  vorhandene Bausteine (`Alignment`, Segmented).
+- **Selection label bleibt eine Group von Value** (Section-Test, 6.4).
+  Mehr Felder ändern daran nichts. Erst ein Teil mit eigenem Auge oder
+  ＋ (z. B. ein Hintergrund) macht es zur Section, dann mit Migration
+  über `Dashboard.version`.
 
 ### 9.2 Auflösen, Slot, Zeichnen
 
@@ -1433,29 +1459,56 @@ left: Data panel                canvas                       right: Inspector
 
 ```ts
 // in the blueprint
-setup: GroupEntry<V['data']>[]   // the kind's own settings, as descriptions
+slotSettings: { [K in keyof V['data']]?: ControlForm<V['data'][K]> }
+setup: GroupEntry<V['data']>[]   // groups after the fields (chart: Order)
+
+// from getFieldSlots: which settings a slot shows now
+type FieldSlot = { …; settings: (keyof VisualData)[] }   // e.g. ['aggregation']
 ```
 
 ```text
-Setup
-├─ Fields   one wide FieldControl per field slot, label above   (visuals/)
-│           X axis
-│           [Region                      ×]
-└─ the kind's groups from `setup`
-   chart: Aggregation · Time grain · Order (Sort · Show)
-   card:  Aggregation
+Setup (Bar)
+  Fields                   Sales.csv   ← dataset of the visual, display only
+    X axis
+    [📅 Order date         ×]
+    Time grain                         ← only with a date
+    [Auto (Month) ▾]
+    Y axis
+    [# Revenue             ×]
+    Aggregation                        ← only with a measure
+    [Sum ▾]
+    Color
+    [Drop a field here     ]
+  Order                                ← only for aggregated types
+    Sort           Show
+    [Value ↓ ▾]    [All ▾]
+
+Setup (Card)
+  Fields                   Sales.csv
+    Value
+    [# Revenue             ×]
+    Aggregation                        ← missing when only count is possible
+    [Sum ▾]
 ```
 
+- **Was ein Feld zusammenfasst, steht unter seinem Slot** (wie Tableau
+  und Power BI): Aggregation unter der Kennzahl, `colorAggregation`
+  unter Color, Time grain unter dem Datum. Welche Einstellungen ein Slot
+  gerade zeigt, sagt `getFieldSlots` (`settings`); das Control dazu
+  kommt aus `slotSettings`.
 - Die Feld-Slots sind für alle Arten gleich, kommen aus
   `getFieldSlots`, sind nach `fit` sortiert und nehmen abgelegte Felder
   an. Ablegen hier und auf dem Canvas geht über `setField`.
 - Jeder Feld-Slot ist eine breite Zeile, damit lange Spaltennamen
-  ganz zu lesen sind.
+  ganz zu lesen sind. Der Kopf „Fields“ zeigt rechts gedämpft den
+  Datensatz des Visuals.
+- Die Felder stehen oben. Was sie ein- oder ausblenden, steht darunter;
+  so springt nichts über dem, was man gerade bearbeitet.
 - „Sort“ und „Show“ sind je eine Auswahl über einen ganzen Baustein
   (`sort`, `limit`).
-- Die Einstellungen der Art zeigen nur, was laut `resolve…Data` gilt
-  (z. B. das Zeitraster nur bei einer Datumsachse).
-- Die Aggregation der Card zieht vom Format-Tab in den Setup-Tab.
+- Ein Test prüft: Jeder Schlüssel von `data` wird genau einmal
+  bearbeitet, durch einen Slot, `slotSettings` oder eine Group in
+  `setup`. `datasetId` ändert sich nur durch Ablegen (10.3).
 
 ### 10.3 Mehrere Datensätze
 
@@ -1515,7 +1568,8 @@ type CevynAction =
 | `renderData` | `setup` im Bauplan |
 | `renderChartData` (`chartData.tsx`) | `setup` im Bauplan (Daten) |
 | `EncodingsGroup` | Zeilen mit `FieldControl` (geteilt) |
-| Aggregation der Card in der Section Value | `setup` der Card |
+| Aggregation der Card in der Section Value (Group „Function“) | unter dem Slot der Card (`slotSettings`) |
+| `AggregationGroup`, Zeitraster in `EncodingsGroup` | unter dem Slot (`slotSettings`, `FieldSlot.settings`) |
 | `AskCevynBar` unten auf dem Canvas | `AskCevyn` im Tab Ask des `NavigatorPanel` |
 | 6 Cevyn-Aktionen `chart/…` | `visual/create`, `visual/update`, `visual/remove` |
 | `createChart` (an `createObject` vorbei), `setChartTitle` mit `createDefaultTitle` | `createVisual`, Patch auf `title` |
@@ -1810,6 +1864,8 @@ nach CSS bzw. ECharts).
 | Achsen | Min · Max (`range`) im Panel einstellbar (heute nur im Modell) |
 | Tooltip | keine Verzögerung mehr im Modell (war immer 0) |
 | Format-Panel | was das Setup ausschließt, fehlt; was ein Wert ausschließt, ist gedämpft |
+| Card | Ausrichtung von Wert und Auswahl-Label; langes Label bricht um oder wird mit … gekürzt |
+| Setup | Aggregation und Zeitraster unter ihrem Slot; der Kopf „Fields“ zeigt den Datensatz |
 
 ## 13. Wo was liegt (vorläufig, Stück 11 legt es fest)
 
@@ -1898,6 +1954,10 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 | Referenzlinien (Konstante, Mittelwert) als eigene Section | Stück 11, Chart |
 | Hintergrund für Datenlabels; macht die Labels zur Section, Migration über `Dashboard.version` | Stück 11, Marks |
 | Verzögerung des Tooltips einstellbar | Stück 11, Tooltip |
+| Vergleichswert in der Card (Vorperiode, Ziel, Trendpfeil) | Stück 11, Card |
+| Sparkline in der Card | Stück 11, Card |
+| Filter je Visual im Setup | Stück 11, Setup |
+| Sortieren nach einem anderen Feld | Stück 11, Setup |
 
 ## 17. Offen
 
@@ -1905,9 +1965,8 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   - Inventar aller Typen und exportierten Symbole:
     `FOUNDATION_INVENTORY.md`; alle 341 Dateien und 870 Symbole haben
     ein Urteil.
-  - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile: Container,
-    Title, Page und Chart stehen (6.7); offen sind Card und Setup-Tab
-    (Paket 4), danach die Stil-Galerie.
+  - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile: stehen in
+    6.7 und 10.2; offen ist nur die Stil-Galerie.
   - Ordnerbaum mit Dateirollen; offen: Ordner `dashboard/` fürs
     Dokument, Name `style/` statt `dashboardStyle/`, Ort von `table/`,
     `ai/` und `actions/` zusammen, App-Theme nach `shared/ui`.

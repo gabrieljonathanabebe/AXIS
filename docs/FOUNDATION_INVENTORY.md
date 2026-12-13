@@ -552,20 +552,20 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/data/`
 
-**`AggregationGroup.tsx`** – **ersetzt** → `AGGREGATION_GROUP` in `setup` (Daten) (S9, S11)
+**`AggregationGroup.tsx`** – **ersetzt** → `AGGREGATION_CONTROL` in `slotSettings`: unter dem Slot der Kennzahl (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `AggregationGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
-| `AggregationGroup` | Komponente | ersetzt | `AGGREGATION_GROUP`; erlaubte Aggregationen über `options(ctx)` | S9, S11 | manuell |
+| `AggregationGroup` | Komponente | ersetzt | `AGGREGATION_CONTROL` unter dem Slot; erlaubte Aggregationen über `options(ctx)` | S9, S11 | manuell |
 
-**`EncodingsGroup.tsx`** – **aufgeteilt** → Zeilen mit `FieldControl` (visuals/), `TIME_GRAIN_GROUP`, `ORDER_GROUP` in `setup` (S9, S11)
+**`EncodingsGroup.tsx`** – **aufgeteilt** → Zeilen mit `FieldControl` (visuals/), `TIME_GRAIN_CONTROL` unter dem Slot, `ORDER_GROUP` in `setup` (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `EncodingsGroupProps` | Typ, intern | entfällt | mit `EncodingsGroup` | S9 | manuell |
-| `GrainChoice` | Typ, intern | entfällt | Optionen von `TIME_GRAIN_GROUP` | S11 | manuell |
-| `EncodingsGroup` | Komponente | aufgeteilt | `FieldControl`, `TIME_GRAIN_GROUP`, `ORDER_GROUP` | S11 | manuell |
+| `GrainChoice` | Typ, intern | entfällt | Optionen von `TIME_GRAIN_CONTROL` | S11 | manuell |
+| `EncodingsGroup` | Komponente | aufgeteilt | `FieldControl`, `TIME_GRAIN_CONTROL`, `ORDER_GROUP` | S11 | manuell |
 
 **`categoryOrderOptions.test.ts`** – **umbenannt** → `orderOptions.test.ts` (S7)
 
