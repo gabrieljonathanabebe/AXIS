@@ -33,7 +33,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `actions/`
 
-**`parseCevynActions.ts`** – **bleibt** → neue Aktionen `visual/create`, `visual/update`, `visual/remove` (S9)
+**`parseCevynActions.ts`** – **zieht um** → nach `ai/`; neue Aktionen `visual/create`, `visual/update`, `visual/remove` (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -41,7 +41,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ActionShapes` | Typ, intern | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
 | `parseCevynActions` | Funktion | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
 
-**`translateCevynActions.ts`** – **bleibt** → über `createVisual` und `visual/update` (S9)
+**`translateCevynActions.ts`** – **zieht um** → nach `ai/`; über `createVisual` und `visual/update` (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -49,7 +49,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `setChartTitle` | Funktion, intern | ersetzt | `createVisual`, Patch auf `title` | S9 | Tabelle |
 | `translateCevynActions` | Funktion | bleibt | über `createVisual` und `visual/update` | S9 | manuell |
 
-**`types.ts`** – **bleibt** → neue Aktionen `visual/create`, `visual/update`, `visual/remove` (S9)
+**`types.ts`** – **zieht um** → nach `ai/`; neue Aktionen `visual/create`, `visual/update`, `visual/remove` (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -58,7 +58,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `CevynActionParseResult` | Typ | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
 | `CevynActionResult` | Typ | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
 
-**`validateCevynAction.ts`** – **bleibt** → Prüfung über den Bauplan (S9)
+**`validateCevynAction.ts`** – **zieht um** → nach `ai/`; Prüfung über den Bauplan (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -93,7 +93,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`App.css`** – **bleibt**
 
-**`App.tsx`** – **bleibt** → ohne Format-Element-Logik; `VisualizeWorkspace` und `DatasetsWorkspace` (S5, S11)
+**`App.tsx`** – **bleibt** → ohne Format-Element-Logik; schaltet zwischen `DashboardsWorkspace` und `DatasetsWorkspace` (`app/workspaces/`) (S5, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -139,7 +139,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `WorkspaceCommandId` | Typ, intern | umbenannt | `EditorCommandId`: `visual.delete`, `visual.duplicate`, `visual.format`, `layout.toggleNavigator`, `layout.toggleInspector` | S6, S9, S11 | manuell |
 | `WorkspaceCommand` | Typ | umbenannt | `EditorCommand` | S11 | manuell |
 | `WorkspaceCommands` | Typ | umbenannt | `EditorCommands` | S11 | manuell |
-| `WorkspaceView` | Typ | umbenannt | `WorkspaceId`: `'visualize' \| 'datasets'` | S9, S11 | manuell |
+| `WorkspaceView` | Typ | umbenannt | `WorkspaceId`: `'dashboards' \| 'datasets'` | S9, S11 | manuell |
 
 **`useCommandShortcuts.ts`** – **bleibt**
 
@@ -1010,9 +1010,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `datasets/`
 
-**`DataPanel.css`** – **umbenannt** → `DatasetsWorkspace.css` (S9, S11)
+**`DataPanel.css`** – **zieht um** → `app/workspaces/DatasetsWorkspace.css` (S9, S11)
 
-**`DataPanel.tsx`** – **umbenannt** → `DatasetsWorkspace.tsx`: der Workspace „Datasets“ (S9, S11)
+**`DataPanel.tsx`** – **zieht um** → `app/workspaces/DatasetsWorkspace.tsx`: der Workspace „Datasets“ (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -2229,15 +2229,15 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `styles/`
 
-**`base.css`** – **zieht um** → zu `shared/ui` (Fundament des Designsystems; Ort in Schritt 4) (S11)
+**`base.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)
 
-**`glass.css`** – **zieht um** → zu `shared/ui` (Fundament des Designsystems; Ort in Schritt 4) (S11)
+**`glass.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)
 
-**`themes.css`** – **zieht um** → zu `shared/ui` (Fundament des Designsystems; Ort in Schritt 4) (S11)
+**`themes.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)
 
-**`tokens.css`** – **zieht um** → zu `shared/ui` (Fundament des Designsystems; Ort in Schritt 4) (S11)
+**`tokens.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)
 
-**`utilities.css`** – **zieht um** → zu `shared/ui` (Fundament des Designsystems; Ort in Schritt 4) (S11)
+**`utilities.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)
 
 ## `styles/canvas/`
 
@@ -2245,29 +2245,29 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `table/`
 
-**`DataTable.css`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`DataTable.css`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
-**`DataTable.tsx`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`DataTable.tsx`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `DataTableProps` | Typ, intern | bleibt |  |  | manuell |
 | `DataTable` | Komponente | bleibt |  |  | manuell |
 
-**`DataTableColumnHeader.tsx`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`DataTableColumnHeader.tsx`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `DataTableColumnHeaderProps` | Typ, intern | bleibt |  |  | manuell |
 | `DataTableColumnHeader` | Komponente | bleibt |  |  | manuell |
 
-**`DataTableFilterControl.tsx`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`DataTableFilterControl.tsx`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `DataTableFilterControl` | Komponente | bleibt |  |  | manuell |
 
-**`DataTableFilterEditor.tsx`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`DataTableFilterEditor.tsx`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -2275,59 +2275,59 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `FilterFormProps` | Typ, intern | bleibt |  |  | manuell |
 | `DataTableFilterEditor` | Komponente | bleibt |  |  | manuell |
 
-**`DataTableRow.tsx`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`DataTableRow.tsx`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `DataTableRowProps` | Typ, intern | bleibt |  |  | manuell |
 | `DataTableRow` | Komponente | bleibt |  |  | manuell |
 
-**`DataTableToolbar.tsx`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`DataTableToolbar.tsx`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `DataTableToolbarProps` | Typ, intern | bleibt |  |  | manuell |
 | `DataTableToolbar` | Komponente | bleibt |  |  | manuell |
 
-**`measureSteps.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`measureSteps.ts`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `createMeasureSteps` | Funktion | bleibt |  |  | manuell |
 
-**`tableApi.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`tableApi.ts`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `fetchTableQuery` | Funktion | bleibt |  |  | manuell |
 | `fetchFieldValues` | Funktion | bleibt |  |  | manuell |
 
-**`tableFilters.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`tableFilters.ts`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `formatTableFilter` | Funktion | bleibt |  |  | manuell |
 | `setFieldFilter` | Funktion | bleibt |  |  | manuell |
 
-**`temporalSteps.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`temporalSteps.ts`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `createTemporalSteps` | Funktion | bleibt |  |  | manuell |
 
-**`types.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`types.ts`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `DataTableColumn` | Typ | bleibt |  |  | manuell |
 
-**`useFieldValues.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`useFieldValues.ts`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `useFieldValues` | Hook | bleibt |  |  | manuell |
 
-**`useTableRows.ts`** – **bleibt** → Datentabelle des Workspace „Datasets“, keine Art von Visual (Ordner in Schritt 4) (S11)
+**`useTableRows.ts`** – **zieht um** → nach `datasets/table/`: Datentabelle des Workspace „Datasets“, keine Art von Visual (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|

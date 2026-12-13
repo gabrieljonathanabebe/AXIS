@@ -71,9 +71,10 @@ Diese Regeln gelten in allen Stücken.
     wird (Datensatz, Stil, Datenauswahl), kommt aus einem Context.
     Änderungen laufen über Props (`onChange`, `onUpdate`). Den
     Editor-Context liest nur `editor/`.
-11. **Abhängigkeiten in eine Richtung.** `editor/` nutzt `visuals/`,
-    nie umgekehrt. Die Registry ist die einzige Datei in `visuals/`,
-    die die Arten importiert; die Arten importieren nie die Registry.
+11. **Abhängigkeiten in eine Richtung.** Ein Ordner importiert nur,
+    was unter ihm steht (Reihenfolge in Abschnitt 13). Die Arten
+    importieren aus `visuals/` nur `visuals/definition/`, nie die
+    Registry.
 12. **Ein Begriff pro Sache** (Ubiquitous Language). Jedes Wort hat
     genau eine Bedeutung, in Code und Gespräch gleich (Abschnitt 15).
 
@@ -1469,9 +1470,11 @@ left: Data panel                canvas                       right: Inspector
 - Eine geteilte Komponente `TreeView` (in `shared/ui`) für den Tab
   Data und den späteren Ebenen-Baum.
 - **Workspace** heißt ein Bereich der Navigationsleiste:
-  `WorkspaceId = 'visualize' | 'datasets'`, Komponenten
-  `VisualizeWorkspace` und `DatasetsWorkspace` (darin `DataProfile` und
-  `DataTable`). Der Bereich „Data“ heißt „Datasets“ (Stück 11).
+  `WorkspaceId = 'dashboards' | 'datasets'`, Komponenten
+  `DashboardsWorkspace` (Navigator, Canvas, Inspector aus `editor/`) und
+  `DatasetsWorkspace` (`DataProfile`, `DataTable` aus `datasets/`), beide
+  in `app/workspaces/`. Beide heißen nach dem, woran man arbeitet; später
+  zeigt jeder eine Liste seiner Dokumente (Stück 11).
 
 ### 10.2 Der Setup-Tab
 
@@ -1595,6 +1598,7 @@ type CevynAction =
 | `AiChartContext`, `AiChartRule`, `AiEncodingRule` | `AiVisualContext`, `AiTypeRule` |
 | aktiver Datensatz im App-Zustand | `data.datasetId`, `dashboard.datasetIds` |
 | Arbeitsbereich „Data“, `datasets/DataPanel.tsx`, `WorkspaceView` | „Datasets“, `DatasetsWorkspace`, `WorkspaceId` |
+| Arbeitsbereich „Visualize“ (`'visualize'`) | „Dashboards“, `DashboardsWorkspace` |
 | Befehle `layout.toggleBuildPanel`, `layout.toggleFormatPanel` | `layout.toggleNavigator`, `layout.toggleInspector` |
 | Knopf „Calculated field“ (deaktiviert) | entfällt, Idee als `idea`-Issue |
 
@@ -1889,18 +1893,66 @@ nach CSS bzw. ECharts).
 | Card | Ausrichtung von Wert und Auswahl-Label; langes Label bricht um oder wird mit … gekürzt |
 | Setup | Aggregation und Zeitraster unter ihrem Slot; der Kopf „Fields“ zeigt den Datensatz |
 
-## 13. Wo was liegt (vorläufig, Stück 11 legt es fest)
+## 13. Wo was liegt
 
-| Domäne | Inhalt |
+Schritt 4 von Stück 11. Runde 1 (oberste Ebene) steht; Runde 2 (das
+Innere von `shared/`) und die Dateien je Ordner folgen.
+
+```text
+src/
+  app/                Schale: App, NavigationRail, TopBar, Befehle
+    workspaces/       DashboardsWorkspace, DatasetsWorkspace: setzen Teile zusammen
+  editor/             Bearbeiten: Sitzung (aktiv, Datenauswahl, Undo), Canvas,
+                      NavigatorPanel, InspectorPanel, DashboardFormat, Drag-and-drop
+  ai/                 Ask Cevyn: Tab AskCevyn, useAskCevyn, API, CevynActions
+  dashboard/          das Dokument: Dashboard, DashboardPage, Aktionen, Reducer,
+                      Migrationen, PAGE_SECTION, resolvePage
+  visuals/            was alle Visuals teilen: Registry, Visual (= Chart | Card),
+                      createVisual, updateVisual, copyVisual, VisualView,
+                      VisualTitle, VisualSetup, VisualFormat, VisualPicker,
+                      FieldControl, FieldDropOverlay, CONTAINER_SECTION,
+                      TITLE_SECTION, place.ts
+  charts/  cards/     die Arten: Typen, Bauplan, Typdefinitionen, resolve…Data,
+                      Feld-Slots, …Content, setup, ein Ordner je Section
+  visuals/definition/ was eine Art umsetzt: VisualDefinition, VisualBase,
+                      FieldSlot, FormContext, VisualContentProps, VisualContext
+  datasets/           Datensätze: Typen, API, Felder und Rollen, DatasetTree,
+                      FieldChip, DataProfile
+    table/            die Datentabelle zum Erkunden, kein Visual
+  queries/            Aggregation, QueryFilter, Datenauswahl
+  style/              Stil: Rezepte, resolveStyle, materials.ts, resolveSurface,
+                      StylePreview, STYLE_SECTION, styleToTokens
+  shared/             Bausteine, Formatieren, API-Client (Runde 2)
+    ui/               Designsystem ohne Fachbegriffe, darin theme/ (App-CSS)
+```
+
+- **Eine Regel ohne Ausnahme:** Ein Ordner importiert nur, was unter ihm
+  steht. Reihenfolge von unten: `shared/ui` → `shared` → `style`,
+  `queries` → `datasets` → `visuals/definition` → `charts`, `cards` →
+  `visuals` → `dashboard` → `ai` → `editor` → `app`. Schritt 5 macht
+  daraus eine Prüfung.
+- **`dashboard/`:** Ask Cevyn und der Editor brauchen beide die
+  Aktionen. Lägen sie im Editor, wäre `ai/` ↔ `editor/` ein Kreis.
+- **`visuals/definition/`** ist der Vertrag der Arten (wie bei
+  Plugin-Systemen). Die Arten importieren aus `visuals/` nur ihn; alles
+  andere in `visuals/` liegt über den Arten und darf die Registry fragen.
+- **Workspaces** sind Sache der App: Sie setzen die Teile eines Bereichs
+  zusammen, die Bereiche wissen nichts von der Navigationsleiste.
+- **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
+  Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
+  Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
+  `charts/` auf ECharts baut. Nutzen zwei Stellen dasselbe Raster, zieht
+  dessen fachfreier Teil nach `shared/ui`.
+
+| Heute | Neu |
 |---|---|
-| `visuals/` | Visual-Typen, Registry, `createVisual`/`updateVisual`/`copyVisual`, `place.ts`, `VisualView`, `VisualTitle`, `VisualSetup`, `VisualFormat`, `FieldControl`, `CONTAINER_SECTION`, `TITLE_SECTION`, `VisualPicker`, `FieldDropOverlay`, `VisualContext` |
-| `editor/` | Zustand, Reducer, History, Context, `CanvasPanel`, `DashboardGrid`, `GridItem`, `VisualHandles`, `VisualToolbar`, `InspectorPanel`, `DashboardFormat`, `FieldDragOverlay`, Drag-and-drop |
-| `charts/`, `cards/` | je Art: Typen, Bauplan, Typdefinitionen, `resolve…Data`, Feld-Slots, `…Content`, `setup`, ein Ordner je Section mit `SectionForm`, Option-Funktion und Zeichenteil |
-| `shared/` | Bausteine (auch `Material`, `SurfaceShadow`) mit ihrer `GroupForm` daneben, die CSS-Zeichnung einer Fläche |
-| `shared/ui` | Primitives, Controls, `Section`, `Group`, `Row`, `Popover` und das App-Theme; nichts über Bausteine |
-| `dashboardStyle/` | Rezepte, Galerie, `resolveStyle`, `materials.ts`, `resolveSurface`, `resolvePage`, `styleToTokens` (Name des Ordners in Schritt 4) |
-| `datasets/` | `DatasetTree`, `FieldChip`, `DatasetsWorkspace`, `DataProfile` |
-| `shared/ui` | `TreeView` |
+| `objects/` | `visuals/`, `visuals/definition/` |
+| `workspace/` | `editor/`, `dashboard/` |
+| `actions/`, `ai/` | `ai/` |
+| `dashboardStyle/` | `style/` |
+| `styles/` | `shared/ui/theme/` |
+| `table/` | `datasets/table/` |
+| `datasets/DataPanel.tsx` | `app/workspaces/DatasetsWorkspace.tsx` |
 
 ## 14. Format-Klick (gelöscht)
 
@@ -1941,7 +1993,8 @@ meldet ein Klickziel einfach seinen `SectionKey`. Steht in Abschnitt 16.
   **eigen** = gesetzt.
 - **Canvas** = Arbeitsfläche des Editors. **Page** = Blatt des
   Dashboards, das Betrachter sehen.
-- **Workspace** = Bereich der Navigationsleiste (Visualize, Datasets).
+- **Workspace** = Bereich der Navigationsleiste (Dashboards, Datasets),
+  in `app/workspaces/`.
   **Editor** = das Bearbeiten eines Dashboards (`editor/`). Nirgends
   sonst heißt etwas „Editor“, auch nicht der Inhalt eines Popovers.
 - **View** = zeichnet nur, ohne Bearbeitung. Kann man darin etwas
@@ -1993,11 +2046,14 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
     ein Urteil.
   - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile: fertig, in
     6.7 und 10.2.
-  - Ordnerbaum mit Dateirollen; offen: Ordner `dashboard/` fürs
-    Dokument, Name `style/` statt `dashboardStyle/`, Ort von `table/`,
-    `ai/` und `actions/` zusammen, App-Theme nach `shared/ui`.
+  - Ordnerbaum (Abschnitt 13): oberste Ebene steht; offen sind das
+    Innere von `shared/` und die Dateien je Ordner.
   - Grenzen als Prüfung (`eslint-plugin-boundaries`) und die Probe.
 - **Stück 12: Regeln und Glossar.** Ersetzt §21 in `DEVELOPMENT.md`.
   Aus Stück 11: kein Alias und keine Hülle ohne eigene Bedeutung.
 - **Stück 13: Reihenfolge der Umsetzung.** Löschen, Commits, Tests,
   Smoke.
+- **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
+  (Liste, Profil, Tabelle, Upload, Feldrollen). Das Fundament legt nur
+  die Orte seiner Dateien und die Schnittstelle zu den Visuals fest
+  (`DataField`, Rollen, `fit`, `DatasetTree`).
