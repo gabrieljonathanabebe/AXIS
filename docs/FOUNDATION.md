@@ -1156,6 +1156,10 @@ type ChartTypeDefinition = VisualTypeDefinition & {
 
 - Erlaubte Aggregationen folgen aus `dataMode` (`aggregated`: alle,
   `points`: keine).
+- **Die Slots heißen wie die Sections im Format-Tab** (Stück 11):
+  kartesisch X axis · Y axis · Color, bei Scatter dazu Size; Kreis
+  Category · Value, ohne Color (die Kategorie färbt). Heute heißen sie
+  beim Bar-Chart Category · Value · Series · Color.
 - Prüfung (Skript): kein Vergleich mit Charttyp-Namen im Code; die
   ECharts-Ausgabe `type: 'bar'` ist erlaubt.
 
