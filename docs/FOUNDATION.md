@@ -317,9 +317,10 @@ type VisualDefinition<V extends Visual> = {
   defaultAppearance: V['appearance']     // style values are null
   getDefaultTitle: (visual: V, fields: DataField[]) => string
   Content: ComponentType<VisualContentProps<V>>
-  sections: SectionForm<V>[]             // Format tab, in this order (6.2)
+  sections: SectionForm<Part, FormContext<V>>[]   // Format tab, in this order (6.2);
+                                         // Part: container, title or a key of appearance
   setup: GroupEntry<V['data']>[]         // Setup tab: groups after the fields (chart: Order)
-  slotSettings: { [K in keyof V['data']]?: ControlForm<V['data'][K]> }
+  slotSettings: { [K in keyof V['data']]?: ControlForm<V['data'][K], FormContext<V>> }
                                          // controls shown under a slot (10.2)
   getFieldSlots: (visual: V) => FieldSlot[]
   setField: (visual: V, slot: string, field: DataField | null)
@@ -599,21 +600,22 @@ type SectionKey<V extends Visual> = 'container' | 'title' | keyof V['appearance'
 ### 6.2 Die Beschreibungen
 
 ```ts
-type SectionForm<V extends Visual, T> = {
-  key: SectionKey<V>
+// C: what options and conditions read (FormContext<V> or DashboardContext)
+type SectionForm<T, C> = {
+  key: string                              // SectionKey<V>; dashboard: 'style' | 'page'
   title: string                            // 'Legend'
   eye?: BooleanKeyOf<T>                    // the eye in the section head
-  groups: GroupEntry<T>[]                  // in this order (6.4)
-  when?: (ctx: SetupContext<V>) => boolean // shown only if it is read
+  groups: GroupEntry<T, C>[]               // in this order (6.4)
+  when?: (setup: C['setup']) => boolean    // shown only if it is read
 }
 
-type GroupEntry<T> = {
+type GroupEntry<T, C> = {
   key?: keyof T        // a block of T; omitted: the group edits keys of T (Layout)
   title: string        // 'Border'
   form: GroupForm      // of T[key], or of some keys of T
-  limits?: Limits | ((value: T, ctx: FormContext) => Limits)
+  limits?: Limits | ((value: T, ctx: C) => Limits)
                        // other bounds at this place: gap max 40, X max = columns − width
-  when?: (ctx: SetupContext) => boolean  // the whole group shown only if read
+  when?: (setup: C['setup']) => boolean  // the whole group shown only if read
 }
 
 type GroupForm<T, K extends keyof T = keyof T> =
@@ -629,10 +631,10 @@ type GroupForm<T, K extends keyof T = keyof T> =
 
 type RowForm<K> = [K] | [K, K]               // wide or pair, nothing else
 
-type ControlForm<V> = ControlKindForm<V> & { // the kinds: 6.6
+type ControlForm<V, C> = ControlKindForm<V, C> & { // the kinds: 6.6
   label: string                              // always; shown above the field
-  enabled?: (block, ctx: FormContext) => boolean   // else dimmed
-  when?: (ctx: SetupContext) => boolean      // only a wide field or an inner block
+  enabled?: (block, ctx: C) => boolean       // else dimmed
+  when?: (setup: C['setup']) => boolean      // only a wide field or an inner block
 }
 
 type SetupContext<V extends Visual> = {     // what the Setup tab decides
@@ -640,9 +642,16 @@ type SetupContext<V extends Visual> = {     // what the Setup tab decides
   type: TypeDefinitionOf<V>                 // ChartTypeDefinition, …
 }
 
-type FormContext<V extends Visual> = SetupContext<V> & {  // what options read
+type FormContext<V extends Visual> = {      // a visual's sections
+  setup: SetupContext<V>
   visual: V
   definition: VisualDefinition<V>           // the blueprint: minSize, …
+  style: ResolvedStyle
+}
+
+type DashboardContext = {                   // Style and Page: no Setup, no when
+  setup: never
+  dashboard: Dashboard
   style: ResolvedStyle
 }
 ```
@@ -655,11 +664,12 @@ type FormContext<V extends Visual> = SetupContext<V> & {  // what options read
   `by` und `variants`. Die Group zeigt zuerst die Auswahl der Variante,
   darunter die Zeilen der gewählten.
 - **Optionen und Bedingungen dürfen den Kontext lesen:**
-  `options: (ctx) => ctx.type.dataLabelPlacements`,
-  `when: (ctx) => ctx.data.colorMode === 'categorical'`. So entscheidet
+  `options: (ctx) => ctx.setup.type.dataLabelPlacements`,
+  `when: (setup) => setup.data.colorMode === 'categorical'`. So entscheidet
   der Typ, was gelesen wird (Grundregel 5), ohne eigene Komponente.
 - **Das Setup blendet aus, das Format dämpft.** `when` liest nur, was
-  der Setup-Tab entscheidet (`SetupContext`: Felder, Typ). Es verbirgt
+  der Setup-Tab entscheidet (`setup`: Felder, Typ); schon der Typ lässt
+  nichts anderes zu. Es verbirgt
   nur, was ganze Zeilen füllt: Section, Group, ein breites Feld oder
   einen inneren Baustein. Ein Feld in einem Paar wird nie verborgen,
   nur gedämpft (`enabled`), z. B. Tick count bei einer Kategorieachse.
@@ -706,8 +716,8 @@ type FormContext<V extends Visual> = SetupContext<V> & {  // what options read
   und `value`/`onChange`.
 - `Section` und `Group` reichen jedem Teil seinen Wert und sein
   `onChange` weiter. Von Hand verdrahtet niemand mehr etwas.
-- `Group` und `Row` nehmen in seltenen Fällen `children` statt `form`.
-  Das gilt nur für die Stil-Galerie, die gesondert geplant wird.
+- Alles im Panel kommt aus Formen, auch die Stil-Galerie (Control-Art
+  `gallery`). `Group` und `Row` nehmen nie `children`.
 - Die Controls wählt eine Tabelle:
   `CONTROLS satisfies Record<ControlKind, ControlComponent>`.
 
@@ -799,6 +809,7 @@ type FormContext<V extends Visual> = SetupContext<V> & {  // what options read
 | `anchor` | `AnchorControl` | `Anchor` (Positionsraster) |
 | `field` | `FieldControl` | ein Datenfeld; Auswahl oder Ablegen, ✕ im Feld |
 | `list` | `ListControl` | eine Liste; ein Eintrag öffnet seine `GroupForm` im Popover |
+| `gallery` | `GalleryControl` | einen Wert aus Optionen mit großer Vorschau, zwei Spalten; eine Radiogruppe (Pfeiltasten wählen, Tab springt weiter) |
 | `group` | – | ein innerer Baustein, Zeilen inline |
 
 **Das Popover rahmt, die Group füllt:**
@@ -839,8 +850,8 @@ entscheidet, es gibt keine Optionen dafür (Stück 11).
 Eine Group je Zeile, rechts ihre Zeilen (`/` trennt Zeilen, `·` steht
 zwischen den Feldern eines Paars). 👁 Auge im Kopf, ◐ Kopf zeigt Auto
 oder eigen (11.7), ＋ Liste, `*` nur, wenn das Setup es zulässt (`when`).
-Den Setup-Tab beschreibt 10.2. Die Stil-Galerie wird gesondert
-geplant.
+Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
+`DashboardContext` (6.2).
 
 **Für alle Arten** (`visuals/`):
 
@@ -865,7 +876,10 @@ geplant.
 **Dashboard ohne Auswahl:**
 
 ```text
-▾ Style                     STYLE_SECTION: Galerie, gesondert geplant
+▾ Style                     STYLE_SECTION, kein Auge, ein Baustein: ohne Group-Kopf
+                  [GalleryControl] je Rezept: Vorschau (Page, drei Flächen
+                  im Material, Palette, Text, Akzent), darunter der Name;
+                  der aktive Stil mit Rahmen; ein Klick wendet ihn an
 ▾ Page                      PAGE_SECTION
   Layout          Padding · Gap
   Background ◐ ＋  Einträge [■ Paint] −
@@ -1459,7 +1473,7 @@ left: Data panel                canvas                       right: Inspector
 
 ```ts
 // in the blueprint
-slotSettings: { [K in keyof V['data']]?: ControlForm<V['data'][K]> }
+slotSettings: { [K in keyof V['data']]?: ControlForm<V['data'][K], FormContext<V>> }
 setup: GroupEntry<V['data']>[]   // groups after the fields (chart: Order)
 
 // from getFieldSlots: which settings a slot shows now
@@ -1609,7 +1623,8 @@ type Dashboard = {
 
 ```ts
 type StyleRecipe = {                 // stored in the dashboard
-  name: string
+  id: string                         // 'midnight'; the gallery marks the active one by id
+  name: string                       // 'Midnight'
   scheme: 'dark' | 'light'
   accent: string                     // hex
   surface: string                    // hex, the color of every sheet
@@ -1634,8 +1649,10 @@ type StyleSurface = { material: Material; border: Stroke; shadows: SurfaceShadow
   liegt einmal in `materials.ts` (`createStyleSurfaces`).
 - Ein Stil wählt ein Material und dazu passende Ränder und Schatten je
   Stelle. Die Legende bekommt keine Scheibe (Fill mit Deckkraft 0).
-- Die Galerie zeigt die Rezepte. Ihre Vorschau liest `ResolvedStyle`
-  wie das Dashboard.
+- Die Galerie zeigt die Rezepte (`GalleryControl` in `STYLE_SECTION`,
+  6.7). Ihre Vorschau (`StylePreview`) liest `ResolvedStyle` wie das
+  Dashboard. Aktiv ist das Rezept mit der `id` des Dashboard-Stils; ein
+  angepasster Stil bekommt später eine neue `id`.
 
 ### 11.3 Fläche und Material
 
@@ -1814,6 +1831,7 @@ function styleToTokens(style: ResolvedStyle): CSSProperties
 | `EFFECT_KIND_OPTIONS` mit fünf Arten | Marks: Shadow, Glow; Flächen: Drop, Inner |
 | „Noise“, „Intensity“ bei Grain und Glow | „Grain“, „Opacity“, „Blur“ |
 | `--canvas-text`, `--canvas-text-muted`, geplante `--control-*` | `styleToTokens` |
+| `StyleGallery` mit eigenen Knöpfen (`aria-pressed`), aktiv über `name` | `GalleryControl` (Radiogruppe) mit `StylePreview`, aktiv über `id` |
 
 ### 11.11 Angepasst in früheren Stücken
 
@@ -1958,6 +1976,10 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 | Sparkline in der Card | Stück 11, Card |
 | Filter je Visual im Setup | Stück 11, Setup |
 | Sortieren nach einem anderen Feld | Stück 11, Setup |
+| Stil anpassen (Akzent, Fläche, Material, Hintergrund) als eigener Stil | Stück 11, Style |
+| Eigene Stile speichern und in anderen Dashboards nutzen | Stück 11, Style |
+| Stil als Datei exportieren und importieren (wie Themes in Power BI) | Stück 11, Style |
+| „Alles auf den Stil zurücksetzen“: jeder eigene Wert wieder Auto | Stück 11, Style |
 
 ## 17. Offen
 
@@ -1965,8 +1987,8 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   - Inventar aller Typen und exportierten Symbole:
     `FOUNDATION_INVENTORY.md`; alle 341 Dateien und 870 Symbole haben
     ein Urteil.
-  - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile: stehen in
-    6.7 und 10.2; offen ist nur die Stil-Galerie.
+  - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile: fertig, in
+    6.7 und 10.2.
   - Ordnerbaum mit Dateirollen; offen: Ordner `dashboard/` fürs
     Dokument, Name `style/` statt `dashboardStyle/`, Ort von `table/`,
     `ai/` und `actions/` zusammen, App-Theme nach `shared/ui`.

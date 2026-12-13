@@ -950,17 +950,17 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `dashboardStyle/`
 
-**`StyleGallery.css`** – **bleibt**
+**`StyleGallery.css`** – **aufgeteilt** → `StylePreview.css` und `GalleryControl.css` (Raster, Rahmen des aktiven) (S11)
 
-**`StyleGallery.tsx`** – **bleibt** → Vorschau liest `ResolvedStyle.surfaces` (S10)
+**`StyleGallery.tsx`** – **aufgeteilt** → `StylePreview.tsx` (Vorschau, liest `ResolvedStyle`) und `GalleryControl` in `shared/ui` (S10, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `StyleGalleryProps` | Typ, intern | bleibt |  | S10 | manuell |
-| `StylePreviewProps` | Typ, intern | bleibt |  | S10 | manuell |
+| `StyleGalleryProps` | Typ, intern | ersetzt | `GalleryControlForm` | S11 | manuell |
+| `StylePreviewProps` | Typ, intern | bleibt | in `StylePreview.tsx` | S11 | manuell |
 | `PreviewContainerProps` | Typ, intern | bleibt | zeichnet die Fläche wie alle anderen | S10 | manuell |
-| `StylePreviewStyle` | Typ, intern | bleibt |  | S10 | manuell |
-| `StyleGallery` | Komponente | bleibt | Anwenden: ein `dashboard/update` | S10 | manuell |
+| `StylePreviewStyle` | Typ, intern | bleibt | in `StylePreview.tsx` | S11 | manuell |
+| `StyleGallery` | Komponente | ersetzt | `GalleryControl` (Radiogruppe) in `STYLE_SECTION`; aktiv über `id` | S11 | manuell |
 
 **`applyDashboardStyle.ts`** – **entfällt** → ein `dashboard/update` mit `style` (S10)
 
@@ -994,7 +994,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `GRAPHITE` | Konstante | bleibt |  |  | manuell |
-| `STYLE_RECIPES` | Konstante | bleibt |  |  | manuell |
+| `STYLE_RECIPES` | Konstante | bleibt | jedes Rezept bekommt eine `id` | S11 | manuell |
 
 **`types.ts`** – **bleibt** → neue Form aus Stück 10 (S10)
 
@@ -1003,7 +1003,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ColorScheme` | Typ | bleibt |  |  | manuell |
 | `StyleMaterial` | Typ, intern | umbenannt | `MaterialPreset` | S10 | manuell |
 | `CanvasGlow` | Typ | umbenannt | `PageGlow` | S11 | manuell |
-| `StyleRecipe` | Typ | bleibt | `canvas` heißt `page` | S10, S11 | manuell |
+| `StyleRecipe` | Typ | bleibt | `canvas` heißt `page`; neu `id` | S10, S11 | manuell |
 | `DashboardCanvas` | Typ | umbenannt | `DashboardPage` (`{ background: Paint[] \| null; spacing: Spacing }`), zieht zum Dashboard-Typ | S2, S10, S11 | manuell |
 | `StyleColors` | Typ | bleibt |  |  | manuell |
 | `ResolvedStyle` | Typ | bleibt | neue Form mit `surfaces` und `page` | S10, S11 | manuell |
