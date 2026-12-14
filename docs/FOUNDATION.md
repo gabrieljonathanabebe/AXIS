@@ -992,25 +992,25 @@ Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
 | Heute | Neu |
 |---|---|
 | `ObjectFormatPanel` | `InspectorPanel` mit den Tabs `VisualSetup` und `VisualFormat` |
-| `ObjectFormatElementEntry`, `ElementEntry` | `SectionForm` |
-| `ElementFormatProps`, alle `…Format`-Komponenten (`LegendFormat`, `AxisFormat`, …) | `SectionForm` als Daten, gezeichnet von `Section` |
+| `ObjectFormatElementEntry` | `SectionForm` |
+| alle Element-Komponenten (`LegendElement`, `AxisElement`, `ColorScaleElement`, `MarksElement`, `ContainerElement`, `CardValueElement`) | `SectionForm` als Daten, gezeichnet von `Section` |
 | alle Groups als Komponenten (`StrokeGroup`, `BorderGroup`, `TextStyleGroup`, …) | `GroupForm` als Daten, gezeichnet von `Group` |
 | `Editor`, `PaintEditor`, `EffectEditor`, Popover-Variante `'editor'` | `Popover` mit `title`, Inhalt aus der `GroupForm` |
 | `PaintRow`, `EffectRow`, `DateFormatRow`, `Row label="…"` (Label links) | eine `Row`, Labels über den Feldern |
 | `getVisibility`, `FormatVisibility` an Aufrufen | `eye` in der Form |
 | `groups` (kleine Elemente als Groups ihres Elternteils) | Section-Test |
-| `VisualElement<V>`, `ChartFormatElement`, `CardFormatElement`, `ContainerFormatElement`, `ObjectFormatElement` | `SectionKey<V>` |
+| `ChartFormatElement`, `CardFormatElement`, `ContainerFormatElement`, `ObjectFormatElement` | `SectionKey<V>` |
 | `ObjectPanelProps`, `ChartFormatProps` | `Section` zeichnet die Form |
 | `getObjectFormatElementOptions`, `getObjectParentFormatElement`, `resolveObjectFormatElement` | `sections` im Bauplan |
 | `revealedGroup`, `data-format-group`, `FormatTarget` | entfallen |
-| `isShown` | `when` (nur Groups und Sections) |
+| `isShown` | `when` (liest nur das Setup, verbirgt ganze Zeilen) |
 | Felder erscheinen oder werden breit je nach Option | Felder bleiben, gedämpft über `enabled` |
 | `NumberFormat.currency` | die Währung ist `type` (`'EUR'`) |
-| `COLOR_GROUP` | Feldart `color` in anderen Groups |
+| `ColorGroup` | Control-Art `color` (`ColorControl`) in anderen Groups |
 | Präfix/Suffix im eigenen Popover | Zeile Prefix · Suffix |
 | Größe der Farbskala als B × H mit Umrechnung (`colorScaleSize`) | Length · Thickness, ohne Umrechnung |
 | kombinierte Auswahl für Gewicht und Stil (`TextFace`, `toFontFaceKey`) | ein Wert `fontFace` (Stück 11) |
-| `FieldSlotsGroup`, `EncodingsGroup` | Zeilen mit `FieldControl` |
+| `EncodingsGroup` | Zeilen mit `FieldControl` |
 | `GradientStopsGroup` mit einer Zeile je Stopp (Position, Farbe, Deckkraft, −) | Balken für die Position, darunter nur die Farbe des gewählten Stopps |
 | Options-Dateien in `shared/ui` (`alignmentOptions`, `fontFaceOptions`, `effectKindOptions`, `positionOptions`) | neben ihrem Typ, im Control oder in der Form |
 | `SOLID_PAINT_OPTIONS`, `toSolidPaintPart`, `paintParts` | der Typ entscheidet (`Color` oder `Paint`) |
@@ -1019,7 +1019,7 @@ Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
 | Überschriften in Großbuchstaben (O20), `is-subgroup` | drei Schriftstufen, normale Schreibweise |
 | Zeilen mit drei Controls (`has-lead`), halbe Zeilen | Paar oder breit |
 | ⚙ in der Icon-Spalte, 24 px Icon-Spalte, 12 px Innenrand | Popover über das Feld, 20 px, 8 px |
-| `useEditor()` in Visual-Komponenten | `onUpdate`, `VisualContext` |
+| Editor-Zustand direkt in Visual-Komponenten | `onUpdate`, `VisualContext` |
 | `LayoutGroup` für alles mit Maßen (Container, Legende, Tooltip, Farbskala, „Layout“ in den Labels mit Tick count und Rotation) | Group „Layout“ nur für die Box einer Section; Tick count und Rotation in Labels |
 | `MARK_GROUP_ORDER`, `chartTypeMarkGroups` | eine Liste in `MARKS_SECTION_FORM`, jede Group mit `when` nach `MARK_KEYS` |
 | Props `dateAxis`, `defaultTitle`, `group="xAxisLabels"` an Aufrufen | `createAxisLabelsGroupForm(channel)`; Standardtitel als Platzhalter aus dem aufgelösten Wert |
@@ -2063,6 +2063,63 @@ src/
 | `table/` | `datasets/table/` |
 | `datasets/DataPanel.tsx` | `app/workspaces/DatasetsWorkspace.tsx` |
 
+### 13.1 Prüfungen (Schritt 5)
+
+Die Regeln aus 13 werden zu Prüfungen, die beim Commit scheitern
+(`scripts/check.sh`). Heute laufen sie nur als Warnung oder gar nicht.
+
+| Prüfung | Werkzeug | sichert | heute |
+|---|---|---|---|
+| Grenzen | `eslint-plugin-boundaries` in `eslint.config.js` | Importe zeigen nur nach unten (Reihenfolge in 13) | Warnung, eigene Config mit den alten Ordnern |
+| Typ-Importe | `@typescript-eslint/consistent-type-imports` | jeder reine Typ-Import heißt `import type` | – |
+| Kreise | `madge --circular`, Typ-Importe ausgenommen | kein Kreis zur Laufzeit | läuft, scheitert nie (`\|\| true`) |
+| Kopien | `jscpd`, Schwelle 0 | kein kopierter Code zwischen Arten | nicht in `check.sh` |
+| Ungenutztes | `knip` | keine toten Dateien und Exporte | scheitert nie (`--no-exit-code`) |
+| Probe | Skript | Regeln, die kein Werkzeug kennt (unten) | – |
+| Form-Tests | Vitest | jede Form deckt ihren Typ ab | – |
+
+```js
+// eslint.config.js: element types from bottom to top; each may import
+// the ones below it, with three exceptions
+const LAYERS = [
+  ['shared-root', 'src/shared/*.ts'], ['api', 'src/shared/api'],
+  ['blocks', 'src/shared/blocks'], ['format', 'src/shared/format'],
+  ['ui', 'src/shared/ui'], ['style', 'src/style'], ['queries', 'src/queries'],
+  ['datasets', 'src/datasets'], ['definition', 'src/visuals/definition'],
+  ['kind', 'src/(charts|cards)'], ['visuals', 'src/visuals'],
+  ['dashboard', 'src/dashboard'], ['ai', 'src/ai'], ['editor', 'src/editor'],
+  ['app', 'src/app'], ['entry', 'src/main.tsx'],
+]
+// 1. blocks → ui: only `import type` (the grammar of the forms)
+// 2. a kind imports no other kind
+// 3. above visuals nobody imports a kind; they ask the registry
+```
+
+**Die Probe (Skript)** prüft:
+- kein `types.ts` (Ausnahme `datasets/` bis zu seinem Stück);
+- kein Vergleich von `kind` mit einem Art-Namen außerhalb der Registry
+  und der Arten;
+- kein Vergleich mit Charttyp-Namen außerhalb von
+  `chartTypeDefinitions.ts` (8.2);
+- Beschreibungen heißen `…_SECTION_FORM`, `…_GROUP_FORM`,
+  `…_CONTROL_FORM`, `…_GROUP_ENTRIES`.
+
+**Die Form-Tests** (je Section und Baustein) prüfen: Jeder Schlüssel
+kommt genau einmal vor (6.4); „Layout“ enthält nur `position`, `anchor`,
+`size`, `spacing` (6.4); ein Feld mit `when` steht allein in seiner
+Zeile (6.2); jeder Resolver lässt kein `null` aus dem Stil übrig (11.5).
+
+**Aus der alten Config fällt weg:** `eslint.boundaries.config.js`, die
+Schichten von `shared/ui` nach Ordnern (`primitives` → `controls` →
+`rows` → `groups` → `containers`), `editorFrame`, `editors`, `uiViews`,
+`orchestration`, `table` als Art.
+
+**Schluss-Probe des Plans** (per Skript, Stand 14.12.2026): alle
+870 Symbole und 341 Dateien mit Urteil und Zielpfad; 715 bleibende und
+neue Symbole in genau einer Datei, keine Datei außerhalb des Baums;
+alle Namen in den Spalten „Heute“ gibt es im Code; die Schichtfolge hat
+keinen Kreis.
+
 ## 14. Format-Klick (gelöscht)
 
 Formatieren per Klick auf den Canvas entfällt ganz. Kommt es zurück,
@@ -2157,8 +2214,7 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
     6.7 und 10.2.
   - Ordnerbaum (Abschnitt 13): fertig. Jede heutige Datei hat ihren
     Zielpfad, jedes Symbol seine Datei (Anhang „Zielbild“ im Inventar).
-  - Offen (Schritt 5): Grenzen als Prüfung (`eslint-plugin-boundaries`)
-    und die Schluss-Probe.
+  - Prüfungen und Schluss-Probe (13.1): zur Freigabe.
 - **Stück 12: Regeln und Glossar.** Ersetzt §21 in `DEVELOPMENT.md`.
   Aus Stück 11: kein Alias und keine Hülle ohne eigene Bedeutung.
 - **Stück 13: Reihenfolge der Umsetzung.** Löschen, Commits, Tests,
