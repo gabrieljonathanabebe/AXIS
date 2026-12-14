@@ -2386,8 +2386,6 @@ FOUNDATION.md ist das Zielbild; ARCHITECTURE.md und DESIGN_SYSTEM.md
 sind veraltet. Der Abschnitt entfällt am Ende des Umbaus.
 ```
 
-Regel 2 steht unter Vorbehalt (Abschnitt 17).
-
 ### 15.7 Was wegfällt
 
 | Heute | Neu |
@@ -2405,6 +2403,8 @@ Regel 2 steht unter Vorbehalt (Abschnitt 17).
 | Skill `deletion-scan` | der Umbau löscht nach Plan |
 | `COMPONENTS.md`, `design-findings.md` | Ordnerregeln und Namen; `design`-Issues |
 | §4–7, §10, §11, §14, §15 von `DEVELOPMENT.md`, Graphify-Zeile | `AGENTS.md`, §21 |
+| Cascade Layers je Ebene (ROADMAP 3.14, Teil 10) | C11; die Komponenten werden neu geschrieben |
+| Label `accessibility` (unbenutzt) | gelöscht |
 
 ## 16. Ideen für später
 
@@ -2456,13 +2456,6 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
     Zielpfad, jedes Symbol seine Datei (Anhang „Zielbild“ im Inventar).
   - Prüfungen und Schluss-Probe (13.1): fertig.
 - **Stück 12 (entschieden): Regeln, Begriffe und Docs** (Abschnitt 15).
-  Unter Vorbehalt, Fragen an den Nutzer:
-  - `AGENTS.md`, Regel 2: Tippt der Nutzer Anwendungscode immer selbst?
-    Dann steht es fest in `AGENTS.md` statt in jeder Übergabe.
-  - Cascade Layers je Ebene (ROADMAP 3.14, Teil 10): Empfehlung
-    entfallen; C11 und die neu geschriebenen Komponenten machen sie
-    überflüssig.
-  - Label `accessibility`: unbenutzt, nicht im Schema von §20.
 - **Stück 13: Reihenfolge der Umsetzung.** Löschen, Commits, Tests,
   Smoke; Prüfungen nach dem Strangler-Muster (neue Ordner streng, alte
   ungeprüft bis leer, ESLint `--suppress-all` wo nötig, am Ende ganz
