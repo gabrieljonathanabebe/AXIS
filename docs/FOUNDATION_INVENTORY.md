@@ -1027,7 +1027,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `DatasetProfileViewProps` | Typ, intern | umbenannt | `DataProfileProps` | S11 | manuell |
 | `DatasetStat` | Typ, intern | bleibt |  |  | manuell |
-| `DatasetProfileView` | Komponente | umbenannt | `DataProfile` | S11 | manuell |
+| `DatasetProfileView` | Komponente | umbenannt | `DataProfile`; bis zum Datasets-Stück `<details>` statt `Group` | S11 | manuell |
 
 **`DatasetTile.css`** – **entfällt** → mit `DatasetTile` (S9)
 
@@ -1629,9 +1629,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `shared/ui/`
 
-**`EditableText.css`** – **bleibt**
+**`EditableText.css`** – **zieht um** → nach `primitives/` (S11)
 
-**`EditableText.tsx`** – **bleibt** → Titel und Name direkt bearbeiten
+**`EditableText.tsx`** – **zieht um** → nach `primitives/`: Titel und Name direkt bearbeiten (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -1682,9 +1682,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `MAX_RADIAL_RADIUS` | Konstante, intern | zieht um | nach `PaintControl` | S11 | manuell |
 | `PaintEditor` | Komponente | entfällt | Popover von `PaintControl` | S11 | manuell |
 
-**`Panel.css`** – **bleibt**
+**`Panel.css`** – **zieht um** → nach `display/` (S11)
 
-**`Panel.tsx`** – **bleibt** → Rahmen von `NavigatorPanel` und `InspectorPanel` (S9)
+**`Panel.tsx`** – **zieht um** → nach `display/`: Rahmen von `NavigatorPanel` und `InspectorPanel` (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -1841,9 +1841,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `IconBadgeProps` | Typ, intern | bleibt |  |  | manuell |
 | `IconBadge` | Komponente | bleibt |  |  | manuell |
 
-**`MiniHistogram.css`** – **bleibt**
+**`MiniHistogram.css`** – **zieht um** → nach `datasets/` (S11)
 
-**`MiniHistogram.tsx`** – **bleibt**
+**`MiniHistogram.tsx`** – **zieht um** → nach `datasets/` (nur dort genutzt; das Datasets-Stück entscheidet) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -1916,14 +1916,14 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `GradientStopsGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `GradientStopsGroup` | Komponente | ersetzt | `StopsControl` | S11 | manuell |
 
-**`Group.css`** – **bleibt**
+**`Group.css`** – **zieht um** → nach `form/` (S11)
 
-**`Group.tsx`** – **bleibt** → zeichnet eine `GroupForm` oder nimmt `children` (S11)
+**`Group.tsx`** – **zieht um** → nach `form/`: zeichnet nur eine `GroupForm`, ohne `children`, `collapsible`, `icon` (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `FormatVisibility` | Typ | entfällt | `eye` in der Form | S5, S11 | manuell |
-| `GroupProps` | Typ, intern | bleibt | `form` mit Wert oder `children` | S11 | manuell |
+| `GroupProps` | Typ, intern | bleibt | `form` mit Wert und `onChange`; kein `children` | S11 | manuell |
 | `GroupHeadProps` | Typ | bleibt | Kopf von Section und Group | S11 | manuell |
 | `Group` | Komponente | bleibt | zeichnet eine `GroupForm`: Kopf (Titel, Auge, Auto/eigen), Zeilen | S10, S11 | manuell |
 
@@ -2218,9 +2218,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `shared/ui/tiles/`
 
-**`Tile.css`** – **bleibt**
+**`Tile.css`** – **zieht um** → nach `datasets/` (S11)
 
-**`Tile.tsx`** – **bleibt** → Kacheln der Datasets
+**`Tile.tsx`** – **zieht um** → nach `datasets/` (nur dort genutzt; das Datasets-Stück entscheidet) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|

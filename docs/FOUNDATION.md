@@ -823,7 +823,6 @@ type DashboardContext = {                   // Style and Page: no Setup, no when
 | `paint` | `PaintControl` | `Paint`: ein breites Feld [■ Hex oder Name · Deckkraft]; öffnet das Popover mit Solid · Linear · Radial |
 | `stops` | `StopsControl` | `GradientStop[]`: ein Balken (Stopp wählen, ziehen, Pfeiltasten in 1-%-Schritten); darunter die Farbe des gewählten Stopps (`ColorControl`), − entfernt ihn |
 | `anchor` | `AnchorControl` | `Anchor` (Positionsraster) |
-| `field` | `FieldControl` | ein Datenfeld; Auswahl oder Ablegen, ✕ im Feld |
 | `list` | `ListControl` | eine Liste; ein Eintrag öffnet seine `GroupForm` im Popover |
 | `gallery` | `GalleryControl` | einen Wert aus Optionen mit großer Vorschau, zwei Spalten; eine Radiogruppe (Pfeiltasten wählen, Tab springt weiter) |
 | `group` | – | ein innerer Baustein, Zeilen inline |
@@ -1535,6 +1534,8 @@ Setup (Card)
 - Die Feld-Slots sind für alle Arten gleich, kommen aus
   `getFieldSlots`, sind nach `fit` sortiert und nehmen abgelegte Felder
   an. Ablegen hier und auf dem Canvas geht über `setField`.
+- `VisualSetup` setzt je Slot einen `FieldControl` (visuals/) ein, keine
+  Control-Art (13); darunter die Einstellungen über `Control`.
 - Jeder Feld-Slot ist eine breite Zeile, damit lange Spaltennamen
   ganz zu lesen sind. Der Kopf „Fields“ zeigt rechts gedämpft den
   Datensatz des Visuals.
@@ -1944,8 +1945,10 @@ src/
     api/              client, schema, useQuery
     ui/               Designsystem: kennt Bausteine, keine Visuals, Arten, Datensätze
       theme/          App-CSS
-      primitives/     Button, IconButton, Input, Popover, SelectMenu, SwatchButton, Panel …
-      display/        EmptyState, IconBadge, MiniHistogram, TreeView, SurfaceLayers …
+      primitives/     bedienbar: Button, IconButton, Chip, Input, NumberInput, TextInput,
+                      EditableText, SelectButton, SelectMenu, SwatchButton, Popover, TreeView
+      display/        zeigt oder rahmt nur: EmptyState, IconBadge, OptionLabel, Panel,
+                      SurfaceLayers, SurfaceBorder
       form/           die Ebenen: Section.tsx, Group.tsx, Row.tsx, Control.tsx,
                       je Datei Komponente + ihre Grammatik
       controls/       die Control-Arten, je Datei Komponente + ihre Form
@@ -1962,6 +1965,16 @@ src/
   so alle Pfeile in eine Richtung; Lint erzwingt `import type`,
   `eslint-plugin-boundaries` unterscheidet Typ- und Wert-Importe, `madge`
   prüft Kreise zur Laufzeit.
+- **In `shared/ui` liegt nur, was mindestens zwei Bereiche nutzen oder
+  was Material der Controls ist.** Was nur ein Bereich braucht, liegt bei
+  ihm: `MiniHistogram` und `Tile` ziehen nach `datasets/` (das
+  Datasets-Stück entscheidet über sie). `TreeView` bleibt geteilt (Tab
+  Data, später der Ebenen-Baum). `containers/` und `tiles/` entfallen.
+- **`FieldControl` ist keine Control-Art.** Er kennt `FieldSlot` und
+  `DataField`, die über `shared/` liegen; `VisualSetup` setzt ihn je Slot
+  aus `getFieldSlots` direkt ein.
+- **`Section` zeichnet ihren Kopf selbst**, es gibt kein `Collapsible`.
+  `DataProfile` nimmt bis zum Datasets-Stück `<details>` statt `Group`.
 - **Die Control-Tabelle** (`kind` → Komponente) reicht ein Context von
   oben (`FormProvider`). Sonst wäre die Rekursion ein Kreis zur
   Laufzeit: `Group` → `Control` → `ListControl` → `Group`. So zeichnen
@@ -2082,8 +2095,7 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile: fertig, in
     6.7 und 10.2.
   - Ordnerbaum (Abschnitt 13): oberste Ebene und `shared/` stehen;
-    offen sind zwei Folgen (`FieldControl` keine Control-Art,
-    `Collapsible` in `ui/display`) und die Dateien je Ordner.
+    offen sind die Zielpfade je Datei (per Skript, unklare Fälle einzeln).
   - Grenzen als Prüfung (`eslint-plugin-boundaries`) und die Probe.
 - **Stück 12: Regeln und Glossar.** Ersetzt §21 in `DEVELOPMENT.md`.
   Aus Stück 11: kein Alias und keine Hülle ohne eigene Bedeutung.
