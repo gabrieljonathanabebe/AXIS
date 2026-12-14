@@ -208,12 +208,17 @@ type DashboardPage = {              // the sheet the visuals sit on
 ### 3.2 Aktionen
 
 ```ts
-type EditorAction =
+// dashboard/dashboardReducer.ts: changes to the document
+type DashboardAction =
   | { type: 'dashboard/update'
       patch: Partial<Omit<Dashboard, 'visuals' | 'version'>> }
   | { type: 'visual/add'; visual: Visual }
   | { type: 'visual/update'; id: string; patch: VisualPatch }
   | { type: 'visual/remove'; id: string }
+
+// editor/editorReducer.ts: the session on top (Stück 11)
+type EditorAction =
+  | DashboardAction
   | { type: 'activeVisual/set'; id: string | null }
   | { type: 'selection/set'; selection: DataSelection | null }
 
@@ -236,13 +241,17 @@ type VisualPatch<V extends Visual = Visual> = {
 ### 3.3 Reducer
 
 ```ts
+function dashboardReducer(dashboard: Dashboard, action: DashboardAction)
+  : Dashboard                                   // dashboard/
 function editorReducer(state: EditorState, action: EditorAction)
-  : EditorState
+  : EditorState                                 // editor/: calls dashboardReducer
 function updateVisual(visual: Visual, patch: VisualPatch): Visual
 function copyVisual(source: Visual, visuals: Visual[]): Visual
 ```
 
-- Ein Reducer, kein Reducer je Art.
+- Ein Reducer, kein Reducer je Art. `dashboardReducer` ändert das
+  Dokument; `editorReducer` ruft ihn und regelt danach die Sitzung (das
+  neue Visual wird aktiv …). Ask Cevyn erzeugt nur `DashboardAction`.
 - Ändert sich nichts, bleibt der Zustand derselbe (kein leerer
   Undo-Schritt).
 - Kopieren ist `copyVisual` plus `visual/add`; es gibt einen Weg zum
@@ -1201,6 +1210,10 @@ function resolveChartData(chart: Chart, fields: DataField[])
 - `ChartData` ist die Einstellung, `ResolvedChartData` das, was daraus
   gerade gilt (wie `StyleRecipe` und `ResolvedStyle`). Abfrage,
   ECharts, Standardtitel und Panel-Hinweise lesen nur das Aufgelöste.
+- **Eine Regel für Aggregationen** (Stück 11): `getAggregations(field)`
+  in `queries/aggregations.ts` (Kennzahl: alle, sonst nur `count`).
+  `resolveChartData` und `resolveCardData` rufen sie; heute steht sie
+  doppelt (`isCountOnly`, `getCardAggregations`).
 - **`colorMode`:** `continuous`, wenn das Farbfeld eine Kennzahl ist
   oder ein Datum bei `dataMode: 'points'`; `constant` ohne Farbfeld;
   sonst `categorical`. Radiale Charts sind immer `categorical`.
@@ -1350,6 +1363,7 @@ Die Option-Funktion einer Section liegt in ihrem Ordner, neben ihrer
 | Heute | Neu |
 |---|---|
 | `encoding.series` | `encoding.color` mit Kategoriefeld |
+| `isCountOnly`, `getCardAggregations` (dieselbe Regel zweimal) | `getAggregations` in `queries/aggregations.ts` |
 | `limit.kind` | `limit.from` |
 | `ChartDefinition.type`, `defaultAggregation`, `supportedAggregations` | entfallen |
 | 8 Abfragen nach Typnamen, `isPointsChartType`, `isRadialChartType` | `mark`, `hasHole`, `dataMode`, `coordinates` |
@@ -1928,8 +1942,7 @@ src/
                       VisualTitle, VisualSetup, VisualFormat, VisualPicker,
                       FieldControl, FieldDropOverlay, CONTAINER_SECTION_FORM,
                       TITLE_SECTION_FORM, place.ts
-  charts/  cards/     die Arten: Typen, Bauplan, Typdefinitionen, resolve…Data,
-                      Feld-Slots, …Content, setup, ein Ordner je Section
+  charts/  cards/     die Arten, innen wie das Modell (siehe unten)
   visuals/definition/ was eine Art umsetzt: VisualDefinition, VisualBase,
                       FieldSlot, FormContext, VisualContentProps, VisualContext
   datasets/           Datensätze: Typen, API, Felder und Rollen, DatasetTree,
@@ -1986,6 +1999,50 @@ src/
   andere in `visuals/` liegt über den Arten und darf die Registry fragen.
 - **Workspaces** sind Sache der App: Sie setzen die Teile eines Bereichs
   zusammen, die Bereiche wissen nichts von der Navigationsleiste.
+- **Eine Art ist innen gebaut wie ihr Modell**, nicht wie die Tabs:
+
+  ```text
+  charts/
+    chartDefinition.ts       Chart = { data, appearance }, Standardwerte, Bauplan
+    chartTypeDefinitions.ts  chartIcons.ts
+    ChartContent.tsx  EChart.tsx  getNumericDomain.ts  usePrefersReducedMotion.ts
+    data/          chartFieldSlots.ts  order.ts  resolveChartData.ts
+                   createChartQuery.ts  chartsApi.ts  useChartResult.ts  getChartTitle.ts
+    appearance/    resolveChartAppearance.ts
+      marks/  axes/  legend/  colorScale/  tooltip/   je Section ein Ordner
+    echarts/       der Adapter, darin plot/
+  cards/
+    cardDefinition.ts  CardContent.tsx
+    data/          cardFieldSlots.ts  resolveCardData.ts  useCardResult.ts
+                   cardsApi.ts  getCardTitle.ts
+    appearance/    resolveCardAppearance.ts
+      value/       value.ts
+  ```
+
+  `visuals/VisualSetup` zeichnet `data/` jeder Art, `visuals/VisualFormat`
+  ihre Sections aus `appearance/`. `visuals/` selbst hat keinen
+  Datenteil.
+- **Kein `types.ts`.** Ein Typ liegt in der Datei, die ihn festlegt:
+  neben seinen Standardwerten, seiner Form oder der Funktion, die ihn
+  erzeugt (`Chart` in `chartDefinition.ts`, `LegendAppearance` in
+  `legend/legend.ts`, `DashboardAction` in `dashboardReducer.ts`,
+  `ResolvedStyle` in `resolveStyle.ts`). `visuals/definition/visualDefinition.ts`
+  ist der Vertrag, `visuals/visual.ts` hält `Visual` mit seinen
+  Funktionen. Ausnahmen: `shared/api/schema.ts` (erzeugt) und
+  `datasets/` bis zu seinem Stück.
+- **Was zwei Arten gleich tun, liegt einmal darunter** (`visuals/`,
+  `queries/`, `shared/`); die Art liefert nur, was bei ihr anders ist.
+  Allgemeiner Code (`visuals/`, `dashboard/`, `ai/`, `editor/`)
+  vergleicht nie `kind` mit einem Namen, er fragt die Registry.
+  `jscpd` meldet Kopien als Fehler (Schritt 5).
+- **Formen neben ihrem Typ, auch für Controls:** `AGGREGATION_CONTROL_FORM`
+  in `queries/aggregations.ts`, `TIME_GRAIN_CONTROL_FORM` in
+  `shared/blocks/timeGrain.ts`, `ORDER_GROUP_FORM` in `charts/data/order.ts`.
+- **Ein Baustein in `shared/blocks/`** ist ein Typ mit eigener Form
+  oder einer, der an mehreren Stellen vorkommt. Teil-Typen, die nur in
+  einem Baustein vorkommen, bleiben bei ihm (`Side` bei `Anchor`,
+  `GradientStop` bei `Paint`, `Grain` bei `Material`, `LineStyle` bei
+  `Stroke`, `FontFace` bei `TextStyle`, `CurrencyCode` bei `NumberFormat`).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
@@ -2095,10 +2152,8 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile: fertig, in
     6.7 und 10.2.
   - Ordnerbaum (Abschnitt 13): oberste Ebene und `shared/` stehen. Jede
-    Datei hat im Inventar ihren Zielpfad (341 Dateien → 316 Zieldateien,
-    21 ganz neu). Offen: Ordner je Section, Typen bei ihrer Section,
-    was ein Baustein ist, Aktionen von `dashboard/` und `editor/`,
-    Ort von `AGGREGATION_CONTROL_FORM`.
+    Datei hat im Inventar ihren Zielpfad. Offen: die neuen Symbole des
+    Plans je einer Datei zuordnen.
   - Grenzen als Prüfung (`eslint-plugin-boundaries`) und die Probe.
 - **Stück 12: Regeln und Glossar.** Ersetzt §21 in `DEVELOPMENT.md`.
   Aus Stück 11: kein Alias und keine Hülle ohne eigene Bedeutung.

@@ -51,7 +51,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `setChartTitle` | Funktion, intern | ersetzt | `createVisual`, Patch auf `title` | S9 | Tabelle |
 | `translateCevynActions` | Funktion | bleibt | über `createVisual` und `visual/update` | S9 | manuell |
 
-**`types.ts`** – **zieht um** → nach `ai/`; neue Aktionen `visual/create`, `visual/update`, `visual/remove` (S9, S11)<br>Ziel: `ai/types.ts`
+**`types.ts`** – **zieht um** → `ai/cevynActions.ts`; neue Aktionen `visual/create`, `visual/update`, `visual/remove` (S9, S11)<br>Ziel: `ai/cevynActions.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -132,7 +132,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `formatShortcut` | Funktion | bleibt |  |  | manuell |
 
-**`types.ts`** – **bleibt** → Editor-Befehle `visual.*`, `WorkspaceId` (S6, S9, S11)<br>Ziel: `app/types.ts`
+**`types.ts`** – **aufgeteilt** → kein `types.ts`: Befehle in `commands.ts`, `WorkspaceId` in `useWorkspaceLayout.ts` (S6, S9, S11)<br>Ziel: `app/commands.ts`, `app/useWorkspaceLayout.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -173,21 +173,21 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `CardContent` | Komponente | bleibt | auflösen, abfragen, HTML | S8 | manuell |
 
-**`CardSelectionGroup.tsx`** – **ersetzt** → `SELECTION_LABEL_GROUP_FORM` (Daten) (S8, S11)<br>Ziel: keine eigene Datei (`SELECTION_LABEL_GROUP_FORM` in `cards/value/value.ts`)
+**`CardSelectionGroup.tsx`** – **ersetzt** → `SELECTION_LABEL_GROUP_FORM` (Daten) (S8, S11)<br>Ziel: keine eigene Datei (`SELECTION_LABEL_GROUP_FORM` in `cards/appearance/value/value.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `CardSelectionGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
 | `CardSelectionGroup` | Komponente | ersetzt | `SELECTION_LABEL_GROUP_FORM` | S11 | manuell |
 
-**`CardValueElement.tsx`** – **ersetzt** → `VALUE_SECTION_FORM` (Daten) (S8, S11)<br>Ziel: keine eigene Datei (`VALUE_SECTION_FORM` in `cards/value/value.ts`)
+**`CardValueElement.tsx`** – **ersetzt** → `VALUE_SECTION_FORM` (Daten) (S8, S11)<br>Ziel: keine eigene Datei (`VALUE_SECTION_FORM` in `cards/appearance/value/value.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `CardValueElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
 | `CardValueElement` | Komponente | ersetzt | `VALUE_SECTION_FORM` | S11 | manuell |
 
-**`cardDropSlots.ts`** – **umbenannt** → `cardFieldSlots.ts` (S6)<br>Ziel: `cards/cardFieldSlots.ts`
+**`cardDropSlots.ts`** – **umbenannt** → `cardFieldSlots.ts` (S6)<br>Ziel: `cards/data/cardFieldSlots.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -213,7 +213,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `reduceCard` | Funktion | ersetzt | `updateVisual` | S2 | Tabelle |
 
-**`cardsApi.ts`** – **bleibt**<br>Ziel: `cards/cardsApi.ts`
+**`cardsApi.ts`** – **bleibt**<br>Ziel: `?`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -233,19 +233,19 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `createDefaultCardSpec` | Funktion | ersetzt | `DEFAULT_CARD_DATA`, `DEFAULT_CARD_APPEARANCE` | S1, S10 | manuell |
 | `createCardInstance` | Funktion | ersetzt | `createVisual` | S1 | manuell |
 
-**`getCardAggregations.ts`** – **geht auf** → in `resolveCardData` (S8)<br>Ziel: keine eigene Datei (in `cards/resolveCardData.ts`)
+**`getCardAggregations.ts`** – **geht auf** → in `getAggregations` (`queries/aggregations.ts`): eine Regel für Chart und Card (S8, S11)<br>Ziel: keine eigene Datei (`getAggregations` in `queries/aggregations.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getCardAggregations` | Funktion | ersetzt | `resolveCardData` | S8 | Tabelle |
+| `getCardAggregations` | Funktion | ersetzt | `getAggregations` in `queries/aggregations.ts` | S7 | Tabelle |
 
-**`getCardTitle.ts`** – **bleibt** → Eingabe `ResolvedCardData` (S8)<br>Ziel: `cards/getCardTitle.ts`
+**`getCardTitle.ts`** – **bleibt** → Eingabe `ResolvedCardData` (S8)<br>Ziel: `?`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `getDefaultCardTitle` | Funktion | bleibt | `getDefaultTitle` im Bauplan | S3, S8 | manuell |
 
-**`types.ts`** – **bleibt** → neue Form aus Stück 8 (S8)<br>Ziel: `cards/types.ts`, `cards/value/value.ts`
+**`types.ts`** – **aufgeteilt** → kein `types.ts`: `Card`, `CardData`, `CardAppearance` in `cardDefinition.ts`, `CardValue` in `appearance/value/value.ts` (S8, S11)<br>Ziel: `cards/cardDefinition.ts`, `cards/appearance/value/value.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -260,7 +260,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `CardAction` | Typ | ersetzt | `visual/update` | S2 | Tabelle |
 | `CardActions` | Typ | entfällt | entfallen | S2 | Tabelle |
 
-**`useCardQuery.ts`** – **umbenannt** → `useCardResult.ts` (S8, S11)<br>Ziel: `cards/useCardResult.ts`
+**`useCardQuery.ts`** – **umbenannt** → `useCardResult.ts` (S8, S11)<br>Ziel: `cards/data/useCardResult.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -268,9 +268,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/`
 
-**`ChartColorScale.css`** – **bleibt**<br>Ziel: `charts/colorScale/ChartColorScale.css`
+**`ChartColorScale.css`** – **bleibt**<br>Ziel: `charts/appearance/colorScale/ChartColorScale.css`
 
-**`ChartColorScale.tsx`** – **bleibt** → Zeichenteil der Farbskala (S7)<br>Ziel: `charts/colorScale/ChartColorScale.tsx`
+**`ChartColorScale.tsx`** – **bleibt** → Zeichenteil der Farbskala (S7)<br>Ziel: `charts/appearance/colorScale/ChartColorScale.tsx`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -286,9 +286,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `ChartContent` | Komponente | bleibt | vier Schritte: auflösen, abfragen, Option bauen, zeichnen | S7 | manuell |
 
-**`ChartLegend.css`** – **bleibt**<br>Ziel: `charts/legend/ChartLegend.css`
+**`ChartLegend.css`** – **bleibt**<br>Ziel: `charts/appearance/legend/ChartLegend.css`
 
-**`ChartLegend.tsx`** – **bleibt** → Zeichenteil der Legende (S7)<br>Ziel: `charts/legend/ChartLegend.tsx`
+**`ChartLegend.tsx`** – **bleibt** → Zeichenteil der Legende (S7)<br>Ziel: `charts/appearance/legend/ChartLegend.tsx`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -324,7 +324,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `isRadialChartType` | Funktion | ersetzt | `coordinates` | S7 | manuell |
 | `getMissingEncodings` | Funktion | ersetzt | `resolveChartData` (`missing`) | S7 | manuell |
 
-**`chartDropSlots.ts`** – **umbenannt** → `chartFieldSlots.ts` (S6)<br>Ziel: `charts/chartFieldSlots.ts`
+**`chartDropSlots.ts`** – **umbenannt** → `chartFieldSlots.ts` (S6)<br>Ziel: `charts/data/chartFieldSlots.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -361,14 +361,14 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `reduceChart` | Funktion | ersetzt | `updateVisual` | S2 | Tabelle |
 | `groupsQuickChartEdits` | Funktion | ersetzt | eine Regel in der History | S2 | Tabelle |
 
-**`chartsApi.ts`** – **bleibt**<br>Ziel: `charts/chartsApi.ts`
+**`chartsApi.ts`** – **bleibt**<br>Ziel: `?`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `fetchChartQuery` | Funktion | bleibt |  |  | manuell |
 | `fetchPointsQuery` | Funktion | bleibt |  |  | manuell |
 
-**`colorPalettes.ts`** – **bleibt** → Palette „Style“ heißt `null` (S10)<br>Ziel: `charts/marks/colorPalettes.ts`
+**`colorPalettes.ts`** – **bleibt** → Palette „Style“ heißt `null` (S10)<br>Ziel: `charts/appearance/marks/colorPalettes.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -390,9 +390,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `createDefaultChartSpec` | Funktion | ersetzt | `DEFAULT_CHART_DATA`, `DEFAULT_CHART_APPEARANCE` | S1, S10 | manuell |
 | `createChartInstance` | Funktion | ersetzt | `createVisual` | S1 | manuell |
 
-**`createChartQuery.test.ts`** – **bleibt** → Fälle bleiben, Eingabe aufgelöst (S7)<br>Ziel: `charts/createChartQuery.test.ts`
+**`createChartQuery.test.ts`** – **bleibt** → Fälle bleiben, Eingabe aufgelöst (S7)<br>Ziel: `?`
 
-**`createChartQuery.ts`** – **bleibt** → neue Eingabe: `ResolvedChartData` statt Spec (S7)<br>Ziel: `charts/createChartQuery.ts`
+**`createChartQuery.ts`** – **bleibt** → neue Eingabe: `ResolvedChartData` statt Spec (S7)<br>Ziel: `?`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -400,7 +400,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `createPointsQuery` | Funktion | bleibt | neue Eingabe: `ResolvedChartData` statt Spec | S7 | manuell |
 | `createHighlightQuery` | Funktion | bleibt | neue Eingabe: `ResolvedChartData` statt Spec | S7 | manuell |
 
-**`getChartTitle.ts`** – **bleibt** → neue Eingabe: `ResolvedChartData` statt Spec (S7)<br>Ziel: `charts/getChartTitle.ts`
+**`getChartTitle.ts`** – **bleibt** → neue Eingabe: `ResolvedChartData` statt Spec (S7)<br>Ziel: `?`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -408,23 +408,23 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `getDefaultAxisTitle` | Funktion | bleibt | genutzt von `resolveChartAppearance` | S7 | manuell |
 | `getDefaultColorScaleTitle` | Funktion | bleibt | genutzt von `resolveChartAppearance` | S7 | manuell |
 
-**`getColorEncodingMode.ts`** – **geht auf** → in `resolveChartData` (S7)<br>Ziel: keine eigene Datei (in `charts/resolveChartData.ts`)
+**`getColorEncodingMode.ts`** – **geht auf** → in `resolveChartData` (S7)<br>Ziel: keine eigene Datei (in `charts/data/resolveChartData.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `ColorEncodingMode` | Typ | umbenannt | `ColorMode` | S7 | manuell |
 | `getColorEncodingMode` | Funktion | ersetzt | `resolveChartData` (`colorMode`) | S7 | manuell |
 
-**`getColorScaleRange.ts`** – **bleibt** → neue Eingabe: `ResolvedChartData` statt Spec (S7)<br>Ziel: `charts/colorScale/getColorScaleRange.ts`
+**`getColorScaleRange.ts`** – **bleibt** → neue Eingabe: `ResolvedChartData` statt Spec (S7)<br>Ziel: `charts/appearance/colorScale/getColorScaleRange.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `ColorScaleRangeParams` | Typ, intern | bleibt | neue Eingabe: `ResolvedChartData` statt Spec | S7 | manuell |
 | `getColorScaleRange` | Funktion | bleibt | neue Eingabe: `ResolvedChartData` statt Spec | S7 | manuell |
 
-**`getColorScaleTicks.test.ts`** – **bleibt**<br>Ziel: `charts/colorScale/getColorScaleTicks.test.ts`
+**`getColorScaleTicks.test.ts`** – **bleibt**<br>Ziel: `charts/appearance/colorScale/getColorScaleTicks.test.ts`
 
-**`getColorScaleTicks.ts`** – **bleibt**<br>Ziel: `charts/colorScale/getColorScaleTicks.ts`
+**`getColorScaleTicks.ts`** – **bleibt**<br>Ziel: `charts/appearance/colorScale/getColorScaleTicks.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -436,18 +436,18 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `getCompatibleFields` | Funktion | ersetzt | `fit` eines Feld-Slots | S6 | manuell |
 
-**`getEffectiveAggregation.ts`** – **geht auf** → in `resolveChartData`; `getValueLabel` bleibt (S7)<br>Ziel: keine eigene Datei (in `charts/resolveChartData.ts` (auch `getValueLabel`))
+**`getEffectiveAggregation.ts`** – **geht auf** → Regel „nur Kennzahlen summieren“ in `getAggregations` (queries/), der Rest in `resolveChartData`; `getValueLabel` bleibt (S7, S11)<br>Ziel: keine eigene Datei (Regel in `getAggregations` (`queries/aggregations.ts`), Rest in `charts/data/resolveChartData.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `getValueField` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
-| `isCountOnly` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
+| `isCountOnly` | Funktion | ersetzt | `getAggregations` in `queries/aggregations.ts` | S7 | Tabelle |
 | `getEffectiveAggregation` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
 | `getValueLabel` | Funktion | bleibt | neue Eingabe: `ResolvedChartData` statt Spec | S7 | manuell |
 
-**`getEffectiveCategoryOrder.test.ts`** – **geht auf** → Tests ziehen zu `resolveChartData` (S7)<br>Ziel: `charts/resolveChartData.test.ts`
+**`getEffectiveCategoryOrder.test.ts`** – **geht auf** → Tests ziehen zu `resolveChartData` (S7)<br>Ziel: `charts/data/resolveChartData.test.ts`
 
-**`getEffectiveCategoryOrder.ts`** – **geht auf** → in `resolveChartData` (`order`) (S7)<br>Ziel: keine eigene Datei (in `charts/resolveChartData.ts`)
+**`getEffectiveCategoryOrder.ts`** – **geht auf** → in `resolveChartData` (`order`) (S7)<br>Ziel: keine eigene Datei (in `charts/data/resolveChartData.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -455,9 +455,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `isCategoryX` | Funktion | entfällt | `isCategoryField(data.fields.x)` | S7, S11 | manuell |
 | `getEffectiveCategoryOrder` | Funktion | ersetzt | `resolveChartData` (Tests ziehen um, Fälle bleiben) | S7 | Tabelle |
 
-**`getEffectiveTimeGrain.test.ts`** – **geht auf** → Tests ziehen zu `resolveChartData` (S7)<br>Ziel: `charts/resolveChartData.test.ts`
+**`getEffectiveTimeGrain.test.ts`** – **geht auf** → Tests ziehen zu `resolveChartData` (S7)<br>Ziel: `charts/data/resolveChartData.test.ts`
 
-**`getEffectiveTimeGrain.ts`** – **geht auf** → in `resolveChartData` (`timeGrain`) (S7)<br>Ziel: keine eigene Datei (in `charts/resolveChartData.ts`)
+**`getEffectiveTimeGrain.ts`** – **geht auf** → in `resolveChartData` (`timeGrain`) (S7)<br>Ziel: keine eigene Datei (in `charts/data/resolveChartData.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -474,13 +474,13 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `NumericDomain` | Typ | bleibt |  |  | manuell |
 | `getNumericDomain` | Funktion | bleibt |  |  | manuell |
 
-**`isLegendRelevant.ts`** – **geht auf** → `isShown` des Legenden-Eintrags (S5)<br>Ziel: keine eigene Datei (`when` in `charts/legend/legend.ts`)
+**`isLegendRelevant.ts`** – **geht auf** → `isShown` des Legenden-Eintrags (S5)<br>Ziel: keine eigene Datei (`when` in `charts/appearance/legend/legend.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `isLegendRelevant` | Funktion | ersetzt | `isShown`: `colorMode === 'categorical'` | S5, S7 | manuell |
 
-**`types.ts`** – **bleibt** → neue Form aus Stück 7 (S7)<br>Ziel: `charts/types.ts`, `charts/marks/marks.ts`, `charts/marks/dataColor.ts`, `charts/marks/dataLabels.ts`, `charts/marks/barShape.ts`, `charts/marks/lineShape.ts`, `charts/marks/pointShape.ts`, `charts/marks/sliceShape.ts`, `charts/axes/axis.ts`, `charts/axes/axisLabels.ts`, `charts/legend/legend.ts`, `charts/colorScale/colorScale.ts`, `charts/tooltip/tooltip.ts`, `charts/setup/order.ts`
+**`types.ts`** – **aufgeteilt** → kein `types.ts`: das Ganze in `chartDefinition.ts`, jeder Teil neben seiner Form (`data/`, `appearance/`) (S7, S11)<br>Ziel: `charts/chartDefinition.ts`, `charts/chartTypeDefinitions.ts`, `charts/data/chartFieldSlots.ts`, `charts/data/order.ts`, `charts/appearance/marks/marks.ts`, `charts/appearance/marks/dataColor.ts`, `charts/appearance/marks/dataLabels.ts`, `charts/appearance/marks/barShape.ts`, `charts/appearance/marks/lineShape.ts`, `charts/appearance/marks/pointShape.ts`, `charts/appearance/marks/sliceShape.ts`, `charts/appearance/axes/axis.ts`, `charts/appearance/axes/axisLabels.ts`, `charts/appearance/legend/legend.ts`, `charts/appearance/colorScale/colorScale.ts`, `charts/appearance/tooltip/tooltip.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -528,7 +528,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ScatterSizeRange` | Typ | ersetzt | in `pointShape` | S7 | Tabelle |
 | `ScatterSymbol` | Typ | umbenannt | `PointSymbol` | S7 | manuell |
 
-**`useChartQuery.ts`** – **geht auf** → in `useChartResult` (S7)<br>Ziel: keine eigene Datei (in `charts/useChartResult.ts`)
+**`useChartQuery.ts`** – **geht auf** → in `useChartResult` (S7)<br>Ziel: keine eigene Datei (in `charts/data/useChartResult.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -540,7 +540,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `useDocumentTheme` | Hook | zieht um | nach `app/` | S10 | manuell |
 
-**`usePointsQuery.ts`** – **geht auf** → in `useChartResult` (S7)<br>Ziel: keine eigene Datei (in `charts/useChartResult.ts`)
+**`usePointsQuery.ts`** – **geht auf** → in `useChartResult` (S7)<br>Ziel: keine eigene Datei (in `charts/data/useChartResult.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -561,7 +561,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `AggregationGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
 | `AggregationGroup` | Komponente | ersetzt | `AGGREGATION_CONTROL_FORM` unter dem Slot; erlaubte Aggregationen über `options(ctx)` | S9, S11 | manuell |
 
-**`EncodingsGroup.tsx`** – **aufgeteilt** → Zeilen mit `FieldControl` (visuals/), `TIME_GRAIN_CONTROL_FORM` unter dem Slot, `ORDER_GROUP_FORM` in `setup` (S9, S11)<br>Ziel: keine eigene Datei (`FieldControl` (visuals/), `charts/setup/timeGrain.ts`, `charts/setup/order.ts`)
+**`EncodingsGroup.tsx`** – **aufgeteilt** → Zeilen mit `FieldControl` (visuals/), `TIME_GRAIN_CONTROL_FORM` unter dem Slot, `ORDER_GROUP_FORM` in `setup` (S9, S11)<br>Ziel: keine eigene Datei (`FieldControl` (visuals/), `TIME_GRAIN_CONTROL_FORM` in `shared/blocks/timeGrain.ts`, `charts/data/order.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -569,9 +569,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `GrainChoice` | Typ, intern | entfällt | Optionen von `TIME_GRAIN_CONTROL_FORM` | S11 | manuell |
 | `EncodingsGroup` | Komponente | aufgeteilt | `FieldControl`, `TIME_GRAIN_CONTROL_FORM`, `ORDER_GROUP_FORM` | S11 | manuell |
 
-**`categoryOrderOptions.test.ts`** – **umbenannt** → `orderOptions.test.ts` (S7)<br>Ziel: `charts/setup/order.test.ts`
+**`categoryOrderOptions.test.ts`** – **umbenannt** → `orderOptions.test.ts` (S7)<br>Ziel: `charts/data/order.test.ts`
 
-**`categoryOrderOptions.ts`** – **umbenannt** → `orderOptions.ts`, Optionen von `ORDER_GROUP_FORM` (S7, S11)<br>Ziel: `charts/setup/order.ts`
+**`categoryOrderOptions.ts`** – **umbenannt** → `orderOptions.ts`, Optionen von `ORDER_GROUP_FORM` (S7, S11)<br>Ziel: `charts/data/order.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -821,14 +821,14 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/format/`
 
-**`AxisElement.tsx`** – **ersetzt** → `createAxisSectionForm('x' | 'y')` (Daten) (S5, S11)<br>Ziel: keine eigene Datei (`createAxisSectionForm` in `charts/axes/axis.ts`)
+**`AxisElement.tsx`** – **ersetzt** → `createAxisSectionForm('x' | 'y')` (Daten) (S5, S11)<br>Ziel: keine eigene Datei (`createAxisSectionForm` in `charts/appearance/axes/axis.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `AxisElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
 | `AxisElement` | Komponente | ersetzt | Sections der Achsen (Daten) | S11 | manuell |
 
-**`AxisLabelsGroup.tsx`** – **ersetzt** → `createAxisLabelsGroupForm(channel)` (Daten; Achsen und Farbskala) (S7, S11)<br>Ziel: keine eigene Datei (`createAxisLabelsGroupForm` in `charts/axes/axisLabels.ts`)
+**`AxisLabelsGroup.tsx`** – **ersetzt** → `createAxisLabelsGroupForm(channel)` (Daten; Achsen und Farbskala) (S7, S11)<br>Ziel: keine eigene Datei (`createAxisLabelsGroupForm` in `charts/appearance/axes/axisLabels.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -836,34 +836,34 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `AxisLabelsGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
 | `AxisLabelsGroup` | Komponente | ersetzt | `createAxisLabelsGroupForm`; Zahlen- und Datumsformat über `when` | S7, S11 | manuell |
 
-**`ColorScaleElement.tsx`** – **ersetzt** → `COLOR_SCALE_SECTION_FORM` (Daten) (S5, S11)<br>Ziel: keine eigene Datei (`COLOR_SCALE_SECTION_FORM` in `charts/colorScale/colorScale.ts`)
+**`ColorScaleElement.tsx`** – **ersetzt** → `COLOR_SCALE_SECTION_FORM` (Daten) (S5, S11)<br>Ziel: keine eigene Datei (`COLOR_SCALE_SECTION_FORM` in `charts/appearance/colorScale/colorScale.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `ColorScaleElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
 | `ColorScaleElement` | Komponente | ersetzt | `COLOR_SCALE_SECTION_FORM` | S11 | manuell |
 
-**`DataColorGroup.tsx`** – **ersetzt** → `DATA_COLOR_GROUP_FORM` (Daten; `when` je `colorMode`) (S7, S11)<br>Ziel: keine eigene Datei (`DATA_COLOR_GROUP_FORM` in `charts/marks/dataColor.ts`)
+**`DataColorGroup.tsx`** – **ersetzt** → `DATA_COLOR_GROUP_FORM` (Daten; `when` je `colorMode`) (S7, S11)<br>Ziel: keine eigene Datei (`DATA_COLOR_GROUP_FORM` in `charts/appearance/marks/dataColor.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `DataColorGroup` | Komponente | ersetzt | `DATA_COLOR_GROUP_FORM` | S11 | manuell |
 
-**`DataLabelsGroup.tsx`** – **ersetzt** → `DATA_LABELS_GROUP_FORM` (Daten) (S7, S11)<br>Ziel: keine eigene Datei (`DATA_LABELS_GROUP_FORM` in `charts/marks/dataLabels.ts`)
+**`DataLabelsGroup.tsx`** – **ersetzt** → `DATA_LABELS_GROUP_FORM` (Daten) (S7, S11)<br>Ziel: keine eigene Datei (`DATA_LABELS_GROUP_FORM` in `charts/appearance/marks/dataLabels.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `DataLabelsGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
 | `DataLabelsGroup` | Komponente | ersetzt | `DATA_LABELS_GROUP_FORM`; Platzierungen über `options(ctx)` | S7, S11 | manuell |
 
-**`LegendElement.tsx`** – **ersetzt** → `LEGEND_SECTION_FORM` (Daten) (S5, S11)<br>Ziel: keine eigene Datei (`LEGEND_SECTION_FORM` in `charts/legend/legend.ts`)
+**`LegendElement.tsx`** – **ersetzt** → `LEGEND_SECTION_FORM` (Daten) (S5, S11)<br>Ziel: keine eigene Datei (`LEGEND_SECTION_FORM` in `charts/appearance/legend/legend.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `LegendElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
 | `LegendElement` | Komponente | ersetzt | `LEGEND_SECTION_FORM` | S11 | manuell |
 
-**`TooltipGroup.tsx`** – **ersetzt** → `TOOLTIP_SECTION_FORM` (Daten): eigene Section statt Group in den Marks (S7, S11)<br>Ziel: keine eigene Datei (`TOOLTIP_SECTION_FORM` in `charts/tooltip/tooltip.ts`)
+**`TooltipGroup.tsx`** – **ersetzt** → `TOOLTIP_SECTION_FORM` (Daten): eigene Section statt Group in den Marks (S7, S11)<br>Ziel: keine eigene Datei (`TOOLTIP_SECTION_FORM` in `charts/appearance/tooltip/tooltip.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -891,11 +891,11 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `toSideSize` | Funktion | entfällt | Length · Thickness direkt | S11 | manuell |
 | `createSizeLayout` | Funktion | entfällt | Length · Thickness direkt | S11 | manuell |
 
-**`paletteOptions.css`** – **bleibt**<br>Ziel: `charts/marks/paletteOptions.css`
+**`paletteOptions.css`** – **bleibt**<br>Ziel: `charts/appearance/marks/paletteOptions.css`
 
-**`paletteOptions.test.ts`** – **bleibt**<br>Ziel: `charts/marks/paletteOptions.test.ts`
+**`paletteOptions.test.ts`** – **bleibt**<br>Ziel: `charts/appearance/marks/paletteOptions.test.ts`
 
-**`paletteOptions.tsx`** – **bleibt** → Palette „Style“ heißt `null` (S10)<br>Ziel: `charts/marks/paletteOptions.tsx`
+**`paletteOptions.tsx`** – **bleibt** → Palette „Style“ heißt `null` (S10)<br>Ziel: `charts/appearance/marks/paletteOptions.tsx`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -906,7 +906,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/format/marks/`
 
-**`MarksElement.tsx`** – **ersetzt** → `MARKS_SECTION_FORM` (Daten): Groups mit `when` nach `MARK_KEYS` (S7, S11)<br>Ziel: keine eigene Datei (`MARKS_SECTION_FORM` in `charts/marks/marks.ts`)
+**`MarksElement.tsx`** – **ersetzt** → `MARKS_SECTION_FORM` (Daten): Groups mit `when` nach `MARK_KEYS` (S7, S11)<br>Ziel: keine eigene Datei (`MARKS_SECTION_FORM` in `charts/appearance/marks/marks.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -914,26 +914,26 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `chartTypeMarkGroups` | Konstante, intern | ersetzt | eine Liste in `MARKS_SECTION_FORM`, jede Group mit `when` nach `MARK_KEYS` | S5 | Tabelle |
 | `MarksElement` | Komponente | ersetzt | `MARKS_SECTION_FORM` | S11 | manuell |
 
-**`barMarks.tsx`** – **ersetzt** → `BAR_SHAPE_GROUP_FORM` und eine Zeile in `MARK_KEYS` (S7, S11)<br>Ziel: keine eigene Datei (`barShape` mit Form in `charts/marks/barShape.ts`)
+**`barMarks.tsx`** – **ersetzt** → `BAR_SHAPE_GROUP_FORM` und eine Zeile in `MARK_KEYS` (S7, S11)<br>Ziel: keine eigene Datei (`barShape` mit Form in `charts/appearance/marks/barShape.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `getBarMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `BAR_SHAPE_GROUP_FORM` | S7, S11 | manuell |
 
-**`lineMarks.tsx`** – **ersetzt** → `LINE_SHAPE_GROUP_FORM` und eine Zeile in `MARK_KEYS` (S7, S11)<br>Ziel: keine eigene Datei (`lineShape` mit Form in `charts/marks/lineShape.ts`)
+**`lineMarks.tsx`** – **ersetzt** → `LINE_SHAPE_GROUP_FORM` und eine Zeile in `MARK_KEYS` (S7, S11)<br>Ziel: keine eigene Datei (`lineShape` mit Form in `charts/appearance/marks/lineShape.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `LineCurve` | Typ, intern | zieht um | ins Modell: `lineShape.curve: LineCurve` | S11 | manuell |
 | `getLineMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `LINE_SHAPE_GROUP_FORM` | S7, S11 | manuell |
 
-**`pieMarks.tsx`** – **ersetzt** → `SLICE_SHAPE_GROUP_FORM` und eine Zeile in `MARK_KEYS` (S7, S11)<br>Ziel: keine eigene Datei (`sliceShape` mit Form in `charts/marks/sliceShape.ts`)
+**`pieMarks.tsx`** – **ersetzt** → `SLICE_SHAPE_GROUP_FORM` und eine Zeile in `MARK_KEYS` (S7, S11)<br>Ziel: keine eigene Datei (`sliceShape` mit Form in `charts/appearance/marks/sliceShape.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `getPieMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `SLICE_SHAPE_GROUP_FORM` | S7, S11 | manuell |
 
-**`scatterMarks.tsx`** – **ersetzt** → `POINT_SHAPE_GROUP_FORM` und eine Zeile in `MARK_KEYS` (S7, S11)<br>Ziel: keine eigene Datei (`pointShape` mit Form in `charts/marks/pointShape.ts`)
+**`scatterMarks.tsx`** – **ersetzt** → `POINT_SHAPE_GROUP_FORM` und eine Zeile in `MARK_KEYS` (S7, S11)<br>Ziel: keine eigene Datei (`pointShape` mit Form in `charts/appearance/marks/pointShape.ts`)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -998,7 +998,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `GRAPHITE` | Konstante | bleibt |  |  | manuell |
 | `STYLE_RECIPES` | Konstante | bleibt | jedes Rezept bekommt eine `id` | S11 | manuell |
 
-**`types.ts`** – **bleibt** → neue Form aus Stück 10 (S10)<br>Ziel: `style/types.ts`
+**`types.ts`** – **aufgeteilt** → kein `types.ts`: `StyleRecipe` in `styleRecipes.ts`, `ResolvedStyle` in `resolveStyle.ts`, `MaterialPreset` in `materials.ts` (S10, S11)<br>Ziel: `style/styleRecipes.ts`, `style/resolveStyle.ts`, `style/materials.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -1205,7 +1205,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `getObjectFormatHintProps` | Funktion | entfällt | Format-Klick | S6 | manuell |
 | `getRectStyle` | Funktion | entfällt | Format-Klick | S6 | manuell |
 
-**`object.ts`** – **aufgeteilt** → Typen, Anlegen und Container nach `visuals/` (Dateien in Schritt 4) (S1–S6)<br>Ziel: `visuals/definition/types.ts`, `visuals/types.ts`, `visuals/container.ts`, `visuals/visual.ts`
+**`object.ts`** – **aufgeteilt** → Typen, Anlegen und Container nach `visuals/` (Dateien in Schritt 4) (S1–S6)<br>Ziel: `visuals/definition/visualDefinition.ts`, `visuals/container.ts`, `visuals/visual.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -1290,7 +1290,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `getAggregationOptions` | Funktion | bleibt |  | S1 | manuell |
 | `getAggregatedLabel` | Funktion | bleibt |  | S1 | manuell |
 
-**`types.ts`** – **bleibt**<br>Ziel: `queries/types.ts`
+**`types.ts`** – **aufgeteilt** → kein `types.ts`: `Aggregation` in `aggregations.ts`, `QueryFilter` in `queryFilter.ts` (S11)<br>Ziel: `queries/aggregations.ts`, `queries/queryFilter.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -1312,7 +1312,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `getRowSelection` | Funktion | bleibt |  |  | manuell |
 | `formatSelectionLabel` | Funktion | bleibt |  |  | manuell |
 
-**`types.ts`** – **bleibt** → `sourceVisualId` (S2)<br>Ziel: `queries/selection/types.ts`
+**`types.ts`** – **aufgeteilt** → kein `types.ts`: in `dataSelection.ts`, neben ihren Funktionen; `sourceVisualId` (S2, S11)<br>Ziel: `queries/selection/dataSelection.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -2405,7 +2405,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `movePlace` | Funktion | zieht um | nach `visuals/place.ts` | S6 | manuell |
 | `resizePlace` | Funktion | zieht um | nach `visuals/place.ts` | S6 | manuell |
 
-**`types.ts`** – **zieht um** → `editor/types.ts`, neue Form (S2, S11)<br>Ziel: `dashboard/types.ts`, `editor/types.ts`
+**`types.ts`** – **aufgeteilt** → kein `types.ts`: `Dashboard` in `dashboard/dashboard.ts`, `DashboardAction` in `dashboardReducer.ts`, `EditorState`/`EditorAction` in `editor/editorReducer.ts`, `DragPayload` in `useEditorDnd.ts` (S2, S11)<br>Ziel: `dashboard/dashboard.ts`, `dashboard/dashboardReducer.ts`, `editor/editorReducer.ts`, `editor/useEditorDnd.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
