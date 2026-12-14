@@ -572,13 +572,13 @@ Vorbild ist das Format-Panel von Power BI (Cards → Groups → Slices).
 
 ### 6.1 Ebenen und Begriffe
 
-| Ebene | Was man sieht | Beschreibung | Komponente |
-|---|---|---|---|
-| Tab | Setup · Format | – | `VisualSetup`, `VisualFormat`, `DashboardFormat` |
-| Section | ein klappbarer Teil, z. B. „Legend“ | `SectionForm` | `Section` |
-| Group | ein Baustein, z. B. „Border“ | `GroupForm` | `Group` |
-| Row | eine Zeile: ein Feld breit oder zwei als Paar | `RowForm` | `Row` |
-| Control | ein Feld | `ControlForm` (`kind`) | `…Control` |
+| Ebene | Was man sieht | Grammatik (Typ) | Beschreibung (Daten) | Komponente |
+|---|---|---|---|---|
+| Tab | Setup · Format | – | – | `VisualSetup`, `VisualFormat`, `DashboardFormat` |
+| Section | ein klappbarer Teil, z. B. „Legend“ | `SectionForm` | `LEGEND_SECTION_FORM` | `Section` |
+| Group | ein Baustein, z. B. „Border“ | `GroupForm` | `STROKE_GROUP_FORM` | `Group` |
+| Row | eine Zeile: ein Feld breit oder zwei als Paar | `RowForm` | inline: `['width', 'style']` | `Row` |
+| Control | ein Feld | `ControlForm` (`kind`) | inline oder `AGGREGATION_CONTROL_FORM` | `Control` wählt je `kind`: `NumberControl`, `PaintControl` … |
 
 - **Format** = der Tab, Gegenstück zu Setup. **`appearance`** = die
   gespeicherten Werte.
@@ -591,8 +591,21 @@ Vorbild ist das Format-Panel von Power BI (Cards → Groups → Slices).
 - **Primitives** (`Button`, `IconButton`, `Input`, `Popover`,
   `SwatchButton` …) haben keine Form. Sie sind das Material der
   Controls und wissen nichts von Bausteinen.
-- **Konstanten heißen nach dem, was aus ihnen wird:** `STROKE_GROUP`,
-  `LEGEND_SECTION`.
+- **Grammatik, Beschreibung, Komponente** (Stück 11): Die Grammatik
+  legt fest, wie jede Beschreibung einer Ebene aussieht; eine
+  Beschreibung ist eine Instanz davon für einen Baustein; die Komponente
+  der Ebene zeichnet jede Beschreibung. `Group` zeichnet
+  `STROKE_GROUP_FORM`, eine `GroupForm<Stroke>`.
+- **Die Grammatik liegt bei ihrer Komponente**, wie Props in React:
+  `SectionForm` in `Section.tsx`, `GroupForm` und `GroupEntry` in
+  `Group.tsx`, `RowForm` in `Row.tsx`, `ControlForm` in `Control.tsx`;
+  die Form einer Control-Art in ihrer Datei (`PaintControlForm` in
+  `PaintControl.tsx`).
+- **Eine Beschreibung heißt wie das, was sie beschreibt, plus ihr Typ:**
+  `STROKE_GROUP_FORM`, `LEGEND_SECTION_FORM`, `TITLE_GROUP_FORM` und
+  `TITLE_SECTION_FORM`, `SURFACE_GROUP_ENTRIES`,
+  `createAxisSectionForm('x')`. Komponenten tragen keinen Suffix
+  (`Group`, wie `Button` zu `ButtonProps`).
 
 ```ts
 type SectionKey<V extends Visual> = 'container' | 'title' | keyof V['appearance']
@@ -686,15 +699,15 @@ type DashboardContext = {                   // Style and Page: no Setup, no when
 - **Eine Section aus nur einem Baustein** (z. B. `title`) hat einen
   Eintrag ohne `key`. Dessen Zeilen stehen direkt unter dem Kopf der
   Section, ohne Kopf der Group.
-- **`SURFACE_GROUPS`** (Corner radius, Material, Border, Shadows) teilen
+- **`SURFACE_GROUP_ENTRIES`** (Corner radius, Material, Border, Shadows) teilen
   sich Container, Legende und Tooltip.
-- `CONTAINER_SECTION` und `TITLE_SECTION` sind für alle Arten gleich
+- `CONTAINER_SECTION_FORM` und `TITLE_SECTION_FORM` sind für alle Arten gleich
   und liegen in `visuals/`.
 - Abweichungen je Stelle (andere Grenzen) stehen in `limits` des
   Eintrags, nicht in einer eigenen Group. Grenzen, die vom Wert
   abhängen (X höchstens Spalten − Breite), sind eine Funktion.
 - **Eine geteilte Form, die ihren Ort braucht, ist eine Funktion:**
-  `createAxisLabelsGroup('x' | 'y' | 'color')` weiß, welches Feld sie
+  `createAxisLabelsGroupForm('x' | 'y' | 'color')` weiß, welches Feld sie
   beschriftet (Zahl oder Datum). Standardtexte brauchen das nicht: Ein
   Feld auf `null` zeigt den aufgelösten Wert als Platzhalter.
 
@@ -709,7 +722,7 @@ type DashboardContext = {                   // Style and Page: no Setup, no when
 />
 
 // visuals/VisualFormat: one Section per entry of the blueprint
-<Section form={LEGEND_SECTION} value={appearance.legend} context={ctx}
+<Section form={LEGEND_SECTION_FORM} value={appearance.legend} context={ctx}
   onChange={(legend) => onUpdate({ appearance: { ...appearance, legend } })} />
 ```
 
@@ -720,7 +733,9 @@ type DashboardContext = {                   // Style and Page: no Setup, no when
 - Alles im Panel kommt aus Formen, auch die Stil-Galerie (Control-Art
   `gallery`). `Group` und `Row` nehmen nie `children`.
 - Die Controls wählt eine Tabelle:
-  `CONTROLS satisfies Record<ControlKind, ControlComponent>`.
+  `CONTROLS satisfies Record<ControlKind, ControlComponent>`. `Control`
+  liest sie aus einem Context (`FormProvider`, 13), damit verschachtelte
+  Formen (Liste in Group, Group im Popover) keinen Kreis bilden.
 
 ### 6.4 Sections und Groups
 
@@ -857,14 +872,14 @@ Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
 **Für alle Arten** (`visuals/`):
 
 ```text
-▾ Container                 CONTAINER_SECTION, kein Auge
+▾ Container                 CONTAINER_SECTION_FORM, kein Auge
   Layout          X · Y / Width · Height / Padding · Gap
   Corner radius   ein Regler
   Material ◐      Fill / Blur / Grain · Grain size
   Border ◐ 👁      Width · Style / Paint
   Shadows ◐ ＋     Einträge [◰ Drop · 12 px] −
 
-▾ Title 👁                   TITLE_SECTION, ein Baustein: ohne Group-Kopf
+▾ Title 👁                   TITLE_SECTION_FORM, ein Baustein: ohne Group-Kopf
                   Text / Alignment · Wrap / Font · Size / Color
                   Text leer = Standardtitel als Platzhalter
 ```
@@ -877,11 +892,11 @@ Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
 **Dashboard ohne Auswahl:**
 
 ```text
-▾ Style                     STYLE_SECTION, kein Auge, ein Baustein: ohne Group-Kopf
+▾ Style                     STYLE_SECTION_FORM, kein Auge, ein Baustein: ohne Group-Kopf
                   [GalleryControl] je Rezept: Vorschau (Page, drei Flächen
                   im Material, Palette, Text, Akzent), darunter der Name;
                   der aktive Stil mit Rahmen; ein Klick wendet ihn an
-▾ Page                      PAGE_SECTION
+▾ Page                      PAGE_SECTION_FORM
   Layout          Padding · Gap
   Background ◐ ＋  Einträge [■ Paint] −
 ```
@@ -890,7 +905,7 @@ Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
 · Y axis · Legend · Color scale · Tooltip.
 
 ```text
-▾ Marks                     MARKS_SECTION, kein Auge; Groups mit when nach MARK_KEYS
+▾ Marks                     MARKS_SECTION_FORM, kein Auge; Groups mit when nach MARK_KEYS
   Color           eine Farbe*: [■ Auto · 100 %]         kein Farbfeld
                   Palette*:    [▮▮▮▮▮ Style ▾]          Kategorie
                   Skala*:      Stops / Min · Max        Zahl
@@ -909,11 +924,11 @@ Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
                   / Format* / Decimals · Notation* / Prefix · Suffix*
                   Zahlen nicht bei slice: Kreislabels zeigen den Namen
 
-▾ X axis 👁, Y axis 👁        createAxisSection('x' | 'y'), nur kartesisch
+▾ X axis 👁, Y axis 👁        createAxisSectionForm('x' | 'y'), nur kartesisch
   Title 👁         Text / Alignment · Wrap / Font · Size / Color
   Labels 👁        Rotation · Tick count / Font · Size / Color
                   / Format* / Decimals · Notation* / Prefix · Suffix* / Date format*
-                  createAxisLabelsGroup; Zahlen nur bei einer Zahl, Date
+                  createAxisLabelsGroupForm; Zahlen nur bei einer Zahl, Date
                   format nur bei einem Datum; Tick count gedämpft bei Kategorien
   Line 👁          Width · Style / Paint                 Width bis 4 px
   Gridlines 👁     Width · Style / Paint                 Width bis 4 px
@@ -933,7 +948,7 @@ Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
   Corner radius   ein Regler                            des Balkens
   Border 👁        Width · Style / Paint                 des Balkens
   Title 👁         wie X axis › Title
-  Labels 👁        createAxisLabelsGroup('color')
+  Labels 👁        createAxisLabelsGroupForm('color')
   Ticks 👁         Width · Style / Paint                 Width bis 4 px
 
 ▾ Tooltip 👁
@@ -949,7 +964,7 @@ Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
 **Card**, Reihenfolge der Sections: Container · Title · Value.
 
 ```text
-▾ Value                     VALUE_SECTION, kein Auge
+▾ Value                     VALUE_SECTION_FORM, kein Auge
   Alignment       [Left | Center | Right]               breit: Icon und Label
   Text            Font · Size / Color                   Size 16–96 px
   Number format   Format / Decimals · Notation / Prefix · Suffix
@@ -998,8 +1013,8 @@ Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
 | ⚙ in der Icon-Spalte, 24 px Icon-Spalte, 12 px Innenrand | Popover über das Feld, 20 px, 8 px |
 | `useEditor()` in Visual-Komponenten | `onUpdate`, `VisualContext` |
 | `LayoutGroup` für alles mit Maßen (Container, Legende, Tooltip, Farbskala, „Layout“ in den Labels mit Tick count und Rotation) | Group „Layout“ nur für die Box einer Section; Tick count und Rotation in Labels |
-| `MARK_GROUP_ORDER`, `chartTypeMarkGroups` | eine Liste in `MARKS_SECTION`, jede Group mit `when` nach `MARK_KEYS` |
-| Props `dateAxis`, `defaultTitle`, `group="xAxisLabels"` an Aufrufen | `createAxisLabelsGroup(channel)`; Standardtitel als Platzhalter aus dem aufgelösten Wert |
+| `MARK_GROUP_ORDER`, `chartTypeMarkGroups` | eine Liste in `MARKS_SECTION_FORM`, jede Group mit `when` nach `MARK_KEYS` |
+| Props `dateAxis`, `defaultTitle`, `group="xAxisLabels"` an Aufrufen | `createAxisLabelsGroupForm(channel)`; Standardtitel als Platzhalter aus dem aufgelösten Wert |
 | Group „Points“ mit Auge an der Linie | Points (Auto · Show · Hide) in der Group Shape |
 | Size oder Min/Max beim Scatter je nach Feld ausgetauscht | Size bleibt (gedämpft mit Größenfeld), Min · Max nur mit Größenfeld |
 
@@ -1292,8 +1307,8 @@ type TooltipAppearance = Surface & {
 Jeder Baustein wird ganz gelesen oder gar nicht. Beim Typwechsel bleibt
 alles gespeichert. Im Code ist die Tabelle die Konstante `MARK_KEYS`
 (`satisfies Record<ChartMark, (keyof MarksAppearance)[]>`). Jede Group
-in `MARKS_SECTION` hat `when`: Sie erscheint nur, wenn `mark` ihren
-Schlüssel liest (`BAR_SHAPE_GROUP`, `LINE_SHAPE_GROUP` usw.).
+in `MARKS_SECTION_FORM` hat `when`: Sie erscheint nur, wenn `mark` ihren
+Schlüssel liest (`BAR_SHAPE_GROUP_FORM`, `LINE_SHAPE_GROUP_FORM` usw.).
 
 ### 8.5 Zeichnen
 
@@ -1436,7 +1451,7 @@ setField: (card, _slot, field) =>
 | `getCardAggregations` | `resolveCardData` |
 | `createCardInstance` | `defaultData`, `defaultAppearance` |
 | `numberFormat.style === 'auto'` | `numberFormat.type === null` |
-| `CardItem.tsx`, `CardValueElement`, `CardSelectionGroup` | `CardContent.tsx`, `VALUE_SECTION`, `SELECTION_LABEL_GROUP` |
+| `CardItem.tsx`, `CardValueElement`, `CardSelectionGroup` | `CardContent.tsx`, `VALUE_SECTION_FORM`, `SELECTION_LABEL_GROUP_FORM` |
 | `getCardTitle.ts` | `getDefaultTitle` im Bauplan |
 
 ## 10. Stück 9: Panels und Ask Cevyn
@@ -1657,7 +1672,7 @@ type StyleSurface = { material: Material; border: Stroke; shadows: SurfaceShadow
   liegt einmal in `materials.ts` (`createStyleSurfaces`).
 - Ein Stil wählt ein Material und dazu passende Ränder und Schatten je
   Stelle. Die Legende bekommt keine Scheibe (Fill mit Deckkraft 0).
-- Die Galerie zeigt die Rezepte (`GalleryControl` in `STYLE_SECTION`,
+- Die Galerie zeigt die Rezepte (`GalleryControl` in `STYLE_SECTION_FORM`,
   6.7). Ihre Vorschau (`StylePreview`) liest `ResolvedStyle` wie das
   Dashboard. Aktiv ist das Rezept mit der `id` des Dashboard-Stils; ein
   angepasster Stil bekommt später eine neue `id`.
@@ -1906,12 +1921,12 @@ src/
                       NavigatorPanel, InspectorPanel, DashboardFormat, Drag-and-drop
   ai/                 Ask Cevyn: Tab AskCevyn, useAskCevyn, API, CevynActions
   dashboard/          das Dokument: Dashboard, DashboardPage, Aktionen, Reducer,
-                      Migrationen, PAGE_SECTION, resolvePage
+                      Migrationen, PAGE_SECTION_FORM, resolvePage
   visuals/            was alle Visuals teilen: Registry, Visual (= Chart | Card),
                       createVisual, updateVisual, copyVisual, VisualView,
                       VisualTitle, VisualSetup, VisualFormat, VisualPicker,
-                      FieldControl, FieldDropOverlay, CONTAINER_SECTION,
-                      TITLE_SECTION, place.ts
+                      FieldControl, FieldDropOverlay, CONTAINER_SECTION_FORM,
+                      TITLE_SECTION_FORM, place.ts
   charts/  cards/     die Arten: Typen, Bauplan, Typdefinitionen, resolve…Data,
                       Feld-Slots, …Content, setup, ein Ordner je Section
   visuals/definition/ was eine Art umsetzt: VisualDefinition, VisualBase,
@@ -1921,9 +1936,19 @@ src/
     table/            die Datentabelle zum Erkunden, kein Visual
   queries/            Aggregation, QueryFilter, Datenauswahl
   style/              Stil: Rezepte, resolveStyle, materials.ts, resolveSurface,
-                      StylePreview, STYLE_SECTION, styleToTokens
-  shared/             Bausteine, Formatieren, API-Client (Runde 2)
-    ui/               Designsystem ohne Fachbegriffe, darin theme/ (App-CSS)
+                      StylePreview, STYLE_SECTION_FORM, styleToTokens
+  shared/
+    blocks/           je Baustein eine Datei: Typ, Standard, Optionen,
+                      CSS-Umrechner und seine Beschreibung (STROKE_GROUP_FORM)
+    format/           Werte als Text: formatNumber, formatDate
+    api/              client, schema, useQuery
+    ui/               Designsystem: kennt Bausteine, keine Visuals, Arten, Datensätze
+      theme/          App-CSS
+      primitives/     Button, IconButton, Input, Popover, SelectMenu, SwatchButton, Panel …
+      display/        EmptyState, IconBadge, MiniHistogram, TreeView, SurfaceLayers …
+      form/           die Ebenen: Section.tsx, Group.tsx, Row.tsx, Control.tsx,
+                      je Datei Komponente + ihre Grammatik
+      controls/       die Control-Arten, je Datei Komponente + ihre Form
 ```
 
 - **Eine Regel ohne Ausnahme:** Ein Ordner importiert nur, was unter ihm
@@ -1931,6 +1956,16 @@ src/
   `queries` → `datasets` → `visuals/definition` → `charts`, `cards` →
   `visuals` → `dashboard` → `ai` → `editor` → `app`. Schritt 5 macht
   daraus eine Prüfung.
+- **In `shared/`** liegen die Bausteine unter `ui/`: `ui/` darf
+  `blocks/` nutzen. `blocks/` und die Arten holen sich aus `ui/` nur
+  Typen (`import type`, die Grammatik), nie Werte. Zur Laufzeit zeigen
+  so alle Pfeile in eine Richtung; Lint erzwingt `import type`,
+  `eslint-plugin-boundaries` unterscheidet Typ- und Wert-Importe, `madge`
+  prüft Kreise zur Laufzeit.
+- **Die Control-Tabelle** (`kind` → Komponente) reicht ein Context von
+  oben (`FormProvider`). Sonst wäre die Rekursion ein Kreis zur
+  Laufzeit: `Group` → `Control` → `ListControl` → `Group`. So zeichnen
+  auch andere Formular-Systeme (JSON Forms) verschachtelte Formen.
 - **`dashboard/`:** Ask Cevyn und der Editor brauchen beide die
   Aktionen. Lägen sie im Editor, wäre `ai/` ↔ `editor/` ein Kreis.
 - **`visuals/definition/`** ist der Vertrag der Arten (wie bei
@@ -1972,7 +2007,7 @@ meldet ein Klickziel einfach seinen `SectionKey`. Steht in Abschnitt 16.
 | `Format` | der Tab für die Optik | `VisualFormat`, `DashboardFormat` |
 | `Setup` | der Tab für die Daten | `VisualSetup` |
 | `Panel`, `Section`, `Group`, `Row`, `Control` | die Ebenen des Panels | `InspectorPanel`, `Group`, `NumberControl` |
-| `…Form`, `…_SECTION`, `…_GROUP` | Beschreibung einer Ebene, aus der ihre Komponente zeichnet | `GroupForm`, `STROKE_GROUP`, `LEGEND_SECTION` |
+| `…Form`, `…_SECTION`, `…_GROUP` | Beschreibung einer Ebene, aus der ihre Komponente zeichnet | `GroupForm`, `STROKE_GROUP_FORM`, `LEGEND_SECTION_FORM` |
 | `Slot` | Platz für ein Feld in den Daten | `FieldSlot` |
 | `Definition` | Bauplan einer Art oder eines Typs | `chartDefinition`, `ChartTypeDefinition` |
 | `resolve…` | macht aus Gespeichertem, was gerade gilt | `resolveChartData`, `resolveStyle` |
@@ -2046,8 +2081,9 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
     ein Urteil.
   - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile: fertig, in
     6.7 und 10.2.
-  - Ordnerbaum (Abschnitt 13): oberste Ebene steht; offen sind das
-    Innere von `shared/` und die Dateien je Ordner.
+  - Ordnerbaum (Abschnitt 13): oberste Ebene und `shared/` stehen;
+    offen sind zwei Folgen (`FieldControl` keine Control-Art,
+    `Collapsible` in `ui/display`) und die Dateien je Ordner.
   - Grenzen als Prüfung (`eslint-plugin-boundaries`) und die Probe.
 - **Stück 12: Regeln und Glossar.** Ersetzt §21 in `DEVELOPMENT.md`.
   Aus Stück 11: kein Alias und keine Hülle ohne eigene Bedeutung.

@@ -171,19 +171,19 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `CardContent` | Komponente | bleibt | auflösen, abfragen, HTML | S8 | manuell |
 
-**`CardSelectionGroup.tsx`** – **ersetzt** → `SELECTION_LABEL_GROUP` (Daten) (S8, S11)
+**`CardSelectionGroup.tsx`** – **ersetzt** → `SELECTION_LABEL_GROUP_FORM` (Daten) (S8, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `CardSelectionGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
-| `CardSelectionGroup` | Komponente | ersetzt | `SELECTION_LABEL_GROUP` | S11 | manuell |
+| `CardSelectionGroup` | Komponente | ersetzt | `SELECTION_LABEL_GROUP_FORM` | S11 | manuell |
 
-**`CardValueElement.tsx`** – **ersetzt** → `VALUE_SECTION` (Daten) (S8, S11)
+**`CardValueElement.tsx`** – **ersetzt** → `VALUE_SECTION_FORM` (Daten) (S8, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `CardValueElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
-| `CardValueElement` | Komponente | ersetzt | `VALUE_SECTION` | S11 | manuell |
+| `CardValueElement` | Komponente | ersetzt | `VALUE_SECTION_FORM` | S11 | manuell |
 
 **`cardDropSlots.ts`** – **umbenannt** → `cardFieldSlots.ts` (S6)
 
@@ -552,24 +552,24 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/data/`
 
-**`AggregationGroup.tsx`** – **ersetzt** → `AGGREGATION_CONTROL` in `slotSettings`: unter dem Slot der Kennzahl (S9, S11)
+**`AggregationGroup.tsx`** – **ersetzt** → `AGGREGATION_CONTROL_FORM` in `slotSettings`: unter dem Slot der Kennzahl (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `AggregationGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
-| `AggregationGroup` | Komponente | ersetzt | `AGGREGATION_CONTROL` unter dem Slot; erlaubte Aggregationen über `options(ctx)` | S9, S11 | manuell |
+| `AggregationGroup` | Komponente | ersetzt | `AGGREGATION_CONTROL_FORM` unter dem Slot; erlaubte Aggregationen über `options(ctx)` | S9, S11 | manuell |
 
-**`EncodingsGroup.tsx`** – **aufgeteilt** → Zeilen mit `FieldControl` (visuals/), `TIME_GRAIN_CONTROL` unter dem Slot, `ORDER_GROUP` in `setup` (S9, S11)
+**`EncodingsGroup.tsx`** – **aufgeteilt** → Zeilen mit `FieldControl` (visuals/), `TIME_GRAIN_CONTROL_FORM` unter dem Slot, `ORDER_GROUP_FORM` in `setup` (S9, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `EncodingsGroupProps` | Typ, intern | entfällt | mit `EncodingsGroup` | S9 | manuell |
-| `GrainChoice` | Typ, intern | entfällt | Optionen von `TIME_GRAIN_CONTROL` | S11 | manuell |
-| `EncodingsGroup` | Komponente | aufgeteilt | `FieldControl`, `TIME_GRAIN_CONTROL`, `ORDER_GROUP` | S11 | manuell |
+| `GrainChoice` | Typ, intern | entfällt | Optionen von `TIME_GRAIN_CONTROL_FORM` | S11 | manuell |
+| `EncodingsGroup` | Komponente | aufgeteilt | `FieldControl`, `TIME_GRAIN_CONTROL_FORM`, `ORDER_GROUP_FORM` | S11 | manuell |
 
 **`categoryOrderOptions.test.ts`** – **umbenannt** → `orderOptions.test.ts` (S7)
 
-**`categoryOrderOptions.ts`** – **umbenannt** → `orderOptions.ts`, Optionen von `ORDER_GROUP` (S7, S11)
+**`categoryOrderOptions.ts`** – **umbenannt** → `orderOptions.ts`, Optionen von `ORDER_GROUP_FORM` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -819,54 +819,54 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/format/`
 
-**`AxisElement.tsx`** – **ersetzt** → `createAxisSection('x' | 'y')` (Daten) (S5, S11)
+**`AxisElement.tsx`** – **ersetzt** → `createAxisSectionForm('x' | 'y')` (Daten) (S5, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `AxisElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
 | `AxisElement` | Komponente | ersetzt | Sections der Achsen (Daten) | S11 | manuell |
 
-**`AxisLabelsGroup.tsx`** – **ersetzt** → `createAxisLabelsGroup(channel)` (Daten; Achsen und Farbskala) (S7, S11)
+**`AxisLabelsGroup.tsx`** – **ersetzt** → `createAxisLabelsGroupForm(channel)` (Daten; Achsen und Farbskala) (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `AxisLabelsParts` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
 | `AxisLabelsGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
-| `AxisLabelsGroup` | Komponente | ersetzt | `createAxisLabelsGroup`; Zahlen- und Datumsformat über `when` | S7, S11 | manuell |
+| `AxisLabelsGroup` | Komponente | ersetzt | `createAxisLabelsGroupForm`; Zahlen- und Datumsformat über `when` | S7, S11 | manuell |
 
-**`ColorScaleElement.tsx`** – **ersetzt** → `COLOR_SCALE_SECTION` (Daten) (S5, S11)
+**`ColorScaleElement.tsx`** – **ersetzt** → `COLOR_SCALE_SECTION_FORM` (Daten) (S5, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `ColorScaleElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
-| `ColorScaleElement` | Komponente | ersetzt | `COLOR_SCALE_SECTION` | S11 | manuell |
+| `ColorScaleElement` | Komponente | ersetzt | `COLOR_SCALE_SECTION_FORM` | S11 | manuell |
 
-**`DataColorGroup.tsx`** – **ersetzt** → `DATA_COLOR_GROUP` (Daten; `when` je `colorMode`) (S7, S11)
+**`DataColorGroup.tsx`** – **ersetzt** → `DATA_COLOR_GROUP_FORM` (Daten; `when` je `colorMode`) (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `DataColorGroup` | Komponente | ersetzt | `DATA_COLOR_GROUP` | S11 | manuell |
+| `DataColorGroup` | Komponente | ersetzt | `DATA_COLOR_GROUP_FORM` | S11 | manuell |
 
-**`DataLabelsGroup.tsx`** – **ersetzt** → `DATA_LABELS_GROUP` (Daten) (S7, S11)
+**`DataLabelsGroup.tsx`** – **ersetzt** → `DATA_LABELS_GROUP_FORM` (Daten) (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `DataLabelsGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11 | manuell |
-| `DataLabelsGroup` | Komponente | ersetzt | `DATA_LABELS_GROUP`; Platzierungen über `options(ctx)` | S7, S11 | manuell |
+| `DataLabelsGroup` | Komponente | ersetzt | `DATA_LABELS_GROUP_FORM`; Platzierungen über `options(ctx)` | S7, S11 | manuell |
 
-**`LegendElement.tsx`** – **ersetzt** → `LEGEND_SECTION` (Daten) (S5, S11)
+**`LegendElement.tsx`** – **ersetzt** → `LEGEND_SECTION_FORM` (Daten) (S5, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `LegendElementProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
-| `LegendElement` | Komponente | ersetzt | `LEGEND_SECTION` | S11 | manuell |
+| `LegendElement` | Komponente | ersetzt | `LEGEND_SECTION_FORM` | S11 | manuell |
 
-**`TooltipGroup.tsx`** – **ersetzt** → `TOOLTIP_SECTION` (Daten): eigene Section statt Group in den Marks (S7, S11)
+**`TooltipGroup.tsx`** – **ersetzt** → `TOOLTIP_SECTION_FORM` (Daten): eigene Section statt Group in den Marks (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `TooltipGroupProps` | Typ, intern | entfällt | `Section` zeichnet die Form | S11 | manuell |
-| `TooltipGroup` | Komponente | ersetzt | `TOOLTIP_SECTION` | S11 | manuell |
+| `TooltipGroup` | Komponente | ersetzt | `TOOLTIP_SECTION_FORM` | S11 | manuell |
 
 **`chartFormatElements.tsx`** – **ersetzt** → `sections` im Bauplan: Liste der Chart-Sections (S3, S11)
 
@@ -904,40 +904,40 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `charts/format/marks/`
 
-**`MarksElement.tsx`** – **ersetzt** → `MARKS_SECTION` (Daten): Groups mit `when` nach `MARK_KEYS` (S7, S11)
+**`MarksElement.tsx`** – **ersetzt** → `MARKS_SECTION_FORM` (Daten): Groups mit `when` nach `MARK_KEYS` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `MARK_GROUP_ORDER` | Konstante, intern | ersetzt | eine Liste in `MARKS_SECTION`, jede Group mit `when` nach `MARK_KEYS` | S5 | Tabelle |
-| `chartTypeMarkGroups` | Konstante, intern | ersetzt | eine Liste in `MARKS_SECTION`, jede Group mit `when` nach `MARK_KEYS` | S5 | Tabelle |
-| `MarksElement` | Komponente | ersetzt | `MARKS_SECTION` | S11 | manuell |
+| `MARK_GROUP_ORDER` | Konstante, intern | ersetzt | eine Liste in `MARKS_SECTION_FORM`, jede Group mit `when` nach `MARK_KEYS` | S5 | Tabelle |
+| `chartTypeMarkGroups` | Konstante, intern | ersetzt | eine Liste in `MARKS_SECTION_FORM`, jede Group mit `when` nach `MARK_KEYS` | S5 | Tabelle |
+| `MarksElement` | Komponente | ersetzt | `MARKS_SECTION_FORM` | S11 | manuell |
 
-**`barMarks.tsx`** – **ersetzt** → `BAR_SHAPE_GROUP` und eine Zeile in `MARK_KEYS` (S7, S11)
+**`barMarks.tsx`** – **ersetzt** → `BAR_SHAPE_GROUP_FORM` und eine Zeile in `MARK_KEYS` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getBarMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `BAR_SHAPE_GROUP` | S7, S11 | manuell |
+| `getBarMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `BAR_SHAPE_GROUP_FORM` | S7, S11 | manuell |
 
-**`lineMarks.tsx`** – **ersetzt** → `LINE_SHAPE_GROUP` und eine Zeile in `MARK_KEYS` (S7, S11)
+**`lineMarks.tsx`** – **ersetzt** → `LINE_SHAPE_GROUP_FORM` und eine Zeile in `MARK_KEYS` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `LineCurve` | Typ, intern | zieht um | ins Modell: `lineShape.curve: LineCurve` | S11 | manuell |
-| `getLineMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `LINE_SHAPE_GROUP` | S7, S11 | manuell |
+| `getLineMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `LINE_SHAPE_GROUP_FORM` | S7, S11 | manuell |
 
-**`pieMarks.tsx`** – **ersetzt** → `SLICE_SHAPE_GROUP` und eine Zeile in `MARK_KEYS` (S7, S11)
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `getPieMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `SLICE_SHAPE_GROUP` | S7, S11 | manuell |
-
-**`scatterMarks.tsx`** – **ersetzt** → `POINT_SHAPE_GROUP` und eine Zeile in `MARK_KEYS` (S7, S11)
+**`pieMarks.tsx`** – **ersetzt** → `SLICE_SHAPE_GROUP_FORM` und eine Zeile in `MARK_KEYS` (S7, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `getScatterMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `POINT_SHAPE_GROUP` | S7, S11 | manuell |
+| `getPieMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `SLICE_SHAPE_GROUP_FORM` | S7, S11 | manuell |
 
-**`sharedMarkGroups.tsx`** – **entfällt** → eine `GroupForm` je Baustein (`FILL_GROUP`, `STROKE_GROUP`, `MARK_EFFECT_GROUP`) (S4)
+**`scatterMarks.tsx`** – **ersetzt** → `POINT_SHAPE_GROUP_FORM` und eine Zeile in `MARK_KEYS` (S7, S11)
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `getScatterMarkGroups` | Funktion | ersetzt | `MARK_KEYS` und `POINT_SHAPE_GROUP_FORM` | S7, S11 | manuell |
+
+**`sharedMarkGroups.tsx`** – **entfällt** → eine `GroupForm` je Baustein (`FILL_GROUP_FORM`, `STROKE_GROUP_FORM`, `MARK_EFFECT_GROUP_FORM`) (S4)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -945,8 +945,8 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `MarkGroups` | Typ | ersetzt | `MARK_KEYS` | S11 | manuell |
 | `MarkGroupsProps` | Typ | entfällt | `Section` zeichnet die Form | S11 | manuell |
 | `SCALED_MARK_PAINT_OPTIONS` | Konstante | entfällt | Panel bietet Datenfarbe nur, wo es sie gibt | S4 | manuell |
-| `getFillGroup` | Funktion | ersetzt | `FILL_GROUP` | S11 | manuell |
-| `getEffectGroup` | Funktion | ersetzt | `MARK_EFFECT_GROUP` | S11 | manuell |
+| `getFillGroup` | Funktion | ersetzt | `FILL_GROUP_FORM` | S11 | manuell |
+| `getEffectGroup` | Funktion | ersetzt | `MARK_EFFECT_GROUP_FORM` | S11 | manuell |
 
 ## `dashboardStyle/`
 
@@ -960,7 +960,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `StylePreviewProps` | Typ, intern | bleibt | in `StylePreview.tsx` | S11 | manuell |
 | `PreviewContainerProps` | Typ, intern | bleibt | zeichnet die Fläche wie alle anderen | S10 | manuell |
 | `StylePreviewStyle` | Typ, intern | bleibt | in `StylePreview.tsx` | S11 | manuell |
-| `StyleGallery` | Komponente | ersetzt | `GalleryControl` (Radiogruppe) in `STYLE_SECTION`; aktiv über `id` | S11 | manuell |
+| `StyleGallery` | Komponente | ersetzt | `GalleryControl` (Radiogruppe) in `STYLE_SECTION_FORM`; aktiv über `id` | S11 | manuell |
 
 **`applyDashboardStyle.ts`** – **entfällt** → ein `dashboard/update` mit `style` (S10)
 
@@ -1128,12 +1128,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `objects/`
 
-**`ContainerElement.tsx`** – **ersetzt** → `CONTAINER_SECTION` (Daten, visuals/) (S5, S11)
+**`ContainerElement.tsx`** – **ersetzt** → `CONTAINER_SECTION_FORM` (Daten, visuals/) (S5, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ContainerElementProps` | Typ, intern | entfällt | `Section` zeichnet `CONTAINER_SECTION` | S5, S11 | manuell |
-| `ContainerElement` | Komponente | ersetzt | `CONTAINER_SECTION` | S5, S11 | manuell |
+| `ContainerElementProps` | Typ, intern | entfällt | `Section` zeichnet `CONTAINER_SECTION_FORM` | S5, S11 | manuell |
+| `ContainerElement` | Komponente | ersetzt | `CONTAINER_SECTION_FORM` | S5, S11 | manuell |
 
 **`ObjectDropOverlay.css`** – **umbenannt** → `FieldDropOverlay.css` (S6)
 
@@ -1625,7 +1625,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `DEFAULT_DATE_FORMAT` | Konstante | entfällt | Standard ist `null` | S4 | manuell |
 | `DEFAULT_NUMBER_FORMAT` | Konstante | bleibt | `type: null` | S4 | manuell |
 | `CURRENCY_OPTIONS` | Konstante | bleibt | Untermenü „Currency“ der Format-Auswahl | S11 | manuell |
-| `TIME_GRAIN_OPTIONS` | Konstante | bleibt | Optionen von `TIME_GRAIN_GROUP` | S9, S11 | manuell |
+| `TIME_GRAIN_OPTIONS` | Konstante | bleibt | Optionen von `TIME_GRAIN_GROUP_FORM` | S9, S11 | manuell |
 
 ## `shared/ui/`
 
@@ -1649,7 +1649,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `EditorProps` | Typ, intern | entfällt | Rahmen gehört zu `Popover` | S11 | manuell |
 | `Editor` | Komponente | entfällt | Rahmen gehört zu `Popover` | S11 | manuell |
 
-**`EffectEditor.tsx`** – **ersetzt** → `MARK_EFFECT_GROUP`, `SURFACE_SHADOW_GROUP`, `SHADOW_GROUP` (Daten) (S10, S11)
+**`EffectEditor.tsx`** – **ersetzt** → `MARK_EFFECT_GROUP_FORM`, `SURFACE_SHADOW_GROUP_FORM`, `SHADOW_GROUP_FORM` (Daten) (S10, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -1886,12 +1886,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `BackgroundGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `BackgroundGroup` | Komponente | ersetzt | `PAGE_BACKGROUND`: `kind: 'list'` mit `Paint`-Einträgen | S11 | manuell |
 
-**`BorderGroup.tsx`** – **ersetzt** → `STROKE_GROUP` am Schlüssel `border` (Daten) (S11)
+**`BorderGroup.tsx`** – **ersetzt** → `STROKE_GROUP_FORM` am Schlüssel `border` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `BorderGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
-| `BorderGroup` | Komponente | ersetzt | `STROKE_GROUP` am Schlüssel `border` | S11 | manuell |
+| `BorderGroup` | Komponente | ersetzt | `STROKE_GROUP_FORM` am Schlüssel `border` | S11 | manuell |
 
 **`ColorGroup.css`** – **geht auf** → in das CSS von `ColorControl` (S11)
 
@@ -1902,12 +1902,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ColorGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `ColorGroup` | Komponente | ersetzt | `ColorControl` | S11 | manuell |
 
-**`EffectsGroup.tsx`** – **ersetzt** → `shadows`: `kind: 'list'` mit `SURFACE_SHADOW_GROUP` (Daten) (S11)
+**`EffectsGroup.tsx`** – **ersetzt** → `shadows`: `kind: 'list'` mit `SURFACE_SHADOW_GROUP_FORM` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `EffectsGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
-| `EffectsGroup` | Komponente | ersetzt | `shadows`: `kind: 'list'` mit `SURFACE_SHADOW_GROUP` | S11 | manuell |
+| `EffectsGroup` | Komponente | ersetzt | `shadows`: `kind: 'list'` mit `SURFACE_SHADOW_GROUP_FORM` | S11 | manuell |
 
 **`GradientStopsGroup.tsx`** – **geht auf** → in `StopsControl`: Balken, darunter der gewählte Stopp (S11)
 
@@ -1934,7 +1934,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `LayoutGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `LayoutGroup` | Komponente | ersetzt | Group „Layout“ je Section: Eintrag ohne `key` mit `position`, `anchor`, `size`, `spacing` | S11 | manuell |
 
-**`NumberFormatGroup.tsx`** – **ersetzt** → `NUMBER_FORMAT_GROUP` (Daten) (S11)
+**`NumberFormatGroup.tsx`** – **ersetzt** → `NUMBER_FORMAT_GROUP_FORM` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -1942,7 +1942,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `Notation` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `DateChoice` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `NumberFormatGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
-| `NumberFormatGroup` | Komponente | ersetzt | `NUMBER_FORMAT_GROUP` | S11 | manuell |
+| `NumberFormatGroup` | Komponente | ersetzt | `NUMBER_FORMAT_GROUP_FORM` | S11 | manuell |
 
 **`PositionGroup.css`** – **zieht um** → CSS von `AnchorControl` (S11)
 
@@ -1955,37 +1955,37 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `PositionGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `PositionGroup` | Komponente | ersetzt | `AnchorControl` in der Group „Layout“ | S11 | manuell |
 
-**`ShapeGroup.tsx`** – **ersetzt** → `SHAPE_GROUP` (ein Regler) (Daten) (S11)
+**`ShapeGroup.tsx`** – **ersetzt** → `SHAPE_GROUP_FORM` (ein Regler) (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `ShapeGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
-| `ShapeGroup` | Komponente | ersetzt | `SHAPE_GROUP` (ein Regler) | S11 | manuell |
+| `ShapeGroup` | Komponente | ersetzt | `SHAPE_GROUP_FORM` (ein Regler) | S11 | manuell |
 
 **`StrokeGroup.css`** – **zieht um** → Vorschau der Strichart als Option von `SegmentedControl` (S11)
 
-**`StrokeGroup.tsx`** – **ersetzt** → `STROKE_GROUP` (Daten) (S11)
+**`StrokeGroup.tsx`** – **ersetzt** → `STROKE_GROUP_FORM` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `StrokeGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `lineStyleOptions` | Konstante, intern | zieht um | `LINE_STYLE_OPTIONS` in `shared/stroke.ts` | S11 | manuell |
-| `StrokeGroup` | Komponente | ersetzt | `STROKE_GROUP` | S11 | manuell |
+| `StrokeGroup` | Komponente | ersetzt | `STROKE_GROUP_FORM` | S11 | manuell |
 
-**`TextStyleGroup.tsx`** – **ersetzt** → `TEXT_STYLE_GROUP` (Daten) (S11)
+**`TextStyleGroup.tsx`** – **ersetzt** → `TEXT_STYLE_GROUP_FORM` (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `TextStyleGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
-| `TextStyleGroup` | Komponente | ersetzt | `TEXT_STYLE_GROUP` | S11 | manuell |
+| `TextStyleGroup` | Komponente | ersetzt | `TEXT_STYLE_GROUP_FORM` | S11 | manuell |
 
-**`TitleGroup.tsx`** – **ersetzt** → `TITLE_SECTION` (visuals/) (Daten) (S11)
+**`TitleGroup.tsx`** – **ersetzt** → `TITLE_SECTION_FORM` (visuals/) (Daten) (S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `TitleParts` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `TitleGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
-| `TitleGroup` | Komponente | ersetzt | `TITLE_SECTION` (visuals/) | S11 | manuell |
+| `TitleGroup` | Komponente | ersetzt | `TITLE_SECTION_FORM` (visuals/) | S11 | manuell |
 
 **`alignmentOptions.ts`** – **zieht um** → nach `shared/alignment.ts`, neben `Alignment` (S11)
 
@@ -2210,7 +2210,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `RowProps` | Typ, intern | bleibt | ohne `label` links; Labels über den Feldern | S11 | manuell |
 | `Row` | Komponente | bleibt | ohne `label` links; Labels über den Feldern | S11 | manuell |
 
-**`effectKindOptions.ts`** – **entfällt** → Optionen in `MARK_EFFECT_GROUP` (Shadow, Glow) und `SURFACE_SHADOW_GROUP` (Drop, Inner) (S10, S11)
+**`effectKindOptions.ts`** – **entfällt** → Optionen in `MARK_EFFECT_GROUP_FORM` (Shadow, Glow) und `SURFACE_SHADOW_GROUP_FORM` (Drop, Inner) (S10, S11)
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
