@@ -2094,8 +2094,11 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
     ein Urteil.
   - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile: fertig, in
     6.7 und 10.2.
-  - Ordnerbaum (Abschnitt 13): oberste Ebene und `shared/` stehen;
-    offen sind die Zielpfade je Datei (per Skript, unklare Fälle einzeln).
+  - Ordnerbaum (Abschnitt 13): oberste Ebene und `shared/` stehen. Jede
+    Datei hat im Inventar ihren Zielpfad (341 Dateien → 316 Zieldateien,
+    21 ganz neu). Offen: Ordner je Section, Typen bei ihrer Section,
+    was ein Baustein ist, Aktionen von `dashboard/` und `editor/`,
+    Ort von `AGGREGATION_CONTROL_FORM`.
   - Grenzen als Prüfung (`eslint-plugin-boundaries`) und die Probe.
 - **Stück 12: Regeln und Glossar.** Ersetzt §21 in `DEVELOPMENT.md`.
   Aus Stück 11: kein Alias und keine Hülle ohne eigene Bedeutung.
