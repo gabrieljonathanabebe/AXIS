@@ -12,7 +12,7 @@ Format-Panel und Canvas. Sie ist der einzige Maßstab für diesen Umbau.
 - Code, Kommentare und Commit-Messages sind Englisch, Erklärungen
   Deutsch.
 
-**Stand:** Stücke 1–11 entschieden, Stück 12 in Arbeit. Stück 13 offen (Abschnitt 17). Ideen für später: Abschnitt 16.
+**Stand:** Stücke 1–12 entschieden, Stück 13 offen (Abschnitt 17). Ideen für später: Abschnitt 16.
 Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 über den Ist-Zustand stehen in den anderen Dokumenten.
 
@@ -29,12 +29,14 @@ Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 | 9 | Panels und Ask Cevyn | entschieden |
 | 10 | Stil | entschieden |
 | 11 | Alle Dateien, Typ-Inventar, Ordner | entschieden (`FOUNDATION_INVENTORY.md`, 13) |
-| 12 | Regeln und Glossar | in Arbeit |
+| 12 | Regeln, Begriffe und Docs | entschieden (15) |
 | 13 | Reihenfolge der Umsetzung | offen |
 
 ## 1. Grundregeln
 
-Diese Regeln gelten in allen Stücken.
+Diese Regeln gelten in allen Stücken. Mit dem Doku-PR zu Beginn des
+Umbaus ziehen sie als M1–M9, C2, C10 und S3 nach `DEVELOPMENT.md` §21
+(15.2); hier bleibt dann ein Verweis.
 
 1. **Gespeichert wird, was jemand gesetzt hat.** Ein Typwechsel oder
    eine Änderung schreibt nichts um. Was ein Typ nicht nutzen kann,
@@ -58,7 +60,7 @@ Diese Regeln gelten in allen Stücken.
    nie `'default'` und nie wie das `kind`.
 7. **Kein Code fragt nach dem Namen eines Typs**, nur nach seinen
    Eigenschaften. Außerhalb von `visuals/` und der jeweiligen Art fragt
-   niemand nach `kind`, sondern den Bauplan (S6).
+   niemand nach `kind`, sondern den Bauplan (4.1).
 8. **Gleiche die Form an, nie den Inhalt.** Card und Chart haben
    dieselbe Form, dieselben Bauplan-Rollen, dieselben Bausteine und
    Regeln. Was in `data` und `appearance` steht, darf verschieden sein.
@@ -76,7 +78,7 @@ Diese Regeln gelten in allen Stücken.
     importieren aus `visuals/` nur `visuals/definition/`, nie die
     Registry.
 12. **Ein Begriff pro Sache** (Ubiquitous Language). Jedes Wort hat
-    genau eine Bedeutung, in Code und Gespräch gleich (Abschnitt 15).
+    genau eine Bedeutung, in Code und Gespräch gleich (15.3).
 
 ## 2. Stück 1: Das Visual
 
@@ -1925,8 +1927,9 @@ nach CSS bzw. ECharts).
 
 ## 13. Wo was liegt
 
-Schritt 4 von Stück 11. Runde 1 (oberste Ebene) steht; Runde 2 (das
-Innere von `shared/`) und die Dateien je Ordner folgen.
+Stück 11, Schritt 4. Der Baum bleibt bis zum Ende des Umbaus hier; die
+Regeln darunter und die Prüfungen aus 13.1 ziehen nach `DEVELOPMENT.md`
+§21 (15.1).
 
 ```text
 src/
@@ -2125,46 +2128,283 @@ keinen Kreis.
 Formatieren per Klick auf den Canvas entfällt ganz. Kommt es zurück,
 meldet ein Klickziel einfach seinen `SectionKey`. Steht in Abschnitt 16.
 
-## 15. Begriffe (Vorgriff auf Stück 12)
+## 15. Stück 12: Regeln, Begriffe und Docs
 
-| Rollenwort | genau eine Bedeutung | Beispiele |
+### 15.1 Eine Quelle für die Regeln
+
+Ab dem Doku-PR zu Beginn des Umbaus (15.5) stehen die Regeln für neuen
+Code an genau einer Stelle: `DEVELOPMENT.md` §21, zusammen mit den
+Namen, den Begriffen und den Prüfungen.
+
+- **Dorthin ziehen aus diesem Plan:** die Grundregeln (Abschnitt 1), die
+  Ordnerregeln aus 13, die Prüfungen aus 13.1 und die Begriffe (15.3).
+  Hier bleibt an ihrer Stelle ein Verweis.
+- **Hier bleibt das Zielbild:** Typen, Formen, Sections, Baum, die
+  Tabellen „Heute → Neu“ und das Inventar. Die Panel-Regeln (6.2, 6.4)
+  bleiben ebenfalls hier, bis es das Panel gibt. Am Ende des Umbaus
+  zieht das Zielbild nach `ARCHITECTURE.md` und `DESIGN_SYSTEM.md`, und
+  dieser Plan wird gelöscht.
+- **Die Regeln gelten für neuen Code.** Der Bestand wird nicht
+  angepasst, sondern ersetzt (Stück 13).
+
+### 15.2 Das neue §21
+
+```text
+## 21. Struktur- und Code-Regeln
+    Gilt für neuen Code; jede Regel hat eine Prüfung (P1).
+### Prinzipien    S1–S6 Struktur, C1–C11 Code, P1
+### Modell        M1–M9: was gespeichert wird und wie
+### Schichten     Reihenfolge der Ordner, drei Ausnahmen (13.1)
+### Namen         Rollenwörter, Funktionen, Formen, Präfixe
+### Begriffe      Glossar (15.3)
+### Prüfungen     Werkzeug, sichert, Befehl
+```
+
+Die Nummern werden neu vergeben, kein Code verweist auf die alten.
+
+**Struktur**
+
+| Nr. | Regel | Prüfung | bisher |
+|---|---|---|---|
+| S1 | **Besitz bestimmt den Ort:** Was nur ein Teil nutzt, liegt bei ihm; nutzt es ein zweiter, wandert es zum nächsten gemeinsamen Ordner. Höchstens drei Ebenen unter einem Bereich. | Review | S2 |
+| S2 | **`shared` kennt keinen Bereich.** In `shared/ui` liegt nur, was mindestens zwei Bereiche nutzen oder Material der Controls ist. | Grenzen, Review | S3, geschärft (13) |
+| S3 | **Abhängigkeiten in eine Richtung:** Ein Ordner importiert nur, was unter ihm steht; kein Kreis zur Laufzeit. | Grenzen, madge, import-linter | S4, Grundregel 11 |
+| S4 | **Was sich zusammen ändert, liegt zusammen:** Komponente, CSS und Test nebeneinander; die Grammatik bei ihrer Komponente, eine Form bei ihrem Typ. `shared/ui/theme/` hält nur Tokens, Themes und Basis. Backend: `tests/` spiegelt `app/`. | Review | S5, 13 |
+| S5 | **Kein `types.ts`:** Ein Typ liegt in der Datei, die ihn festlegt. | Probe | 13 |
+| S6 | **Was zwei Arten gleich tun, liegt einmal darunter** (`visuals/`, `queries/`, `shared/`); die Art liefert nur, was bei ihr anders ist. Eine Art ist innen gebaut wie ihr Modell (`data/`, `appearance/`). | jscpd, Review | 13 |
+
+**Code:** C1–C8 bleiben wörtlich, C6 verweist auf `AGENTS.md`. Neu:
+
+| Nr. | Regel | Prüfung | bisher |
+|---|---|---|---|
+| C9 | **Keine Hülle ohne eigene Bedeutung:** Eine Variante setzt nur feste Props und ruft ihre Basis (`IconButton` → `Button`). Ein zweiter Name für dasselbe und eine Komponente, die nur weiterreicht, entfallen. | knip, Review | Varianten (§21), Stück 11 |
+| C10 | **Context für Umgebung, Props für Änderungen:** Was nur gelesen wird, kommt aus einem Context; Änderungen laufen über Props. Den Editor-Context liest nur `editor/`. | Review | Grundregel 10 |
+| C11 | **CSS gehört seiner Komponente:** Sie stylt nur ihre eigenen Klassen. Ein Aufrufer ändert das Aussehen nur über Props oder CSS-Variablen des Bausteins, nie über Selektoren in fremde Klassen. | Review | Ebenen (§21) |
+
+**P1** bleibt mit einer Änderung: Was ein Werkzeug prüfen kann, läuft in
+`scripts/check.sh` und scheitert dort (eine CI gibt es noch nicht).
+
+**Modell:** die Grundregeln aus Abschnitt 1, in §21 kurz gefasst.
+
+| Nr. | Regel | bisher |
 |---|---|---|
-| `View` | zeichnet ein Modell für Betrachter, ohne Bearbeitung | `VisualView` |
-| `Content` | das Innere eines Containers, je Art | `ChartContent` |
-| `Grid`, `Item` | die Begriffe aus CSS Grid | `DashboardGrid`, `GridItem` |
-| `Handles` | Griffe zum Verschieben und für die Größe | `VisualHandles` |
-| `Toolbar` | Leiste mit Befehlen | `VisualToolbar` |
-| `Overlay` | Schicht über etwas, nur während einer Handlung | `FieldDragOverlay`, `FieldDropOverlay` |
-| `Format` | der Tab für die Optik | `VisualFormat`, `DashboardFormat` |
-| `Setup` | der Tab für die Daten | `VisualSetup` |
-| `Panel`, `Section`, `Group`, `Row`, `Control` | die Ebenen des Panels | `InspectorPanel`, `Group`, `NumberControl` |
-| `…Form`, `…_SECTION`, `…_GROUP` | Beschreibung einer Ebene, aus der ihre Komponente zeichnet | `GroupForm`, `STROKE_GROUP_FORM`, `LEGEND_SECTION_FORM` |
-| `Slot` | Platz für ein Feld in den Daten | `FieldSlot` |
-| `Definition` | Bauplan einer Art oder eines Typs | `chartDefinition`, `ChartTypeDefinition` |
-| `resolve…` | macht aus Gespeichertem, was gerade gilt | `resolveChartData`, `resolveStyle` |
+| M1 | Gespeichert wird, was jemand gesetzt hat; was gilt, berechnet `resolve…` beim Zeichnen | Grundregel 1 |
+| M2 | `null` heißt Auto, nie `'auto'`; wo nichts abzuleiten ist, heißt `null` „nicht gesetzt“, nie beides an einem Feld; `visible` statt Breite 0 | Grundregel 2, M2 |
+| M3 | Feste Bausteine: kein `Pick`, `Omit`, `Partial` in gespeicherten Typen | Grundregel 3 |
+| M4 | Komposition nur nach unten, immer ganz | Grundregel 4 |
+| M5 | `kind` und `type` nach den drei Fragen; jede Art hat mindestens einen `type`, nie `'default'` | Grundregeln 5, 6 |
+| M6 | Kein Code fragt nach einem Namen (`kind`, Charttyp), nur nach Eigenschaften und dem Bauplan | Grundregel 7, S6 |
+| M7 | Gleiche die Form an, nie den Inhalt (Prüfstein C7) | Grundregel 8 |
+| M8 | Eine Rolle oder Datei gibt es nur, wenn die Art sie braucht | Grundregel 9 |
+| M9 | Einordnen vs. beschreiben: Was Verhalten steuert, gehört an die Entität, was nur angezeigt wird, in ein Unterobjekt (`statistics`) | M1 |
 
-- Nicht mehr verwendet: `Frame`, `Wrapper`, `Box`, `Instance`,
-  `Manager`, `Helper`; `Item` nur im Raster.
-- Dateiname = Komponentenname.
-- **Section** = ein Teil des Format-Tabs (Container, Titel, je ein
-  Schlüssel von `appearance`); „Element“ gibt es im Code nicht.
-  **Feld-Slot** = Platz für ein Feld in den Daten. **aktiv** = wird
-  bearbeitet. **selection** = Datenauswahl.
-- `kind` = Art (Ebene 1), `type` = Variante (Ebene 2).
-- **Fläche** (`Surface`) = die Scheibe, auf der Inhalt liegt: Form,
-  Material, Rand, Schatten. **Material** = woraus sie besteht: Fill,
-  Blur, Grain. **Preset** = benannte Werte (`MaterialPreset`).
-- **Stil** = das eine Rezept des Dashboards. **Theme** = hell oder
-  dunkel der App. **Auto** = `null`, aus Typ oder Stil abgeleitet.
-  **eigen** = gesetzt.
-- **Canvas** = Arbeitsfläche des Editors. **Page** = Blatt des
-  Dashboards, das Betrachter sehen.
-- **Workspace** = Bereich der Navigationsleiste (Dashboards, Datasets),
-  in `app/workspaces/`.
-  **Editor** = das Bearbeiten eines Dashboards (`editor/`). Nirgends
-  sonst heißt etwas „Editor“, auch nicht der Inhalt eines Popovers.
-- **View** = zeichnet nur, ohne Bearbeitung. Kann man darin etwas
-  ändern, ist es kein View.
+Grundregel 12 ist C2, Grundregel 11 ist S3.
+
+**Schichten:** die Reihenfolge und die drei Ausnahmen aus 13.1 als
+Textblock; im Backend die Verträge von `import-linter` wie heute.
+
+**Namen**
+
+```text
+Rollenwörter   View · Content · Grid, Item · Handles · Toolbar · Overlay ·
+               Format · Setup · Panel, Section, Group, Row, Control ·
+               Slot · Definition · resolve…
+Funktionen     use… Hook · create… erzeugt Neues (Backend build_…) ·
+               get… leitet ab · is…, has… ja/nein · format… Text für
+               Menschen · parse… liest Eingaben · resolve… was gerade gilt
+Formen         Grammatik …Form (GroupForm) · Beschreibung …_SECTION_FORM,
+               …_GROUP_FORM, …_CONTROL_FORM, …_GROUP_ENTRIES · Fabrik
+               create…Form (createAxisSectionForm) · Komponente ohne Suffix
+Präfixe        Visual… alle Visuals · Chart…, Card… eine Art ·
+               Dashboard… das Dokument; ein Visual heißt nie Dashboard…
+Dateien        Dateiname = Komponentenname
+nicht mehr     Frame, Wrapper, Box, Instance, Manager, Helper, Element;
+               Editor nur für editor/; Item nur im Raster
+```
+
+**Prüfungen**
+
+| Werkzeug | sichert | Befehl |
+|---|---|---|
+| ESLint mit `eslint-plugin-boundaries` | S2, S3, Schichten | `npm run lint` |
+| `consistent-type-imports` | reine Typ-Importe als `import type` | `npm run lint` |
+| `madge --circular`, ohne Typ-Importe | S3 | `npm run check:cycles` |
+| `jscpd`, Schwelle 0 | C1, S6 | `npm run check:copies` |
+| `knip` | C1, C9 | `npm run check:unused` |
+| Probe (Skript) | S5, M6, Namen der Formen | `npm run check:rules` |
+| Vitest | C4, Form-Tests (13.1) | `npm run test` |
+| `import-linter` | S2, S3 im Backend | `uv run lint-imports` |
+| pytest | C4 im Backend | `uv run pytest` |
+| `openapi-typescript` | API-Typen erzeugt, nie von Hand (C1) | `npm run api:types` |
+| Doc-Größen | Budget je Doc (15.5) | in `scripts/check.sh` |
+
+Alle laufen in `scripts/check.sh` und scheitern dort. Neu dabei:
+`check:copies`, `check:rules`, `lint-imports` und die Doc-Größen.
+
+### 15.3 Begriffe
+
+Das Glossar in §21. Es ersetzt das alte Glossar und die Liste, die hier
+vorher stand.
+
+| Begriff | Bedeutung | nicht |
+|---|---|---|
+| Visual | was auf der Page liegt: `Chart` oder `Card` (`Visual`) | Objekt, Widget, Item |
+| Art (`kind`) | Ebene 1 eines Visuals: `chart`, `card` | Typ |
+| Typ (`type`) | Ebene 2: Variante einer Art, im Typ-Wechsler tauschbar (`bar`, `line`) | Art, `default` |
+| Bauplan (`…Definition`) | was eine Art oder ein Typ festlegt (`chartDefinition`, `ChartTypeDefinition`) | Config, Spec |
+| Registry | alle Baupläne; allgemeiner Code fragt sie | – |
+| Dashboard | das Dokument: Page, Visuals, Stil (`Dashboard`) | Report, Board |
+| Page | das Blatt des Dashboards, das Betrachter sehen (`DashboardPage`) | Canvas |
+| Canvas | Arbeitsfläche des Editors, auf der die Page bearbeitet wird | Board, Stage |
+| Workspace | Bereich der Navigationsleiste: Dashboards, Datasets (`app/workspaces/`) | Editor |
+| Editor | das Bearbeiten eines Dashboards (`editor/`); sonst heißt nichts so | Workspace |
+| aktiv | wird gerade bearbeitet (`activeVisual`) | selected |
+| Datenauswahl (`selection`) | ausgewählte Datenpunkte | Auswahl eines Visuals |
+| Setup | Tab für die Daten eines Visuals (`VisualSetup`) | Build |
+| Format | Tab für die Optik (`VisualFormat`); `appearance` = die gespeicherten Werte | Style |
+| Section | klappbarer Teil eines Tabs: `container`, `title` und je ein Schlüssel von `appearance` | Element |
+| Group | ein Baustein in einer Section, mit Kopf (Titel, Auge, ＋) | Widget, Untergruppe |
+| Row | eine Zeile: ein Feld breit oder zwei als Paar | – |
+| Control | ein Feld, das einen Wert bearbeitet; welches, sagt `kind` (`NumberControl`) | Field, Input |
+| Form | Beschreibung einer Ebene, aus der ihre Komponente zeichnet (`STROKE_GROUP_FORM`); ihr Typ ist die Grammatik (`GroupForm`) | Config, Schema |
+| Primitive | kleinster bedienbarer Baustein, nur was man klickt oder tippt (`Button`, `Input`, `Popover`) | Atom |
+| Input | natives Eingabefeld, live (Suche) oder übernehmend (Enter übernimmt, Escape bricht ab) | Field, Control |
+| Popover | Rahmen über anderem Inhalt: `menu` unter dem Auslöser, `details` neben dem Panel | Editor, Dialog |
+| Display | zeigt oder rahmt nur, nicht bedienbar (`EmptyState`) | Primitive |
+| Baustein | Werttyp in `shared/blocks/` mit eigener Form oder an mehreren Stellen (`Stroke`, `TextStyle`) | Style, Token |
+| Field | Spalte eines Datensatzes (`DataField`); nur in dieser Bedeutung | Column, Control |
+| Feld-Slot | Platz für ein Feld in den Daten eines Visuals (`FieldSlot`) | Well, Channel |
+| Aggregation | wie die Werte eines Felds zusammengefasst werden (`sum`, `count`) | Value Function |
+| grain | Zeitraster (Tag, Woche, Monat, Quartal, Jahr) | granularity |
+| direction | Sortierrichtung `asc` oder `desc` | order |
+| QueryFilter | Filter einer Abfrage: `ValuesFilter`, `RangeFilter`, `DateRangeFilter` | ChartFilter |
+| Data Labels | Werte an den Marks (`dataLabels`) | Labels |
+| Achsen-Labels | Ticks einer Achse oder der Farbskala mit Text (`AxisLabels`) | Labels |
+| Stil | das eine Rezept des Dashboards (`StyleRecipe`), aufgelöst `ResolvedStyle` | Theme, Preset |
+| Theme | hell oder dunkel der App | Stil |
+| Auto, eigen | Auto = `null`, aus Typ oder Stil abgeleitet; eigen = gesetzt | `'auto'` |
+| Fläche (`Surface`) | Scheibe unter Inhalt: Form, Material, Rand, Schatten | Box |
+| Material | woraus eine Fläche besteht: Fill, Blur, Grain | – |
+| Preset | benannte Werte (`MaterialPreset`) | Template |
+| Tile | Kachel im Profil eines Datensatzes | Card, Widget |
+| Option | `OptionItem` = Daten (Wert, Text, Icon), `OptionLabel` = ihre Anzeige | Choice |
+
+### 15.4 `DEVELOPMENT.md` §1–20
+
+Alles, was nicht mehr gilt, fällt weg; was an zwei Stellen steht, bleibt
+an einer.
+
+| Abschnitt | wird | Grund |
+|---|---|---|
+| 1 Ziel | bleibt, zwei Zeilen | – |
+| 2 Line Length | bleibt, zwei Zeilen: Prettier 80, Ruff 79 setzen sie | – |
+| 3 Language | bleibt kurz, ohne Beispiele (ChartSpec, Build Panel, Data Engine) | die Begriffe stehen im Glossar |
+| 4–7 Scope, Erlaubnis, erst lesen, Reuse | ziehen als harte Regeln nach `AGENTS.md` | stehen heute doppelt |
+| 8, 9 Frontend, Backend | Stack ein Satz in `AGENTS.md`; `.env` bleibt als „Lokal starten“ | Rest steht in M, C und `ARCHITECTURE.md` |
+| 10 Types | entfällt | C1, M3, S5 |
+| 11 CSS | entfällt | C11; `styles/` heißt `shared/ui/theme/` |
+| 12 Icons | bleibt, zwei Zeilen | – |
+| 13 Verification | bleibt gekürzt: `check.sh`, API-Typen, Tests, Smoke | „Strukturberichte melden nur“, Zahlen in ROADMAP 3.14 und Lösch-Scan entfallen; Smoke ohne Untergruppen und Data View |
+| 14, 15 Abschluss, Doku-Check | ein Abschnitt „Fertig heißt“, fünf Zeilen | welche Doc wann: Karte in `AGENTS.md` |
+| 16 Git Checkpoints | bleibt; `AGENTS.md` verweist darauf | stand doppelt |
+| 17 Kommunikation | bleibt gekürzt | – |
+| 18 Slices und Übergaben | bleibt gekürzt | Graphify-Zeile entfällt; die Übergabe nennt keinen erledigten Stand (der steht in Git) und hält fest, dass der Nutzer den Code eintippt; Beispielpfade aus dem Zielbild |
+| 19 Code Structure | bleibt, neue Beispiele | `objects/object.ts` → `charts/chartDefinition.ts`; JSDoc-Beispiel ohne Format-Stift |
+| 20 Issues und Labels | bleibt | `area:datasets` statt `area:data` |
+
+### 15.5 Die Docs: Aufgabe, Größe, Zeitpunkt
+
+Jede Doc hat eine Aufgabe und eine Größe. Sie beschreibt den Stand,
+nicht den Weg dorthin; Erledigtes steht in Git, PRs und geschlossenen
+Issues. Jede Tatsache steht an einer Stelle, die anderen verweisen.
+Was ein Werkzeug prüft, braucht keine Prosa.
+
+| Datei | Aufgabe | max. Zeilen |
+|---|---|---|
+| `AGENTS.md` | Einstieg: harte Regeln, Befehle, Karte der Docs | 150 |
+| `DEVELOPMENT.md` | wie man arbeitet: Ablauf, Prüfungen, Git, Issues, §21 | 400 |
+| `ARCHITECTURE.md` | wie das System gebaut ist: Modell, Datenfluss, Schichten, Stil, Backend | 400 |
+| `DESIGN_SYSTEM.md` | wie die Oberfläche aussieht: Tokens, Panel-Regeln, Icons | 300 |
+| `PRODUCT_VISION.md` | warum und für wen | 150 |
+| `ROADMAP.md` | aktueller Slice und die nächsten, je zwei bis drei Zeilen | 100 |
+| `ORCHESTRATION.md` | Rolle des Orchestrators, ohne offene Fäden | 80 |
+
+Zusammen etwa 1.600 statt rund 9.400 Zeilen. `scripts/check.sh` prüft
+die Größen (P1).
+
+**Schritt 1, der Doku-PR vor dem ersten Code:**
+- neu geschrieben: `AGENTS.md` (15.6), `DEVELOPMENT.md` (15.2–15.4),
+  `ROADMAP.md` (aus Stück 13), `PRODUCT_VISION.md`, `ORCHESTRATION.md`;
+- entfallen: `COMPONENTS.md`, `design-findings.md` (was nach dem neuen
+  Konzept noch gilt, wird ein `design`-Issue), der Skill
+  `.claude/skills/deletion-scan/`;
+- `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bekommen oben nur den
+  Hinweis „veraltet; das Zielbild steht in `FOUNDATION.md`“;
+- in diesem Plan werden Abschnitt 1, die Regeln aus 13 und 13.1 und
+  15.2–15.3 zu Verweisen auf §21;
+- je Zeile aus Abschnitt 16 ein `idea`-Issue; die offene „leere
+  Kategorie“ des alten Glossars wird ein `tech-debt`-Issue;
+- die Links in `README.md` passen zu den Docs.
+
+**Schritt 2, am Ende des Umbaus:** `ARCHITECTURE.md` und
+`DESIGN_SYSTEM.md` werden aus dem fertigen Code neu geschrieben, mit
+dem Zielbild aus diesem Plan als Vorlage. Danach werden `FOUNDATION.md`
+und `FOUNDATION_INVENTORY.md` gelöscht.
+
+### 15.6 Gerüst von `AGENTS.md`
+
+`AGENTS.md` ist die einzige Datei, die jeder Agent sicher liest (Claude
+Code ohne `CLAUDE.md`, Codex). Sie enthält, was in jeder Aufgabe gilt,
+und verweist für alles andere.
+
+```text
+# Cevyn – Agent Instructions
+Cevyn in zwei Sätzen. Stack: React, TypeScript, Vite, ECharts, dnd-kit ·
+FastAPI, Polars, uv. Ordner: frontend/, backend/, docs/, scripts/.
+
+## Harte Regeln
+ 1. Code nur auf ausdrücklichen Auftrag; Diskussion ist keine Erlaubnis.
+ 2. Anwendungscode tippt der Nutzer selbst: der Agent zeigt Codeblöcke
+    (DEVELOPMENT §18) und ändert keine Code-Dateien.
+ 3. Erst lesen, dann planen: Bestehendes suchen und erweitern (C6).
+ 4. Nur die Aufgabe; was außerhalb liegt, wird ein Issue.
+ 5. Neuer Code folgt DEVELOPMENT §21; scripts/check.sh ist vor dem
+    Abschluss grün.
+ 6. Docs beschreiben nur Umgesetztes; Geplantes heißt geplant.
+ 7. Nie committen oder pushen ohne Auftrag; Checkpoint vorschlagen
+    (DEVELOPMENT §16).
+ 8. Öffentliches Repo: keine Secrets, keine persönlichen oder
+    beruflichen Screenshots.
+ 9. Docs Deutsch; Code, Kommentare und Commits Englisch.
+10. Backend nur mit uv (uv add, uv run), nie pip; polars bleibt < 2.
+
+## Befehle          check.sh und Varianten, api:types, App starten
+## Docs             Tabelle: Datei · Aufgabe · max. Zeilen · ändern, wenn
+## Issues           Typ, Bereich, Priorität; Regeln in DEVELOPMENT §20
+## Während des Umbaus
+FOUNDATION.md ist das Zielbild; ARCHITECTURE.md und DESIGN_SYSTEM.md
+sind veraltet. Der Abschnitt entfällt am Ende des Umbaus.
+```
+
+Regel 2 steht unter Vorbehalt (Abschnitt 17).
+
+### 15.7 Was wegfällt
+
+| Heute | Neu |
+|---|---|
+| Ebenen Container, Element, Group, Row, Control, Primitive; Endungen `…Element`, `…Editor`; Basis `Editor` | Tab, Section, Group, Row, Control aus Formen (6.1) |
+| `createParts`, `getVisibility`, eigene Zeilen als `children`, Untergruppen, Group-Varianten, „Hülle nur mit Fachwissen“, „Kleine Group im Element“ | Formen; `Group` zeichnet (6.3) |
+| „Ein Popover beginnt eine neue Hierarchie“, Grenztyp `editors` | `details`-Popover zeichnet `Group` aus der Form (6.6) |
+| Ausnahmen-Liste (`ObjectFrame`, `ObjectPicker`, `StyleGallery` …) | `gallery`-Control, Rollenwörter |
+| S1 „Domäne zuerst“ mit der Liste der alten Ordner | Schichten (13) |
+| S6 mit `objectDefinitions` | M6, S6 |
+| M3 „Spec wie das Panel“ | Sections aus `appearance` (6.1), Sammelgroup „Layout“ (6.4) |
+| Glossar: Element, Details, Objekt, Workspace als Arbeitsumgebung, Style-Rezept, Präfix `Object…` | Section, Popover `details`, Visual, Editor, Stil, `Visual…` |
+| Berichte, die nur melden; Zahlen in ROADMAP 3.14 | Prüfungen scheitern in `check.sh` |
+| `check:boundaries` mit eigener Config | Grenzen in `eslint.config.js` (13.1) |
+| Skill `deletion-scan` | der Umbau löscht nach Plan |
+| `COMPONENTS.md`, `design-findings.md` | Ordnerregeln und Namen; `design`-Issues |
+| §4–7, §10, §11, §14, §15 von `DEVELOPMENT.md`, Graphify-Zeile | `AGENTS.md`, §21 |
 
 ## 16. Ideen für später
 
@@ -2215,10 +2455,19 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   - Ordnerbaum (Abschnitt 13): fertig. Jede heutige Datei hat ihren
     Zielpfad, jedes Symbol seine Datei (Anhang „Zielbild“ im Inventar).
   - Prüfungen und Schluss-Probe (13.1): fertig.
-- **Stück 12: Regeln und Glossar.** Ersetzt §21 in `DEVELOPMENT.md`.
-  Aus Stück 11: kein Alias und keine Hülle ohne eigene Bedeutung.
+- **Stück 12 (entschieden): Regeln, Begriffe und Docs** (Abschnitt 15).
+  Unter Vorbehalt, Fragen an den Nutzer:
+  - `AGENTS.md`, Regel 2: Tippt der Nutzer Anwendungscode immer selbst?
+    Dann steht es fest in `AGENTS.md` statt in jeder Übergabe.
+  - Cascade Layers je Ebene (ROADMAP 3.14, Teil 10): Empfehlung
+    entfallen; C11 und die neu geschriebenen Komponenten machen sie
+    überflüssig.
+  - Label `accessibility`: unbenutzt, nicht im Schema von §20.
 - **Stück 13: Reihenfolge der Umsetzung.** Löschen, Commits, Tests,
-  Smoke.
+  Smoke; Prüfungen nach dem Strangler-Muster (neue Ordner streng, alte
+  ungeprüft bis leer, ESLint `--suppress-all` wo nötig, am Ende ganz
+  `src/` streng); der Doku-PR (15.5) als erster Schritt; die neue
+  `ROADMAP.md`.
 - **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
   (Liste, Profil, Tabelle, Upload, Feldrollen). Das Fundament legt nur
   die Orte seiner Dateien und die Schnittstelle zu den Visuals fest
