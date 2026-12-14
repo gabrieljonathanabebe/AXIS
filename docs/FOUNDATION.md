@@ -12,7 +12,7 @@ Format-Panel und Canvas. Sie ist der einzige Maßstab für diesen Umbau.
 - Code, Kommentare und Commit-Messages sind Englisch, Erklärungen
   Deutsch.
 
-**Stand:** Stücke 1–10 entschieden, Stück 11 in Arbeit. Stücke 12–13 offen (Abschnitt 17). Ideen für später: Abschnitt 16.
+**Stand:** Stücke 1–11 entschieden, Stück 12 in Arbeit. Stück 13 offen (Abschnitt 17). Ideen für später: Abschnitt 16.
 Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 über den Ist-Zustand stehen in den anderen Dokumenten.
 
@@ -28,8 +28,8 @@ Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 | 8 | Card | entschieden |
 | 9 | Panels und Ask Cevyn | entschieden |
 | 10 | Stil | entschieden |
-| 11 | Alle Dateien, Typ-Inventar | in Arbeit (`FOUNDATION_INVENTORY.md`) |
-| 12 | Regeln und Glossar | offen |
+| 11 | Alle Dateien, Typ-Inventar, Ordner | entschieden (`FOUNDATION_INVENTORY.md`, 13) |
+| 12 | Regeln und Glossar | in Arbeit |
 | 13 | Reihenfolge der Umsetzung | offen |
 
 ## 1. Grundregeln
@@ -2206,7 +2206,7 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 
 ## 17. Offen
 
-- **Stück 11 (in Arbeit): Inventar, Beschreibungen, Ordner.**
+- **Stück 11 (entschieden): Inventar, Beschreibungen, Ordner.**
   - Inventar aller Typen und exportierten Symbole:
     `FOUNDATION_INVENTORY.md`; alle 341 Dateien und 870 Symbole haben
     ein Urteil.
@@ -2214,7 +2214,7 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
     6.7 und 10.2.
   - Ordnerbaum (Abschnitt 13): fertig. Jede heutige Datei hat ihren
     Zielpfad, jedes Symbol seine Datei (Anhang „Zielbild“ im Inventar).
-  - Prüfungen und Schluss-Probe (13.1): zur Freigabe.
+  - Prüfungen und Schluss-Probe (13.1): fertig.
 - **Stück 12: Regeln und Glossar.** Ersetzt §21 in `DEVELOPMENT.md`.
   Aus Stück 11: kein Alias und keine Hülle ohne eigene Bedeutung.
 - **Stück 13: Reihenfolge der Umsetzung.** Löschen, Commits, Tests,
