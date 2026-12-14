@@ -1748,13 +1748,13 @@ function createContainer(place: Place): VisualContainer
 
 | Funktion | löst auf | liegt in |
 |---|---|---|
-| `resolveStyle(recipe)` | Rezept → `ResolvedStyle` | `dashboardStyle/` |
-| `resolvePage(page, style)` | Hintergrund | `dashboardStyle/` |
-| `resolveSurface(surface, place, style)` | `material`, `border`, `shadows` | `dashboardStyle/` |
-| `resolveContainer(container, style)` | die Fläche (über `resolveSurface`) | `visuals/` |
-| `resolveTitle(title, style)` | Textfarbe | `visuals/` |
-| `resolveChartAppearance(chart, data, style)` | Typ-`null` (8.5) und Stil-`null`: Achsen, Legende, Tooltip, Palette | `charts/` |
-| `resolveCardAppearance(card, style)` | Textfarben | `cards/` |
+| `resolveStyle(recipe)` | Rezept → `ResolvedStyle` | `style/resolveStyle.ts` |
+| `resolvePage(page, style)` | Hintergrund | `dashboard/page.ts` |
+| `resolveSurface(surface, place, style)` | `material`, `border`, `shadows` | `style/resolveSurface.ts` |
+| `resolveContainer(container, style)` | die Fläche (über `resolveSurface`) | `visuals/container.ts` |
+| `resolveTitle(title, style)` | Textfarbe | `visuals/titleSection.ts` |
+| `resolveChartAppearance(chart, data, style)` | Typ-`null` (8.5) und Stil-`null`: Achsen, Legende, Tooltip, Palette | `charts/appearance/resolveChartAppearance.ts` |
+| `resolveCardAppearance(card, style)` | Textfarben | `cards/appearance/resolveCardAppearance.ts` |
 
 - Welche Stilfarbe an welche Stelle gehört, zieht 1:1 aus den heutigen
   `create…`-Funktionen in die Resolver.
@@ -1838,7 +1838,7 @@ Shadows                           ＋
 ### 11.9 Tokens der Seite
 
 ```ts
-// dashboardStyle/
+// style/
 function styleToTokens(style: ResolvedStyle): CSSProperties
 ```
 
@@ -2043,6 +2043,10 @@ src/
   einem Baustein vorkommen, bleiben bei ihm (`Side` bei `Anchor`,
   `GradientStop` bei `Paint`, `Grain` bei `Material`, `LineStyle` bei
   `Stroke`, `FontFace` bei `TextStyle`, `CurrencyCode` bei `NumberFormat`).
+- **Jede Datei des Zielbilds mit ihren Symbolen** steht im Anhang des
+  Inventars („Zielbild“). Die Probe von Schritt 4 läuft per Skript: Jedes
+  bleibende und jedes neue Symbol hat genau eine Datei, jede Datei liegt
+  im Baum, kein Symbol liegt in zwei Dateien (715 Symbole).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
@@ -2151,10 +2155,10 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
     ein Urteil.
   - Alle `SectionForm`s und `GroupForm`s Zeile für Zeile: fertig, in
     6.7 und 10.2.
-  - Ordnerbaum (Abschnitt 13): oberste Ebene und `shared/` stehen. Jede
-    Datei hat im Inventar ihren Zielpfad. Offen: die neuen Symbole des
-    Plans je einer Datei zuordnen.
-  - Grenzen als Prüfung (`eslint-plugin-boundaries`) und die Probe.
+  - Ordnerbaum (Abschnitt 13): fertig. Jede heutige Datei hat ihren
+    Zielpfad, jedes Symbol seine Datei (Anhang „Zielbild“ im Inventar).
+  - Offen (Schritt 5): Grenzen als Prüfung (`eslint-plugin-boundaries`)
+    und die Schluss-Probe.
 - **Stück 12: Regeln und Glossar.** Ersetzt §21 in `DEVELOPMENT.md`.
   Aus Stück 11: kein Alias und keine Hülle ohne eigene Bedeutung.
 - **Stück 13: Reihenfolge der Umsetzung.** Löschen, Commits, Tests,
