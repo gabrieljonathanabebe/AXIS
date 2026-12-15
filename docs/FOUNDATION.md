@@ -34,51 +34,12 @@ Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 
 ## 1. Grundregeln
 
-Diese Regeln gelten in allen Stücken. Mit dem Doku-PR zu Beginn des
-Umbaus ziehen sie als M1–M9, C2, C10 und S3 nach `DEVELOPMENT.md` §21
-(15.2); hier bleibt dann ein Verweis.
+Die Grundregeln stehen in `DEVELOPMENT.md` §21. Verweise in diesem Plan
+auf „Grundregel N“ meinen:
 
-1. **Gespeichert wird, was jemand gesetzt hat.** Ein Typwechsel oder
-   eine Änderung schreibt nichts um. Was ein Typ nicht nutzen kann,
-   ignoriert er beim Lesen. Was wirklich gilt, berechnet eine
-   `resolve…`-Funktion bei jedem Zeichnen neu und speichert es nie.
-2. **`null` heißt abgeleitet („Auto“):** aus dem Typ oder aus dem Stil.
-   Nie `'auto'` als Wert.
-3. **Feste Bausteine.** In gespeicherten Typen gibt es kein `Pick`,
-   `Omit` oder `Partial`. Braucht eine Section nur einen Teil eines
-   Bausteins, ist der Baustein zu groß und wird geteilt. Jedes Feld
-   eines Bausteins wirkt überall, wo der Baustein vorkommt.
-4. **Komposition nur nach unten.** Ein Baustein nutzt nur kleinere
-   Bausteine, nie im Kreis, immer ganz (ohne Zuschnitt), und jeder
-   Baustein behält seine eine Bearbeitung.
-5. **`kind` und `type`.** Drei Fragen:
-   - Andere Struktur von `data` oder `appearance`? Eigenes `kind`.
-   - Gleiche Struktur, andere Darstellung, im Typ-Wechsler tauschbar?
-     Ein `type`.
-   - Ein Zusatz zum Ein- und Ausschalten? Eine Section in `appearance`.
-6. **Jede Art hat mindestens einen `type`.** Er heißt nach seiner Form,
-   nie `'default'` und nie wie das `kind`.
-7. **Kein Code fragt nach dem Namen eines Typs**, nur nach seinen
-   Eigenschaften. Außerhalb von `visuals/` und der jeweiligen Art fragt
-   niemand nach `kind`, sondern den Bauplan (4.1).
-8. **Gleiche die Form an, nie den Inhalt.** Card und Chart haben
-   dieselbe Form, dieselben Bauplan-Rollen, dieselben Bausteine und
-   Regeln. Was in `data` und `appearance` steht, darf verschieden sein.
-   Angeglichen wird an der Grenze (Sections, Feld-Slots), nicht im
-   Inhalt. Prüfstein ist C7: Würde eine Änderung an der einen Art die
-   andere aus demselben Grund ändern?
-9. **Eine Rolle oder Datei gibt es nur, wenn die Art sie braucht.**
-   Gleich sind Namen und Reihenfolge, nicht die Anzahl.
-10. **Context für Umgebung, Props für Änderungen.** Was nur gelesen
-    wird (Datensatz, Stil, Datenauswahl), kommt aus einem Context.
-    Änderungen laufen über Props (`onChange`, `onUpdate`). Den
-    Editor-Context liest nur `editor/`.
-11. **Abhängigkeiten in eine Richtung.** Ein Ordner importiert nur,
-    was unter ihm steht (Reihenfolge in Abschnitt 13). Die Arten
-    importieren aus `visuals/` nur `visuals/definition/`, nie die
-    Registry.
-12. **Ein Begriff pro Sache** (Ubiquitous Language). Jedes Wort hat
-    genau eine Bedeutung, in Code und Gespräch gleich (15.3).
+| Grundregel | 1–4 | 5, 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|
+| in §21 | M1–M4 | M5 | M6 | M7 | M8 | C10 | S3 | C2 |
 
 ## 2. Stück 1: Das Visual
 
@@ -110,6 +71,21 @@ type Visual = Chart | Card
 
 - `Visual` ist eine Union, damit `visual.kind === 'chart'` die Daten
   eingrenzt. `VisualBase` ist alles, was alle Visuals gemeinsam haben.
+- Der Vertrag der Arten (`visuals/definition/`) kennt `Visual` nicht: Die
+  Union zählt die Arten auf und liegt deshalb über ihnen. Der Vertrag
+  beschreibt nur die Form, die jede Art erfüllt:
+
+  ```ts
+  // visuals/definition/visualDefinition.ts
+  type AnyVisual = VisualBase & {
+    kind: string; type: string; data: object; appearance: object
+  }
+  // visuals/visual.ts
+  type VisualData = Visual['data']   // for AssistantAction
+  ```
+
+  Jede Art erfüllt `AnyVisual` von selbst (`Chart` ist ein `AnyVisual`).
+  Alles im Vertrag nimmt `V extends AnyVisual`.
 - Typen werden ausdrücklich geschrieben, ohne Baukasten wie `ObjectOf`.
 - Es gibt keine Hülle `spec`. Das ganze Visual *ist* die Spec.
 - `type` steht oben, bei jeder Art (Vega-Lite: `mark`; Power BI:
@@ -215,7 +191,7 @@ type DashboardAction =
   | { type: 'dashboard/update'
       patch: Partial<Omit<Dashboard, 'visuals' | 'version'>> }
   | { type: 'visual/add'; visual: Visual }
-  | { type: 'visual/update'; id: string; patch: VisualPatch }
+  | { type: 'visual/update'; id: string; patch: VisualPatch<Visual> }
   | { type: 'visual/remove'; id: string }
 
 // editor/editorReducer.ts: the session on top (Stück 11)
@@ -224,7 +200,8 @@ type EditorAction =
   | { type: 'activeVisual/set'; id: string | null }
   | { type: 'selection/set'; selection: DataSelection | null }
 
-type VisualPatch<V extends Visual = Visual> = {
+// visuals/definition/visualDefinition.ts: the contract, below the kinds
+type VisualPatch<V extends AnyVisual> = {
   type?: V['type']
   container?: Partial<VisualContainer>
   title?: Partial<Title>
@@ -247,7 +224,7 @@ function dashboardReducer(dashboard: Dashboard, action: DashboardAction)
   : Dashboard                                   // dashboard/
 function editorReducer(state: EditorState, action: EditorAction)
   : EditorState                                 // editor/: calls dashboardReducer
-function updateVisual(visual: Visual, patch: VisualPatch): Visual
+function updateVisual(visual: Visual, patch: VisualPatch<Visual>): Visual
 function copyVisual(source: Visual, visuals: Visual[]): Visual
 ```
 
@@ -317,7 +294,7 @@ const { state, dispatch, dispatchBatch, undo, redo, canUndo, canRedo }
 ### 4.1 Der Bauplan einer Art
 
 ```ts
-type VisualDefinition<V extends Visual> = {
+type VisualDefinition<V extends AnyVisual> = {
   kind: V['kind']
   label: string                           // 'Chart'
   pluralLabel: string                     // 'Charts' (picker section)
@@ -334,7 +311,7 @@ type VisualDefinition<V extends Visual> = {
   setup: GroupEntry<V['data']>[]         // Setup tab: groups after the fields (chart: Order)
   slotSettings: { [K in keyof V['data']]?: ControlForm<V['data'][K], FormContext<V>> }
                                          // controls shown under a slot (10.2)
-  getFieldSlots: (visual: V) => FieldSlot[]
+  getFieldSlots: (visual: V) => FieldSlot<V>[]
   setField: (visual: V, slot: string, field: DataField | null)
     => VisualPatch<V>
 }
@@ -619,7 +596,7 @@ Vorbild ist das Format-Panel von Power BI (Cards → Groups → Slices).
   (`Group`, wie `Button` zu `ButtonProps`).
 
 ```ts
-type SectionKey<V extends Visual> = 'container' | 'title' | keyof V['appearance']
+type SectionKey<V extends AnyVisual> = 'container' | 'title' | keyof V['appearance']
 ```
 
 ### 6.2 Die Beschreibungen
@@ -662,12 +639,12 @@ type ControlForm<V, C> = ControlKindForm<V, C> & { // the kinds: 6.6
   when?: (setup: C['setup']) => boolean      // only a wide field or an inner block
 }
 
-type SetupContext<V extends Visual> = {     // what the Setup tab decides
+type SetupContext<V extends AnyVisual> = {     // what the Setup tab decides
   data: ResolvedData<V>                     // ResolvedChartData, ResolvedCardData
   type: TypeDefinitionOf<V>                 // ChartTypeDefinition, …
 }
 
-type FormContext<V extends Visual> = {      // a visual's sections
+type FormContext<V extends AnyVisual> = {      // a visual's sections
   setup: SetupContext<V>
   visual: V
   definition: VisualDefinition<V>           // the blueprint: minSize, …
@@ -760,8 +737,8 @@ type DashboardContext = {                   // Style and Page: no Setup, no when
   Zeilen in der Group des äußeren, ohne eigenen Kopf.
 - **Das Auge** kommt aus `eye`, das ＋ einer Liste aus `kind: 'list'`.
 - **Optionen einer Auswahl liegen neben ihrem Typ**
-  (`ALIGNMENT_OPTIONS` in `shared/alignment.ts`, `LINE_STYLE_OPTIONS` in
-  `shared/stroke.ts`), nie in `shared/ui`. Ein Control kennt nur seinen
+  (`ALIGNMENT_OPTIONS` in `shared/blocks/alignment.ts`, `LINE_STYLE_OPTIONS` in
+  `shared/blocks/stroke.ts`), nie in `shared/ui`. Ein Control kennt nur seinen
   Werttyp.
   Es gibt keine `visibility`-Props an Aufrufen.
 - **Ein Baustein, eine Group. Die einzige Sammel-Group ist „Layout“:**
@@ -794,7 +771,7 @@ type DashboardContext = {                   // Style and Page: no Setup, no when
   Kopf, ein Klick darauf setzt zurück.
 - **Ausgeblendet:** Section gedämpft und nicht aufklappbar; Group
   gedämpft, nur der Kopf.
-- **Dashboard ohne Auswahl:** ebenfalls eine Gliederung mit den
+- **Dashboard ohne aktives Visual:** ebenfalls eine Gliederung mit den
   Sections Style (Galerie) und Page (Layout, Background; 6.7).
 - Feinheiten wie Abstände und Luft werden in der Umsetzung geplant.
 
@@ -899,7 +876,7 @@ Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
   Mindestgröße aus dem Bauplan (`minSize`: Chart 6 × 10, Card 4 × 5).
 - **Titel:** Size 11–20 px.
 
-**Dashboard ohne Auswahl:**
+**Dashboard ohne aktives Visual:**
 
 ```text
 ▾ Style                     STYLE_SECTION_FORM, kein Auge, ein Baustein: ohne Group-Kopf
@@ -1069,7 +1046,7 @@ Die Rechnungen liegen in `visuals/`, weil `createVisual` und
 ### 7.3 Inhalt
 
 ```ts
-type VisualContentProps<V extends Visual> = {
+type VisualContentProps<V extends AnyVisual> = {
   visual: V
   onSelectData: (selection: DataSelection | null) => void
 }
@@ -1083,12 +1060,12 @@ const VisualContext = createContext<{
 ### 7.4 Feld-Slots
 
 ```ts
-type FieldSlot = {
+type FieldSlot<V extends AnyVisual> = {
   key: string                   // e.g. 'x', 'color'; card: 'field'
   label: string
   fieldName: string | null      // the field it holds now
   fit: (field: DataField) => 'recommended' | 'supported' | 'invalid'
-  settings: (keyof VisualData)[] // shown under the slot, e.g. ['aggregation']
+  settings: (keyof V['data'])[]  // shown under the slot, e.g. ['aggregation']
 }
 ```
 
@@ -1402,7 +1379,7 @@ type CardData = {
 }
 
 type CardAppearance = {
-  value: CardValue            // the only element
+  value: CardValue            // the only section
 }
 
 type CardValue = {
@@ -1441,7 +1418,8 @@ function resolveCardData(card: Card, fields: DataField[])
   : ResolvedCardData
 
 getFieldSlots: (card) =>
-  [{ key: 'field', label: 'Value', fieldName: card.data.field, fit }]
+  [{ key: 'field', label: 'Value', fieldName: card.data.field, fit,
+     settings: isMeasure ? ['aggregation'] : [] }]
 setField: (card, _slot, field) =>
   ({ data: { field: field?.name ?? null } })     // aggregation untouched
 ```
@@ -1478,7 +1456,7 @@ left: Data panel                canvas                       right: Inspector
 [ Data ] [ Ask ]                toolbar: ＋ Insert            title · type of the visual
 ▾ Sales.csv                     → VisualPicker (popover):    [ Setup ]  [ Format ]
   ▾ Measures                      Charts: icon buttons        Setup  → field slots + settings
-      # Revenue                   Cards:  icon buttons        Format → outline of the elements
+      # Revenue                   Cards:  icon buttons        Format → outline of the sections
   ▸ Dimensions
 ▸ Customers.xlsx
 ```
@@ -1514,7 +1492,7 @@ slotSettings: { [K in keyof V['data']]?: ControlForm<V['data'][K], FormContext<V
 setup: GroupEntry<V['data']>[]   // groups after the fields (chart: Order)
 
 // from getFieldSlots: which settings a slot shows now
-type FieldSlot = { …; settings: (keyof VisualData)[] }   // e.g. ['aggregation']
+type FieldSlot<V> = { …; settings: (keyof V['data'])[] }   // e.g. ['aggregation']
 ```
 
 ```text
@@ -1601,7 +1579,7 @@ type AssistantAction =
 
 - Ein Wortschatz für alle Arten; Ask Cevyn kann auch Cards anlegen.
 - `visual/create` geht über `createVisual`; der Titel wird ein Patch
-  auf `title`. Optik kommt später (3.22) als `appearance`.
+  auf `title`. Optik kommt später (Alpha-Slice 7, 16.6) als `appearance`.
 - Geprüft wird über den Bauplan: Typ in `types`, Felder vorhanden,
   nach dem Patch kein Slot `invalid` (`fit`).
 - Kontext an das Backend: Visuals (`id`, `kind`, `type`, `title`,
@@ -2000,7 +1978,7 @@ nach CSS bzw. ECharts).
 ## 13. Wo was liegt
 
 Stück 11, Schritt 4. Der Baum bleibt bis zum Ende des Umbaus hier; die
-Regeln darunter und die Prüfungen aus 13.1 ziehen nach `DEVELOPMENT.md`
+allgemeinen Ordnerregeln und die Prüfungen stehen in `DEVELOPMENT.md`
 §21 (15.1).
 
 ```text
@@ -2042,17 +2020,8 @@ src/
       controls/       die Control-Arten, je Datei Komponente + ihre Form
 ```
 
-- **Eine Regel ohne Ausnahme:** Ein Ordner importiert nur, was unter ihm
-  steht. Reihenfolge von unten: `shared/ui` → `shared` → `style`,
-  `queries` → `datasets` → `visuals/definition` → `charts`, `cards` →
-  `visuals` → `dashboard` → `ai` → `editor` → `app`. Schritt 5 macht
-  daraus eine Prüfung.
-- **In `shared/`** liegen die Bausteine unter `ui/`: `ui/` darf
-  `blocks/` nutzen. `blocks/` und die Arten holen sich aus `ui/` nur
-  Typen (`import type`, die Grammatik), nie Werte. Zur Laufzeit zeigen
-  so alle Pfeile in eine Richtung; Lint erzwingt `import type`,
-  `eslint-plugin-boundaries` unterscheidet Typ- und Wert-Importe, `madge`
-  prüft Kreise zur Laufzeit.
+- **Schichten:** Reihenfolge und Ausnahmen stehen in `DEVELOPMENT.md`
+  §21 (Schichten); Schritt 5 macht daraus eine Prüfung.
 - **In `shared/ui` liegt nur, was mindestens zwei Bereiche nutzen oder
   was Material der Controls ist.** Was nur ein Bereich braucht, liegt bei
   ihm: `MiniHistogram` und `Tile` ziehen nach `datasets/` (das
@@ -2070,7 +2039,7 @@ src/
 - **`dashboard/`:** Ask Cevyn und der Editor brauchen beide die
   Aktionen. Lägen sie im Editor, wäre `ai/` ↔ `editor/` ein Kreis.
 - **`visuals/definition/`** ist der Vertrag der Arten (wie bei
-  Plugin-Systemen). Die Arten importieren aus `visuals/` nur ihn; alles
+  Plugin-Systemen). Er kennt nur `AnyVisual`, nie `Visual` (2.1). Die Arten importieren aus `visuals/` nur ihn; alles
   andere in `visuals/` liegt über den Arten und darf die Registry fragen.
 - **Workspaces** sind Sache der App: Sie setzen die Teile eines Bereichs
   zusammen, die Bereiche wissen nichts von der Navigationsleiste.
@@ -2121,7 +2090,7 @@ src/
 - **Jede Datei des Zielbilds mit ihren Symbolen** steht im Anhang des
   Inventars („Zielbild“). Die Probe von Schritt 4 läuft per Skript: Jedes
   bleibende und jedes neue Symbol hat genau eine Datei, jede Datei liegt
-  im Baum, kein Symbol liegt in zwei Dateien (716 Symbole).
+  im Baum, kein Symbol liegt in zwei Dateien (718 Symbole).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
@@ -2140,18 +2109,8 @@ src/
 
 ### 13.1 Prüfungen (Schritt 5)
 
-Die Regeln aus 13 werden zu Prüfungen, die beim Commit scheitern
-(`scripts/check.sh`). Heute laufen sie nur als Warnung oder gar nicht.
-
-| Prüfung | Werkzeug | sichert | heute |
-|---|---|---|---|
-| Grenzen | `eslint-plugin-boundaries` in `eslint.config.js` | Importe zeigen nur nach unten (Reihenfolge in 13) | Warnung, eigene Config mit den alten Ordnern |
-| Typ-Importe | `@typescript-eslint/consistent-type-imports` | jeder reine Typ-Import heißt `import type` | – |
-| Kreise | `madge --circular`, Typ-Importe ausgenommen | kein Kreis zur Laufzeit | läuft, scheitert nie (`\|\| true`) |
-| Kopien | `jscpd`, Schwelle 0 | kein kopierter Code zwischen Arten | nicht in `check.sh` |
-| Ungenutztes | `knip` | keine toten Dateien und Exporte | scheitert nie (`--no-exit-code`) |
-| Probe | Skript | Regeln, die kein Werkzeug kennt (unten) | – |
-| Form-Tests | Vitest | jede Form deckt ihren Typ ab | – |
+Welche Werkzeuge was sichern, steht in `DEVELOPMENT.md` §21 (Prüfungen).
+Slice 2 macht sie streng in `scripts/check.sh`; hier steht, wie:
 
 ```js
 // eslint.config.js: element types from bottom to top; each may import
@@ -2190,7 +2149,7 @@ Schichten von `shared/ui` nach Ordnern (`primitives` → `controls` →
 `orchestration`, `table` als Art.
 
 **Schluss-Probe des Plans** (per Skript, Stand 15.12.2026): alle
-870 Symbole und 341 Dateien mit Urteil und Zielpfad; 716 bleibende und
+870 Symbole und 341 Dateien mit Urteil und Zielpfad; 718 bleibende und
 neue Symbole in genau einer Datei, keine Datei außerhalb des Baums;
 alle Namen in den Spalten „Heute“ gibt es im Code; die Schichtfolge hat
 keinen Kreis.
@@ -2221,145 +2180,12 @@ Namen, den Begriffen und den Prüfungen.
 
 ### 15.2 Das neue §21
 
-```text
-## 21. Struktur- und Code-Regeln
-    Gilt für neuen Code; jede Regel hat eine Prüfung (P1).
-### Prinzipien    S1–S6 Struktur, C1–C11 Code, P1
-### Modell        M1–M9: was gespeichert wird und wie
-### Schichten     Reihenfolge der Ordner, drei Ausnahmen (13.1)
-### Namen         Rollenwörter, Funktionen, Formen, Präfixe
-### Begriffe      Glossar (15.3)
-### Prüfungen     Werkzeug, sichert, Befehl
-```
-
-Die Nummern werden neu vergeben, kein Code verweist auf die alten.
-
-**Struktur**
-
-| Nr. | Regel | Prüfung | bisher |
-|---|---|---|---|
-| S1 | **Besitz bestimmt den Ort:** Was nur ein Teil nutzt, liegt bei ihm; nutzt es ein zweiter, wandert es zum nächsten gemeinsamen Ordner. Höchstens drei Ebenen unter einem Bereich. | Review | S2 |
-| S2 | **`shared` kennt keinen Bereich.** In `shared/ui` liegt nur, was mindestens zwei Bereiche nutzen oder Material der Controls ist. | Grenzen, Review | S3, geschärft (13) |
-| S3 | **Abhängigkeiten in eine Richtung:** Ein Ordner importiert nur, was unter ihm steht; kein Kreis zur Laufzeit. | Grenzen, madge, import-linter | S4, Grundregel 11 |
-| S4 | **Was sich zusammen ändert, liegt zusammen:** Komponente, CSS und Test nebeneinander; die Grammatik bei ihrer Komponente, eine Form bei ihrem Typ. `shared/ui/theme/` hält nur Tokens, Themes und Basis. Backend: `tests/` spiegelt `app/`. | Review | S5, 13 |
-| S5 | **Kein `types.ts`:** Ein Typ liegt in der Datei, die ihn festlegt. | Probe | 13 |
-| S6 | **Was zwei Arten gleich tun, liegt einmal darunter** (`visuals/`, `queries/`, `shared/`); die Art liefert nur, was bei ihr anders ist. Eine Art ist innen gebaut wie ihr Modell (`data/`, `appearance/`). | jscpd, Review | 13 |
-
-**Code:** C1–C8 bleiben wörtlich, C6 verweist auf `AGENTS.md`. Neu:
-
-| Nr. | Regel | Prüfung | bisher |
-|---|---|---|---|
-| C9 | **Keine Hülle ohne eigene Bedeutung:** Eine Variante setzt nur feste Props und ruft ihre Basis (`IconButton` → `Button`). Ein zweiter Name für dasselbe und eine Komponente, die nur weiterreicht, entfallen. | knip, Review | Varianten (§21), Stück 11 |
-| C10 | **Context für Umgebung, Props für Änderungen:** Was nur gelesen wird, kommt aus einem Context; Änderungen laufen über Props. Den Editor-Context liest nur `editor/`. | Review | Grundregel 10 |
-| C11 | **CSS gehört seiner Komponente:** Sie stylt nur ihre eigenen Klassen. Ein Aufrufer ändert das Aussehen nur über Props oder CSS-Variablen des Bausteins, nie über Selektoren in fremde Klassen. | Review | Ebenen (§21) |
-
-**P1** bleibt mit einer Änderung: Was ein Werkzeug prüfen kann, läuft in
-`scripts/check.sh` und scheitert dort (eine CI gibt es noch nicht).
-
-**Modell:** die Grundregeln aus Abschnitt 1, in §21 kurz gefasst.
-
-| Nr. | Regel | bisher |
-|---|---|---|
-| M1 | Gespeichert wird, was jemand gesetzt hat; was gilt, berechnet `resolve…` beim Zeichnen | Grundregel 1 |
-| M2 | `null` heißt Auto, nie `'auto'`; wo nichts abzuleiten ist, heißt `null` „nicht gesetzt“, nie beides an einem Feld; `visible` statt Breite 0 | Grundregel 2, M2 |
-| M3 | Feste Bausteine: kein `Pick`, `Omit`, `Partial` in gespeicherten Typen | Grundregel 3 |
-| M4 | Komposition nur nach unten, immer ganz | Grundregel 4 |
-| M5 | `kind` und `type` nach den drei Fragen; jede Art hat mindestens einen `type`, nie `'default'` | Grundregeln 5, 6 |
-| M6 | Kein Code fragt nach einem Namen (`kind`, Charttyp), nur nach Eigenschaften und dem Bauplan | Grundregel 7, S6 |
-| M7 | Gleiche die Form an, nie den Inhalt (Prüfstein C7) | Grundregel 8 |
-| M8 | Eine Rolle oder Datei gibt es nur, wenn die Art sie braucht | Grundregel 9 |
-| M9 | Einordnen vs. beschreiben: Was Verhalten steuert, gehört an die Entität, was nur angezeigt wird, in ein Unterobjekt (`statistics`) | M1 |
-
-Grundregel 12 ist C2, Grundregel 11 ist S3.
-
-**Schichten:** die Reihenfolge und die drei Ausnahmen aus 13.1 als
-Textblock; im Backend die Verträge von `import-linter` wie heute.
-
-**Namen**
-
-```text
-Rollenwörter   View · Content · Grid, Item · Handles · Toolbar · Overlay ·
-               Format · Setup · Panel, Section, Group, Row, Control ·
-               Slot · Definition · resolve…
-Funktionen     use… Hook · create… erzeugt Neues (Backend build_…) ·
-               get… leitet ab · is…, has… ja/nein · format… Text für
-               Menschen · parse… liest Eingaben · resolve… was gerade gilt
-Formen         Grammatik …Form (GroupForm) · Beschreibung …_SECTION_FORM,
-               …_GROUP_FORM, …_CONTROL_FORM, …_GROUP_ENTRIES · Fabrik
-               create…Form (createAxisSectionForm) · Komponente ohne Suffix
-Präfixe        Visual… alle Visuals · Chart…, Card… eine Art ·
-               Dashboard… das Dokument; ein Visual heißt nie Dashboard…
-Dateien        Dateiname = Komponentenname
-nicht mehr     Frame, Wrapper, Box, Instance, Manager, Helper, Element;
-               Editor nur für editor/; Item nur im Raster
-```
-
-**Prüfungen**
-
-| Werkzeug | sichert | Befehl |
-|---|---|---|
-| ESLint mit `eslint-plugin-boundaries` | S2, S3, Schichten | `npm run lint` |
-| `consistent-type-imports` | reine Typ-Importe als `import type` | `npm run lint` |
-| `madge --circular`, ohne Typ-Importe | S3 | `npm run check:cycles` |
-| `jscpd`, Schwelle 0 | C1, S6 | `npm run check:copies` |
-| `knip` | C1, C9 | `npm run check:unused` |
-| Probe (Skript) | S5, M6, Namen der Formen | `npm run check:rules` |
-| Vitest | C4, Form-Tests (13.1) | `npm run test` |
-| `import-linter` | S2, S3 im Backend | `uv run lint-imports` |
-| pytest | C4 im Backend | `uv run pytest` |
-| `openapi-typescript` | API-Typen erzeugt, nie von Hand (C1) | `npm run api:types` |
-| Doc-Größen | Budget je Doc (15.5) | in `scripts/check.sh` |
-
-Alle laufen in `scripts/check.sh` und scheitern dort. Neu dabei:
-`check:copies`, `check:rules`, `lint-imports` und die Doc-Größen.
+Steht in `DEVELOPMENT.md` §21: Prinzipien S1–S6, C1–C11, P1; Modell
+M1–M9; Schichten; Namen; Prüfungen. Die Nummern sind neu vergeben.
 
 ### 15.3 Begriffe
 
-Das Glossar in §21. Es ersetzt das alte Glossar und die Liste, die hier
-vorher stand.
-
-| Begriff | Bedeutung | nicht |
-|---|---|---|
-| Visual | was auf der Page liegt: `Chart` oder `Card` (`Visual`) | Objekt, Widget, Item |
-| Art (`kind`) | Ebene 1 eines Visuals: `chart`, `card` | Typ |
-| Typ (`type`) | Ebene 2: Variante einer Art, im Typ-Wechsler tauschbar (`bar`, `line`) | Art, `default` |
-| Bauplan (`…Definition`) | was eine Art oder ein Typ festlegt (`chartDefinition`, `ChartTypeDefinition`) | Config, Spec |
-| Registry | alle Baupläne; allgemeiner Code fragt sie | – |
-| Dashboard | das Dokument: Page, Visuals, Stil (`Dashboard`) | Report, Board |
-| Page | das Blatt des Dashboards, das Betrachter sehen (`DashboardPage`) | Canvas |
-| Canvas | Arbeitsfläche des Editors, auf der die Page bearbeitet wird | Board, Stage |
-| Workspace | Bereich der Navigationsleiste: Dashboards, Datasets (`app/workspaces/`) | Editor |
-| Editor | das Bearbeiten eines Dashboards (`editor/`); sonst heißt nichts so | Workspace |
-| aktiv | wird gerade bearbeitet (`activeVisual`) | selected |
-| Datenauswahl (`selection`) | ausgewählte Datenpunkte | Auswahl eines Visuals |
-| Setup | Tab für die Daten eines Visuals (`VisualSetup`) | Build |
-| Format | Tab für die Optik (`VisualFormat`); `appearance` = die gespeicherten Werte | Style |
-| Section | klappbarer Teil eines Tabs: `container`, `title` und je ein Schlüssel von `appearance` | Element |
-| Group | ein Baustein in einer Section, mit Kopf (Titel, Auge, ＋) | Widget, Untergruppe |
-| Row | eine Zeile: ein Feld breit oder zwei als Paar | – |
-| Control | ein Feld, das einen Wert bearbeitet; welches, sagt `kind` (`NumberControl`) | Field, Input |
-| Form | Beschreibung einer Ebene, aus der ihre Komponente zeichnet (`STROKE_GROUP_FORM`); ihr Typ ist die Grammatik (`GroupForm`) | Config, Schema |
-| Primitive | kleinster bedienbarer Baustein, nur was man klickt oder tippt (`Button`, `Input`, `Popover`) | Atom |
-| Input | natives Eingabefeld, live (Suche) oder übernehmend (Enter übernimmt, Escape bricht ab) | Field, Control |
-| Popover | Rahmen über anderem Inhalt: `menu` unter dem Auslöser, `details` neben dem Panel | Editor, Dialog |
-| Display | zeigt oder rahmt nur, nicht bedienbar (`EmptyState`) | Primitive |
-| Baustein | Werttyp in `shared/blocks/` mit eigener Form oder an mehreren Stellen (`Stroke`, `TextStyle`) | Style, Token |
-| Field | Spalte eines Datensatzes (`DataField`); nur in dieser Bedeutung | Column, Control |
-| Feld-Slot | Platz für ein Feld in den Daten eines Visuals (`FieldSlot`) | Well, Channel |
-| Aggregation | wie die Werte eines Felds zusammengefasst werden (`sum`, `count`) | Value Function |
-| grain | Zeitraster (Tag, Woche, Monat, Quartal, Jahr) | granularity |
-| direction | Sortierrichtung `asc` oder `desc` | order |
-| QueryFilter | Filter einer Abfrage: `ValuesFilter`, `RangeFilter`, `DateRangeFilter` | ChartFilter |
-| Data Labels | Werte an den Marks (`dataLabels`) | Labels |
-| Achsen-Labels | Ticks einer Achse oder der Farbskala mit Text (`AxisLabels`) | Labels |
-| Stil | das eine Rezept des Dashboards (`StyleRecipe`), aufgelöst `ResolvedStyle` | Theme, Preset |
-| Theme | hell oder dunkel der App | Stil |
-| Auto, eigen | Auto = `null`, aus Typ oder Stil abgeleitet; eigen = gesetzt | `'auto'` |
-| Fläche (`Surface`) | Scheibe unter Inhalt: Form, Material, Rand, Schatten | Box |
-| Material | woraus eine Fläche besteht: Fill, Blur, Grain | – |
-| Preset | benannte Werte (`MaterialPreset`) | Template |
-| Tile | Kachel im Profil eines Datensatzes | Card, Widget |
-| Option | `OptionItem` = Daten (Wert, Text, Icon), `OptionLabel` = ihre Anzeige | Choice |
+Das Glossar steht in `DEVELOPMENT.md` §21 (Begriffe).
 
 ### 15.4 `DEVELOPMENT.md` §1–20
 
@@ -2378,7 +2204,7 @@ an einer.
 | 12 Icons | bleibt, zwei Zeilen | – |
 | 13 Verification | bleibt gekürzt: `check.sh`, API-Typen, Tests, Smoke | „Strukturberichte melden nur“, Zahlen in ROADMAP 3.14 und Lösch-Scan entfallen; Smoke ohne Untergruppen und Data View |
 | 14, 15 Abschluss, Doku-Check | ein Abschnitt „Fertig heißt“, fünf Zeilen | welche Doc wann: Karte in `AGENTS.md` |
-| 16 Git Checkpoints | bleibt; `AGENTS.md` verweist darauf | stand doppelt |
+| 16 Git Checkpoints | bleibt, dazu der Ablauf je Slice: Branch, PR, Merge-Commit (16.1); `AGENTS.md` verweist darauf | stand doppelt; der PR-Ablauf fehlte |
 | 17 Kommunikation | bleibt gekürzt | – |
 | 18 Slices und Übergaben | bleibt gekürzt | Graphify-Zeile entfällt; die Übergabe nennt keinen erledigten Stand (der steht in Git) und hält fest, dass der Nutzer den Code eintippt; Beispielpfade aus dem Zielbild |
 | 19 Code Structure | bleibt, neue Beispiele | `objects/object.ts` → `charts/chartDefinition.ts`; JSDoc-Beispiel ohne Format-Stift |
@@ -2499,7 +2325,8 @@ sind veraltet. Der Abschnitt entfällt am Ende des Umbaus.
   - Entfällt: „Erzeugt aus dem Code … Nicht von Hand bearbeiten“; die
     Hilfsskripte kommen nicht ins Repo.
 - **`main` bleibt nach jedem Slice grün und lauffähig.** Ein Slice ist
-  ein Chat und ein PR; `scripts/check.sh` ist grün, die App startet.
+  ein Chat, ein Branch (`slice/<n>-<name>`) und ein PR; der Nutzer merged
+  mit Merge-Commit (`DEVELOPMENT.md` §16); `scripts/check.sh` ist grün, die App startet.
   Kein langer Umbau-Branch.
 - **Neu wird daneben aufgebaut, das Alte nicht umgebaut:**
 
@@ -2543,7 +2370,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 |---|---|---|---|---|
 | 0 | Doku | 15.5, Schritt 1; Inventar-Kopf (16.1); Issues | – | Lesen |
 | 1 | Umzug | altes Frontend nach `legacy/`, Schalter `?next`, die unveränderte Basis am Zielort | 43 | alte Smoke-Suite, pixelgleich |
-| 2 | Prüfungen | 13.1 und 15.2: Grenzen mit `legacy`, Kreise, Kopien, Ungenutztes, Probe, `lint-imports`, Doc-Größen | Konfiguration | `check.sh` streng |
+| 2 | Prüfungen | 13.1 und 15.2: Grenzen mit `legacy`, Kreise, Kopien, Ungenutztes, Probe, `lint-imports`, Doc-Größen (ohne `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bis Slice 20) | Konfiguration | `check.sh` streng |
 | 3 | Grammatik | `shared/ui/form/`, Formen der Control-Arten (nur Typen), `colorPresets`, Form-Test-Helfer | 17 | Tests des Helfers |
 | 4 | Bausteine | `shared/blocks/` mit ihren Formen, `shared/format/` | 25 | Form- und Unit-Tests |
 | 5 | Stil | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`) | 11 | kein `null` übrig (11.5) |
@@ -2617,7 +2444,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 2 | `eslint.boundaries.config.js`, `check:boundaries`, `\|\| true` und `--no-exit-code` in den Skripten |
 | 3–16 | nichts; `legacy/` bleibt eingefroren |
 | 17 | `src/legacy/`, die alte Smoke-Suite mit ihren Bildern, der Schalter, die Ausnahmen für `legacy/` in den Prüfungen, im Backend `'none'` und die alten Aktionen |
-| 20 | `FOUNDATION.md`, `FOUNDATION_INVENTORY.md`, in `AGENTS.md` „Während des Umbaus“ |
+| 20 | `FOUNDATION.md`, `FOUNDATION_INVENTORY.md`, in `AGENTS.md` „Während des Umbaus“, die Ausnahme von `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bei den Doc-Größen |
 
 ### 16.6 Die Roadmap (Paket 4)
 

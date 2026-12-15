@@ -53,9 +53,11 @@ transition toward the first complete Data-to-Dashboard workflow.
 
 - FastAPI
 - Python
+- Polars
+- uv
 
-Planned analytical infrastructure includes DuckDB and Polars when the
-current data layer reaches its practical limits.
+DuckDB may follow when the current data layer reaches its practical
+limits.
 
 ## Documentation
 
@@ -66,6 +68,12 @@ The repository documentation acts as the project's source of truth:
 - [Design System](docs/DESIGN_SYSTEM.md)
 - [Development Guidelines](docs/DEVELOPMENT.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Orchestration](docs/ORCHESTRATION.md)
+
+The frontend is being rebuilt on a new foundation; the plan is
+[Foundation](docs/FOUNDATION.md) with its
+[inventory](docs/FOUNDATION_INVENTORY.md). Until the rebuild ends,
+Architecture and Design System describe the old state.
 
 Instructions for coding agents are defined in
 [AGENTS.md](AGENTS.md).
