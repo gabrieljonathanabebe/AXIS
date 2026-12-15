@@ -16,30 +16,30 @@ Format-Panel und Canvas. Sie ist der einzige Maßstab für diesen Umbau.
 Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 über den Ist-Zustand stehen in den anderen Dokumenten.
 
-| Stück | Thema | Stand |
-|---|---|---|
-| 1 | Das Visual | entschieden |
-| 2 | Änderungen | entschieden |
-| 3 | Bauplan und Registry | entschieden |
-| 4 | Bausteine | entschieden |
-| 5 | Format-Panel | entschieden |
-| 6 | Canvas | entschieden |
-| 7 | Chart | entschieden |
-| 8 | Card | entschieden |
-| 9 | Panels und Ask Cevyn | entschieden |
-| 10 | Stil | entschieden |
-| 11 | Alle Dateien, Typ-Inventar, Ordner | entschieden (`FOUNDATION_INVENTORY.md`, 13) |
-| 12 | Regeln, Begriffe und Docs | entschieden (15) |
-| 13 | Reihenfolge der Umsetzung | entschieden (16) |
+| Stück | Thema                              | Stand                                       |
+| ----- | ---------------------------------- | ------------------------------------------- |
+| 1     | Das Visual                         | entschieden                                 |
+| 2     | Änderungen                         | entschieden                                 |
+| 3     | Bauplan und Registry               | entschieden                                 |
+| 4     | Bausteine                          | entschieden                                 |
+| 5     | Format-Panel                       | entschieden                                 |
+| 6     | Canvas                             | entschieden                                 |
+| 7     | Chart                              | entschieden                                 |
+| 8     | Card                               | entschieden                                 |
+| 9     | Panels und Ask Cevyn               | entschieden                                 |
+| 10    | Stil                               | entschieden                                 |
+| 11    | Alle Dateien, Typ-Inventar, Ordner | entschieden (`FOUNDATION_INVENTORY.md`, 13) |
+| 12    | Regeln, Begriffe und Docs          | entschieden (15)                            |
+| 13    | Reihenfolge der Umsetzung          | entschieden (16)                            |
 
 ## 1. Grundregeln
 
 Die Grundregeln stehen in `DEVELOPMENT.md` §21. Verweise in diesem Plan
 auf „Grundregel N“ meinen:
 
-| Grundregel | 1–4 | 5, 6 | 7 | 8 | 9 | 10 | 11 | 12 |
-|---|---|---|---|---|---|---|---|---|
-| in §21 | M1–M4 | M5 | M6 | M7 | M8 | C10 | S3 | C2 |
+| Grundregel | 1–4   | 5, 6 | 7   | 8   | 9   | 10  | 11  | 12  |
+| ---------- | ----- | ---- | --- | --- | --- | --- | --- | --- |
+| in §21     | M1–M4 | M5   | M6  | M7  | M8  | C10 | S3  | C2  |
 
 ## 2. Stück 1: Das Visual
 
@@ -48,20 +48,20 @@ auf „Grundregel N“ meinen:
 ```ts
 type VisualBase = {
   id: string
-  container: VisualContainer   // the hull: place, size, surface
-  title: Title                 // the heading, the same for every kind
+  container: VisualContainer // the hull: place, size, surface
+  title: Title // the heading, the same for every kind
 }
 
 type Chart = VisualBase & {
   kind: 'chart'
-  type: ChartType              // 'bar' | 'line' | 'pie' | 'donut' | 'scatter'
+  type: ChartType // 'bar' | 'line' | 'pie' | 'donut' | 'scatter'
   data: ChartData
   appearance: ChartAppearance
 }
 
 type Card = VisualBase & {
   kind: 'card'
-  type: CardType               // 'singleValue'
+  type: CardType // 'singleValue'
   data: CardData
   appearance: CardAppearance
 }
@@ -78,16 +78,20 @@ type Visual = Chart | Card
   ```ts
   // visuals/definition/visualDefinition.ts
   type AnyVisual = VisualBase & {
-    kind: string; type: string; data: object; appearance: object
+    kind: string
+    type: string
+    data: object
+    appearance: object
   }
   // visuals/visual.ts
-  type VisualData = Visual['data']   // for AssistantAction
+  type VisualData = Visual['data'] // for AssistantAction
   ```
 
   Jede Art erfüllt `AnyVisual` von selbst (`Chart` ist ein `AnyVisual`).
   Alles im Vertrag nimmt `V extends AnyVisual`.
+
 - Typen werden ausdrücklich geschrieben, ohne Baukasten wie `ObjectOf`.
-- Es gibt keine Hülle `spec`. Das ganze Visual *ist* die Spec.
+- Es gibt keine Hülle `spec`. Das ganze Visual _ist_ die Spec.
 - `type` steht oben, bei jeder Art (Vega-Lite: `mark`; Power BI:
   `visualType`). `data` beschreibt, welche Felder wie zusammengefasst
   werden; die Abfrage wird daraus abgeleitet.
@@ -133,20 +137,20 @@ Dass Scatter einzelne Punkte zeigt, sagt `dataMode: 'points'`.
 
 ### 2.4 Was wegfällt
 
-| Heute | Neu |
-|---|---|
-| `ChartSpec`, `CardSpec` (Hülle `spec`) | die Teile stehen oben |
-| `ObjectBase` | `VisualBase` (mit `title`) |
-| `ObjectInstance`, `ChartInstance`, `CardInstance` | `Visual`, `Chart`, `Card` |
-| `ObjectKind` | `VisualKind` |
-| `ChartTemplate`, `CardTemplate`, `ObjectTemplate` | entfallen |
-| `createChartInstance`, `createCardInstance`, `createObject` | `createVisual` |
-| `createDefaultChartSpec`, `createDefaultCardSpec` | `defaultData`, `defaultAppearance` |
-| `createDefaultContainer`, `createDefaultTitle` | `createContainer(place)`, `DEFAULT_TITLE` |
-| `container.title` | `visual.title` |
-| `GroupAggregation`, `Aggregation` mit `'none'` | `Aggregation` (auch Backend-Enum und KI-Schema) |
-| Prüfungen auf `'none'` (6 Dateien) | Prüfung auf `dataMode` |
-| Card ohne `type` | `type: 'singleValue'` |
+| Heute                                                       | Neu                                             |
+| ----------------------------------------------------------- | ----------------------------------------------- |
+| `ChartSpec`, `CardSpec` (Hülle `spec`)                      | die Teile stehen oben                           |
+| `ObjectBase`                                                | `VisualBase` (mit `title`)                      |
+| `ObjectInstance`, `ChartInstance`, `CardInstance`           | `Visual`, `Chart`, `Card`                       |
+| `ObjectKind`                                                | `VisualKind`                                    |
+| `ChartTemplate`, `CardTemplate`, `ObjectTemplate`           | entfallen                                       |
+| `createChartInstance`, `createCardInstance`, `createObject` | `createVisual`                                  |
+| `createDefaultChartSpec`, `createDefaultCardSpec`           | `defaultData`, `defaultAppearance`              |
+| `createDefaultContainer`, `createDefaultTitle`              | `createContainer(place)`, `DEFAULT_TITLE`       |
+| `container.title`                                           | `visual.title`                                  |
+| `GroupAggregation`, `Aggregation` mit `'none'`              | `Aggregation` (auch Backend-Enum und KI-Schema) |
+| Prüfungen auf `'none'` (6 Dateien)                          | Prüfung auf `dataMode`                          |
+| Card ohne `type`                                            | `type: 'singleValue'`                           |
 
 ## 3. Stück 2: Änderungen
 
@@ -154,23 +158,24 @@ Dass Scatter einzelne Punkte zeigt, sagt `dataMode: 'points'`.
 
 ```ts
 type EditorState = {
-  dashboard: Dashboard              // document: what is saved
-  activeVisualId: string | null     // session: whose inspector is open
-  selection: DataSelection | null   // session: what was clicked in a chart
+  dashboard: Dashboard // document: what is saved
+  activeVisualId: string | null // session: whose inspector is open
+  selection: DataSelection | null // session: what was clicked in a chart
 }
 
 type Dashboard = {
-  version: number                   // schema version of the saved document
+  version: number // schema version of the saved document
   name: string
-  datasetIds: string[]             // datasets added to this dashboard
+  datasetIds: string[] // datasets added to this dashboard
   style: StyleRecipe
   page: DashboardPage
   visuals: Visual[]
 }
 
-type DashboardPage = {              // the sheet the visuals sit on
-  background: Paint[] | null        // null = the style's
-  spacing: Spacing                  // padding of the grid, gap between visuals
+type DashboardPage = {
+  // the sheet the visuals sit on
+  background: Paint[] | null // null = the style's
+  spacing: Spacing // padding of the grid, gap between visuals
 }
 ```
 
@@ -188,8 +193,10 @@ type DashboardPage = {              // the sheet the visuals sit on
 ```ts
 // dashboard/dashboardReducer.ts: changes to the document
 type DashboardAction =
-  | { type: 'dashboard/update'
-      patch: Partial<Omit<Dashboard, 'visuals' | 'version'>> }
+  | {
+      type: 'dashboard/update'
+      patch: Partial<Omit<Dashboard, 'visuals' | 'version'>>
+    }
   | { type: 'visual/add'; visual: Visual }
   | { type: 'visual/update'; id: string; patch: VisualPatch<Visual> }
   | { type: 'visual/remove'; id: string }
@@ -220,10 +227,11 @@ type VisualPatch<V extends AnyVisual> = {
 ### 3.3 Reducer
 
 ```ts
-function dashboardReducer(dashboard: Dashboard, action: DashboardAction)
-  : Dashboard                                   // dashboard/
-function editorReducer(state: EditorState, action: EditorAction)
-  : EditorState                                 // editor/: calls dashboardReducer
+function dashboardReducer(
+  dashboard: Dashboard,
+  action: DashboardAction,
+): Dashboard // dashboard/
+function editorReducer(state: EditorState, action: EditorAction): EditorState // editor/: calls dashboardReducer
 function updateVisual(visual: Visual, patch: VisualPatch<Visual>): Visual
 function copyVisual(source: Visual, visuals: Visual[]): Visual
 ```
@@ -256,8 +264,8 @@ type EditorSnapshot = Pick<EditorState, 'dashboard' | 'activeVisualId'>
 
 ```ts
 // editor/ only
-const { state, dispatch, dispatchBatch, undo, redo, canUndo, canRedo }
-  = useEditor()
+const { state, dispatch, dispatchBatch, undo, redo, canUndo, canRedo } =
+  useEditor()
 ```
 
 - Der Editor hält nur Zustand und Verlauf. Was Aktionen erzeugt
@@ -267,27 +275,27 @@ const { state, dispatch, dispatchBatch, undo, redo, canUndo, canRedo }
 
 ### 3.6 Was wegfällt
 
-| Heute | Neu |
-|---|---|
-| `objects` neben `dashboard` | `dashboard.visuals` |
-| `DashboardSpec`, `DashboardLayout`, `dashboard.layout.gap` | `Dashboard`, `page.spacing` |
-| `selectedObjectId`, `object/select`, `selectObject` | `activeVisualId`, `activeVisual/set` |
-| `selection/clear`, `selectData`, `clearSelection` | `selection/set` (mit `null` zum Leeren) |
-| `sourceChartId` | `sourceVisualId` |
-| `object/updateContainer`, `ObjectBaseAction` | `visual/update` |
-| `ObjectContentAction`, `ChartAction` (5), `CardAction` (2) | `visual/update` |
-| `ChartActions`, `CardActions`, `ObjectActions`, `CanvasActions`, `ActionsOf`, `ObjectDispatch` | entfallen |
-| `SetAppearance`, `SetChartType`, `SetEncodingField`, `SetInteraction`, `ChartDataPatch`, `ChartAggregationKey`, `ObjectUpdater` | entfallen |
-| `createObjectActions`, `createChartActions`, `createCardActions` | entfallen |
-| `reduceObjectBase`, `reduceObjectContent`, `reduceChart`, `reduceCard`, `updateSpecPart` | `updateVisual` |
-| `setChartType`, `carryOverEncoding` | entfallen (Grundregel 1) |
-| `groupsQuickEdits`, `groupsQuickChartEdits`, `groupsQuickObjectContentEdits`, `isAggregationPatch`, `AGGREGATION_KEYS`, `isObjectContentAction` | eine Regel in der History |
-| `object/duplicate`, `duplicateObject` | `copyVisual` + `visual/add` |
-| `dashboard/updateLayout`, `updateDashboardLayout`, `updateDashboard`, `renameDashboard` | `dashboard/update` |
-| `applyStyle` | `dashboard/update` mit `style` (Stück 10) |
-| `runActions`, `charts` im Hook | in ihre Domäne (Stück 9) |
-| `useChartWorkspace` | `useEditor` mit Context (`EditorProvider`) |
-| Dateien `chartReducer.ts`, `cardReducer.ts`, `createChartActions.ts`, `createCardActions.ts` | entfallen |
+| Heute                                                                                                                                           | Neu                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `objects` neben `dashboard`                                                                                                                     | `dashboard.visuals`                        |
+| `DashboardSpec`, `DashboardLayout`, `dashboard.layout.gap`                                                                                      | `Dashboard`, `page.spacing`                |
+| `selectedObjectId`, `object/select`, `selectObject`                                                                                             | `activeVisualId`, `activeVisual/set`       |
+| `selection/clear`, `selectData`, `clearSelection`                                                                                               | `selection/set` (mit `null` zum Leeren)    |
+| `sourceChartId`                                                                                                                                 | `sourceVisualId`                           |
+| `object/updateContainer`, `ObjectBaseAction`                                                                                                    | `visual/update`                            |
+| `ObjectContentAction`, `ChartAction` (5), `CardAction` (2)                                                                                      | `visual/update`                            |
+| `ChartActions`, `CardActions`, `ObjectActions`, `CanvasActions`, `ActionsOf`, `ObjectDispatch`                                                  | entfallen                                  |
+| `SetAppearance`, `SetChartType`, `SetEncodingField`, `SetInteraction`, `ChartDataPatch`, `ChartAggregationKey`, `ObjectUpdater`                 | entfallen                                  |
+| `createObjectActions`, `createChartActions`, `createCardActions`                                                                                | entfallen                                  |
+| `reduceObjectBase`, `reduceObjectContent`, `reduceChart`, `reduceCard`, `updateSpecPart`                                                        | `updateVisual`                             |
+| `setChartType`, `carryOverEncoding`                                                                                                             | entfallen (Grundregel 1)                   |
+| `groupsQuickEdits`, `groupsQuickChartEdits`, `groupsQuickObjectContentEdits`, `isAggregationPatch`, `AGGREGATION_KEYS`, `isObjectContentAction` | eine Regel in der History                  |
+| `object/duplicate`, `duplicateObject`                                                                                                           | `copyVisual` + `visual/add`                |
+| `dashboard/updateLayout`, `updateDashboardLayout`, `updateDashboard`, `renameDashboard`                                                         | `dashboard/update`                         |
+| `applyStyle`                                                                                                                                    | `dashboard/update` mit `style` (Stück 10)  |
+| `runActions`, `charts` im Hook                                                                                                                  | in ihre Domäne (Stück 9)                   |
+| `useChartWorkspace`                                                                                                                             | `useEditor` mit Context (`EditorProvider`) |
+| Dateien `chartReducer.ts`, `cardReducer.ts`, `createChartActions.ts`, `createCardActions.ts`                                                    | entfallen                                  |
 
 ## 4. Stück 3: Bauplan und Registry
 
@@ -296,24 +304,25 @@ const { state, dispatch, dispatchBatch, undo, redo, canUndo, canRedo }
 ```ts
 type VisualDefinition<V extends AnyVisual> = {
   kind: V['kind']
-  label: string                           // 'Chart'
-  pluralLabel: string                     // 'Charts' (picker section)
-  icon: LucideIcon                        // picker section
-  types: Record<V['type'], VisualTypeDefinition>   // one tile each
+  label: string // 'Chart'
+  pluralLabel: string // 'Charts' (picker section)
+  icon: LucideIcon // picker section
+  types: Record<V['type'], VisualTypeDefinition> // one tile each
   defaultSize: Size
   minSize: Size
   defaultData: V['data']
-  defaultAppearance: V['appearance']     // style values are null
+  defaultAppearance: V['appearance'] // style values are null
   getDefaultTitle: (visual: V, fields: DataField[]) => string
   Content: ComponentType<VisualContentProps<V>>
-  sections: SectionForm<Part, FormContext<V>>[]   // Format tab, in this order (6.2);
-                                         // Part: container, title or a key of appearance
-  setup: GroupEntry<V['data']>[]         // Setup tab: groups after the fields (chart: Order)
-  slotSettings: { [K in keyof V['data']]?: ControlForm<V['data'][K], FormContext<V>> }
-                                         // controls shown under a slot (10.2)
+  sections: SectionForm<Part, FormContext<V>>[] // Format tab, in this order (6.2);
+  // Part: container, title or a key of appearance
+  setup: GroupEntry<V['data']>[] // Setup tab: groups after the fields (chart: Order)
+  slotSettings: {
+    [K in keyof V['data']]?: ControlForm<V['data'][K], FormContext<V>>
+  }
+  // controls shown under a slot (10.2)
   getFieldSlots: (visual: V) => FieldSlot<V>[]
-  setField: (visual: V, slot: string, field: DataField | null)
-    => VisualPatch<V>
+  setField: (visual: V, slot: string, field: DataField | null) => VisualPatch<V>
 }
 
 type VisualTypeDefinition = { label: string; icon: LucideIcon }
@@ -394,21 +403,21 @@ Fehlt ein Schritt, meldet TypeScript einen Fehler.
 
 ### 4.8 Was wegfällt
 
-| Heute | Neu |
-|---|---|
-| `ObjectDefinition` mit 5 Typparametern | `VisualDefinition<V>` |
-| `objectDefinitions`, `getObjectDefinition`, `objectRegistry.ts` | `visualDefinitions`, `getVisualDefinition` |
-| `chartObject`, `cardObject` | `chartDefinition`, `cardDefinition` |
-| `ChartDefinition` (ein Charttyp), `chartDefinitionList`, `getChartDefinition` | `ChartTypeDefinition`, `chartTypeDefinitions`, `getChartTypeDefinition` |
-| `options`, `ObjectPickerOption<TTemplate>`, `addLabel` | `types`, abgeleitetes Label |
-| `group`, `ObjectGroup`, `objectGroups`, `ObjectGroupDefinition`, `getGroupPickerOptions` | ein Abschnitt je Art |
-| `create`, `restyle`, `createActions`, `reduce`, `groupsQuickEdits` im Bauplan | entfallen bzw. allgemein |
-| `formatElements`, `ObjectFormatElementEntry` | `sections` |
-| `renderData` | `setup` |
-| `getDropSlots`, `dropField` | `getFieldSlots`, `setField` |
-| `ActionsOf`, `FormatElementOf`, `DefinitionOf`, `isObjectContentAction`, `reduceObjectContent` | entfallen |
-| `getObjectTitle` | `getVisualTitle` |
-| `ObjectSize` | `Size` |
+| Heute                                                                                          | Neu                                                                     |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `ObjectDefinition` mit 5 Typparametern                                                         | `VisualDefinition<V>`                                                   |
+| `objectDefinitions`, `getObjectDefinition`, `objectRegistry.ts`                                | `visualDefinitions`, `getVisualDefinition`                              |
+| `chartObject`, `cardObject`                                                                    | `chartDefinition`, `cardDefinition`                                     |
+| `ChartDefinition` (ein Charttyp), `chartDefinitionList`, `getChartDefinition`                  | `ChartTypeDefinition`, `chartTypeDefinitions`, `getChartTypeDefinition` |
+| `options`, `ObjectPickerOption<TTemplate>`, `addLabel`                                         | `types`, abgeleitetes Label                                             |
+| `group`, `ObjectGroup`, `objectGroups`, `ObjectGroupDefinition`, `getGroupPickerOptions`       | ein Abschnitt je Art                                                    |
+| `create`, `restyle`, `createActions`, `reduce`, `groupsQuickEdits` im Bauplan                  | entfallen bzw. allgemein                                                |
+| `formatElements`, `ObjectFormatElementEntry`                                                   | `sections`                                                              |
+| `renderData`                                                                                   | `setup`                                                                 |
+| `getDropSlots`, `dropField`                                                                    | `getFieldSlots`, `setField`                                             |
+| `ActionsOf`, `FormatElementOf`, `DefinitionOf`, `isObjectContentAction`, `reduceObjectContent` | entfallen                                                               |
+| `getObjectTitle`                                                                               | `getVisualTitle`                                                        |
+| `ObjectSize`                                                                                   | `Size`                                                                  |
 
 ## 5. Stück 4: Bausteine
 
@@ -420,69 +429,89 @@ er mehrere Felder hat, ein Control, wenn er ein einzelner Wert ist.
 
 ```ts
 // place
-type Position = { x: number; y: number }               // grid cells
-type Size = { width: number; height: number }          // grid cells
-type Spacing = { padding: number; gap: number }        // px
-type Anchor = { side: Side; alignment: Alignment }     // docked at a side
+type Position = { x: number; y: number } // grid cells
+type Size = { width: number; height: number } // grid cells
+type Spacing = { padding: number; gap: number } // px
+type Anchor = { side: Side; alignment: Alignment } // docked at a side
 
 // color and paint
 type Color = { hex: string | null; opacity: number }
 // hex null: on marks the data color, elsewhere the style's color for that place
-type Paint = SolidPaint | LinearPaint | RadialPaint   // as in Figma (Stück 11)
+type Paint = SolidPaint | LinearPaint | RadialPaint // as in Figma (Stück 11)
 type SolidPaint = { kind: 'solid'; opacity: number; hex: string | null }
-type LinearPaint = { kind: 'linear'; opacity: number; angle: number
-                     stops: GradientStop[] }
-type RadialPaint = { kind: 'radial'; opacity: number; centerX: number
-                     centerY: number; radius: number; stops: GradientStop[] }
+type LinearPaint = {
+  kind: 'linear'
+  opacity: number
+  angle: number
+  stops: GradientStop[]
+}
+type RadialPaint = {
+  kind: 'radial'
+  opacity: number
+  centerX: number
+  centerY: number
+  radius: number
+  stops: GradientStop[]
+}
 // opacity: of the whole paint, also of a gradient; each stop has its own
 // hex null: the data color on marks, else the style's color
 // switching linear ↔ radial keeps the stops (changePaintKind)
 type GradientStop = { position: number; color: Color }
-type Fill = { visible: boolean; paint: Paint }   // a single fill with eye; opacity is in the paint
+type Fill = { visible: boolean; paint: Paint } // a single fill with eye; opacity is in the paint
 type Stroke = {
-  visible: boolean; paint: Paint
-  width: number; lineStyle: LineStyle
+  visible: boolean
+  paint: Paint
+  width: number
+  lineStyle: LineStyle
 }
 type Shadow = { color: Color; blur: number; offsetX: number; offsetY: number }
-type MarkEffect = { visible: boolean } & (               // drawn by ECharts
-  | ({ kind: 'shadow' } & Shadow)
-  | { kind: 'glow'; blur: number }
+type MarkEffect = { visible: boolean } & ( // drawn by ECharts
+  ({ kind: 'shadow' } & Shadow) | { kind: 'glow'; blur: number }
 )
 
 // surface (piece 10)
 type Shape = { borderRadius: number }
 type Material = {
-  fill: Paint                  // color of the sheet
-  blur: number                 // px, how blurred the view through it is; 0 = clear
+  fill: Paint // color of the sheet
+  blur: number // px, how blurred the view through it is; 0 = clear
   grain: Grain
 }
-type Grain = { opacity: number; size: number }          // opacity 0 = smooth; px
+type Grain = { opacity: number; size: number } // opacity 0 = smooth; px
 type SurfaceShadow = Shadow & { type: 'drop' | 'inner' } // list entry, no eye; CSS
 
 // text
 type TextStyle = {
-  color: Color; fontSize: number
-  fontFace: FontFace           // one value, as in Figma: 'bold-italic'
+  color: Color
+  fontSize: number
+  fontFace: FontFace // one value, as in Figma: 'bold-italic'
 }
-type FontFace = 'regular' | 'italic' | 'medium' | 'medium-italic'
-              | 'semibold' | 'semibold-italic' | 'bold' | 'bold-italic'
+type FontFace =
+  | 'regular'
+  | 'italic'
+  | 'medium'
+  | 'medium-italic'
+  | 'semibold'
+  | 'semibold-italic'
+  | 'bold'
+  | 'bold-italic'
 // CSS and ECharts get weight and italic from one table, FONT_FACES
 type Title = {
   visible: boolean
-  text: string | null          // null = default text
+  text: string | null // null = default text
   textStyle: TextStyle
   alignment: Alignment
-  wrap: boolean                // long text: wrap to a new line, else cut with …
+  wrap: boolean // long text: wrap to a new line, else cut with …
 }
 
 // values
 type NumberFormat = {
-  type: 'number' | 'percent' | CurrencyCode | null   // 'EUR' = currency; null = auto
+  type: 'number' | 'percent' | CurrencyCode | null // 'EUR' = currency; null = auto
   decimals: number | null
   compact: boolean
-  prefix: string; suffix: string
+  prefix: string
+  suffix: string
 }
-type DateFormat = DatePreset | null                // null = auto
+type DateFormat = DatePreset | null // null = auto
 ```
 
 Dazu einfache Auswahllisten: `Side`, `Alignment`, `LineStyle`,
@@ -494,17 +523,19 @@ Eine Kombination hat einen Namen, aber keinen Schlüssel und keine
 eigene Group. Sie wird flach eingesetzt.
 
 ```ts
-type Surface = {                     // the sheet the content sits on
-  shape: Shape                       // form; a fixed default, not from the style
-  material: Material | null          // null = the style's
-  border: Stroke | null              // null = the style's
-  shadows: SurfaceShadow[] | null    // null = the style's
+type Surface = {
+  // the sheet the content sits on
+  shape: Shape // form; a fixed default, not from the style
+  material: Material | null // null = the style's
+  border: Stroke | null // null = the style's
+  shadows: SurfaceShadow[] | null // null = the style's
 }
 type Place = { position: Position; size: Size }
 
-type VisualContainer = Surface & Place & {
-  spacing: Spacing   // padding: inside; gap: between title and content
-}
+type VisualContainer = Surface &
+  Place & {
+    spacing: Spacing // padding: inside; gap: between title and content
+  }
 ```
 
 ### 5.3 Farbe in drei Ebenen
@@ -529,27 +560,27 @@ type VisualContainer = Surface & Place & {
 
 ### 5.5 Was wegfällt
 
-| Heute | Neu |
-|---|---|
-| `Layout` (gap, height, padding, width), `PartialLayout`, 7× `Pick<Layout, …>` | `Size`, `Spacing` |
-| `Position` (alignment, side, x, y), `PartialPosition`, 8× `Pick<Position, …>` | `Position`, `Anchor` |
-| `container.layout`, `ObjectPlace` | `container.size`, `container.spacing`, `Place` |
-| `ColorValue` (`custom`/`series`), `SERIES_COLOR`, `createColorValue` | `Color` |
-| `Fill.opacity`, `Stroke.opacity` | `Paint.opacity` (das Ganze, auch ein Verlauf) |
-| `GradientStop.opacity`, `Shadow.opacity` | `Color.opacity` |
-| `background: Fill[]` | Container, Legende, Tooltip: `material.fill`; Page: `background: Paint[]` |
-| `StrokeStyle`, `StrokeAppearance` | `Stroke` |
-| `Effect` mit `'none'`, `AnyEffect`, `SurfaceEffect` | `MarkEffect` (mit Auge); an Flächen `Material` und `SurfaceShadow` (Stück 10) |
-| `areaFill: boolean` + `area: Fill` | `area: Fill` |
-| `TextStyle.textAlign`, 26× `Omit<TextStyle, 'textAlign'>`, `PartialTextStyle` | `TextStyle` ohne Ausrichtung, `Title.alignment` |
-| `AxisTitleAppearance`, `Pick<Title, …>` | `Title` |
-| `SurfaceShape` | `Shape` |
-| `DateFormat` als `{ style: 'auto' } \| { style: 'preset'; … }` | `DatePreset \| null` |
-| `NumberFormat.style` mit `'auto'`, `ValueFormat` | `NumberFormat.type` mit `null` |
-| `BorderGroup` neben `StrokeGroup` | `StrokeGroup` |
-| Groups mit Typparametern (`LayoutGroup<T>`, `PositionGroup<T>`, `TitleGroup<T>`, `TextStyleGroup<T>`, `StrokeGroup<T>`, `EffectsGroup<T>`) | eine Group je Baustein, ohne Typparameter |
-| `ColorGroup` | `ColorControl` |
-| `PaintColors`, `PaintOptions` | Panel bietet Datenfarbe nur, wo es sie gibt |
+| Heute                                                                                                                                      | Neu                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `Layout` (gap, height, padding, width), `PartialLayout`, 7× `Pick<Layout, …>`                                                              | `Size`, `Spacing`                                                             |
+| `Position` (alignment, side, x, y), `PartialPosition`, 8× `Pick<Position, …>`                                                              | `Position`, `Anchor`                                                          |
+| `container.layout`, `ObjectPlace`                                                                                                          | `container.size`, `container.spacing`, `Place`                                |
+| `ColorValue` (`custom`/`series`), `SERIES_COLOR`, `createColorValue`                                                                       | `Color`                                                                       |
+| `Fill.opacity`, `Stroke.opacity`                                                                                                           | `Paint.opacity` (das Ganze, auch ein Verlauf)                                 |
+| `GradientStop.opacity`, `Shadow.opacity`                                                                                                   | `Color.opacity`                                                               |
+| `background: Fill[]`                                                                                                                       | Container, Legende, Tooltip: `material.fill`; Page: `background: Paint[]`     |
+| `StrokeStyle`, `StrokeAppearance`                                                                                                          | `Stroke`                                                                      |
+| `Effect` mit `'none'`, `AnyEffect`, `SurfaceEffect`                                                                                        | `MarkEffect` (mit Auge); an Flächen `Material` und `SurfaceShadow` (Stück 10) |
+| `areaFill: boolean` + `area: Fill`                                                                                                         | `area: Fill`                                                                  |
+| `TextStyle.textAlign`, 26× `Omit<TextStyle, 'textAlign'>`, `PartialTextStyle`                                                              | `TextStyle` ohne Ausrichtung, `Title.alignment`                               |
+| `AxisTitleAppearance`, `Pick<Title, …>`                                                                                                    | `Title`                                                                       |
+| `SurfaceShape`                                                                                                                             | `Shape`                                                                       |
+| `DateFormat` als `{ style: 'auto' } \| { style: 'preset'; … }`                                                                             | `DatePreset \| null`                                                          |
+| `NumberFormat.style` mit `'auto'`, `ValueFormat`                                                                                           | `NumberFormat.type` mit `null`                                                |
+| `BorderGroup` neben `StrokeGroup`                                                                                                          | `StrokeGroup`                                                                 |
+| Groups mit Typparametern (`LayoutGroup<T>`, `PositionGroup<T>`, `TitleGroup<T>`, `TextStyleGroup<T>`, `StrokeGroup<T>`, `EffectsGroup<T>`) | eine Group je Baustein, ohne Typparameter                                     |
+| `ColorGroup`                                                                                                                               | `ColorControl`                                                                |
+| `PaintColors`, `PaintOptions`                                                                                                              | Panel bietet Datenfarbe nur, wo es sie gibt                                   |
 
 ## 6. Stück 5: Format-Panel
 
@@ -560,13 +591,13 @@ Vorbild ist das Format-Panel von Power BI (Cards → Groups → Slices).
 
 ### 6.1 Ebenen und Begriffe
 
-| Ebene | Was man sieht | Grammatik (Typ) | Beschreibung (Daten) | Komponente |
-|---|---|---|---|---|
-| Tab | Setup · Format | – | – | `VisualSetup`, `VisualFormat`, `DashboardFormat` |
-| Section | ein klappbarer Teil, z. B. „Legend“ | `SectionForm` | `LEGEND_SECTION_FORM` | `Section` |
-| Group | ein Baustein, z. B. „Border“ | `GroupForm` | `STROKE_GROUP_FORM` | `Group` |
-| Row | eine Zeile: ein Feld breit oder zwei als Paar | `RowForm` | inline: `['width', 'style']` | `Row` |
-| Control | ein Feld | `ControlForm` (`kind`) | inline oder `AGGREGATION_CONTROL_FORM` | `Control` wählt je `kind`: `NumberControl`, `PaintControl` … |
+| Ebene   | Was man sieht                                 | Grammatik (Typ)        | Beschreibung (Daten)                   | Komponente                                                   |
+| ------- | --------------------------------------------- | ---------------------- | -------------------------------------- | ------------------------------------------------------------ |
+| Tab     | Setup · Format                                | –                      | –                                      | `VisualSetup`, `VisualFormat`, `DashboardFormat`             |
+| Section | ein klappbarer Teil, z. B. „Legend“           | `SectionForm`          | `LEGEND_SECTION_FORM`                  | `Section`                                                    |
+| Group   | ein Baustein, z. B. „Border“                  | `GroupForm`            | `STROKE_GROUP_FORM`                    | `Group`                                                      |
+| Row     | eine Zeile: ein Feld breit oder zwei als Paar | `RowForm`              | inline: `['width', 'style']`           | `Row`                                                        |
+| Control | ein Feld                                      | `ControlForm` (`kind`) | inline oder `AGGREGATION_CONTROL_FORM` | `Control` wählt je `kind`: `NumberControl`, `PaintControl` … |
 
 - **Format** = der Tab, Gegenstück zu Setup. **`appearance`** = die
   gespeicherten Werte.
@@ -596,7 +627,8 @@ Vorbild ist das Format-Panel von Power BI (Cards → Groups → Slices).
   (`Group`, wie `Button` zu `ButtonProps`).
 
 ```ts
-type SectionKey<V extends AnyVisual> = 'container' | 'title' | keyof V['appearance']
+type SectionKey<V extends AnyVisual> =
+  'container' | 'title' | keyof V['appearance']
 ```
 
 ### 6.2 Die Beschreibungen
@@ -604,54 +636,59 @@ type SectionKey<V extends AnyVisual> = 'container' | 'title' | keyof V['appearan
 ```ts
 // C: what options and conditions read (FormContext<V> or DashboardContext)
 type SectionForm<T, C> = {
-  key: string                              // SectionKey<V>; dashboard: 'style' | 'page'
-  title: string                            // 'Legend'
-  eye?: BooleanKeyOf<T>                    // the eye in the section head
-  groups: GroupEntry<T, C>[]               // in this order (6.4)
-  when?: (setup: C['setup']) => boolean    // shown only if it is read
+  key: string // SectionKey<V>; dashboard: 'style' | 'page'
+  title: string // 'Legend'
+  eye?: BooleanKeyOf<T> // the eye in the section head
+  groups: GroupEntry<T, C>[] // in this order (6.4)
+  when?: (setup: C['setup']) => boolean // shown only if it is read
 }
 
 type GroupEntry<T, C> = {
-  key?: keyof T        // a block of T; omitted: the group edits keys of T (Layout)
-  title: string        // 'Border'
-  form: GroupForm      // of T[key], or of some keys of T
+  key?: keyof T // a block of T; omitted: the group edits keys of T (Layout)
+  title: string // 'Border'
+  form: GroupForm // of T[key], or of some keys of T
   limits?: Limits | ((value: T, ctx: C) => Limits)
-                       // other bounds at this place: gap max 40, X max = columns − width
-  when?: (setup: C['setup']) => boolean  // the whole group shown only if read
+  // other bounds at this place: gap max 40, X max = columns − width
+  when?: (setup: C['setup']) => boolean // the whole group shown only if read
 }
 
 type GroupForm<T, K extends keyof T = keyof T> =
   | {
-      eye?: BooleanKeyOf<T>                  // the eye in the group head
+      eye?: BooleanKeyOf<T> // the eye in the group head
       rows: RowForm<K>[]
-      controls: { [P in Exclude<K, eye>]: ControlForm<T[P]> }   // each once
+      controls: { [P in Exclude<K, eye>]: ControlForm<T[P]> } // each once
     }
-  | {                                        // a block with variants
-      by: DiscriminantOf<T>                  // e.g. 'kind' of MarkEffect
+  | {
+      // a block with variants
+      by: DiscriminantOf<T> // e.g. 'kind' of MarkEffect
       variants: { [V in T[by]]: GroupForm<VariantOf<T, V>> }
-    }                                        // first row: the switch
+    } // first row: the switch
 
-type RowForm<K> = [K] | [K, K]               // wide or pair, nothing else
+type RowForm<K> = [K] | [K, K] // wide or pair, nothing else
 
-type ControlForm<V, C> = ControlKindForm<V, C> & { // the kinds: 6.6
-  label: string                              // always; shown above the field
-  enabled?: (block, ctx: C) => boolean       // else dimmed
-  when?: (setup: C['setup']) => boolean      // only a wide field or an inner block
+type ControlForm<V, C> = ControlKindForm<V, C> & {
+  // the kinds: 6.6
+  label: string // always; shown above the field
+  enabled?: (block, ctx: C) => boolean // else dimmed
+  when?: (setup: C['setup']) => boolean // only a wide field or an inner block
 }
 
-type SetupContext<V extends AnyVisual> = {     // what the Setup tab decides
-  data: ResolvedData<V>                     // ResolvedChartData, ResolvedCardData
-  type: TypeDefinitionOf<V>                 // ChartTypeDefinition, …
+type SetupContext<V extends AnyVisual> = {
+  // what the Setup tab decides
+  data: ResolvedData<V> // ResolvedChartData, ResolvedCardData
+  type: TypeDefinitionOf<V> // ChartTypeDefinition, …
 }
 
-type FormContext<V extends AnyVisual> = {      // a visual's sections
+type FormContext<V extends AnyVisual> = {
+  // a visual's sections
   setup: SetupContext<V>
   visual: V
-  definition: VisualDefinition<V>           // the blueprint: minSize, …
+  definition: VisualDefinition<V> // the blueprint: minSize, …
   style: ResolvedStyle
 }
 
-type DashboardContext = {                   // Style and Page: no Setup, no when
+type DashboardContext = {
+  // Style and Page: no Setup, no when
   setup: never
   dashboard: Dashboard
   style: ResolvedStyle
@@ -682,8 +719,8 @@ type DashboardContext = {                   // Style and Page: no Setup, no when
 - **Varianten** wechseln wie Tabs: Die Auswahl steht oben, darunter
   wechselt der Inhalt.
 - **Zeigt eine Group nur ein Feld, ist ihr Kopf das Label.** Sie heißt
-  dann wie das Feld („Corner radius“, „Inner radius“). *Unter Vorbehalt;
-  nach der Umsetzung ansehen.*
+  dann wie das Feld („Corner radius“, „Inner radius“). _Unter Vorbehalt;
+  nach der Umsetzung ansehen._
 - **Eine Section aus nur einem Baustein** (z. B. `title`) hat einen
   Eintrag ohne `key`. Dessen Zeilen stehen direkt unter dem Kopf der
   Section, ohne Kopf der Group.
@@ -783,7 +820,7 @@ type DashboardContext = {                   // Style and Page: no Setup, no when
 - **Jedes Feld hat ein kleines Label darüber** (`label` ist Pflicht).
   Zwei Ausnahmen:
   - **Eine Group, die nur ein Feld zeigt:** Der Kopf ist das Label (6.2).
-    *Unter Vorbehalt; nach der Umsetzung ansehen.*
+    _Unter Vorbehalt; nach der Umsetzung ansehen._
   - **Einträge einer Liste:** Der Kopf der Group ist das Label.
 - **Segmented oder Auswahl:** Segmented, wenn die Optionen jetzt und
   künftig ins Feld passen und es kein Auto gibt; im breiten Feld zeigt
@@ -799,23 +836,24 @@ type DashboardContext = {                   // Style and Page: no Setup, no when
 
 **Die Control-Arten**, jede zu einem Werttyp, keine ist ein Sonderfall:
 
-| `kind` | Control | bearbeitet |
-|---|---|---|
-| `number` | `NumberControl` | Zahl mit Einheit und Grenzen |
-| `slider` | `SliderControl` | Zahl auf einer Skala (Form, Blur) |
-| `text` | `TextControl` | Text |
-| `toggle` | `ToggleControl` | Ja/Nein, außer dem Auge |
-| `select` | `SelectControl` | einen Wert aus einer Liste, auch einen ganzen Baustein (Sortierung); Untermenüs (Währung) |
-| `segmented` | `SegmentedControl` | einen Wert aus wenigen, festen, ohne Auto (Alignment, Style, Notation, Type des Effekts) |
-| `color` | `ColorControl` | `Color`: ein breites Feld [■ Hex · Deckkraft]; das Farbfeld öffnet den Farbwähler |
-| `paint` | `PaintControl` | `Paint`: ein breites Feld [■ Hex oder Name · Deckkraft]; öffnet das Popover mit Solid · Linear · Radial |
-| `stops` | `StopsControl` | `GradientStop[]`: ein Balken (Stopp wählen, ziehen, Pfeiltasten in 1-%-Schritten); darunter die Farbe des gewählten Stopps (`ColorControl`), − entfernt ihn |
-| `anchor` | `AnchorControl` | `Anchor` (Positionsraster) |
-| `list` | `ListControl` | eine Liste; ein Eintrag öffnet seine `GroupForm` im Popover |
-| `gallery` | `GalleryControl` | einen Wert aus Optionen mit großer Vorschau, zwei Spalten; eine Radiogruppe (Pfeiltasten wählen, Tab springt weiter) |
-| `group` | – | ein innerer Baustein, Zeilen inline |
+| `kind`      | Control            | bearbeitet                                                                                                                                                  |
+| ----------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `number`    | `NumberControl`    | Zahl mit Einheit und Grenzen                                                                                                                                |
+| `slider`    | `SliderControl`    | Zahl auf einer Skala (Form, Blur)                                                                                                                           |
+| `text`      | `TextControl`      | Text                                                                                                                                                        |
+| `toggle`    | `ToggleControl`    | Ja/Nein, außer dem Auge                                                                                                                                     |
+| `select`    | `SelectControl`    | einen Wert aus einer Liste, auch einen ganzen Baustein (Sortierung); Untermenüs (Währung)                                                                   |
+| `segmented` | `SegmentedControl` | einen Wert aus wenigen, festen, ohne Auto (Alignment, Style, Notation, Type des Effekts)                                                                    |
+| `color`     | `ColorControl`     | `Color`: ein breites Feld [■ Hex · Deckkraft]; das Farbfeld öffnet den Farbwähler                                                                           |
+| `paint`     | `PaintControl`     | `Paint`: ein breites Feld [■ Hex oder Name · Deckkraft]; öffnet das Popover mit Solid · Linear · Radial                                                     |
+| `stops`     | `StopsControl`     | `GradientStop[]`: ein Balken (Stopp wählen, ziehen, Pfeiltasten in 1-%-Schritten); darunter die Farbe des gewählten Stopps (`ColorControl`), − entfernt ihn |
+| `anchor`    | `AnchorControl`    | `Anchor` (Positionsraster)                                                                                                                                  |
+| `list`      | `ListControl`      | eine Liste; ein Eintrag öffnet seine `GroupForm` im Popover                                                                                                 |
+| `gallery`   | `GalleryControl`   | einen Wert aus Optionen mit großer Vorschau, zwei Spalten; eine Radiogruppe (Pfeiltasten wählen, Tab springt weiter)                                        |
+| `group`     | –                  | ein innerer Baustein, Zeilen inline                                                                                                                         |
 
 **Das Popover rahmt, die Group füllt:**
+
 - `Popover` hat zwei Varianten, benannt nach dem Verhalten: `menu`
   (unter dem Auslöser: Auswahllisten, Filter, Insert) und `details`
   (neben dem Panel, mit `title` und ✕).
@@ -824,23 +862,23 @@ type DashboardContext = {                   // Style and Page: no Setup, no when
 
 **Die Zeilen der geteilten Bausteine:**
 
-| Baustein | Zeilen (Label über jedem Feld) |
-|---|---|
-| `Position` | X · Y (in Layout) |
-| `Size` | Width · Height (in Layout) |
-| `Spacing` | Padding · Gap (in Layout) |
-| `Anchor` | ein breites `AnchorControl` mit Auto (in Layout) |
-| `Shape` | ein breiter Regler; der Kopf „Corner radius“ ist das Label |
-| `Title` | Text (breit) / Alignment · Wrap / Font · Size / Color |
-| `TextStyle` | Font · Size / Color (breit) |
-| `Fill` | ein breites `PaintControl`; der Kopf mit Auge ist das Label |
-| `Paint[]` (Page-Hintergrund) | Einträge: ein breites `PaintControl` −, ohne Label |
-| `Material` | Fill (breit) / Blur (Regler, breit) / Grain · Grain size |
-| `Stroke` | Width · Style / Paint (breit) |
-| `SurfaceShadow[]` | Einträge [◰ Drop · 12 px] −: Icon und Art, rechts gedämpft der Blur; Popover: [Drop \| Inner] / X · Y / Blur (Regler) / Color |
-| `MarkEffect` | inline: Type [Shadow \| Glow] (breit, Icon und Label), darunter die Zeilen der Variante; kein Popover |
-| `NumberFormat` | Format (breit; Währung im Untermenü) / Decimals · Notation `[1,200 \| 1.2K]` (Notation bei Percent gedämpft) / Prefix · Suffix |
-| `DateFormat` | eine breite Auswahl; der Kopf ist das Label |
+| Baustein                     | Zeilen (Label über jedem Feld)                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `Position`                   | X · Y (in Layout)                                                                                                              |
+| `Size`                       | Width · Height (in Layout)                                                                                                     |
+| `Spacing`                    | Padding · Gap (in Layout)                                                                                                      |
+| `Anchor`                     | ein breites `AnchorControl` mit Auto (in Layout)                                                                               |
+| `Shape`                      | ein breiter Regler; der Kopf „Corner radius“ ist das Label                                                                     |
+| `Title`                      | Text (breit) / Alignment · Wrap / Font · Size / Color                                                                          |
+| `TextStyle`                  | Font · Size / Color (breit)                                                                                                    |
+| `Fill`                       | ein breites `PaintControl`; der Kopf mit Auge ist das Label                                                                    |
+| `Paint[]` (Page-Hintergrund) | Einträge: ein breites `PaintControl` −, ohne Label                                                                             |
+| `Material`                   | Fill (breit) / Blur (Regler, breit) / Grain · Grain size                                                                       |
+| `Stroke`                     | Width · Style / Paint (breit)                                                                                                  |
+| `SurfaceShadow[]`            | Einträge [◰ Drop · 12 px] −: Icon und Art, rechts gedämpft der Blur; Popover: [Drop \| Inner] / X · Y / Blur (Regler) / Color  |
+| `MarkEffect`                 | inline: Type [Shadow \| Glow] (breit, Icon und Label), darunter die Zeilen der Variante; kein Popover                          |
+| `NumberFormat`               | Format (breit; Währung im Untermenü) / Decimals · Notation `[1,200 \| 1.2K]` (Notation bei Percent gedämpft) / Prefix · Suffix |
+| `DateFormat`                 | eine breite Auswahl; der Kopf ist das Label                                                                                    |
 
 Alignment und Style (Strichart) sind Segmented mit Icons im Paar.
 
@@ -968,42 +1006,42 @@ Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
 
 ### 6.8 Was wegfällt
 
-| Heute | Neu |
-|---|---|
-| `ObjectFormatPanel` | `InspectorPanel` mit den Tabs `VisualSetup` und `VisualFormat` |
-| `ObjectFormatElementEntry` | `SectionForm` |
-| alle Element-Komponenten (`LegendElement`, `AxisElement`, `ColorScaleElement`, `MarksElement`, `ContainerElement`, `CardValueElement`) | `SectionForm` als Daten, gezeichnet von `Section` |
-| alle Groups als Komponenten (`StrokeGroup`, `BorderGroup`, `TextStyleGroup`, …) | `GroupForm` als Daten, gezeichnet von `Group` |
-| `Editor`, `PaintEditor`, `EffectEditor`, Popover-Variante `'editor'` | `Popover` mit `title`, Inhalt aus der `GroupForm` |
-| `PaintRow`, `EffectRow`, `DateFormatRow`, `Row label="…"` (Label links) | eine `Row`, Labels über den Feldern |
-| `getVisibility`, `FormatVisibility` an Aufrufen | `eye` in der Form |
-| `groups` (kleine Elemente als Groups ihres Elternteils) | Section-Test |
-| `ChartFormatElement`, `CardFormatElement`, `ContainerFormatElement`, `ObjectFormatElement` | `SectionKey<V>` |
-| `ObjectPanelProps`, `ChartFormatProps` | `Section` zeichnet die Form |
-| `getObjectFormatElementOptions`, `getObjectParentFormatElement`, `resolveObjectFormatElement` | `sections` im Bauplan |
-| `revealedGroup`, `data-format-group`, `FormatTarget` | entfallen |
-| `isShown` | `when` (liest nur das Setup, verbirgt ganze Zeilen) |
-| Felder erscheinen oder werden breit je nach Option | Felder bleiben, gedämpft über `enabled` |
-| `NumberFormat.currency` | die Währung ist `type` (`'EUR'`) |
-| `ColorGroup` | Control-Art `color` (`ColorControl`) in anderen Groups |
-| Präfix/Suffix im eigenen Popover | Zeile Prefix · Suffix |
-| Größe der Farbskala als B × H mit Umrechnung (`colorScaleSize`) | Length · Thickness, ohne Umrechnung |
-| kombinierte Auswahl für Gewicht und Stil (`TextFace`, `toFontFaceKey`) | ein Wert `fontFace` (Stück 11) |
-| `EncodingsGroup` | Zeilen mit `FieldControl` |
-| `GradientStopsGroup` mit einer Zeile je Stopp (Position, Farbe, Deckkraft, −) | Balken für die Position, darunter nur die Farbe des gewählten Stopps |
-| Options-Dateien in `shared/ui` (`alignmentOptions`, `fontFaceOptions`, `effectKindOptions`, `positionOptions`) | neben ihrem Typ, im Control oder in der Form |
-| `SOLID_PAINT_OPTIONS`, `toSolidPaintPart`, `paintParts` | der Typ entscheidet (`Color` oder `Paint`) |
-| Titel als Group im Container | Section `title` |
-| Auswahlliste im Panel-Kopf, „Chart format“/„Card format“ | Gliederung, Titel und Typ im Kopf |
-| Überschriften in Großbuchstaben (O20), `is-subgroup` | drei Schriftstufen, normale Schreibweise |
-| Zeilen mit drei Controls (`has-lead`), halbe Zeilen | Paar oder breit |
-| ⚙ in der Icon-Spalte, 24 px Icon-Spalte, 12 px Innenrand | Popover über das Feld, 20 px, 8 px |
-| Editor-Zustand direkt in Visual-Komponenten | `onUpdate`, `VisualContext` |
-| `LayoutGroup` für alles mit Maßen (Container, Legende, Tooltip, Farbskala, „Layout“ in den Labels mit Tick count und Rotation) | Group „Layout“ nur für die Box einer Section; Tick count und Rotation in Labels |
-| `MARK_GROUP_ORDER`, `chartTypeMarkGroups` | eine Liste in `MARKS_SECTION_FORM`, jede Group mit `when` nach `MARK_KEYS` |
-| Props `dateAxis`, `defaultTitle`, `group="xAxisLabels"` an Aufrufen | `createAxisLabelsGroupForm(channel)`; Standardtitel als Platzhalter aus dem aufgelösten Wert |
-| Group „Points“ mit Auge an der Linie | Points (Auto · Show · Hide) in der Group Shape |
-| Size oder Min/Max beim Scatter je nach Feld ausgetauscht | Size bleibt (gedämpft mit Größenfeld), Min · Max nur mit Größenfeld |
+| Heute                                                                                                                                  | Neu                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `ObjectFormatPanel`                                                                                                                    | `InspectorPanel` mit den Tabs `VisualSetup` und `VisualFormat`                               |
+| `ObjectFormatElementEntry`                                                                                                             | `SectionForm`                                                                                |
+| alle Element-Komponenten (`LegendElement`, `AxisElement`, `ColorScaleElement`, `MarksElement`, `ContainerElement`, `CardValueElement`) | `SectionForm` als Daten, gezeichnet von `Section`                                            |
+| alle Groups als Komponenten (`StrokeGroup`, `BorderGroup`, `TextStyleGroup`, …)                                                        | `GroupForm` als Daten, gezeichnet von `Group`                                                |
+| `Editor`, `PaintEditor`, `EffectEditor`, Popover-Variante `'editor'`                                                                   | `Popover` mit `title`, Inhalt aus der `GroupForm`                                            |
+| `PaintRow`, `EffectRow`, `DateFormatRow`, `Row label="…"` (Label links)                                                                | eine `Row`, Labels über den Feldern                                                          |
+| `getVisibility`, `FormatVisibility` an Aufrufen                                                                                        | `eye` in der Form                                                                            |
+| `groups` (kleine Elemente als Groups ihres Elternteils)                                                                                | Section-Test                                                                                 |
+| `ChartFormatElement`, `CardFormatElement`, `ContainerFormatElement`, `ObjectFormatElement`                                             | `SectionKey<V>`                                                                              |
+| `ObjectPanelProps`, `ChartFormatProps`                                                                                                 | `Section` zeichnet die Form                                                                  |
+| `getObjectFormatElementOptions`, `getObjectParentFormatElement`, `resolveObjectFormatElement`                                          | `sections` im Bauplan                                                                        |
+| `revealedGroup`, `data-format-group`, `FormatTarget`                                                                                   | entfallen                                                                                    |
+| `isShown`                                                                                                                              | `when` (liest nur das Setup, verbirgt ganze Zeilen)                                          |
+| Felder erscheinen oder werden breit je nach Option                                                                                     | Felder bleiben, gedämpft über `enabled`                                                      |
+| `NumberFormat.currency`                                                                                                                | die Währung ist `type` (`'EUR'`)                                                             |
+| `ColorGroup`                                                                                                                           | Control-Art `color` (`ColorControl`) in anderen Groups                                       |
+| Präfix/Suffix im eigenen Popover                                                                                                       | Zeile Prefix · Suffix                                                                        |
+| Größe der Farbskala als B × H mit Umrechnung (`colorScaleSize`)                                                                        | Length · Thickness, ohne Umrechnung                                                          |
+| kombinierte Auswahl für Gewicht und Stil (`TextFace`, `toFontFaceKey`)                                                                 | ein Wert `fontFace` (Stück 11)                                                               |
+| `EncodingsGroup`                                                                                                                       | Zeilen mit `FieldControl`                                                                    |
+| `GradientStopsGroup` mit einer Zeile je Stopp (Position, Farbe, Deckkraft, −)                                                          | Balken für die Position, darunter nur die Farbe des gewählten Stopps                         |
+| Options-Dateien in `shared/ui` (`alignmentOptions`, `fontFaceOptions`, `effectKindOptions`, `positionOptions`)                         | neben ihrem Typ, im Control oder in der Form                                                 |
+| `SOLID_PAINT_OPTIONS`, `toSolidPaintPart`, `paintParts`                                                                                | der Typ entscheidet (`Color` oder `Paint`)                                                   |
+| Titel als Group im Container                                                                                                           | Section `title`                                                                              |
+| Auswahlliste im Panel-Kopf, „Chart format“/„Card format“                                                                               | Gliederung, Titel und Typ im Kopf                                                            |
+| Überschriften in Großbuchstaben (O20), `is-subgroup`                                                                                   | drei Schriftstufen, normale Schreibweise                                                     |
+| Zeilen mit drei Controls (`has-lead`), halbe Zeilen                                                                                    | Paar oder breit                                                                              |
+| ⚙ in der Icon-Spalte, 24 px Icon-Spalte, 12 px Innenrand                                                                               | Popover über das Feld, 20 px, 8 px                                                           |
+| Editor-Zustand direkt in Visual-Komponenten                                                                                            | `onUpdate`, `VisualContext`                                                                  |
+| `LayoutGroup` für alles mit Maßen (Container, Legende, Tooltip, Farbskala, „Layout“ in den Labels mit Tick count und Rotation)         | Group „Layout“ nur für die Box einer Section; Tick count und Rotation in Labels              |
+| `MARK_GROUP_ORDER`, `chartTypeMarkGroups`                                                                                              | eine Liste in `MARKS_SECTION_FORM`, jede Group mit `when` nach `MARK_KEYS`                   |
+| Props `dateAxis`, `defaultTitle`, `group="xAxisLabels"` an Aufrufen                                                                    | `createAxisLabelsGroupForm(channel)`; Standardtitel als Platzhalter aus dem aufgelösten Wert |
+| Group „Points“ mit Auge an der Linie                                                                                                   | Points (Auto · Show · Hide) in der Group Shape                                               |
+| Size oder Min/Max beim Scatter je nach Feld ausgetauscht                                                                               | Size bleibt (gedämpft mit Größenfeld), Min · Max nur mit Größenfeld                          |
 
 ## 7. Stück 6: Canvas
 
@@ -1061,11 +1099,11 @@ const VisualContext = createContext<{
 
 ```ts
 type FieldSlot<V extends AnyVisual> = {
-  key: string                   // e.g. 'x', 'color'; card: 'field'
+  key: string // e.g. 'x', 'color'; card: 'field'
   label: string
-  fieldName: string | null      // the field it holds now
+  fieldName: string | null // the field it holds now
   fit: (field: DataField) => 'recommended' | 'supported' | 'invalid'
-  settings: (keyof V['data'])[]  // shown under the slot, e.g. ['aggregation']
+  settings: (keyof V['data'])[] // shown under the slot, e.g. ['aggregation']
 }
 ```
 
@@ -1103,24 +1141,24 @@ scrollt ins Bild.
 
 ### 7.7 Was wegfällt
 
-| Heute | Neu |
-|---|---|
-| `ObjectFrame` | `VisualView`, `GridItem`, `VisualHandles`, `VisualToolbar` |
-| Format-Klick: Hover- und Fokusrahmen, Label am Mauszeiger, `formatRegionLabels`, `dataActionElements`, `useIsFormatKeyHeld`, `isFormatClick` | entfällt |
-| `elementRect.ts`, `measureFocusRects`, `createFormatHintFromEvent`, `getElementRect`, `data-format-element`, `ElementRect` | entfällt |
-| `onFormatHint`, `onFormatFocus`, `formattedElement` | entfällt |
-| `ObjectContentProps` | `VisualContentProps` + `VisualContext` |
-| `ObjectTitle` | `VisualTitle` |
-| `ObjectPlace`, `ContainerPlace`, `ObjectPosition`, `GridDelta` | `Place`, `Position` |
-| `chartLayout.ts`, `CHART_GRID` | `visuals/place.ts`, `DASHBOARD_GRID` |
-| `ChartGrid.tsx` (exportiert `ObjectGrid`) | `DashboardGrid` |
-| `ObjectDropOverlay`, `ObjectDropSlot`, `ObjectDropTarget` | `FieldDropOverlay`, `FieldSlot`, `DropTarget` |
-| `getDropSlots`/`dropField`, `setEncodingField`, `getSemanticCompatibility`, `getCompatibleFields`, `CompatibilityLevel` | `getFieldSlots`, `setField`, `fit` |
-| `chartDropSlots.ts`, `cardDropSlots.ts` | je Art eine Datei für die Feld-Slots |
-| `DragPreviewOverlay` mit nachgebautem Chip, `DraggableFieldChip` | `FieldDragOverlay`, `FieldChip` |
-| `object-layout`, `ObjectLayoutMode` | `place`, `PlaceMode` |
-| Befehle `object.duplicate`, `object.delete` | `visual.duplicate`, `visual.delete` |
-| CSS `chart-item`, `chart-grid`, `chart-layout-handle`, `--chart-canvas-inset` | `visual-…`, `dashboard-grid`, `--visual-padding` |
+| Heute                                                                                                                                        | Neu                                                        |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `ObjectFrame`                                                                                                                                | `VisualView`, `GridItem`, `VisualHandles`, `VisualToolbar` |
+| Format-Klick: Hover- und Fokusrahmen, Label am Mauszeiger, `formatRegionLabels`, `dataActionElements`, `useIsFormatKeyHeld`, `isFormatClick` | entfällt                                                   |
+| `elementRect.ts`, `measureFocusRects`, `createFormatHintFromEvent`, `getElementRect`, `data-format-element`, `ElementRect`                   | entfällt                                                   |
+| `onFormatHint`, `onFormatFocus`, `formattedElement`                                                                                          | entfällt                                                   |
+| `ObjectContentProps`                                                                                                                         | `VisualContentProps` + `VisualContext`                     |
+| `ObjectTitle`                                                                                                                                | `VisualTitle`                                              |
+| `ObjectPlace`, `ContainerPlace`, `ObjectPosition`, `GridDelta`                                                                               | `Place`, `Position`                                        |
+| `chartLayout.ts`, `CHART_GRID`                                                                                                               | `visuals/place.ts`, `DASHBOARD_GRID`                       |
+| `ChartGrid.tsx` (exportiert `ObjectGrid`)                                                                                                    | `DashboardGrid`                                            |
+| `ObjectDropOverlay`, `ObjectDropSlot`, `ObjectDropTarget`                                                                                    | `FieldDropOverlay`, `FieldSlot`, `DropTarget`              |
+| `getDropSlots`/`dropField`, `setEncodingField`, `getSemanticCompatibility`, `getCompatibleFields`, `CompatibilityLevel`                      | `getFieldSlots`, `setField`, `fit`                         |
+| `chartDropSlots.ts`, `cardDropSlots.ts`                                                                                                      | je Art eine Datei für die Feld-Slots                       |
+| `DragPreviewOverlay` mit nachgebautem Chip, `DraggableFieldChip`                                                                             | `FieldDragOverlay`, `FieldChip`                            |
+| `object-layout`, `ObjectLayoutMode`                                                                                                          | `place`, `PlaceMode`                                       |
+| Befehle `object.duplicate`, `object.delete`                                                                                                  | `visual.duplicate`, `visual.delete`                        |
+| CSS `chart-item`, `chart-grid`, `chart-layout-handle`, `--chart-canvas-inset`                                                                | `visual-…`, `dashboard-grid`, `--visual-padding`           |
 
 ## 8. Stück 7: Chart
 
@@ -1128,13 +1166,13 @@ scrollt ins Bild.
 
 ```ts
 type ChartData = {
-  datasetId: string | null             // the dataset it reads
+  datasetId: string | null // the dataset it reads
   encoding: { x?: string; y?: string; color?: string; size?: string }
   aggregation: Aggregation
-  colorAggregation: Aggregation         // when the color field is a measure
-  timeGrain: TimeGrain | null           // null = from the date range
+  colorAggregation: Aggregation // when the color field is a measure
+  timeGrain: TimeGrain | null // null = from the date range
   sort: { by: 'value' | 'category'; direction: SortDirection }
-  limit: { from: 'top' | 'bottom'; count: number } | null   // null = all
+  limit: { from: 'top' | 'bottom'; count: number } | null // null = all
 }
 ```
 
@@ -1147,13 +1185,13 @@ type ChartData = {
 
 ```ts
 type ChartTypeDefinition = VisualTypeDefinition & {
-  coordinates: ChartCoordinates              // 'cartesian' | 'radial'
-  dataMode: ChartDataMode                    // 'aggregated' | 'points'
-  mark: ChartMark                            // 'bar' | 'line' | 'point' | 'slice'
+  coordinates: ChartCoordinates // 'cartesian' | 'radial'
+  dataMode: ChartDataMode // 'aggregated' | 'points'
+  mark: ChartMark // 'bar' | 'line' | 'point' | 'slice'
   hasHole: boolean
-  encodings: EncodingDefinition[]            // become the field slots
-  dataLabelPlacements: DataLabelPlacement[]  // first = default
-  tooltipTrigger: TooltipTrigger             // 'item' | 'axis'
+  encodings: EncodingDefinition[] // become the field slots
+  dataLabelPlacements: DataLabelPlacement[] // first = default
+  tooltipTrigger: TooltipTrigger // 'item' | 'axis'
 }
 ```
 
@@ -1171,19 +1209,17 @@ type ChartTypeDefinition = VisualTypeDefinition & {
 ```ts
 type ResolvedChartData = {
   type: ChartTypeDefinition
-  fields: { x?: DataField; y?: DataField; color?: DataField
-            size?: DataField }        // only the type's encodings
+  fields: { x?: DataField; y?: DataField; color?: DataField; size?: DataField } // only the type's encodings
   valueField: DataField | undefined
-  aggregation: Aggregation | null     // null for points
-  colorMode: ColorMode         // 'constant' | 'categorical' | 'continuous'
+  aggregation: Aggregation | null // null for points
+  colorMode: ColorMode // 'constant' | 'categorical' | 'continuous'
   colorAggregation: Aggregation | null
   timeGrain: TimeGrain | null
   order: { sort: ChartData['sort']; limit: ChartData['limit'] } | null
   missing: EncodingDefinition[]
 }
 
-function resolveChartData(chart: Chart, fields: DataField[])
-  : ResolvedChartData
+function resolveChartData(chart: Chart, fields: DataField[]): ResolvedChartData
 ```
 
 - `ChartData` ist die Einstellung, `ResolvedChartData` das, was daraus
@@ -1211,29 +1247,31 @@ type ChartAppearance = {
 
 type MarksAppearance = {
   color: DataColor
-  fill: Fill                 // bar · slice · point
-  border: Stroke             // bar · slice · point
-  line: Stroke               // line
-  area: Fill                 // line
+  fill: Fill // bar · slice · point
+  border: Stroke // bar · slice · point
+  line: Stroke // line
+  area: Fill // line
   effect: MarkEffect
   barShape: { width: number; borderRadius: number }
-  pointShape: { symbol: PointSymbol; size: number
-                sizeRange: { min: number; max: number } }
-  lineShape: { curve: LineCurve; points: boolean | null }   // LineCurve: 'straight' | 'smooth'
-  sliceShape: { innerRadius: number }   // read only with hasHole
+  pointShape: {
+    symbol: PointSymbol
+    size: number
+    sizeRange: { min: number; max: number }
+  }
+  lineShape: { curve: LineCurve; points: boolean | null } // LineCurve: 'straight' | 'smooth'
+  sliceShape: { innerRadius: number } // read only with hasHole
   labels: DataLabels
 }
 
 type DataColor = {
-  single: Color              // hex null = first palette color
-  palette: string[] | null   // one hex per category; null = the style's
-  scale: { stops: GradientStop[]; min: number | null
-           max: number | null }
+  single: Color // hex null = first palette color
+  palette: string[] | null // one hex per category; null = the style's
+  scale: { stops: GradientStop[]; min: number | null; max: number | null }
 }
 
 type DataLabels = {
   visible: boolean
-  placement: DataLabelPlacement | null   // 'top' | 'right' | 'inside'; null = type default
+  placement: DataLabelPlacement | null // 'top' | 'right' | 'inside'; null = type default
   textStyle: TextStyle
   numberFormat: NumberFormat
 }
@@ -1247,7 +1285,8 @@ type AxisAppearance = {
   range: { min: number | null; max: number | null }
 }
 
-type AxisLabels = {          // both axes and the color scale
+type AxisLabels = {
+  // both axes and the color scale
   visible: boolean
   textStyle: TextStyle
   numberFormat: NumberFormat
@@ -1258,11 +1297,11 @@ type AxisLabels = {          // both axes and the color scale
 
 type LegendAppearance = Surface & {
   visible: boolean
-  anchor: Anchor | null      // null = type decides
+  anchor: Anchor | null // null = type decides
   spacing: Spacing
   textStyle: TextStyle
   items: {
-    symbol: LegendSymbol | null   // null = type decides
+    symbol: LegendSymbol | null // null = type decides
     size: number
   }
   // too many entries: the legend scrolls by itself; a hidden entry takes
@@ -1288,11 +1327,11 @@ type TooltipAppearance = Surface & {
 }
 ```
 
-| `mark` | liest |
-|---|---|
-| `bar` | color, fill, border, effect, barShape, labels |
-| `line` | color, line, area, effect, lineShape, labels |
-| `point` | color, fill, border, effect, pointShape, labels |
+| `mark`  | liest                                                           |
+| ------- | --------------------------------------------------------------- |
+| `bar`   | color, fill, border, effect, barShape, labels                   |
+| `line`  | color, line, area, effect, lineShape, labels                    |
+| `point` | color, fill, border, effect, pointShape, labels                 |
 | `slice` | color, fill, border, effect, sliceShape (mit `hasHole`), labels |
 
 Jeder Baustein wird ganz gelesen oder gar nicht. Beim Typwechsel bleibt
@@ -1308,14 +1347,21 @@ function ChartContent({ visual: chart, onSelectData }) {
   const data = resolveChartData(chart, fields)
   const appearance = resolveChartAppearance(chart, data, style)
   const result = useChartResult(data, selection)
-  const { option, legend } =
-    createEChartOption({ data, appearance, result, style })
+  const { option, legend } = createEChartOption({
+    data,
+    appearance,
+    result,
+    style,
+  })
   return (
     <>
       <ChartLegend entries={legend} appearance={appearance.legend} />
       <EChart option={option} onSelectData={onSelectData} />
-      <ChartColorScale appearance={appearance.colorScale} data={data}
-        result={result} />
+      <ChartColorScale
+        appearance={appearance.colorScale}
+        data={data}
+        result={result}
+      />
     </>
   )
 }
@@ -1339,31 +1385,31 @@ Die Option-Funktion einer Section liegt in ihrem Ordner, neben ihrer
 
 ### 8.6 Was wegfällt
 
-| Heute | Neu |
-|---|---|
-| `encoding.series` | `encoding.color` mit Kategoriefeld |
-| `isCountOnly`, `getCardAggregations` (dieselbe Regel zweimal) | `getAggregations` in `queries/aggregations.ts` |
-| `limit.kind` | `limit.from` |
-| `ChartDefinition.type`, `defaultAggregation`, `supportedAggregations` | entfallen |
-| 8 Abfragen nach Typnamen, `isPointsChartType`, `isRadialChartType` | `mark`, `hasHole`, `dataMode`, `coordinates` |
-| `getEffectiveAggregation`, `getValueField`, `isCountOnly`, `getEffectiveTimeGrain`, `getEffectiveCategoryOrder`, `getColorEncodingMode`, `hasAggregatedColor`, `getMissingEncodings` | `resolveChartData` (Tests ziehen um, Fälle bleiben) |
-| `ChartCategoryOrder` | `order` |
-| `bar`, `line`, `pie`, `scatter` als Optik je Typ in jedem Chart | `marks` |
-| `dataColor`, `DataPalette` (`kind: 'palette'`), `DataColorScale` | `marks.color` (`single`, `palette`, `scale`) |
-| `ChartInteractionSpec`, `interaction` | Tooltip: `visible`, `numberFormat`; `delay` entfällt (Idee) |
-| `smooth: boolean`, `LineCurve` nur im Panel | `lineShape.curve: LineCurve` im Modell, ohne Umrechnung; weitere Arten kommen als Wert dazu |
-| `dataLabels` als eigener Schlüssel, `position` | `marks.labels`, `placement` |
-| `min`/`max` direkt in der Achse | `range` |
-| `AxisLabelsAppearance` mit `valueType`, `ColorScaleLabelsAppearance` | `AxisLabels`; `valueType` aus dem Feld |
-| `colorScale.bar`, `colorScale.position` | flach: `size`, `shape`, `border`, `anchor` |
-| `legend.layout`, `legend.position`, `itemWidth`, `itemHeight: 14` | `spacing`, `anchor`, `items` (feste Höhe als Konstante) |
-| `tooltip.layout` | `spacing` |
-| `symbol` mit `'auto'`, `LinePoints` | `null` für Auto, `points: boolean \| null` |
-| `overflow`, `inactiveColor` der Legende | entfallen: scrollt von selbst, Farbe aus dem Stil |
-| `ScatterSizeRange` | in `pointShape` |
-| `createDefaultChartSpec(type, style)` mit Typabfragen | `defaultAppearance`, `resolveChartAppearance` |
-| `EChartCanvas` (abfragen, rechnen, zeichnen, Format-Klick) | vier Schritte |
-| `ChartItem.tsx`, `ChartContentContext` mit `spec`, `chartContentBuilders` nach Typnamen | `ChartContent.tsx`, Eingaben `data`/`appearance`/`result`, Auswahl nach Eigenschaften |
+| Heute                                                                                                                                                                                | Neu                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `encoding.series`                                                                                                                                                                    | `encoding.color` mit Kategoriefeld                                                          |
+| `isCountOnly`, `getCardAggregations` (dieselbe Regel zweimal)                                                                                                                        | `getAggregations` in `queries/aggregations.ts`                                              |
+| `limit.kind`                                                                                                                                                                         | `limit.from`                                                                                |
+| `ChartDefinition.type`, `defaultAggregation`, `supportedAggregations`                                                                                                                | entfallen                                                                                   |
+| 8 Abfragen nach Typnamen, `isPointsChartType`, `isRadialChartType`                                                                                                                   | `mark`, `hasHole`, `dataMode`, `coordinates`                                                |
+| `getEffectiveAggregation`, `getValueField`, `isCountOnly`, `getEffectiveTimeGrain`, `getEffectiveCategoryOrder`, `getColorEncodingMode`, `hasAggregatedColor`, `getMissingEncodings` | `resolveChartData` (Tests ziehen um, Fälle bleiben)                                         |
+| `ChartCategoryOrder`                                                                                                                                                                 | `order`                                                                                     |
+| `bar`, `line`, `pie`, `scatter` als Optik je Typ in jedem Chart                                                                                                                      | `marks`                                                                                     |
+| `dataColor`, `DataPalette` (`kind: 'palette'`), `DataColorScale`                                                                                                                     | `marks.color` (`single`, `palette`, `scale`)                                                |
+| `ChartInteractionSpec`, `interaction`                                                                                                                                                | Tooltip: `visible`, `numberFormat`; `delay` entfällt (Idee)                                 |
+| `smooth: boolean`, `LineCurve` nur im Panel                                                                                                                                          | `lineShape.curve: LineCurve` im Modell, ohne Umrechnung; weitere Arten kommen als Wert dazu |
+| `dataLabels` als eigener Schlüssel, `position`                                                                                                                                       | `marks.labels`, `placement`                                                                 |
+| `min`/`max` direkt in der Achse                                                                                                                                                      | `range`                                                                                     |
+| `AxisLabelsAppearance` mit `valueType`, `ColorScaleLabelsAppearance`                                                                                                                 | `AxisLabels`; `valueType` aus dem Feld                                                      |
+| `colorScale.bar`, `colorScale.position`                                                                                                                                              | flach: `size`, `shape`, `border`, `anchor`                                                  |
+| `legend.layout`, `legend.position`, `itemWidth`, `itemHeight: 14`                                                                                                                    | `spacing`, `anchor`, `items` (feste Höhe als Konstante)                                     |
+| `tooltip.layout`                                                                                                                                                                     | `spacing`                                                                                   |
+| `symbol` mit `'auto'`, `LinePoints`                                                                                                                                                  | `null` für Auto, `points: boolean \| null`                                                  |
+| `overflow`, `inactiveColor` der Legende                                                                                                                                              | entfallen: scrollt von selbst, Farbe aus dem Stil                                           |
+| `ScatterSizeRange`                                                                                                                                                                   | in `pointShape`                                                                             |
+| `createDefaultChartSpec(type, style)` mit Typabfragen                                                                                                                                | `defaultAppearance`, `resolveChartAppearance`                                               |
+| `EChartCanvas` (abfragen, rechnen, zeichnen, Format-Klick)                                                                                                                           | vier Schritte                                                                               |
+| `ChartItem.tsx`, `ChartContentContext` mit `spec`, `chartContentBuilders` nach Typnamen                                                                                              | `ChartContent.tsx`, Eingaben `data`/`appearance`/`result`, Auswahl nach Eigenschaften       |
 
 ## 9. Stück 8: Card
 
@@ -1373,26 +1419,26 @@ Die Option-Funktion einer Section liegt in ihrem Ordner, neben ihrer
 type CardType = 'singleValue'
 
 type CardData = {
-  datasetId: string | null    // the dataset it reads
-  field: string | null        // null = count rows
+  datasetId: string | null // the dataset it reads
+  field: string | null // null = count rows
   aggregation: Aggregation
 }
 
 type CardAppearance = {
-  value: CardValue            // the only section
+  value: CardValue // the only section
 }
 
 type CardValue = {
-  alignment: Alignment             // the value does not wrap
+  alignment: Alignment // the value does not wrap
   textStyle: TextStyle
   numberFormat: NumberFormat
-  selectionLabel: SelectionLabel   // a group of the section Value
+  selectionLabel: SelectionLabel // a group of the section Value
 }
 
 type SelectionLabel = {
   visible: boolean
   alignment: Alignment
-  wrap: boolean                    // long text: wrap, else cut with …
+  wrap: boolean // long text: wrap, else cut with …
   textStyle: TextStyle
 }
 ```
@@ -1411,41 +1457,45 @@ type SelectionLabel = {
 ```ts
 type ResolvedCardData = {
   field: DataField | undefined
-  aggregation: Aggregation          // 'count' when not a measure
-  aggregations: Aggregation[]       // all for a measure, else count
+  aggregation: Aggregation // 'count' when not a measure
+  aggregations: Aggregation[] // all for a measure, else count
 }
-function resolveCardData(card: Card, fields: DataField[])
-  : ResolvedCardData
+function resolveCardData(card: Card, fields: DataField[]): ResolvedCardData
 
-getFieldSlots: (card) =>
-  [{ key: 'field', label: 'Value', fieldName: card.data.field, fit,
-     settings: isMeasure ? ['aggregation'] : [] }]
-setField: (card, _slot, field) =>
-  ({ data: { field: field?.name ?? null } })     // aggregation untouched
+getFieldSlots: (card) => [
+  {
+    key: 'field',
+    label: 'Value',
+    fieldName: card.data.field,
+    fit,
+    settings: isMeasure ? ['aggregation'] : [],
+  },
+]
+setField: (card, _slot, field) => ({ data: { field: field?.name ?? null } }) // aggregation untouched
 ```
 
 - `setField` setzt nur das Feld; `count` entsteht beim Auflösen.
 - Zeichnen: auflösen, abfragen (`useCardResult`, wie `useChartResult`),
   HTML. `resolveCardAppearance(card,
-  style)` löst die Farben aus dem Stil auf (Stück 10); vom Typ hängt
+style)` löst die Farben aus dem Stil auf (Stück 10); vom Typ hängt
   nichts ab.
 - Mehrzeilige Karten: jetzt kein Listenmodell. Kommt die Funktion,
   wird sie über `Dashboard.version` migriert.
 
 ### 9.3 Was wegfällt
 
-| Heute | Neu |
-|---|---|
-| `CardInstance`, `CardTemplate`, `CardSpec`, `CardDataSpec`, `CardAppearanceSpec` | `Card`, `CardData`, `CardAppearance` |
-| `value` und `selectionLabel` als zwei Elemente | Section `value` mit Group `selectionLabel` |
-| `Omit<TextStyle, 'textAlign'>` | `TextStyle` |
-| `CardFormatElement`, `CardAction`, `CardActions`, `createCardActions`, `cardReducer` | entfallen |
-| `dropCardField` (schreibt Aggregation um) | `setField` |
-| `getCardAggregations` | `resolveCardData` |
-| `createCardInstance` | `defaultData`, `defaultAppearance` |
-| `numberFormat.style === 'auto'` | `numberFormat.type === null` |
-| `CardItem.tsx`, `CardValueElement`, `CardSelectionGroup` | `CardContent.tsx`, `VALUE_SECTION_FORM`, `SELECTION_LABEL_GROUP_FORM` |
-| `getCardTitle.ts` | `getDefaultTitle` im Bauplan |
+| Heute                                                                                | Neu                                                                   |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `CardInstance`, `CardTemplate`, `CardSpec`, `CardDataSpec`, `CardAppearanceSpec`     | `Card`, `CardData`, `CardAppearance`                                  |
+| `value` und `selectionLabel` als zwei Elemente                                       | Section `value` mit Group `selectionLabel`                            |
+| `Omit<TextStyle, 'textAlign'>`                                                       | `TextStyle`                                                           |
+| `CardFormatElement`, `CardAction`, `CardActions`, `createCardActions`, `cardReducer` | entfallen                                                             |
+| `dropCardField` (schreibt Aggregation um)                                            | `setField`                                                            |
+| `getCardAggregations`                                                                | `resolveCardData`                                                     |
+| `createCardInstance`                                                                 | `defaultData`, `defaultAppearance`                                    |
+| `numberFormat.style === 'auto'`                                                      | `numberFormat.type === null`                                          |
+| `CardItem.tsx`, `CardValueElement`, `CardSelectionGroup`                             | `CardContent.tsx`, `VALUE_SECTION_FORM`, `SELECTION_LABEL_GROUP_FORM` |
+| `getCardTitle.ts`                                                                    | `getDefaultTitle` im Bauplan                                          |
 
 ## 10. Stück 9: Panels und Ask Cevyn
 
@@ -1570,10 +1620,19 @@ type Dashboard = {
 ```ts
 // intent level, the same names as the editor actions
 type AssistantAction =
-  | { type: 'visual/create'; kind: VisualKind; visualType: string
-      data?: Partial<VisualData> }
-  | { type: 'visual/update'; id: string; visualType?: string
-      title?: string; data?: Partial<VisualData> }
+  | {
+      type: 'visual/create'
+      kind: VisualKind
+      visualType: string
+      data?: Partial<VisualData>
+    }
+  | {
+      type: 'visual/update'
+      id: string
+      visualType?: string
+      title?: string
+      data?: Partial<VisualData>
+    }
   | { type: 'visual/remove'; id: string }
 ```
 
@@ -1595,26 +1654,26 @@ type AssistantAction =
 
 ### 10.5 Was wegfällt
 
-| Heute | Neu |
-|---|---|
-| `BuildPanel` (Picker, Datensatz, Felder, Objektdaten in einer Spalte) | `NavigatorPanel` links, `VisualPicker` im Insert-Popover, `InspectorPanel` rechts |
-| `ObjectPicker`, `ObjectOptionTile` (Kacheln) | `VisualPicker` mit `IconButton` |
-| `FieldList` (flach mit Gruppen), `DatasetTile` | `DatasetTree` mit `TreeView` im Tab Data, Upload im Panel-Kopf |
-| `renderData` | `setup` im Bauplan |
-| `renderChartData` (`chartData.tsx`) | `setup` im Bauplan (Daten) |
-| `EncodingsGroup` | Zeilen mit `FieldControl` (geteilt) |
-| Aggregation der Card in der Section Value (Group „Function“) | unter dem Slot der Card (`slotSettings`) |
-| `AggregationGroup`, Zeitraster in `EncodingsGroup` | unter dem Slot (`slotSettings`, `FieldSlot.settings`) |
-| `AskCevynBar` unten auf dem Canvas | `Assistant` im Tab Ask des `NavigatorPanel` |
-| 6 Cevyn-Aktionen `chart/…` | `visual/create`, `visual/update`, `visual/remove` |
-| `createChart` (an `createObject` vorbei), `setChartTitle` mit `createDefaultTitle` | `createVisual`, Patch auf `title` |
-| `validateCevynAction` je Chart | Prüfung über den Bauplan |
-| `AiChartContext`, `AiChartRule`, `AiEncodingRule` | `AiVisualContext`, `AiTypeRule` |
-| aktiver Datensatz im App-Zustand | `data.datasetId`, `dashboard.datasetIds` |
-| Arbeitsbereich „Data“, `datasets/DataPanel.tsx`, `WorkspaceView` | „Datasets“, `DatasetsWorkspace`, `WorkspaceId` |
-| Arbeitsbereich „Visualize“ (`'visualize'`) | „Dashboards“, `DashboardsWorkspace` |
-| Befehle `layout.toggleBuildPanel`, `layout.toggleFormatPanel` | `layout.toggleNavigator`, `layout.toggleInspector` |
-| Knopf „Calculated field“ (deaktiviert) | entfällt, Idee als `idea`-Issue |
+| Heute                                                                              | Neu                                                                               |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `BuildPanel` (Picker, Datensatz, Felder, Objektdaten in einer Spalte)              | `NavigatorPanel` links, `VisualPicker` im Insert-Popover, `InspectorPanel` rechts |
+| `ObjectPicker`, `ObjectOptionTile` (Kacheln)                                       | `VisualPicker` mit `IconButton`                                                   |
+| `FieldList` (flach mit Gruppen), `DatasetTile`                                     | `DatasetTree` mit `TreeView` im Tab Data, Upload im Panel-Kopf                    |
+| `renderData`                                                                       | `setup` im Bauplan                                                                |
+| `renderChartData` (`chartData.tsx`)                                                | `setup` im Bauplan (Daten)                                                        |
+| `EncodingsGroup`                                                                   | Zeilen mit `FieldControl` (geteilt)                                               |
+| Aggregation der Card in der Section Value (Group „Function“)                       | unter dem Slot der Card (`slotSettings`)                                          |
+| `AggregationGroup`, Zeitraster in `EncodingsGroup`                                 | unter dem Slot (`slotSettings`, `FieldSlot.settings`)                             |
+| `AskCevynBar` unten auf dem Canvas                                                 | `Assistant` im Tab Ask des `NavigatorPanel`                                       |
+| 6 Cevyn-Aktionen `chart/…`                                                         | `visual/create`, `visual/update`, `visual/remove`                                 |
+| `createChart` (an `createObject` vorbei), `setChartTitle` mit `createDefaultTitle` | `createVisual`, Patch auf `title`                                                 |
+| `validateCevynAction` je Chart                                                     | Prüfung über den Bauplan                                                          |
+| `AiChartContext`, `AiChartRule`, `AiEncodingRule`                                  | `AiVisualContext`, `AiTypeRule`                                                   |
+| aktiver Datensatz im App-Zustand                                                   | `data.datasetId`, `dashboard.datasetIds`                                          |
+| Arbeitsbereich „Data“, `datasets/DataPanel.tsx`, `WorkspaceView`                   | „Datasets“, `DatasetsWorkspace`, `WorkspaceId`                                    |
+| Arbeitsbereich „Visualize“ (`'visualize'`)                                         | „Dashboards“, `DashboardsWorkspace`                                               |
+| Befehle `layout.toggleBuildPanel`, `layout.toggleFormatPanel`                      | `layout.toggleNavigator`, `layout.toggleInspector`                                |
+| Knopf „Calculated field“ (deaktiviert)                                             | entfällt, Idee als `idea`-Issue                                                   |
 
 Ebenen-Baum und Verlauf von Ask Cevyn bleiben eigene Slices für später.
 
@@ -1676,15 +1735,15 @@ useCommandShortcuts(commands)
   `WorkspaceId` bei der `NavigationRail`; `useWorkspaceLayout` regelt nur
   die Panels des Dashboards-Workspace.
 
-| Heute | Neu |
-|---|---|
-| `App` mit allen Hooks und Props (233 Zeilen) | `App` setzt nur zusammen |
-| `SharedColorPresets` um die ganze App | `FormProvider` im `InspectorPanel` |
-| `DndContext` um die ganze App | `EditorDnd` im Dashboards-Workspace |
-| `useWorkspaceDnd` | `EditorDnd` |
-| Workspaces mit dem Attribut `hidden` | `<Activity>` |
-| Wrapper `app-body`, Klassen als zusammengesetzter String | ein Grid, Data-Attribute |
-| Datensätze als Props aus `App` | `DatasetsProvider`, `useDatasets()` |
+| Heute                                                    | Neu                                 |
+| -------------------------------------------------------- | ----------------------------------- |
+| `App` mit allen Hooks und Props (233 Zeilen)             | `App` setzt nur zusammen            |
+| `SharedColorPresets` um die ganze App                    | `FormProvider` im `InspectorPanel`  |
+| `DndContext` um die ganze App                            | `EditorDnd` im Dashboards-Workspace |
+| `useWorkspaceDnd`                                        | `EditorDnd`                         |
+| Workspaces mit dem Attribut `hidden`                     | `<Activity>`                        |
+| Wrapper `app-body`, Klassen als zusammengesetzter String | ein Grid, Data-Attribute            |
+| Datensätze als Props aus `App`                           | `DatasetsProvider`, `useDatasets()` |
 
 ## 11. Stück 10: Stil
 
@@ -1712,27 +1771,33 @@ type Dashboard = {
 ### 11.2 Was ein Stil ist
 
 ```ts
-type StyleRecipe = {                 // stored in the dashboard
-  id: string                         // 'midnight'; the gallery marks the active one by id
-  name: string                       // 'Midnight'
+type StyleRecipe = {
+  // stored in the dashboard
+  id: string // 'midnight'; the gallery marks the active one by id
+  name: string // 'Midnight'
   scheme: 'dark' | 'light'
-  accent: string                     // hex
-  surface: string                    // hex, the color of every sheet
+  accent: string // hex
+  surface: string // hex, the color of every sheet
   material: MaterialPreset
   page: { base: string; glows: PageGlow[] }
 }
-type MaterialPreset = 'solid' | 'frosted' | 'glass'   // named values of a Material
+type MaterialPreset = 'solid' | 'frosted' | 'glass' // named values of a Material
 
-type ResolvedStyle = {               // computed from the recipe, never stored
-  colors: StyleColors                // text, textMuted, accent, axis, gridLine,
-                                     // border, inactive
+type ResolvedStyle = {
+  // computed from the recipe, never stored
+  colors: StyleColors // text, textMuted, accent, axis, gridLine,
+  // border, inactive
   palette: string[]
   dimmedOpacity: number
   page: Paint[]
   surfaces: Record<SurfacePlace, StyleSurface>
 }
 type SurfacePlace = 'container' | 'legend' | 'tooltip'
-type StyleSurface = { material: Material; border: Stroke; shadows: SurfaceShadow[] }
+type StyleSurface = {
+  material: Material
+  border: Stroke
+  shadows: SurfaceShadow[]
+}
 ```
 
 - `resolveStyle(recipe)` baut alle Werte. Die Detailarbeit je Material
@@ -1748,15 +1813,15 @@ type StyleSurface = { material: Material; border: Stroke; shadows: SurfaceShadow
 
 Das Bild: eine getönte Glasscheibe mit runden Ecken.
 
-| In der Welt | Im Modell | gehört zum Material |
-|---|---|---|
-| die Scheibe, auf der der Inhalt liegt | `Surface` | – |
-| ihre Form | `shape` | nein |
-| ihre Farbe | `material.fill` | ja |
-| wie verschwommen man durchschaut | `material.blur` | ja |
-| wie rau sie ist | `material.grain` | ja |
-| ihre Kante | `border` | nein |
-| das Licht um sie herum | `shadows` | nein |
+| In der Welt                           | Im Modell        | gehört zum Material |
+| ------------------------------------- | ---------------- | ------------------- |
+| die Scheibe, auf der der Inhalt liegt | `Surface`        | –                   |
+| ihre Form                             | `shape`          | nein                |
+| ihre Farbe                            | `material.fill`  | ja                  |
+| wie verschwommen man durchschaut      | `material.blur`  | ja                  |
+| wie rau sie ist                       | `material.grain` | ja                  |
+| ihre Kante                            | `border`         | nein                |
+| das Licht um sie herum                | `shadows`        | nein                |
 
 ```ts
 type Surface = {
@@ -1798,15 +1863,15 @@ function createContainer(place: Place): VisualContainer
 
 ### 11.5 Auflösen je Stelle
 
-| Funktion | löst auf | liegt in |
-|---|---|---|
-| `resolveStyle(recipe)` | Rezept → `ResolvedStyle` | `style/resolveStyle.ts` |
-| `resolvePage(page, style)` | Hintergrund | `dashboard/page.ts` |
-| `resolveSurface(surface, place, style)` | `material`, `border`, `shadows` | `style/resolveSurface.ts` |
-| `resolveContainer(container, style)` | die Fläche (über `resolveSurface`) | `visuals/container.ts` |
-| `resolveTitle(title, style)` | Textfarbe | `visuals/titleSection.ts` |
+| Funktion                                     | löst auf                                                            | liegt in                                      |
+| -------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------- |
+| `resolveStyle(recipe)`                       | Rezept → `ResolvedStyle`                                            | `style/resolveStyle.ts`                       |
+| `resolvePage(page, style)`                   | Hintergrund                                                         | `dashboard/page.ts`                           |
+| `resolveSurface(surface, place, style)`      | `material`, `border`, `shadows`                                     | `style/resolveSurface.ts`                     |
+| `resolveContainer(container, style)`         | die Fläche (über `resolveSurface`)                                  | `visuals/container.ts`                        |
+| `resolveTitle(title, style)`                 | Textfarbe                                                           | `visuals/titleSection.ts`                     |
 | `resolveChartAppearance(chart, data, style)` | Typ-`null` (8.5) und Stil-`null`: Achsen, Legende, Tooltip, Palette | `charts/appearance/resolveChartAppearance.ts` |
-| `resolveCardAppearance(card, style)` | Textfarben | `cards/appearance/resolveCardAppearance.ts` |
+| `resolveCardAppearance(card, style)`         | Textfarben                                                          | `cards/appearance/resolveCardAppearance.ts`   |
 
 - Welche Stilfarbe an welche Stelle gehört, zieht 1:1 aus den heutigen
   `create…`-Funktionen in die Resolver.
@@ -1884,7 +1949,7 @@ Shadows                           ＋
   - `MarkEffect`: ein Effekt mit Auge, Shadow oder Glow, gezeichnet von
     ECharts.
   - `SurfaceShadow[]`: eine Liste, gezeichnet von CSS.
-  
+
   Sie haben verschiedene Zeichner und verschiedene Möglichkeiten.
 
 ### 11.9 Tokens der Seite
@@ -1906,22 +1971,22 @@ function styleToTokens(style: ResolvedStyle): CSSProperties
 
 ### 11.10 Was wegfällt
 
-| Heute | Neu |
-|---|---|
-| `createApplyStyleActions`, `applyDashboardStyle.ts`, `restyle` im Bauplan, `takeStyleColors` | ein `dashboard/update` mit `style`; `null` folgt dem Stil |
-| Stilfarben als Kopie in jedem Visual (`createColorValue(style.colors.…)` in `createChartInstance`, `createCardInstance`, `object.ts`) | `hex: null`, aufgelöst je Stelle |
-| `createDefaultContainer(style)`, `createDefaultTitle(style)` | `createContainer(place)`, `DEFAULT_TITLE` |
-| `ResolvedStyle.container`, `ResolvedStyle.tooltip`, `createBoxSurface`, `createTooltip` | `ResolvedStyle.surfaces` |
-| `createMaterialContainer`, `StyleMaterial`, `StyleContainer` | `createStyleSurfaces`, `MaterialPreset`, `StyleSurface` |
-| Canvas als Kopie beim Anwenden (`createCanvas`), `DashboardCanvas`, `CanvasGlow` | `page.background: null`, `resolvePage`, `DashboardPage`, `PageGlow` |
-| `SurfaceEffect` (`shadow`, `innerShadow`, `backgroundBlur`, `noise`), `getSurfaceEffects`, `SINGLE_EFFECTS`, `AnyEffect` | `Material` (`fill`, `blur`, `grain`), `SurfaceShadow` |
-| `background: Fill[]` an Container, Legende, Tooltip | `material.fill` |
-| `SURFACE_CAPABILITIES`, `SurfaceRenderer` | eine Zeichnung für alle Flächen |
-| Palette als Kopie, Palette „Style“ als Liste | `palette: null` |
-| `EFFECT_KIND_OPTIONS` mit fünf Arten | Marks: Shadow, Glow; Flächen: Drop, Inner |
-| „Noise“, „Intensity“ bei Grain und Glow | „Grain“, „Opacity“, „Blur“ |
-| `--canvas-text`, `--canvas-text-muted`, geplante `--control-*` | `styleToTokens` |
-| `StyleGallery` mit eigenen Knöpfen (`aria-pressed`), aktiv über `name` | `GalleryControl` (Radiogruppe) mit `StylePreview`, aktiv über `id` |
+| Heute                                                                                                                                 | Neu                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `createApplyStyleActions`, `applyDashboardStyle.ts`, `restyle` im Bauplan, `takeStyleColors`                                          | ein `dashboard/update` mit `style`; `null` folgt dem Stil           |
+| Stilfarben als Kopie in jedem Visual (`createColorValue(style.colors.…)` in `createChartInstance`, `createCardInstance`, `object.ts`) | `hex: null`, aufgelöst je Stelle                                    |
+| `createDefaultContainer(style)`, `createDefaultTitle(style)`                                                                          | `createContainer(place)`, `DEFAULT_TITLE`                           |
+| `ResolvedStyle.container`, `ResolvedStyle.tooltip`, `createBoxSurface`, `createTooltip`                                               | `ResolvedStyle.surfaces`                                            |
+| `createMaterialContainer`, `StyleMaterial`, `StyleContainer`                                                                          | `createStyleSurfaces`, `MaterialPreset`, `StyleSurface`             |
+| Canvas als Kopie beim Anwenden (`createCanvas`), `DashboardCanvas`, `CanvasGlow`                                                      | `page.background: null`, `resolvePage`, `DashboardPage`, `PageGlow` |
+| `SurfaceEffect` (`shadow`, `innerShadow`, `backgroundBlur`, `noise`), `getSurfaceEffects`, `SINGLE_EFFECTS`, `AnyEffect`              | `Material` (`fill`, `blur`, `grain`), `SurfaceShadow`               |
+| `background: Fill[]` an Container, Legende, Tooltip                                                                                   | `material.fill`                                                     |
+| `SURFACE_CAPABILITIES`, `SurfaceRenderer`                                                                                             | eine Zeichnung für alle Flächen                                     |
+| Palette als Kopie, Palette „Style“ als Liste                                                                                          | `palette: null`                                                     |
+| `EFFECT_KIND_OPTIONS` mit fünf Arten                                                                                                  | Marks: Shadow, Glow; Flächen: Drop, Inner                           |
+| „Noise“, „Intensity“ bei Grain und Glow                                                                                               | „Grain“, „Opacity“, „Blur“                                          |
+| `--canvas-text`, `--canvas-text-muted`, geplante `--control-*`                                                                        | `styleToTokens`                                                     |
+| `StyleGallery` mit eigenen Knöpfen (`aria-pressed`), aktiv über `name`                                                                | `GalleryControl` (Radiogruppe) mit `StylePreview`, aktiv über `id`  |
 
 ### 11.11 Angepasst in früheren Stücken
 
@@ -1950,30 +2015,30 @@ function styleToTokens(style: ResolvedStyle): CSSProperties
 Jede neue Wirkung wird an genau einer Stelle umgesetzt (im Umrechner
 nach CSS bzw. ECharts).
 
-| Was | Wirkung |
-|---|---|
-| Auge an `Fill`, `Stroke`, `MarkEffect` | hohle Balken, Kreise, Punkte; Linienchart ohne Linie; Effekt aus |
-| `Title.alignment` überall | Achsentitel über `nameLocation`, Titel der Farbskala über CSS |
-| `TextStyle.color` mit Deckkraft | Text mit Deckkraft in CSS und ECharts |
-| `container.spacing.gap` | Abstand zwischen Titel und Inhalt (heute fest im CSS) |
-| `dashboard.page.spacing.padding` | Innenrand des Rasters (heute fest im CSS) |
-| Auge an `AxisLabels` | Achsen-Labels ausblenden (`axisLabel.show`) |
-| `AxisLabels` an der Farbskala | Drehung und Datumsformat an der Skala |
-| Datumsfeld auf Farbe bei Scatter | fortlaufende Skala statt Kategorien |
-| Datenlabels | starten bei allen Typen aus (heute bei Pie an) |
-| Undo bei Aggregation | jeder Wechsel ein eigener Schritt |
-| Card: Feld ablegen | Aggregation bleibt gespeichert, `count` beim Lesen |
-| Stilwechsel | eigene Werte bleiben (heute überschreibt der Stil alles) |
-| Tooltip | Fläche wie der Container, mit Körnung und Verlaufsrand; eigene Werte bleiben beim Stilwechsel |
-| Controls auf der Dashboard-Seite | folgen dem Stil über `styleToTokens` |
-| Format-Panel | ein kleines Label über jedem Feld; Präfix/Suffix und Länge/Dicke der Farbskala direkt in einer Zeile |
-| Legende | Symbol und Größe der Einträge sind im Panel einstellbar (heute nur im Modell) |
-| Setup | jeder Feld-Slot eine breite Zeile mit Label |
-| Achsen | Min · Max (`range`) im Panel einstellbar (heute nur im Modell) |
-| Tooltip | keine Verzögerung mehr im Modell (war immer 0) |
-| Format-Panel | was das Setup ausschließt, fehlt; was ein Wert ausschließt, ist gedämpft |
-| Card | Ausrichtung von Wert und Auswahl-Label; langes Label bricht um oder wird mit … gekürzt |
-| Setup | Aggregation und Zeitraster unter ihrem Slot; der Kopf „Fields“ zeigt den Datensatz |
+| Was                                    | Wirkung                                                                                              |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Auge an `Fill`, `Stroke`, `MarkEffect` | hohle Balken, Kreise, Punkte; Linienchart ohne Linie; Effekt aus                                     |
+| `Title.alignment` überall              | Achsentitel über `nameLocation`, Titel der Farbskala über CSS                                        |
+| `TextStyle.color` mit Deckkraft        | Text mit Deckkraft in CSS und ECharts                                                                |
+| `container.spacing.gap`                | Abstand zwischen Titel und Inhalt (heute fest im CSS)                                                |
+| `dashboard.page.spacing.padding`       | Innenrand des Rasters (heute fest im CSS)                                                            |
+| Auge an `AxisLabels`                   | Achsen-Labels ausblenden (`axisLabel.show`)                                                          |
+| `AxisLabels` an der Farbskala          | Drehung und Datumsformat an der Skala                                                                |
+| Datumsfeld auf Farbe bei Scatter       | fortlaufende Skala statt Kategorien                                                                  |
+| Datenlabels                            | starten bei allen Typen aus (heute bei Pie an)                                                       |
+| Undo bei Aggregation                   | jeder Wechsel ein eigener Schritt                                                                    |
+| Card: Feld ablegen                     | Aggregation bleibt gespeichert, `count` beim Lesen                                                   |
+| Stilwechsel                            | eigene Werte bleiben (heute überschreibt der Stil alles)                                             |
+| Tooltip                                | Fläche wie der Container, mit Körnung und Verlaufsrand; eigene Werte bleiben beim Stilwechsel        |
+| Controls auf der Dashboard-Seite       | folgen dem Stil über `styleToTokens`                                                                 |
+| Format-Panel                           | ein kleines Label über jedem Feld; Präfix/Suffix und Länge/Dicke der Farbskala direkt in einer Zeile |
+| Legende                                | Symbol und Größe der Einträge sind im Panel einstellbar (heute nur im Modell)                        |
+| Setup                                  | jeder Feld-Slot eine breite Zeile mit Label                                                          |
+| Achsen                                 | Min · Max (`range`) im Panel einstellbar (heute nur im Modell)                                       |
+| Tooltip                                | keine Verzögerung mehr im Modell (war immer 0)                                                       |
+| Format-Panel                           | was das Setup ausschließt, fehlt; was ein Wert ausschließt, ist gedämpft                             |
+| Card                                   | Ausrichtung von Wert und Auswahl-Label; langes Label bricht um oder wird mit … gekürzt               |
+| Setup                                  | Aggregation und Zeitraster unter ihrem Slot; der Kopf „Fields“ zeigt den Datensatz                   |
 
 ## 13. Wo was liegt
 
@@ -2066,6 +2131,7 @@ src/
   `visuals/VisualSetup` zeichnet `data/` jeder Art, `visuals/VisualFormat`
   ihre Sections aus `appearance/`. `visuals/` selbst hat keinen
   Datenteil.
+
 - **Kein `types.ts`.** Ein Typ liegt in der Datei, die ihn festlegt:
   neben seinen Standardwerten, seiner Form oder der Funktion, die ihn
   erzeugt (`Chart` in `chartDefinition.ts`, `LegendAppearance` in
@@ -2097,14 +2163,14 @@ src/
   `charts/` auf ECharts baut. Nutzen zwei Stellen dasselbe Raster, zieht
   dessen fachfreier Teil nach `shared/ui`.
 
-| Heute | Neu |
-|---|---|
-| `objects/` | `visuals/`, `visuals/definition/` |
-| `workspace/` | `editor/`, `dashboard/` |
-| `actions/`, `ai/` | `ai/` |
-| `dashboardStyle/` | `style/` |
-| `styles/` | `shared/ui/theme/` |
-| `table/` | `datasets/table/` |
+| Heute                    | Neu                                    |
+| ------------------------ | -------------------------------------- |
+| `objects/`               | `visuals/`, `visuals/definition/`      |
+| `workspace/`             | `editor/`, `dashboard/`                |
+| `actions/`, `ai/`        | `ai/`                                  |
+| `dashboardStyle/`        | `style/`                               |
+| `styles/`                | `shared/ui/theme/`                     |
+| `table/`                 | `datasets/table/`                      |
 | `datasets/DataPanel.tsx` | `app/workspaces/DatasetsWorkspace.tsx` |
 
 ### 13.1 Prüfungen (Schritt 5)
@@ -2116,13 +2182,22 @@ Slice 2 macht sie streng in `scripts/check.sh`; hier steht, wie:
 // eslint.config.js: element types from bottom to top; each may import
 // the ones below it, with three exceptions
 const LAYERS = [
-  ['shared-root', 'src/shared/*.ts'], ['api', 'src/shared/api'],
-  ['blocks', 'src/shared/blocks'], ['format', 'src/shared/format'],
-  ['ui', 'src/shared/ui'], ['style', 'src/style'], ['queries', 'src/queries'],
-  ['datasets', 'src/datasets'], ['definition', 'src/visuals/definition'],
-  ['kind', 'src/(charts|cards)'], ['visuals', 'src/visuals'],
-  ['dashboard', 'src/dashboard'], ['ai', 'src/ai'], ['editor', 'src/editor'],
-  ['app', 'src/app'], ['entry', 'src/main.tsx'],
+  ['shared-root', 'src/shared/*.ts'],
+  ['api', 'src/shared/api'],
+  ['blocks', 'src/shared/blocks'],
+  ['format', 'src/shared/format'],
+  ['ui', 'src/shared/ui'],
+  ['style', 'src/style'],
+  ['queries', 'src/queries'],
+  ['datasets', 'src/datasets'],
+  ['definition', 'src/visuals/definition'],
+  ['kind', 'src/(charts|cards)'],
+  ['visuals', 'src/visuals'],
+  ['dashboard', 'src/dashboard'],
+  ['ai', 'src/ai'],
+  ['editor', 'src/editor'],
+  ['app', 'src/app'],
+  ['entry', 'src/main.tsx'],
 ]
 // 1. blocks → ui: only `import type` (the grammar of the forms)
 // 2. a kind imports no other kind
@@ -2130,6 +2205,7 @@ const LAYERS = [
 ```
 
 **Die Probe (Skript)** prüft:
+
 - kein `types.ts` (Ausnahme `datasets/` bis zu seinem Stück);
 - kein Vergleich von `kind` mit einem Art-Namen außerhalb der Registry
   und der Arten;
@@ -2192,23 +2268,23 @@ Das Glossar steht in `DEVELOPMENT.md` §21 (Begriffe).
 Alles, was nicht mehr gilt, fällt weg; was an zwei Stellen steht, bleibt
 an einer.
 
-| Abschnitt | wird | Grund |
-|---|---|---|
-| 1 Ziel | bleibt, zwei Zeilen | – |
-| 2 Line Length | bleibt, zwei Zeilen: Prettier 80, Ruff 79 setzen sie | – |
-| 3 Language | bleibt kurz, ohne Beispiele (ChartSpec, Build Panel, Data Engine) | die Begriffe stehen im Glossar |
-| 4–7 Scope, Erlaubnis, erst lesen, Reuse | ziehen als harte Regeln nach `AGENTS.md` | stehen heute doppelt |
-| 8, 9 Frontend, Backend | Stack ein Satz in `AGENTS.md`; `.env` bleibt als „Lokal starten“ | Rest steht in M, C und `ARCHITECTURE.md` |
-| 10 Types | entfällt | C1, M3, S5 |
-| 11 CSS | entfällt | C11; `styles/` heißt `shared/ui/theme/` |
-| 12 Icons | bleibt, zwei Zeilen | – |
-| 13 Verification | bleibt gekürzt: `check.sh`, API-Typen, Tests, Smoke | „Strukturberichte melden nur“, Zahlen in ROADMAP 3.14 und Lösch-Scan entfallen; Smoke ohne Untergruppen und Data View |
-| 14, 15 Abschluss, Doku-Check | ein Abschnitt „Fertig heißt“, fünf Zeilen | welche Doc wann: Karte in `AGENTS.md` |
-| 16 Git Checkpoints | bleibt, dazu der Ablauf je Slice: Branch, PR, Merge-Commit (16.1); `AGENTS.md` verweist darauf | stand doppelt; der PR-Ablauf fehlte |
-| 17 Kommunikation | bleibt gekürzt | – |
-| 18 Slices und Übergaben | bleibt gekürzt | Graphify-Zeile entfällt; die Übergabe nennt keinen erledigten Stand (der steht in Git) und hält fest, dass der Nutzer den Code eintippt; Beispielpfade aus dem Zielbild |
-| 19 Code Structure | bleibt, neue Beispiele | `objects/object.ts` → `charts/chartDefinition.ts`; JSDoc-Beispiel ohne Format-Stift |
-| 20 Issues und Labels | bleibt | `area:datasets` statt `area:data` |
+| Abschnitt                               | wird                                                                                           | Grund                                                                                                                                                                   |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Ziel                                  | bleibt, zwei Zeilen                                                                            | –                                                                                                                                                                       |
+| 2 Line Length                           | bleibt, zwei Zeilen: Prettier 80, Ruff 79 setzen sie                                           | –                                                                                                                                                                       |
+| 3 Language                              | bleibt kurz, ohne Beispiele (ChartSpec, Build Panel, Data Engine)                              | die Begriffe stehen im Glossar                                                                                                                                          |
+| 4–7 Scope, Erlaubnis, erst lesen, Reuse | ziehen als harte Regeln nach `AGENTS.md`                                                       | stehen heute doppelt                                                                                                                                                    |
+| 8, 9 Frontend, Backend                  | Stack ein Satz in `AGENTS.md`; `.env` bleibt als „Lokal starten“                               | Rest steht in M, C und `ARCHITECTURE.md`                                                                                                                                |
+| 10 Types                                | entfällt                                                                                       | C1, M3, S5                                                                                                                                                              |
+| 11 CSS                                  | entfällt                                                                                       | C11; `styles/` heißt `shared/ui/theme/`                                                                                                                                 |
+| 12 Icons                                | bleibt, zwei Zeilen                                                                            | –                                                                                                                                                                       |
+| 13 Verification                         | bleibt gekürzt: `check.sh`, API-Typen, Tests, Smoke                                            | „Strukturberichte melden nur“, Zahlen in ROADMAP 3.14 und Lösch-Scan entfallen; Smoke ohne Untergruppen und Data View                                                   |
+| 14, 15 Abschluss, Doku-Check            | ein Abschnitt „Fertig heißt“, fünf Zeilen                                                      | welche Doc wann: Karte in `AGENTS.md`                                                                                                                                   |
+| 16 Git Checkpoints                      | bleibt, dazu der Ablauf je Slice: Branch, PR, Merge-Commit (16.1); `AGENTS.md` verweist darauf | stand doppelt; der PR-Ablauf fehlte                                                                                                                                     |
+| 17 Kommunikation                        | bleibt gekürzt                                                                                 | –                                                                                                                                                                       |
+| 18 Slices und Übergaben                 | bleibt gekürzt                                                                                 | Graphify-Zeile entfällt; die Übergabe nennt keinen erledigten Stand (der steht in Git) und hält fest, dass der Nutzer den Code eintippt; Beispielpfade aus dem Zielbild |
+| 19 Code Structure                       | bleibt, neue Beispiele                                                                         | `objects/object.ts` → `charts/chartDefinition.ts`; JSDoc-Beispiel ohne Format-Stift                                                                                     |
+| 20 Issues und Labels                    | bleibt                                                                                         | `area:datasets` statt `area:data`                                                                                                                                       |
 
 ### 15.5 Die Docs: Aufgabe, Größe, Zeitpunkt
 
@@ -2217,20 +2293,21 @@ nicht den Weg dorthin; Erledigtes steht in Git, PRs und geschlossenen
 Issues. Jede Tatsache steht an einer Stelle, die anderen verweisen.
 Was ein Werkzeug prüft, braucht keine Prosa.
 
-| Datei | Aufgabe | max. Zeilen |
-|---|---|---|
-| `AGENTS.md` | Einstieg: harte Regeln, Befehle, Karte der Docs | 150 |
-| `DEVELOPMENT.md` | wie man arbeitet: Ablauf, Prüfungen, Git, Issues, §21 | 400 |
-| `ARCHITECTURE.md` | wie das System gebaut ist: Modell, Datenfluss, Schichten, Stil, Backend | 400 |
-| `DESIGN_SYSTEM.md` | wie die Oberfläche aussieht: Tokens, Panel-Regeln, Icons | 300 |
-| `PRODUCT_VISION.md` | warum und für wen | 150 |
-| `ROADMAP.md` | aktueller Slice und die nächsten, je zwei bis drei Zeilen | 100 |
-| `ORCHESTRATION.md` | Rolle des Orchestrators, ohne offene Fäden | 80 |
+| Datei               | Aufgabe                                                                 | max. Zeilen |
+| ------------------- | ----------------------------------------------------------------------- | ----------- |
+| `AGENTS.md`         | Einstieg: harte Regeln, Befehle, Karte der Docs                         | 150         |
+| `DEVELOPMENT.md`    | wie man arbeitet: Ablauf, Prüfungen, Git, Issues, §21                   | 400         |
+| `ARCHITECTURE.md`   | wie das System gebaut ist: Modell, Datenfluss, Schichten, Stil, Backend | 400         |
+| `DESIGN_SYSTEM.md`  | wie die Oberfläche aussieht: Tokens, Panel-Regeln, Icons                | 300         |
+| `PRODUCT_VISION.md` | warum und für wen                                                       | 150         |
+| `ROADMAP.md`        | aktueller Slice und die nächsten, je zwei bis drei Zeilen               | 100         |
+| `ORCHESTRATION.md`  | Rolle des Orchestrators, ohne offene Fäden                              | 80          |
 
 Zusammen etwa 1.600 statt rund 9.400 Zeilen. `scripts/check.sh` prüft
 die Größen (P1).
 
 **Schritt 1, der Doku-PR vor dem ersten Code:**
+
 - neu geschrieben: `AGENTS.md` (15.6), `DEVELOPMENT.md` (15.2–15.4),
   `ROADMAP.md` (aus Stück 13), `PRODUCT_VISION.md`, `ORCHESTRATION.md`;
 - entfallen: `COMPONENTS.md`, `design-findings.md` (was nach dem neuen
@@ -2286,23 +2363,23 @@ sind veraltet. Der Abschnitt entfällt am Ende des Umbaus.
 
 ### 15.7 Was wegfällt
 
-| Heute | Neu |
-|---|---|
-| Ebenen Container, Element, Group, Row, Control, Primitive; Endungen `…Element`, `…Editor`; Basis `Editor` | Tab, Section, Group, Row, Control aus Formen (6.1) |
-| `getVisibility`, eigene Zeilen als `children`, Untergruppen, Group-Varianten, „Hülle nur mit Fachwissen“, „Kleine Group im Element“ | Formen; `Group` zeichnet (6.3) |
-| „Ein Popover beginnt eine neue Hierarchie“, Grenztyp `editors` | `details`-Popover zeichnet `Group` aus der Form (6.6) |
-| Ausnahmen-Liste (`ObjectFrame`, `ObjectPicker`, `StyleGallery` …) | `gallery`-Control, Rollenwörter |
-| S1 „Domäne zuerst“ mit der Liste der alten Ordner | Schichten (13) |
-| S6 mit `objectDefinitions` | M6, S6 |
-| M3 „Spec wie das Panel“ | Sections aus `appearance` (6.1), Sammelgroup „Layout“ (6.4) |
-| Glossar: Element, Details, Objekt, Workspace als Arbeitsumgebung, Style-Rezept, Präfix `Object…` | Section, Popover `details`, Visual, Editor, Stil, `Visual…` |
-| Berichte, die nur melden; Zahlen in ROADMAP 3.14 | Prüfungen scheitern in `check.sh` |
-| `check:boundaries` mit eigener Config | Grenzen in `eslint.config.js` (13.1) |
-| Skill `deletion-scan` | der Umbau löscht nach Plan |
-| `COMPONENTS.md`, `design-findings.md` | Ordnerregeln und Namen; `design`-Issues |
-| §4–7, §10, §11, §14, §15 von `DEVELOPMENT.md`, Graphify-Zeile | `AGENTS.md`, §21 |
-| Cascade Layers je Ebene (ROADMAP 3.14, Teil 10) | C11; die Komponenten werden neu geschrieben |
-| Label `accessibility` (unbenutzt) | gelöscht |
+| Heute                                                                                                                               | Neu                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Ebenen Container, Element, Group, Row, Control, Primitive; Endungen `…Element`, `…Editor`; Basis `Editor`                           | Tab, Section, Group, Row, Control aus Formen (6.1)          |
+| `getVisibility`, eigene Zeilen als `children`, Untergruppen, Group-Varianten, „Hülle nur mit Fachwissen“, „Kleine Group im Element“ | Formen; `Group` zeichnet (6.3)                              |
+| „Ein Popover beginnt eine neue Hierarchie“, Grenztyp `editors`                                                                      | `details`-Popover zeichnet `Group` aus der Form (6.6)       |
+| Ausnahmen-Liste (`ObjectFrame`, `ObjectPicker`, `StyleGallery` …)                                                                   | `gallery`-Control, Rollenwörter                             |
+| S1 „Domäne zuerst“ mit der Liste der alten Ordner                                                                                   | Schichten (13)                                              |
+| S6 mit `objectDefinitions`                                                                                                          | M6, S6                                                      |
+| M3 „Spec wie das Panel“                                                                                                             | Sections aus `appearance` (6.1), Sammelgroup „Layout“ (6.4) |
+| Glossar: Element, Details, Objekt, Workspace als Arbeitsumgebung, Style-Rezept, Präfix `Object…`                                    | Section, Popover `details`, Visual, Editor, Stil, `Visual…` |
+| Berichte, die nur melden; Zahlen in ROADMAP 3.14                                                                                    | Prüfungen scheitern in `check.sh`                           |
+| `check:boundaries` mit eigener Config                                                                                               | Grenzen in `eslint.config.js` (13.1)                        |
+| Skill `deletion-scan`                                                                                                               | der Umbau löscht nach Plan                                  |
+| `COMPONENTS.md`, `design-findings.md`                                                                                               | Ordnerregeln und Namen; `design`-Issues                     |
+| §4–7, §10, §11, §14, §15 von `DEVELOPMENT.md`, Graphify-Zeile                                                                       | `AGENTS.md`, §21                                            |
+| Cascade Layers je Ebene (ROADMAP 3.14, Teil 10)                                                                                     | C11; die Komponenten werden neu geschrieben                 |
+| Label `accessibility` (unbenutzt)                                                                                                   | gelöscht                                                    |
 
 ## 16. Stück 13: Reihenfolge der Umsetzung
 
@@ -2324,6 +2401,7 @@ sind veraltet. Der Abschnitt entfällt am Ende des Umbaus.
   - Bis zum Start bleibt der Anwendungscode unverändert.
   - Entfällt: „Erzeugt aus dem Code … Nicht von Hand bearbeiten“; die
     Hilfsskripte kommen nicht ins Repo.
+
 - **`main` bleibt nach jedem Slice grün und lauffähig.** Ein Slice ist
   ein Chat, ein Branch (`slice/<n>-<name>`) und ein PR; der Nutzer merged
   mit Merge-Commit (`DEVELOPMENT.md` §16); `scripts/check.sh` ist grün, die App startet.
@@ -2349,6 +2427,7 @@ sind veraltet. Der Abschnitt entfällt am Ende des Umbaus.
   - Alle Prüfungen laufen streng, nur `legacy/` ist ausgenommen; eine
     Liste mit `--suppress-all` ist dann voraussichtlich nicht nötig.
   - Am Ende: Schalter weg, `legacy/` gelöscht, Prüfungen über ganz `src/`.
+
 - **Smoke-Bilder:** Die alte Suite läuft unverändert weiter, solange es
   `legacy/` gibt; das alte Frontend ändert sich nicht, also bleibt sie
   grün und schützt die geteilten Dateien. Alte Bilder werden nie
@@ -2366,29 +2445,29 @@ die Oberfläche dort, wo man sie sieht. Formen entstehen mit ihren Typen
 (S4), deshalb zeigt das Format-Panel in Slice 14 alle Sections auf
 einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
-| # | Slice | Inhalt | Dateien | geprüft durch |
-|---|---|---|---|---|
-| 0 | Doku | 15.5, Schritt 1; Inventar-Kopf (16.1); Issues | – | Lesen |
-| 1 | Umzug | altes Frontend nach `legacy/`, Schalter `?next`, die unveränderte Basis am Zielort | 43 | alte Smoke-Suite, pixelgleich |
-| 2 | Prüfungen | 13.1 und 15.2: Grenzen mit `legacy`, Kreise, Kopien, Ungenutztes, Probe, `lint-imports`, Doc-Größen (ohne `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bis Slice 20) | Konfiguration | `check.sh` streng |
-| 3 | Grammatik | `shared/ui/form/`, Formen der Control-Arten (nur Typen), `colorPresets`, Form-Test-Helfer | 17 | Tests des Helfers |
-| 4 | Bausteine | `shared/blocks/` mit ihren Formen, `shared/format/` | 25 | Form- und Unit-Tests |
-| 5 | Stil | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`) | 11 | kein `null` übrig (11.5) |
-| 6 | Daten und Vertrag | Kern von `datasets/`, `queries/`, `visuals/definition/` | 11 | Unit-Tests |
-| 7 | Chart: Modell und Daten | `chartDefinition`, `chartTypeDefinitions`, `charts/data/` | 13 | Unit-Tests |
-| 8 | Chart: Optik | `charts/appearance/`: Typen, Formen, Auflösen | 17 | Form-Tests, Auflösen |
-| 9 | Chart: Zeichnen | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala | 39 | Unit-Tests |
-| 10 | Card | `cards/` | 10 | Form- und Unit-Tests |
-| 11 | Visual und Dashboard | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/` | 10 | Reducer-Tests |
-| 12 | Schale | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen | 27 | Klickliste |
-| 13 | Canvas | Raster, `GridItem`, Griffe, Toolbar, `VisualView`, `VisualTitle`, Picker, `EditorDnd` zum Verschieben | 13 | Klickliste |
-| 14 | Format-Panel | Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat` | 23 | Klickliste |
-| 15 | Setup und Daten | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`) | 11 | Klickliste |
-| 16 | Datasets-Workspace | Profil, Kacheln, `datasets/table/`, `DatasetsWorkspace` | 32 | Klickliste |
-| 17 | Umschalten | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht | 8 + Backend | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
-| 18 | Design | Grundlagen und Canvas-Dichte (bisher ROADMAP 3.15): Tokens für Schrift, Rundung, Abstände, Flächentöne; Plot-Ränder nach Bedarf; Seite ohne Rahmen bei „Auto“; #33, #37, #44 | – | Klickliste, vorher und nachher gemessen |
-| 19 | Neue Smoke-Suite | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder | – | die Suite selbst |
-| 20 | Docs Schritt 2 | 15.5, Schritt 2 | – | Lesen |
+| #   | Slice                   | Inhalt                                                                                                                                                                       | Dateien       | geprüft durch                                       |
+| --- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------- |
+| 0   | Doku                    | 15.5, Schritt 1; Inventar-Kopf (16.1); Issues                                                                                                                                | –             | Lesen                                               |
+| 1   | Umzug                   | altes Frontend nach `legacy/`, Schalter `?next`, die unveränderte Basis am Zielort                                                                                           | 43            | alte Smoke-Suite, pixelgleich                       |
+| 2   | Prüfungen               | 13.1 und 15.2: Grenzen mit `legacy`, Kreise, Kopien, Ungenutztes, Probe, `lint-imports`, Doc-Größen (ohne `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bis Slice 20)             | Konfiguration | `check.sh` streng                                   |
+| 3   | Grammatik               | `shared/ui/form/`, Formen der Control-Arten (nur Typen), `colorPresets`, Form-Test-Helfer                                                                                    | 17            | Tests des Helfers                                   |
+| 4   | Bausteine               | `shared/blocks/` mit ihren Formen, `shared/format/`                                                                                                                          | 25            | Form- und Unit-Tests                                |
+| 5   | Stil                    | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`)                                                                                               | 11            | kein `null` übrig (11.5)                            |
+| 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`                                                                                                                      | 11            | Unit-Tests                                          |
+| 7   | Chart: Modell und Daten | `chartDefinition`, `chartTypeDefinitions`, `charts/data/`                                                                                                                    | 13            | Unit-Tests                                          |
+| 8   | Chart: Optik            | `charts/appearance/`: Typen, Formen, Auflösen                                                                                                                                | 17            | Form-Tests, Auflösen                                |
+| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala                                                                                                              | 39            | Unit-Tests                                          |
+| 10  | Card                    | `cards/`                                                                                                                                                                     | 10            | Form- und Unit-Tests                                |
+| 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                               | 10            | Reducer-Tests                                       |
+| 12  | Schale                  | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                  | 27            | Klickliste                                          |
+| 13  | Canvas                  | Raster, `GridItem`, Griffe, Toolbar, `VisualView`, `VisualTitle`, Picker, `EditorDnd` zum Verschieben                                                                        | 13            | Klickliste                                          |
+| 14  | Format-Panel            | Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat`               | 23            | Klickliste                                          |
+| 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`)                                                                                               | 11            | Klickliste                                          |
+| 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, `DatasetsWorkspace`                                                                                                                      | 32            | Klickliste                                          |
+| 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht     | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
+| 18  | Design                  | Grundlagen und Canvas-Dichte (bisher ROADMAP 3.15): Tokens für Schrift, Rundung, Abstände, Flächentöne; Plot-Ränder nach Bedarf; Seite ohne Rahmen bei „Auto“; #33, #37, #44 | –             | Klickliste, vorher und nachher gemessen             |
+| 19  | Neue Smoke-Suite        | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder                                                                                                               | –             | die Suite selbst                                    |
+| 20  | Docs Schritt 2          | 15.5, Schritt 2                                                                                                                                                              | –             | Lesen                                               |
 
 - Welche Zieldatei in welchen Slice gehört, sagt die Spalte „Slice“ im
   Anhang des Inventars. Die Dateien der Grammatik entstehen in Slice 3
@@ -2425,26 +2504,26 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
 ### 16.4 Klicklisten
 
-| # | Punkte |
-|---|---|
-| 12 | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces; Panels ein- und ausklappen; hell und dunkel; Undo und Redo per Tastenkürzel ohne Fehler |
-| 13 | Chart und Card anlegen; verschieben, Größe ändern, kopieren, löschen; Undo und Redo; Titel direkt bearbeiten |
-| 14 | jede Section auf- und zuklappen; Werte ändern wirken; Auge blendet aus; Auto und eigen; `details`-Popover; Page und Stil-Galerie; Stil wechseln |
-| 15 | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten |
-| 16 | Profil, Tabelle, Filter, Upload eines Datensatzes |
-| 17 | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next` |
-| 18 | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter |
+| #   | Punkte                                                                                                                                                                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces; Panels ein- und ausklappen; hell und dunkel; Undo und Redo per Tastenkürzel ohne Fehler       |
+| 13  | Chart und Card anlegen; verschieben, Größe ändern, kopieren, löschen; Undo und Redo; Titel direkt bearbeiten                                                          |
+| 14  | jede Section auf- und zuklappen; Werte ändern wirken; Auge blendet aus; Auto und eigen; `details`-Popover; Page und Stil-Galerie; Stil wechseln                       |
+| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten  |
+| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                     |
+| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                    |
+| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter |
 
 ### 16.5 Was wo gelöscht wird
 
-| Slice | gelöscht |
-|---|---|
-| 0 | `COMPONENTS.md`, `design-findings.md`, Skill `deletion-scan` |
-| 1 | nichts; alles zieht um |
-| 2 | `eslint.boundaries.config.js`, `check:boundaries`, `\|\| true` und `--no-exit-code` in den Skripten |
-| 3–16 | nichts; `legacy/` bleibt eingefroren |
-| 17 | `src/legacy/`, die alte Smoke-Suite mit ihren Bildern, der Schalter, die Ausnahmen für `legacy/` in den Prüfungen, im Backend `'none'` und die alten Aktionen |
-| 20 | `FOUNDATION.md`, `FOUNDATION_INVENTORY.md`, in `AGENTS.md` „Während des Umbaus“, die Ausnahme von `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bei den Doc-Größen |
+| Slice | gelöscht                                                                                                                                                      |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | `COMPONENTS.md`, `design-findings.md`, Skill `deletion-scan`                                                                                                  |
+| 1     | nichts; alles zieht um                                                                                                                                        |
+| 2     | `eslint.boundaries.config.js`, `check:boundaries`, `\|\| true` und `--no-exit-code` in den Skripten                                                           |
+| 3–16  | nichts; `legacy/` bleibt eingefroren                                                                                                                          |
+| 17    | `src/legacy/`, die alte Smoke-Suite mit ihren Bildern, der Schalter, die Ausnahmen für `legacy/` in den Prüfungen, im Backend `'none'` und die alten Aktionen |
+| 20    | `FOUNDATION.md`, `FOUNDATION_INVENTORY.md`, in `AGENTS.md` „Während des Umbaus“, die Ausnahme von `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bei den Doc-Größen |
 
 ### 16.6 Die Roadmap (Paket 4)
 
@@ -2459,25 +2538,26 @@ Danach     Alpha: die Slices unten, je 2–3 Zeilen
 Später     Verweis auf den Milestone „MVP“ und die Issues
 ```
 
-| bisher | wird |
-|---|---|
-| 3.14 Refactoring | dieser Plan |
-| 3.15 Design-Richtlinien | Format-Panel durch den Umbau erledigt; Grundlagen und Canvas als Slice 18 |
-| 3.16 Build Panel | durch den Umbau erledigt; es bleibt der Ebenen-Baum |
-| 3.17 Daten für Panel und Canvas | bleibt |
-| 3.18 Table-Objekt | bleibt, als Art `tables/` |
-| 3.19 Tooltip-Felder | bleibt |
-| 3.20 Datenansicht | Alpha-Slice „Datasets“ (unten, 4), das eigene Stück nach dem Fundament |
-| 3.21 Dashboard-Einstellungen | Hintergrund und Abstände der Page erledigt; bleiben Dokumentname und Textobjekt, Seitengröße, Locale, Cross-Highlight |
-| 3.22 Ask Cevyn ausbauen | Cards erledigt (ein Wortschatz); der Rest bleibt |
-| 3.23 Unabhängigkeit vom App-Namen | Code-Namen in Slice 17; die Wahl des Namens wird ein Issue |
-| 3.24 Persistenz | bleibt; `Dashboard.version` und Migrationen vorbereitet |
-| 3.25 Alpha-Infrastruktur | bleibt; die CI ruft `scripts/check.sh` |
-| 4 Nach dem Alpha | Issues (Milestone „MVP“); der Slicer mit seinen Beschlüssen |
-| 5 MVP-Definition | `PRODUCT_VISION.md` |
-| 6 Erreicht | entfällt (Git) |
+| bisher                            | wird                                                                                                                  |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 3.14 Refactoring                  | dieser Plan                                                                                                           |
+| 3.15 Design-Richtlinien           | Format-Panel durch den Umbau erledigt; Grundlagen und Canvas als Slice 18                                             |
+| 3.16 Build Panel                  | durch den Umbau erledigt; es bleibt der Ebenen-Baum                                                                   |
+| 3.17 Daten für Panel und Canvas   | bleibt                                                                                                                |
+| 3.18 Table-Objekt                 | bleibt, als Art `tables/`                                                                                             |
+| 3.19 Tooltip-Felder               | bleibt                                                                                                                |
+| 3.20 Datenansicht                 | Alpha-Slice „Datasets“ (unten, 4), das eigene Stück nach dem Fundament                                                |
+| 3.21 Dashboard-Einstellungen      | Hintergrund und Abstände der Page erledigt; bleiben Dokumentname und Textobjekt, Seitengröße, Locale, Cross-Highlight |
+| 3.22 Ask Cevyn ausbauen           | Cards erledigt (ein Wortschatz); der Rest bleibt                                                                      |
+| 3.23 Unabhängigkeit vom App-Namen | Code-Namen in Slice 17; die Wahl des Namens wird ein Issue                                                            |
+| 3.24 Persistenz                   | bleibt; `Dashboard.version` und Migrationen vorbereitet                                                               |
+| 3.25 Alpha-Infrastruktur          | bleibt; die CI ruft `scripts/check.sh`                                                                                |
+| 4 Nach dem Alpha                  | Issues (Milestone „MVP“); der Slicer mit seinen Beschlüssen                                                           |
+| 5 MVP-Definition                  | `PRODUCT_VISION.md`                                                                                                   |
+| 6 Erreicht                        | entfällt (Git)                                                                                                        |
 
 **Alpha nach dem Umbau, in dieser Reihenfolge:**
+
 1. Daten für Panel und Canvas: geteilter Abfrage-Cache, abgeleitete Werte
    im Panel; Table und Tooltip nutzen ihn.
 2. Table.
@@ -2490,6 +2570,7 @@ Später     Verweis auf den Milestone „MVP“ und die Issues
 9. Alpha-Infrastruktur und Vollbild.
 
 **Issues:**
+
 - Der Umbau schließt per `Fixes #…`: #35 (Slice 12, `Activity`), #58
   (Slice 14), #40 (Slice 16, strenge Prüfung), #12 und #49 (Slice 17),
   #33, #37, #44 (Slice 18).
@@ -2503,38 +2584,38 @@ Was beim Planen auffällt, aber nicht in den Umbau gehört. Beim Merge
 wird jede Zeile ein Issue mit dem Label `idea`. Beim Planen aller
 Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 
-| Idee | Woher |
-|---|---|
-| Formatieren per Klick auf den Canvas (meldet seinen `SectionKey`) | Stück 6 |
-| Knopf „Calculated field“ im Tab Data | Stück 9 |
-| Titel der Legende (Text, Schrift) als eigene Group | Stück 11 |
-| Präsentationsmodus und Export der Page (`DashboardView`) | Stück 11 |
-| Radius je Ecke | Stück 11, Corner radius |
-| Router: eine URL je Workspace und Dokument, sobald es eine Liste der Dashboards gibt (Persistenz) | Stück 13, Schale (10.6) |
-| Schriftart wählbar (heute nur die Schrift des Themes) | Stück 11, Text |
-| Negative Zahlen in Rot oder in Klammern | Stück 11, Number format |
-| „Spread“ beim Schatten | Stück 11, Shadow |
-| Untertitel unter dem Titel | Stück 11, Title |
-| Trennlinie zwischen Titel und Inhalt | Stück 11, Container |
-| Bild als Füllung (eine weitere Art von `Paint`) | Stück 11, Container und Page |
-| Seitenformat (16:9, A4) für Export und Präsentation | Stück 11, Page |
-| Inhalt der Datenlabels wählbar (Name, Wert, Anteil); ein Kreis zeigt heute nur den Namen | Stück 11, Marks |
-| Farbe je Kategorie einzeln ändern (nach Kategoriewert, nicht nach Reihenfolge) | Stück 11, Marks |
-| Mitte einer Farbskala (divergierend) | Stück 11, Marks |
-| Abstand und runde Ecken bei Kreissegmenten | Stück 11, Marks |
-| Stufenlinie (neuer Wert von `LineCurve`); Symbol und Größe der Linienpunkte | Stück 11, Marks |
-| Logarithmische und umgekehrte Achse | Stück 11, Achsen |
-| Referenzlinien (Konstante, Mittelwert) als eigene Section | Stück 11, Chart |
-| Hintergrund für Datenlabels; macht die Labels zur Section, Migration über `Dashboard.version` | Stück 11, Marks |
-| Verzögerung des Tooltips einstellbar | Stück 11, Tooltip |
-| Vergleichswert in der Card (Vorperiode, Ziel, Trendpfeil) | Stück 11, Card |
-| Sparkline in der Card | Stück 11, Card |
-| Filter je Visual im Setup | Stück 11, Setup |
-| Sortieren nach einem anderen Feld | Stück 11, Setup |
-| Stil anpassen (Akzent, Fläche, Material, Hintergrund) als eigener Stil | Stück 11, Style |
-| Eigene Stile speichern und in anderen Dashboards nutzen | Stück 11, Style |
-| Stil als Datei exportieren und importieren (wie Themes in Power BI) | Stück 11, Style |
-| „Alles auf den Stil zurücksetzen“: jeder eigene Wert wieder Auto | Stück 11, Style |
+| Idee                                                                                              | Woher                        |
+| ------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Formatieren per Klick auf den Canvas (meldet seinen `SectionKey`)                                 | Stück 6                      |
+| Knopf „Calculated field“ im Tab Data                                                              | Stück 9                      |
+| Titel der Legende (Text, Schrift) als eigene Group                                                | Stück 11                     |
+| Präsentationsmodus und Export der Page (`DashboardView`)                                          | Stück 11                     |
+| Radius je Ecke                                                                                    | Stück 11, Corner radius      |
+| Router: eine URL je Workspace und Dokument, sobald es eine Liste der Dashboards gibt (Persistenz) | Stück 13, Schale (10.6)      |
+| Schriftart wählbar (heute nur die Schrift des Themes)                                             | Stück 11, Text               |
+| Negative Zahlen in Rot oder in Klammern                                                           | Stück 11, Number format      |
+| „Spread“ beim Schatten                                                                            | Stück 11, Shadow             |
+| Untertitel unter dem Titel                                                                        | Stück 11, Title              |
+| Trennlinie zwischen Titel und Inhalt                                                              | Stück 11, Container          |
+| Bild als Füllung (eine weitere Art von `Paint`)                                                   | Stück 11, Container und Page |
+| Seitenformat (16:9, A4) für Export und Präsentation                                               | Stück 11, Page               |
+| Inhalt der Datenlabels wählbar (Name, Wert, Anteil); ein Kreis zeigt heute nur den Namen          | Stück 11, Marks              |
+| Farbe je Kategorie einzeln ändern (nach Kategoriewert, nicht nach Reihenfolge)                    | Stück 11, Marks              |
+| Mitte einer Farbskala (divergierend)                                                              | Stück 11, Marks              |
+| Abstand und runde Ecken bei Kreissegmenten                                                        | Stück 11, Marks              |
+| Stufenlinie (neuer Wert von `LineCurve`); Symbol und Größe der Linienpunkte                       | Stück 11, Marks              |
+| Logarithmische und umgekehrte Achse                                                               | Stück 11, Achsen             |
+| Referenzlinien (Konstante, Mittelwert) als eigene Section                                         | Stück 11, Chart              |
+| Hintergrund für Datenlabels; macht die Labels zur Section, Migration über `Dashboard.version`     | Stück 11, Marks              |
+| Verzögerung des Tooltips einstellbar                                                              | Stück 11, Tooltip            |
+| Vergleichswert in der Card (Vorperiode, Ziel, Trendpfeil)                                         | Stück 11, Card               |
+| Sparkline in der Card                                                                             | Stück 11, Card               |
+| Filter je Visual im Setup                                                                         | Stück 11, Setup              |
+| Sortieren nach einem anderen Feld                                                                 | Stück 11, Setup              |
+| Stil anpassen (Akzent, Fläche, Material, Hintergrund) als eigener Stil                            | Stück 11, Style              |
+| Eigene Stile speichern und in anderen Dashboards nutzen                                           | Stück 11, Style              |
+| Stil als Datei exportieren und importieren (wie Themes in Power BI)                               | Stück 11, Style              |
+| „Alles auf den Stil zurücksetzen“: jeder eigene Wert wieder Auto                                  | Stück 11, Style              |
 
 ## 18. Offen
 
