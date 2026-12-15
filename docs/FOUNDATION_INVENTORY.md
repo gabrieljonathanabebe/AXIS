@@ -95,7 +95,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`App.css`** – **bleibt**<br>Ziel: `app/App.css`
 
-**`App.tsx`** – **bleibt** → ohne Format-Element-Logik; schaltet zwischen `DashboardsWorkspace` und `DatasetsWorkspace` (`app/workspaces/`) (S5, S11)<br>Ziel: `app/App.tsx`
+**`App.tsx`** – **bleibt** → setzt nur zusammen: `DatasetsProvider`, je Workspace `Activity` und Error Boundary (10.6) (S5, S9, S11)<br>Ziel: `app/App.tsx`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -110,7 +110,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`NavigationRail.css`** – **bleibt**<br>Ziel: `app/NavigationRail.css`
 
-**`NavigationRail.tsx`** – **bleibt** → wechselt die Workspaces (S11)<br>Ziel: `app/NavigationRail.tsx`
+**`NavigationRail.tsx`** – **bleibt** → wechselt die Workspaces; hält `WorkspaceId` (10.6) (S9, S11)<br>Ziel: `app/NavigationRail.tsx`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -132,7 +132,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `formatShortcut` | Funktion | bleibt |  |  | manuell |
 
-**`types.ts`** – **aufgeteilt** → kein `types.ts`: Befehle in `commands.ts`, `WorkspaceId` in `useWorkspaceLayout.ts` (S6, S9, S11)<br>Ziel: `app/commands.ts`, `app/useWorkspaceLayout.ts`
+**`types.ts`** – **aufgeteilt** → kein `types.ts`: Befehle in `commands.ts`, `WorkspaceId` in `NavigationRail.tsx` (S6, S9, S11)<br>Ziel: `app/commands.ts`, `app/NavigationRail.tsx`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -156,7 +156,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `UseWorkspaceCommandsParams` | Typ, intern | umbenannt | `UseEditorCommandsParams` | S11 | manuell |
 | `useWorkspaceCommands` | Hook | umbenannt | `useEditorCommands` | S11 | manuell |
 
-**`useWorkspaceLayout.ts`** – **bleibt** → aktiver Workspace und eingeklappte Panels (S9)<br>Ziel: `app/useWorkspaceLayout.ts`
+**`useWorkspaceLayout.ts`** – **bleibt** → eingeklappte Panels des Dashboards-Workspace (10.6) (S9)<br>Ziel: `app/useWorkspaceLayout.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -1114,7 +1114,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `FieldStatistics` | Typ | bleibt |  |  | manuell |
 | `DataView` | Typ | umbenannt | `DatasetTab` (`'profile' \| 'table'`); „View“ ist Rollenwort | S11 | manuell |
 
-**`useDatasets.ts`** – **bleibt** → mehrere Datensätze, `dashboard.datasetIds` (S9)<br>Ziel: `datasets/useDatasets.ts`
+**`useDatasets.ts`** – **bleibt** → `useDatasets.tsx`: mehrere Datensätze, `dashboard.datasetIds`; `DatasetsProvider` für beide Workspaces (10.6) (S9)<br>Ziel: `datasets/useDatasets.tsx`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -1783,7 +1783,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `ColorPreset` | Typ | bleibt |  | S10 | manuell |
-| `SharedColorPresets` | Konstante | bleibt |  | S10 | manuell |
+| `SharedColorPresets` | Konstante | geht auf | `FormProvider`: Controls und Farbvorgaben, im `InspectorPanel` (10.6) | S9 | manuell |
 | `DATA_COLOR_PRESET` | Konstante | bleibt |  | S10 | manuell |
 | `joinColorPresets` | Funktion | bleibt |  | S10 | manuell |
 
@@ -2405,7 +2405,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `movePlace` | Funktion | zieht um | nach `visuals/place.ts` | S6 | manuell |
 | `resizePlace` | Funktion | zieht um | nach `visuals/place.ts` | S6 | manuell |
 
-**`types.ts`** – **aufgeteilt** → kein `types.ts`: `Dashboard` in `dashboard/dashboard.ts`, `DashboardAction` in `dashboardReducer.ts`, `EditorState`/`EditorAction` in `editor/editorReducer.ts`, `DragPayload` in `useEditorDnd.ts` (S2, S11)<br>Ziel: `dashboard/dashboard.ts`, `dashboard/dashboardReducer.ts`, `editor/editorReducer.ts`, `editor/useEditorDnd.ts`
+**`types.ts`** – **aufgeteilt** → kein `types.ts`: `Dashboard` in `dashboard/dashboard.ts`, `DashboardAction` in `dashboardReducer.ts`, `EditorState`/`EditorAction` in `editor/editorReducer.ts`, `DragPayload` in `useEditorDnd.ts` (S2, S11)<br>Ziel: `dashboard/dashboard.ts`, `dashboard/dashboardReducer.ts`, `editor/editorReducer.ts`, `editor/EditorDnd.tsx`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -2422,7 +2422,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `DragPayload` | Typ | bleibt | neue Form | S6 | manuell |
 | `ActiveDrag` | Typ | entfällt | Alias ohne Mehrwert: `DragPayload \| null` |  | manuell |
 
-**`useChartWorkspace.ts`** – **umbenannt** → `editor/useEditor.ts` mit Context und `EditorProvider` (S2, S11)<br>Ziel: `editor/useEditor.ts`
+**`useChartWorkspace.ts`** – **umbenannt** → `editor/useEditor.tsx` mit Context und `EditorProvider` (S2, S11)<br>Ziel: `editor/useEditor.tsx`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
@@ -2430,13 +2430,13 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `EMPTY_DATASET` | Konstante, intern | entfällt | Datensätze über `dashboard.datasetIds` | S9 | manuell |
 | `useChartWorkspace` | Hook | ersetzt | `useEditor` mit `EditorProvider` (Context) | S2, S11 | manuell |
 
-**`useWorkspaceDnd.ts`** – **umbenannt** → `editor/useEditorDnd.ts` (S11)<br>Ziel: `editor/useEditorDnd.ts`
+**`useWorkspaceDnd.ts`** – **umbenannt** → `editor/EditorDnd.tsx`: Komponente mit `DndContext` und Overlay, nur im Dashboards-Workspace (10.6) (S9, S11)<br>Ziel: `editor/EditorDnd.tsx`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `getDragPayload` | Funktion, intern | bleibt |  |  | manuell |
 | `getDropTarget` | Funktion, intern | bleibt |  |  | manuell |
-| `useWorkspaceDnd` | Hook | umbenannt | `useEditorDnd` | S11 | manuell |
+| `useWorkspaceDnd` | Hook | umbenannt | `EditorDnd`: Komponente mit `DndContext` (10.6) | S9, S11 | manuell |
 
 **`workspaceHistory.test.ts`** – **umbenannt** → `editor/editorHistory.test.ts` (S2, S11)<br>Ziel: `editor/editorHistory.test.ts`
 
@@ -2472,7 +2472,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (309 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (310 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2496,7 +2496,7 @@ liegen (309 Dateien). Jedes Symbol steht in genau einer Datei.
 | `App.tsx` | 12 | `app/App.tsx` | `App` |
 | `CommandButton.tsx` | 12 | `app/CommandButton.tsx` | `CommandButton`, `CommandButtonProps` |
 | `NavigationRail.css` | 12 | `app/NavigationRail.css` |  |
-| `NavigationRail.tsx` | 12 | `app/NavigationRail.tsx` | `NavigationRail`, `NavigationRailItem`, `NavigationRailProps` |
+| `NavigationRail.tsx` | 12 | `app/types.ts`, `app/NavigationRail.tsx` | `NavigationRail`, `NavigationRailItem`, `NavigationRailProps`, `WorkspaceId` |
 | `TopBar.css` | 12 | `app/TopBar.css` |  |
 | `TopBar.tsx` | 12 | `app/TopBar.tsx` | `TopBar` |
 | `commands.ts` | 12 | `app/types.ts` | `CommandScope`, `CommandShortcut`, `EditorCommand`, `EditorCommandId`, `EditorCommands` |
@@ -2504,7 +2504,7 @@ liegen (309 Dateien). Jedes Symbol steht in genau einer Datei.
 | `useCommandShortcuts.ts` | 12 | `app/useCommandShortcuts.ts` | `useCommandShortcuts` |
 | `useDocumentTheme.ts` | 12 | `charts/useDocumentTheme.ts` | `useDocumentTheme` |
 | `useEditorCommands.ts` | 12 | `app/useWorkspaceCommands.ts` | `UseEditorCommandsParams`, `useEditorCommands` |
-| `useWorkspaceLayout.ts` | 12 | `app/types.ts`, `app/useWorkspaceLayout.ts` | `UseWorkspaceLayoutResult`, `WorkspaceId`, `useWorkspaceLayout` |
+| `useWorkspaceLayout.ts` | 12 | `app/useWorkspaceLayout.ts` | `UseWorkspaceLayoutResult`, `useWorkspaceLayout` |
 
 ## `app/workspaces/`
 
@@ -2695,7 +2695,7 @@ liegen (309 Dateien). Jedes Symbol steht in genau einer Datei.
 | `fieldGroups.ts` | 6 | `datasets/fieldGroups.ts` | `FieldGroup`, `FieldGroupDefinition`, `FieldGroupKey`, `getFieldGroupDefinition`, `groupFieldProfiles`, `groupFields` |
 | `semanticRoles.ts` | 6 | `datasets/semanticRoles.ts` | `applySemanticRoleOverrides`, `getAllowedSemanticRoles`, `getSemanticRole`, `isCategoryField`, `isDateField`, `semanticRoleLabels` |
 | `types.ts` | 6 | `datasets/types.ts` | `DataField`, `DataRow`, `DataValue`, `Dataset`, `DatasetTab`, `FieldStatistics`, `SemanticRoleOverrides` |
-| `useDatasets.ts` | 6 | `datasets/useDatasets.ts` | `LoadedDataset`, `UseDatasetsResult`, `useDatasets` |
+| `useDatasets.tsx` | 6 | `datasets/useDatasets.ts` | `DatasetsProvider`, `LoadedDataset`, `UseDatasetsResult`, `useDatasets` |
 
 ## `datasets/table/`
 
@@ -2730,6 +2730,7 @@ liegen (309 Dateien). Jedes Symbol steht in genau einer Datei.
 | `CanvasPanel.tsx` | 13 | `workspace/CanvasPanel.tsx` | `CanvasPanel`, `CanvasPanelProps` |
 | `DashboardFormat.tsx` | 14 | `workspace/DashboardFormatPanel.tsx` | `DashboardFormat`, `DashboardFormatProps` |
 | `DashboardGrid.tsx` | 13 | `workspace/ChartGrid.tsx` | `DashboardGrid`, `DashboardGridProps`, `PlacePreview` |
+| `EditorDnd.tsx` | 13 / 15 | `workspace/types.ts`, `workspace/useWorkspaceDnd.ts` | `DragPayload`, `DropTarget`, `EditorDnd` |
 | `FieldDragOverlay.css` | 15 | `workspace/DragPreviewOverlay.css` |  |
 | `FieldDragOverlay.tsx` | 15 | `workspace/DragPreviewOverlay.tsx` | `FieldDragOverlay`, `FieldDragOverlayProps` |
 | `GridItem.css` | 13 | `styles/canvas/ChartItem.css` |  |
@@ -2744,8 +2745,7 @@ liegen (309 Dateien). Jedes Symbol steht in genau einer Datei.
 | `editorHistory.ts` | 12 | `workspace/workspaceHistory.ts` | `EditorHistoryAction`, `EditorHistoryState`, `EditorSnapshot`, `editorHistoryReducer`, `initialEditorHistory` |
 | `editorReducer.test.ts` | 12 | `workspace/workspaceReducer.test.ts` |  |
 | `editorReducer.ts` | 12 | `workspace/types.ts`, `workspace/workspaceReducer.ts` | `EditorAction`, `EditorState`, `editorReducer`, `initialEditorState` |
-| `useEditor.ts` | 12 | `workspace/useChartWorkspace.ts` | `EditorProvider`, `useEditor` |
-| `useEditorDnd.ts` | 15 | `workspace/types.ts`, `workspace/useWorkspaceDnd.ts` | `DragPayload`, `DropTarget`, `useEditorDnd` |
+| `useEditor.tsx` | 12 | `workspace/useChartWorkspace.ts` | `EditorProvider`, `useEditor` |
 
 ## `(src)/`
 
@@ -2844,7 +2844,7 @@ liegen (309 Dateien). Jedes Symbol steht in genau einer Datei.
 | `ToggleControl.tsx` | 3 / 14 | neu: `kind: 'toggle'` | `ToggleControl`, `ToggleControlForm` |
 | `anchorOptions.test.ts` | 14 | `shared/ui/groups/positionOptions.test.ts` |  |
 | `anchorOptions.ts` | 14 | `shared/ui/groups/positionOptions.ts` | `GridPosition`, `PositionKey`, `getPositionOptions`, `toPosition`, `toPositionKey` |
-| `colorPresets.ts` | 3 | `shared/ui/controls/colorPresets.ts` | `ColorPreset`, `DATA_COLOR_PRESET`, `SharedColorPresets`, `joinColorPresets` |
+| `colorPresets.ts` | 3 | `shared/ui/controls/colorPresets.ts` | `ColorPreset`, `DATA_COLOR_PRESET`, `joinColorPresets` |
 | `controls.ts` | 14 | neu: `CONTROLS`: kind → Komponente, über `FormProvider` gereicht | `CONTROLS` |
 | `numberUnits.test.ts` | 1 | `shared/ui/controls/numberUnits.test.ts` |  |
 | `numberUnits.tsx` | 1 | `shared/ui/controls/numberUnits.tsx` | `NUMBER_UNITS`, `NumberUnit`, `NumberUnitSpec`, `ShownNumber`, `getShownNumber`, `toStoredNumber` |
@@ -2857,6 +2857,7 @@ liegen (309 Dateien). Jedes Symbol steht in genau einer Datei.
 |---|---|---|---|
 | `EmptyState.css` | 1 | `shared/ui/display/EmptyState.css` |  |
 | `EmptyState.tsx` | 1 | `shared/ui/display/EmptyState.tsx` | `EmptyState`, `EmptyStateIconVariant`, `EmptyStateProps`, `EmptyStateSize`, `EmptyStateTone` |
+| `ErrorBoundary.tsx` | 12 | neu: fängt Renderfehler je Workspace und je Visual (10.6) | `ErrorBoundary` |
 | `IconBadge.css` | 1 | `shared/ui/display/IconBadge.css` |  |
 | `IconBadge.tsx` | 1 | `shared/ui/display/IconBadge.tsx` | `IconBadge`, `IconBadgeProps` |
 | `OptionLabel.css` | 1 | `shared/ui/display/OptionLabel.css` |  |

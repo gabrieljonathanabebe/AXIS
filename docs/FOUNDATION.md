@@ -1636,6 +1636,74 @@ type CevynAction =
 
 Ebenen-Baum und Verlauf von Ask Cevyn bleiben eigene Slices für später.
 
+### 10.6 Die Schale
+
+`App` setzt nur zusammen. Jeder Zustand und jeder Provider liegt so nah
+wie möglich bei denen, die ihn nutzen; was viele Ebenen brauchen, kommt
+aus einem Context. Panels holen den Editor-Zustand über `useEditor()`
+und bekommen als Props nur, was ihren Platz bestimmt.
+
+```text
+App           DatasetsProvider   beide Workspaces brauchen Datensätze
+ Dashboards   EditorProvider     Dokument, Sitzung, Undo
+              EditorDnd          nur hier wird gezogen
+  Canvas      VisualContext      Datensätze, Stil, Datenauswahl
+  Inspector   FormProvider       Controls und Farbvorgaben des Stils
+```
+
+```tsx
+// app/App.tsx: composition only
+const [workspace, setWorkspace] = useState<WorkspaceId>('dashboards')
+<DatasetsProvider>
+  <div className="app">
+    <TopBar />
+    <NavigationRail active={workspace} onChange={setWorkspace} />
+    <Activity mode={workspace === 'dashboards' ? 'visible' : 'hidden'}>
+      <ErrorBoundary><EditorProvider><DashboardsWorkspace /></EditorProvider></ErrorBoundary>
+    </Activity>
+    <Activity mode={workspace === 'datasets' ? 'visible' : 'hidden'}>
+      <ErrorBoundary><DatasetsWorkspace /></ErrorBoundary>
+    </Activity>
+  </div>
+</DatasetsProvider>
+
+// app/workspaces/DashboardsWorkspace.tsx
+const layout = useWorkspaceLayout()          // collapsed panels
+const commands = useEditorCommands(layout)   // undo, delete, panels
+useCommandShortcuts(commands)
+<EditorDnd>
+  <main className="dashboards-workspace" data-inspector={layout.inspector}>
+    <NavigatorPanel /> <CanvasPanel commands={commands} /> <InspectorPanel />
+  </main>
+</EditorDnd>
+```
+
+- **Workspaces in `<Activity>`** (React 19.2): Der versteckte Workspace
+  behält seinen Zustand, auch das Dashboard; seine Effects und
+  Tastenkürzel ruhen.
+- **Error Boundaries** je Workspace und je Visual (`ErrorBoundary` in
+  `shared/ui/display/`, eine kleine eigene Komponente): Ein kaputter
+  Chart zeigt eine Fehlerkachel statt einer leeren Seite.
+- **Die Farbvorgaben des Stils** reicht der `FormProvider` mit den
+  Controls; er sitzt im `InspectorPanel`.
+- **`EditorDnd`** in `editor/` hält `DndContext`, Sensoren, das Ablegen
+  und das Overlay; nur der Dashboards-Workspace nutzt ihn.
+- **Layout:** ein CSS-Grid mit benannten Bereichen (top, rail,
+  workspace); eingeklappte Panels als Data-Attribut.
+- **Zustand der Schale:** der aktive Workspace als `useState` in `App`,
+  `WorkspaceId` bei der `NavigationRail`; `useWorkspaceLayout` regelt nur
+  die Panels des Dashboards-Workspace.
+
+| Heute | Neu |
+|---|---|
+| `App` mit allen Hooks und Props (233 Zeilen) | `App` setzt nur zusammen |
+| `SharedColorPresets` um die ganze App | `FormProvider` im `InspectorPanel` |
+| `DndContext` um die ganze App | `EditorDnd` im Dashboards-Workspace |
+| `useWorkspaceDnd` | `EditorDnd` |
+| Workspaces mit dem Attribut `hidden` | `<Activity>` |
+| Wrapper `app-body`, Klassen als zusammengesetzter String | ein Grid, Data-Attribute |
+| Datensätze als Props aus `App` | `DatasetsProvider`, `useDatasets()` |
+
 ## 11. Stück 10: Stil
 
 ### 11.1 Verweis statt Kopie
@@ -1948,8 +2016,8 @@ src/
   charts/  cards/     die Arten, innen wie das Modell (siehe unten)
   visuals/definition/ was eine Art umsetzt: VisualDefinition, VisualBase,
                       FieldSlot, FormContext, VisualContentProps, VisualContext
-  datasets/           Datensätze: Typen, API, Felder und Rollen, DatasetTree,
-                      FieldChip, DataProfile
+  datasets/           Datensätze: Typen, API, Felder und Rollen, DatasetsProvider,
+                      DatasetTree, FieldChip, DataProfile
     table/            die Datentabelle zum Erkunden, kein Visual
   queries/            Aggregation, QueryFilter, Datenauswahl
   style/              Stil: Rezepte, resolveStyle, materials.ts, resolveSurface,
@@ -1963,8 +2031,8 @@ src/
       theme/          App-CSS
       primitives/     bedienbar: Button, IconButton, Chip, Input, NumberInput, TextInput,
                       EditableText, SelectButton, SelectMenu, SwatchButton, Popover, TreeView
-      display/        zeigt oder rahmt nur: EmptyState, IconBadge, OptionLabel, Panel,
-                      SurfaceLayers, SurfaceBorder
+      display/        zeigt oder rahmt nur: EmptyState, ErrorBoundary, IconBadge,
+                      OptionLabel, Panel, SurfaceLayers, SurfaceBorder
       form/           die Ebenen: Section.tsx, Group.tsx, Row.tsx, Control.tsx,
                       je Datei Komponente + ihre Grammatik
       controls/       die Control-Arten, je Datei Komponente + ihre Form
@@ -2049,7 +2117,7 @@ src/
 - **Jede Datei des Zielbilds mit ihren Symbolen** steht im Anhang des
   Inventars („Zielbild“). Die Probe von Schritt 4 läuft per Skript: Jedes
   bleibende und jedes neue Symbol hat genau eine Datei, jede Datei liegt
-  im Baum, kein Symbol liegt in zwei Dateien (715 Symbole).
+  im Baum, kein Symbol liegt in zwei Dateien (716 Symbole).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
@@ -2118,7 +2186,7 @@ Schichten von `shared/ui` nach Ordnern (`primitives` → `controls` →
 `orchestration`, `table` als Art.
 
 **Schluss-Probe des Plans** (per Skript, Stand 14.12.2026): alle
-870 Symbole und 341 Dateien mit Urteil und Zielpfad; 715 bleibende und
+870 Symbole und 341 Dateien mit Urteil und Zielpfad; 716 bleibende und
 neue Symbole in genau einer Datei, keine Datei außerhalb des Baums;
 alle Namen in den Spalten „Heute“ gibt es im Code; die Schichtfolge hat
 keinen Kreis.
@@ -2481,10 +2549,10 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 9 | Chart: Zeichnen | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala | 39 | Unit-Tests |
 | 10 | Card | `cards/` | 10 | Form- und Unit-Tests |
 | 11 | Visual und Dashboard | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/` | 10 | Reducer-Tests |
-| 12 | Schale | `app/`, Editor-Zustand und Undo, Navigator und Inspector als Rahmen | 26 | Klickliste |
-| 13 | Canvas | Raster, `GridItem`, Griffe, Toolbar, `VisualView`, `VisualTitle`, Picker | 12 | Klickliste |
-| 14 | Format-Panel | Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `Popover`, `VisualFormat`, `DashboardFormat` | 23 | Klickliste |
-| 15 | Setup und Daten | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Ziehen | 12 | Klickliste |
+| 12 | Schale | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen | 27 | Klickliste |
+| 13 | Canvas | Raster, `GridItem`, Griffe, Toolbar, `VisualView`, `VisualTitle`, Picker, `EditorDnd` zum Verschieben | 13 | Klickliste |
+| 14 | Format-Panel | Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat` | 23 | Klickliste |
+| 15 | Setup und Daten | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`) | 11 | Klickliste |
 | 16 | Datasets-Workspace | Profil, Kacheln, `datasets/table/`, `DatasetsWorkspace` | 32 | Klickliste |
 | 17 | Umschalten | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht | 8 + Backend | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
 | 18 | Neue Smoke-Suite | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder | – | die Suite selbst |
@@ -2492,7 +2560,8 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
 - Welche Zieldatei in welchen Slice gehört, sagt die Spalte „Slice“ im
   Anhang des Inventars. Die Dateien der Grammatik entstehen in Slice 3
-  mit ihren Typen und bekommen in Slice 14 ihre Komponente („3 / 14“).
+  mit ihren Typen und bekommen in Slice 14 ihre Komponente („3 / 14“);
+  `EditorDnd` entsteht in Slice 13 und lernt in 15 das Ziehen von Feldern.
 - In Slice 14 haben die Charts noch keine Daten: Container und Titel
   prüft seine Klickliste, Achsen, Legende und Farbskala die von Slice 15.
 - Ask Cevyn kommt in Slice 17: Das Backend kann nicht ohne Wegwerf-Code
@@ -2552,6 +2621,7 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 | Titel der Legende (Text, Schrift) als eigene Group | Stück 11 |
 | Präsentationsmodus und Export der Page (`DashboardView`) | Stück 11 |
 | Radius je Ecke | Stück 11, Corner radius |
+| Router: eine URL je Workspace und Dokument, sobald es eine Liste der Dashboards gibt (Persistenz) | Stück 13, Schale (10.6) |
 | Schriftart wählbar (heute nur die Schrift des Themes) | Stück 11, Text |
 | Negative Zahlen in Rot oder in Klammern | Stück 11, Number format |
 | „Spread“ beim Schatten | Stück 11, Shadow |
@@ -2590,8 +2660,8 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   - Prüfungen und Schluss-Probe (13.1): fertig.
 - **Stück 12 (entschieden): Regeln, Begriffe und Docs** (Abschnitt 15).
 - **Stück 13: Reihenfolge der Umsetzung** (Abschnitt 16). Pakete 1–3
-  entschieden. Offen: die Schale (`App.tsx`, Layout) und Paket 4, die
-  neue `ROADMAP.md` aus den Slices.
+  und die Schale (10.6) entschieden. Offen: Paket 4, die neue
+  `ROADMAP.md` aus den Slices.
 - **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
   (Liste, Profil, Tabelle, Upload, Feldrollen). Das Fundament legt nur
   die Orte seiner Dateien und die Schnittstelle zu den Visuals fest
