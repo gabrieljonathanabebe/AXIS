@@ -2473,493 +2473,494 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
 liegen (309 Dateien). Jedes Symbol steht in genau einer Datei.
+**Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `AskCevyn.css` | `ai/AskCevynBar.css` |  |
-| `AskCevyn.tsx` | `ai/AskCevynBar.tsx` | `AskCevyn`, `AskCevynProps` |
-| `aiApi.ts` | `ai/aiApi.ts` | `postAiCommand` |
-| `cevynActions.ts` | `actions/types.ts` | `CevynAction`, `CevynActionError`, `CevynActionParseResult`, `CevynActionResult` |
-| `parseCevynActions.ts` | `actions/parseCevynActions.ts` | `ActionShapes`, `PropertyRule`, `parseCevynActions` |
-| `translateCevynActions.ts` | `actions/translateCevynActions.ts` | `translateCevynActions` |
-| `useAskCevyn.ts` | `ai/useAskCevyn.ts` | `AskCevynState`, `UseAskCevynParams`, `useAskCevyn` |
-| `validateCevynAction.ts` | `actions/validateCevynAction.ts` | `validateCevynAction` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `AskCevyn.css` | 17 | `ai/AskCevynBar.css` |  |
+| `AskCevyn.tsx` | 17 | `ai/AskCevynBar.tsx` | `AskCevyn`, `AskCevynProps` |
+| `aiApi.ts` | 17 | `ai/aiApi.ts` | `postAiCommand` |
+| `cevynActions.ts` | 17 | `actions/types.ts` | `CevynAction`, `CevynActionError`, `CevynActionParseResult`, `CevynActionResult` |
+| `parseCevynActions.ts` | 17 | `actions/parseCevynActions.ts` | `ActionShapes`, `PropertyRule`, `parseCevynActions` |
+| `translateCevynActions.ts` | 17 | `actions/translateCevynActions.ts` | `translateCevynActions` |
+| `useAskCevyn.ts` | 17 | `ai/useAskCevyn.ts` | `AskCevynState`, `UseAskCevynParams`, `useAskCevyn` |
+| `validateCevynAction.ts` | 17 | `actions/validateCevynAction.ts` | `validateCevynAction` |
 
 ## `app/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `App.css` | `app/App.css` |  |
-| `App.tsx` | `app/App.tsx` | `App` |
-| `CommandButton.tsx` | `app/CommandButton.tsx` | `CommandButton`, `CommandButtonProps` |
-| `NavigationRail.css` | `app/NavigationRail.css` |  |
-| `NavigationRail.tsx` | `app/NavigationRail.tsx` | `NavigationRail`, `NavigationRailItem`, `NavigationRailProps` |
-| `TopBar.css` | `app/TopBar.css` |  |
-| `TopBar.tsx` | `app/TopBar.tsx` | `TopBar` |
-| `commands.ts` | `app/types.ts` | `CommandScope`, `CommandShortcut`, `EditorCommand`, `EditorCommandId`, `EditorCommands` |
-| `formatShortcut.ts` | `app/formatShortcut.ts` | `formatShortcut` |
-| `useCommandShortcuts.ts` | `app/useCommandShortcuts.ts` | `useCommandShortcuts` |
-| `useDocumentTheme.ts` | `charts/useDocumentTheme.ts` | `useDocumentTheme` |
-| `useEditorCommands.ts` | `app/useWorkspaceCommands.ts` | `UseEditorCommandsParams`, `useEditorCommands` |
-| `useWorkspaceLayout.ts` | `app/types.ts`, `app/useWorkspaceLayout.ts` | `UseWorkspaceLayoutResult`, `WorkspaceId`, `useWorkspaceLayout` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `App.css` | 12 | `app/App.css` |  |
+| `App.tsx` | 12 | `app/App.tsx` | `App` |
+| `CommandButton.tsx` | 12 | `app/CommandButton.tsx` | `CommandButton`, `CommandButtonProps` |
+| `NavigationRail.css` | 12 | `app/NavigationRail.css` |  |
+| `NavigationRail.tsx` | 12 | `app/NavigationRail.tsx` | `NavigationRail`, `NavigationRailItem`, `NavigationRailProps` |
+| `TopBar.css` | 12 | `app/TopBar.css` |  |
+| `TopBar.tsx` | 12 | `app/TopBar.tsx` | `TopBar` |
+| `commands.ts` | 12 | `app/types.ts` | `CommandScope`, `CommandShortcut`, `EditorCommand`, `EditorCommandId`, `EditorCommands` |
+| `formatShortcut.ts` | 12 | `app/formatShortcut.ts` | `formatShortcut` |
+| `useCommandShortcuts.ts` | 12 | `app/useCommandShortcuts.ts` | `useCommandShortcuts` |
+| `useDocumentTheme.ts` | 12 | `charts/useDocumentTheme.ts` | `useDocumentTheme` |
+| `useEditorCommands.ts` | 12 | `app/useWorkspaceCommands.ts` | `UseEditorCommandsParams`, `useEditorCommands` |
+| `useWorkspaceLayout.ts` | 12 | `app/types.ts`, `app/useWorkspaceLayout.ts` | `UseWorkspaceLayoutResult`, `WorkspaceId`, `useWorkspaceLayout` |
 
 ## `app/workspaces/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `DashboardsWorkspace.tsx` | neu: Navigator, Canvas, Inspector aus `editor/` | `DashboardsWorkspace` |
-| `DatasetsWorkspace.css` | `datasets/DataPanel.css` |  |
-| `DatasetsWorkspace.tsx` | `datasets/DataPanel.tsx` | `DatasetsWorkspace`, `DatasetsWorkspaceProps` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `DashboardsWorkspace.tsx` | 12 | neu: Navigator, Canvas, Inspector aus `editor/` | `DashboardsWorkspace` |
+| `DatasetsWorkspace.css` | 16 | `datasets/DataPanel.css` |  |
+| `DatasetsWorkspace.tsx` | 16 | `datasets/DataPanel.tsx` | `DatasetsWorkspace`, `DatasetsWorkspaceProps` |
 
 ## `cards/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `CardContent.css` | `cards/CardItem.css` |  |
-| `CardContent.tsx` | `cards/CardItem.tsx` | `CardContent` |
-| `cardDefinition.ts` | `cards/cardObject.ts`, `cards/types.ts` | `Card`, `CardAppearance`, `CardData`, `CardType`, `DEFAULT_CARD_APPEARANCE`, `DEFAULT_CARD_DATA`, `cardDefinition`, `cardTypeDefinitions` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `CardContent.css` | 10 | `cards/CardItem.css` |  |
+| `CardContent.tsx` | 10 | `cards/CardItem.tsx` | `CardContent` |
+| `cardDefinition.ts` | 10 | `cards/cardObject.ts`, `cards/types.ts` | `Card`, `CardAppearance`, `CardData`, `CardType`, `DEFAULT_CARD_APPEARANCE`, `DEFAULT_CARD_DATA`, `cardDefinition`, `cardTypeDefinitions` |
 
 ## `cards/appearance/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `resolveCardAppearance.ts` | neu: Farben der Card aus dem Stil | `resolveCardAppearance` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `resolveCardAppearance.ts` | 10 | neu: Farben der Card aus dem Stil | `resolveCardAppearance` |
 
 ## `cards/appearance/value/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `value.ts` | `cards/types.ts` | `CardValue`, `SELECTION_LABEL_GROUP_FORM`, `SelectionLabel`, `VALUE_SECTION_FORM` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `value.ts` | 10 | `cards/types.ts` | `CardValue`, `SELECTION_LABEL_GROUP_FORM`, `SelectionLabel`, `VALUE_SECTION_FORM` |
 
 ## `cards/data/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `cardFieldSlots.ts` | `cards/cardDropSlots.ts` | `getCardFieldSlots`, `setCardField` |
-| `cardsApi.ts` | `cards/cardsApi.ts` | `fetchCardQuery` |
-| `getCardTitle.ts` | `cards/getCardTitle.ts` | `getDefaultCardTitle` |
-| `resolveCardData.ts` | neu: `ResolvedCardData`, erlaubte Aggregationen | `ResolvedCardData`, `resolveCardData` |
-| `useCardResult.ts` | `cards/useCardQuery.ts` | `useCardResult` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `cardFieldSlots.ts` | 10 | `cards/cardDropSlots.ts` | `getCardFieldSlots`, `setCardField` |
+| `cardsApi.ts` | 10 | `cards/cardsApi.ts` | `fetchCardQuery` |
+| `getCardTitle.ts` | 10 | `cards/getCardTitle.ts` | `getDefaultCardTitle` |
+| `resolveCardData.ts` | 10 | neu: `ResolvedCardData`, erlaubte Aggregationen | `ResolvedCardData`, `resolveCardData` |
+| `useCardResult.ts` | 10 | `cards/useCardQuery.ts` | `useCardResult` |
 
 ## `charts/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `ChartContent.tsx` | `charts/ChartItem.tsx`, `charts/EChartCanvas.tsx` | `ChartContent` |
-| `EChart.css` | `charts/EChartCanvas.css` |  |
-| `EChart.tsx` | `charts/EChartCanvas.tsx` | `EChart`, `EChartProps` |
-| `chartDefinition.ts` | `charts/chartObject.ts`, `charts/types.ts` | `Chart`, `ChartAppearance`, `ChartData`, `DEFAULT_CHART_APPEARANCE`, `DEFAULT_CHART_DATA`, `chartDefinition` |
-| `chartIcons.ts` | `charts/chartIcons.ts` | `BarLabelInside`, `BarLabelTop`, `IconElement`, `PointLabelInside`, `PointLabelRight`, `PointLabelTop`, `SliceLabelInside`, `SliceLabelOutside` |
-| `chartTypeDefinitions.ts` | `charts/chartDefinitions.ts`, `charts/types.ts` | `ChartCoordinates`, `ChartDataMode`, `ChartMark`, `ChartType`, `ChartTypeDefinition`, `DataLabelPlacement`, `DataMode`, `EncodingDefinition`, `EncodingKey`, `TooltipTrigger`, `chartTypeDefinitions`, `getChartTypeDefinition` |
-| `getNumericDomain.ts` | `charts/getNumericDomain.ts` | `NumericDomain`, `getNumericDomain` |
-| `usePrefersReducedMotion.ts` | `charts/usePrefersReducedMotion.ts` | `usePrefersReducedMotion` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `ChartContent.tsx` | 9 | `charts/ChartItem.tsx`, `charts/EChartCanvas.tsx` | `ChartContent` |
+| `EChart.css` | 9 | `charts/EChartCanvas.css` |  |
+| `EChart.tsx` | 9 | `charts/EChartCanvas.tsx` | `EChart`, `EChartProps` |
+| `chartDefinition.ts` | 7 | `charts/chartObject.ts`, `charts/types.ts` | `Chart`, `ChartAppearance`, `ChartData`, `DEFAULT_CHART_APPEARANCE`, `DEFAULT_CHART_DATA`, `chartDefinition` |
+| `chartIcons.ts` | 7 | `charts/chartIcons.ts` | `BarLabelInside`, `BarLabelTop`, `IconElement`, `PointLabelInside`, `PointLabelRight`, `PointLabelTop`, `SliceLabelInside`, `SliceLabelOutside` |
+| `chartTypeDefinitions.ts` | 7 | `charts/chartDefinitions.ts`, `charts/types.ts` | `ChartCoordinates`, `ChartDataMode`, `ChartMark`, `ChartType`, `ChartTypeDefinition`, `DataLabelPlacement`, `DataMode`, `EncodingDefinition`, `EncodingKey`, `TooltipTrigger`, `chartTypeDefinitions`, `getChartTypeDefinition` |
+| `getNumericDomain.ts` | 9 | `charts/getNumericDomain.ts` | `NumericDomain`, `getNumericDomain` |
+| `usePrefersReducedMotion.ts` | 9 | `charts/usePrefersReducedMotion.ts` | `usePrefersReducedMotion` |
 
 ## `charts/appearance/axes/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `axis.ts` | `charts/types.ts` | `AxisAppearance`, `createAxisSectionForm` |
-| `axisLabels.ts` | `charts/types.ts` | `AxisLabels`, `createAxisLabelsGroupForm` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `axis.ts` | 8 | `charts/types.ts` | `AxisAppearance`, `createAxisSectionForm` |
+| `axisLabels.ts` | 8 | `charts/types.ts` | `AxisLabels`, `createAxisLabelsGroupForm` |
 
 ## `charts/appearance/colorScale/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `ChartColorScale.css` | `charts/ChartColorScale.css` |  |
-| `ChartColorScale.tsx` | `charts/ChartColorScale.tsx` | `ChartColorScale`, `ChartColorScaleProps`, `ScaleStyle`, `TickStyle`, `TicksStyle` |
-| `colorScale.ts` | `charts/types.ts` | `COLOR_SCALE_SECTION_FORM`, `ColorScaleAppearance` |
-| `getColorScaleRange.ts` | `charts/getColorScaleRange.ts` | `ColorScaleRangeParams`, `getColorScaleRange` |
-| `getColorScaleTicks.test.ts` | `charts/getColorScaleTicks.test.ts` |  |
-| `getColorScaleTicks.ts` | `charts/getColorScaleTicks.ts` | `getColorScaleTicks` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `ChartColorScale.css` | 9 | `charts/ChartColorScale.css` |  |
+| `ChartColorScale.tsx` | 9 | `charts/ChartColorScale.tsx` | `ChartColorScale`, `ChartColorScaleProps`, `ScaleStyle`, `TickStyle`, `TicksStyle` |
+| `colorScale.ts` | 8 | `charts/types.ts` | `COLOR_SCALE_SECTION_FORM`, `ColorScaleAppearance` |
+| `getColorScaleRange.ts` | 9 | `charts/getColorScaleRange.ts` | `ColorScaleRangeParams`, `getColorScaleRange` |
+| `getColorScaleTicks.test.ts` | 9 | `charts/getColorScaleTicks.test.ts` |  |
+| `getColorScaleTicks.ts` | 9 | `charts/getColorScaleTicks.ts` | `getColorScaleTicks` |
 
 ## `charts/appearance/legend/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `ChartLegend.css` | `charts/ChartLegend.css` |  |
-| `ChartLegend.tsx` | `charts/ChartLegend.tsx` | `ChartLegend`, `ChartLegendProps` |
-| `legend.ts` | `charts/types.ts` | `LEGEND_SECTION_FORM`, `LegendAppearance`, `LegendSymbol` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `ChartLegend.css` | 9 | `charts/ChartLegend.css` |  |
+| `ChartLegend.tsx` | 9 | `charts/ChartLegend.tsx` | `ChartLegend`, `ChartLegendProps` |
+| `legend.ts` | 8 | `charts/types.ts` | `LEGEND_SECTION_FORM`, `LegendAppearance`, `LegendSymbol` |
 
 ## `charts/appearance/marks/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `barShape.ts` | `charts/types.ts` | `BAR_SHAPE_GROUP_FORM`, `BarShape` |
-| `colorPalettes.ts` | `charts/colorPalettes.ts` | `CategoricalColorPalette`, `getCategoricalPalettes` |
-| `dataColor.ts` | `charts/types.ts` | `DATA_COLOR_GROUP_FORM`, `DataColor` |
-| `dataLabels.ts` | `charts/types.ts` | `DATA_LABELS_GROUP_FORM`, `DataLabels` |
-| `lineShape.ts` | `charts/types.ts` | `LINE_SHAPE_GROUP_FORM`, `LineCurve`, `LineShape` |
-| `marks.ts` | `charts/types.ts` | `MARKS_SECTION_FORM`, `MARK_KEYS`, `MarksAppearance` |
-| `paletteOptions.css` | `charts/format/paletteOptions.css` |  |
-| `paletteOptions.test.ts` | `charts/format/paletteOptions.test.ts` |  |
-| `paletteOptions.tsx` | `charts/format/paletteOptions.tsx` | `getPaletteOptions`, `renderPaletteOption`, `toPaletteColors`, `toPaletteName` |
-| `pointShape.ts` | `charts/types.ts` | `POINT_SHAPE_GROUP_FORM`, `PointShape`, `PointSymbol` |
-| `sliceShape.ts` | `charts/types.ts` | `SLICE_SHAPE_GROUP_FORM`, `SliceShape` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `barShape.ts` | 8 | `charts/types.ts` | `BAR_SHAPE_GROUP_FORM`, `BarShape` |
+| `colorPalettes.ts` | 8 | `charts/colorPalettes.ts` | `CategoricalColorPalette`, `getCategoricalPalettes` |
+| `dataColor.ts` | 8 | `charts/types.ts` | `DATA_COLOR_GROUP_FORM`, `DataColor` |
+| `dataLabels.ts` | 8 | `charts/types.ts` | `DATA_LABELS_GROUP_FORM`, `DataLabels` |
+| `lineShape.ts` | 8 | `charts/types.ts` | `LINE_SHAPE_GROUP_FORM`, `LineCurve`, `LineShape` |
+| `marks.ts` | 8 | `charts/types.ts` | `MARKS_SECTION_FORM`, `MARK_KEYS`, `MarksAppearance` |
+| `paletteOptions.css` | 8 | `charts/format/paletteOptions.css` |  |
+| `paletteOptions.test.ts` | 8 | `charts/format/paletteOptions.test.ts` |  |
+| `paletteOptions.tsx` | 8 | `charts/format/paletteOptions.tsx` | `getPaletteOptions`, `renderPaletteOption`, `toPaletteColors`, `toPaletteName` |
+| `pointShape.ts` | 8 | `charts/types.ts` | `POINT_SHAPE_GROUP_FORM`, `PointShape`, `PointSymbol` |
+| `sliceShape.ts` | 8 | `charts/types.ts` | `SLICE_SHAPE_GROUP_FORM`, `SliceShape` |
 
 ## `charts/appearance/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `resolveChartAppearance.ts` | neu: macht jedes `null` aus Typ und Stil zu einem Wert | `ResolvedChartAppearance`, `resolveChartAppearance` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `resolveChartAppearance.ts` | 8 | neu: macht jedes `null` aus Typ und Stil zu einem Wert | `ResolvedChartAppearance`, `resolveChartAppearance` |
 
 ## `charts/appearance/tooltip/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `tooltip.ts` | `charts/types.ts` | `TOOLTIP_SECTION_FORM`, `TooltipAppearance` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `tooltip.ts` | 8 | `charts/types.ts` | `TOOLTIP_SECTION_FORM`, `TooltipAppearance` |
 
 ## `charts/data/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `chartFieldSlots.ts` | `charts/chartDropSlots.ts`, `charts/types.ts` | `ChartEncoding`, `getChartFieldSlots`, `setChartField` |
-| `chartsApi.ts` | `charts/chartsApi.ts` | `fetchChartQuery`, `fetchPointsQuery` |
-| `createChartQuery.test.ts` | `charts/createChartQuery.test.ts` |  |
-| `createChartQuery.ts` | `charts/createChartQuery.ts` | `createChartQuery`, `createHighlightQuery`, `createPointsQuery` |
-| `getChartTitle.ts` | `charts/getChartTitle.ts` | `getDefaultAxisTitle`, `getDefaultChartTitle`, `getDefaultColorScaleTitle` |
-| `order.test.ts` | `charts/data/categoryOrderOptions.test.ts` |  |
-| `order.ts` | `charts/data/categoryOrderOptions.ts`, `charts/types.ts` | `ChartLimit`, `ChartSort`, `LimitChoice`, `ORDER_GROUP_FORM`, `SORT_OPTIONS`, `SortChoice`, `fromLimitChoice`, `fromSortChoice`, `getLimitOptions`, `toLimitChoice`, `toSortChoice` |
-| `resolveChartData.test.ts` | `charts/getEffectiveCategoryOrder.test.ts`, `charts/getEffectiveTimeGrain.test.ts` |  |
-| `resolveChartData.ts` | neu: macht `null` und Felder zu `ResolvedChartData` | `ColorMode`, `ResolvedChartData`, `getValueLabel`, `resolveChartData` |
-| `useChartResult.ts` | neu: eine Abfrage je Chart | `useChartResult` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `chartFieldSlots.ts` | 7 | `charts/chartDropSlots.ts`, `charts/types.ts` | `ChartEncoding`, `getChartFieldSlots`, `setChartField` |
+| `chartsApi.ts` | 7 | `charts/chartsApi.ts` | `fetchChartQuery`, `fetchPointsQuery` |
+| `createChartQuery.test.ts` | 7 | `charts/createChartQuery.test.ts` |  |
+| `createChartQuery.ts` | 7 | `charts/createChartQuery.ts` | `createChartQuery`, `createHighlightQuery`, `createPointsQuery` |
+| `getChartTitle.ts` | 7 | `charts/getChartTitle.ts` | `getDefaultAxisTitle`, `getDefaultChartTitle`, `getDefaultColorScaleTitle` |
+| `order.test.ts` | 7 | `charts/data/categoryOrderOptions.test.ts` |  |
+| `order.ts` | 7 | `charts/data/categoryOrderOptions.ts`, `charts/types.ts` | `ChartLimit`, `ChartSort`, `LimitChoice`, `ORDER_GROUP_FORM`, `SORT_OPTIONS`, `SortChoice`, `fromLimitChoice`, `fromSortChoice`, `getLimitOptions`, `toLimitChoice`, `toSortChoice` |
+| `resolveChartData.test.ts` | 7 | `charts/getEffectiveCategoryOrder.test.ts`, `charts/getEffectiveTimeGrain.test.ts` |  |
+| `resolveChartData.ts` | 7 | neu: macht `null` und Felder zu `ResolvedChartData` | `ColorMode`, `ResolvedChartData`, `getValueLabel`, `resolveChartData` |
+| `useChartResult.ts` | 7 | neu: eine Abfrage je Chart | `useChartResult` |
 
 ## `charts/echarts/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `createAxesOptions.ts` | `charts/echarts/createAxesOptions.ts` | `AxesOptions`, `CreateAxesOptionsParams`, `createAxesOptions` |
-| `createAxisLabelFormatter.ts` | `charts/echarts/createAxisLabelFormatter.ts` | `AxisLabelFormatter`, `AxisLabelValue`, `createAxisDateFormatter`, `createAxisLabelFormatter`, `createAxisNumberFormatter` |
-| `createBrushOption.ts` | `charts/echarts/createBrushOption.ts` | `createBrushOption`, `syncBrush` |
-| `createColor.ts` | `charts/echarts/resolveColor.ts` | `createColor`, `getPaletteColor` |
-| `createContinuousColorVisualMap.test.ts` | `charts/echarts/createContinuousColorVisualMap.test.ts` |  |
-| `createContinuousColorVisualMap.ts` | `charts/echarts/createContinuousColorVisualMap.ts` | `CreateContinuousColorVisualMapParams`, `createContinuousColorVisualMap`, `getVisualMapColors` |
-| `createEChartOption.ts` | `charts/echarts/createEChartOption.ts` | `EChartOptionContext`, `EChartRender`, `createEChartOption` |
-| `createEffectOption.ts` | `charts/echarts/createEffectOption.ts` | `EffectOption`, `createEffectOption` |
-| `createFillOption.ts` | `charts/echarts/createFillOption.ts` | `FillOption`, `createFillOption` |
-| `createGridOption.ts` | `charts/echarts/createGridOption.ts` | `createGridOption`, `getPlotInsets` |
-| `createLegendOption.ts` | `charts/echarts/createLegendOption.ts` | `LegendEntry`, `createLegendOption` |
-| `createPaintColor.test.ts` | `charts/echarts/createPaintColor.test.ts` |  |
-| `createPaintColor.ts` | `charts/echarts/createPaintColor.ts` | `ColorStops`, `PaintColor`, `createPaintColor` |
-| `createSelectionFromEvent.ts` | `charts/echarts/createSelectionFromEvent.ts` | `BrushEndEvent`, `createSelectionFromBrush`, `createSelectionFromEvent` |
-| `createSeriesLabelOption.ts` | `charts/echarts/createSeriesLabelOption.ts` | `LabelParams`, `SeriesLabelOption`, `createLabelNumberFormatter`, `createSeriesLabelOption` |
-| `createStrokeStyleOption.ts` | `charts/echarts/createStrokeStyleOption.ts` | `BorderOption`, `StrokeStyleOption`, `createBorderOption`, `createStrokeStyleOption` |
-| `createTextStyleOption.ts` | `charts/echarts/createTextStyleOption.ts` | `TextStyleOption`, `createTextStyleOption` |
-| `createTooltipFormatter.ts` | `charts/echarts/createTooltipFormatter.ts` | `CreateTooltipFormatterParams`, `TooltipFormatter`, `TooltipParam`, `TooltipValue`, `createTooltipFormatter` |
-| `createTooltipOption.ts` | `charts/echarts/createTooltipOption.ts` | `CreateTooltipOptionsParams`, `createTooltipOption` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `createAxesOptions.ts` | 9 | `charts/echarts/createAxesOptions.ts` | `AxesOptions`, `CreateAxesOptionsParams`, `createAxesOptions` |
+| `createAxisLabelFormatter.ts` | 9 | `charts/echarts/createAxisLabelFormatter.ts` | `AxisLabelFormatter`, `AxisLabelValue`, `createAxisDateFormatter`, `createAxisLabelFormatter`, `createAxisNumberFormatter` |
+| `createBrushOption.ts` | 9 | `charts/echarts/createBrushOption.ts` | `createBrushOption`, `syncBrush` |
+| `createColor.ts` | 9 | `charts/echarts/resolveColor.ts` | `createColor`, `getPaletteColor` |
+| `createContinuousColorVisualMap.test.ts` | 9 | `charts/echarts/createContinuousColorVisualMap.test.ts` |  |
+| `createContinuousColorVisualMap.ts` | 9 | `charts/echarts/createContinuousColorVisualMap.ts` | `CreateContinuousColorVisualMapParams`, `createContinuousColorVisualMap`, `getVisualMapColors` |
+| `createEChartOption.ts` | 9 | `charts/echarts/createEChartOption.ts` | `EChartOptionContext`, `EChartRender`, `createEChartOption` |
+| `createEffectOption.ts` | 9 | `charts/echarts/createEffectOption.ts` | `EffectOption`, `createEffectOption` |
+| `createFillOption.ts` | 9 | `charts/echarts/createFillOption.ts` | `FillOption`, `createFillOption` |
+| `createGridOption.ts` | 9 | `charts/echarts/createGridOption.ts` | `createGridOption`, `getPlotInsets` |
+| `createLegendOption.ts` | 9 | `charts/echarts/createLegendOption.ts` | `LegendEntry`, `createLegendOption` |
+| `createPaintColor.test.ts` | 9 | `charts/echarts/createPaintColor.test.ts` |  |
+| `createPaintColor.ts` | 9 | `charts/echarts/createPaintColor.ts` | `ColorStops`, `PaintColor`, `createPaintColor` |
+| `createSelectionFromEvent.ts` | 9 | `charts/echarts/createSelectionFromEvent.ts` | `BrushEndEvent`, `createSelectionFromBrush`, `createSelectionFromEvent` |
+| `createSeriesLabelOption.ts` | 9 | `charts/echarts/createSeriesLabelOption.ts` | `LabelParams`, `SeriesLabelOption`, `createLabelNumberFormatter`, `createSeriesLabelOption` |
+| `createStrokeStyleOption.ts` | 9 | `charts/echarts/createStrokeStyleOption.ts` | `BorderOption`, `StrokeStyleOption`, `createBorderOption`, `createStrokeStyleOption` |
+| `createTextStyleOption.ts` | 9 | `charts/echarts/createTextStyleOption.ts` | `TextStyleOption`, `createTextStyleOption` |
+| `createTooltipFormatter.ts` | 9 | `charts/echarts/createTooltipFormatter.ts` | `CreateTooltipFormatterParams`, `TooltipFormatter`, `TooltipParam`, `TooltipValue`, `createTooltipFormatter` |
+| `createTooltipOption.ts` | 9 | `charts/echarts/createTooltipOption.ts` | `CreateTooltipOptionsParams`, `createTooltipOption` |
 
 ## `charts/echarts/plot/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `createAggregatedSeriesOption.ts` | `charts/echarts/content/createAggregatedSeriesOption.ts` | `AggregatedSeriesData`, `AggregatedSeriesOption`, `CreateAggregatedSeriesOptionParams`, `createAggregatedSeriesOption` |
-| `createCartesianPlot.ts` | `charts/echarts/content/createAggregatedChartContent.ts` | `createCartesianPlot` |
-| `createPlot.test.ts` | `charts/echarts/content/createChartContent.test.ts` |  |
-| `createPlot.ts` | `charts/echarts/content/createChartContent.ts` | `createPlot` |
-| `createPointsPlot.ts` | `charts/echarts/content/createScatterChartContent.ts` | `CreatePointsSeriesParams`, `PointSymbolSize`, `PointValue`, `PointsData`, `createPointsPlot` |
-| `createRadialPlot.ts` | `charts/echarts/content/createPieChartContent.ts` | `createRadialPlot` |
-| `plotTypes.ts` | `charts/echarts/content/chartContentTypes.ts` | `PlotInput`, `PlotOption` |
-| `selectionStyle.ts` | `charts/echarts/content/selectionStyle.ts` | `HIGHLIGHT_SERIES_PREFIX` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `createAggregatedSeriesOption.ts` | 9 | `charts/echarts/content/createAggregatedSeriesOption.ts` | `AggregatedSeriesData`, `AggregatedSeriesOption`, `CreateAggregatedSeriesOptionParams`, `createAggregatedSeriesOption` |
+| `createCartesianPlot.ts` | 9 | `charts/echarts/content/createAggregatedChartContent.ts` | `createCartesianPlot` |
+| `createPlot.test.ts` | 9 | `charts/echarts/content/createChartContent.test.ts` |  |
+| `createPlot.ts` | 9 | `charts/echarts/content/createChartContent.ts` | `createPlot` |
+| `createPointsPlot.ts` | 9 | `charts/echarts/content/createScatterChartContent.ts` | `CreatePointsSeriesParams`, `PointSymbolSize`, `PointValue`, `PointsData`, `createPointsPlot` |
+| `createRadialPlot.ts` | 9 | `charts/echarts/content/createPieChartContent.ts` | `createRadialPlot` |
+| `plotTypes.ts` | 9 | `charts/echarts/content/chartContentTypes.ts` | `PlotInput`, `PlotOption` |
+| `selectionStyle.ts` | 9 | `charts/echarts/content/selectionStyle.ts` | `HIGHLIGHT_SERIES_PREFIX` |
 
 ## `dashboard/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `dashboard.ts` | `workspace/types.ts` | `Dashboard`, `DashboardContext`, `createDashboard` |
-| `dashboardReducer.test.ts` | `workspace/workspaceReducer.test.ts` |  |
-| `dashboardReducer.ts` | `workspace/types.ts`, `workspace/workspaceReducer.ts` | `DashboardAction`, `dashboardReducer` |
-| `migrations.ts` | neu: baut ältere `Dashboard.version` beim Laden um | `DASHBOARD_VERSION`, `migrateDashboard` |
-| `page.ts` | neu: `DashboardPage`, `PAGE_SECTION_FORM`, `resolvePage` | `DashboardPage`, `PAGE_SECTION_FORM`, `resolvePage` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `dashboard.ts` | 11 | `workspace/types.ts` | `Dashboard`, `DashboardContext`, `createDashboard` |
+| `dashboardReducer.test.ts` | 11 | `workspace/workspaceReducer.test.ts` |  |
+| `dashboardReducer.ts` | 11 | `workspace/types.ts`, `workspace/workspaceReducer.ts` | `DashboardAction`, `dashboardReducer` |
+| `migrations.ts` | 11 | neu: baut ältere `Dashboard.version` beim Laden um | `DASHBOARD_VERSION`, `migrateDashboard` |
+| `page.ts` | 11 | neu: `DashboardPage`, `PAGE_SECTION_FORM`, `resolvePage` | `DashboardPage`, `PAGE_SECTION_FORM`, `resolvePage` |
 
 ## `datasets/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `DataProfile.css` | `datasets/DataProfile.css` |  |
-| `DataProfile.tsx` | `datasets/DatasetProfileView.tsx` | `DataProfile`, `DataProfileProps`, `DatasetStat` |
-| `DatasetTree.css` | `datasets/FieldList.css` |  |
-| `DatasetTree.tsx` | `datasets/FieldList.tsx` | `DatasetTree`, `DatasetTreeProps` |
-| `FieldChip.css` | `datasets/FieldList.css` |  |
-| `FieldChip.tsx` | `datasets/FieldList.tsx` | `FieldChip`, `FieldChipProps` |
-| `FieldProfileTile.tsx` | `datasets/FieldProfileTile.tsx` | `FieldProfileTile`, `FieldProfileTileProps` |
-| `MiniHistogram.css` | `shared/ui/display/MiniHistogram.css` |  |
-| `MiniHistogram.tsx` | `shared/ui/display/MiniHistogram.tsx` | `HistogramBar`, `MiniHistogram`, `MiniHistogramProps` |
-| `StatTile.css` | `datasets/StatTile.css` |  |
-| `StatTile.tsx` | `datasets/StatTile.tsx` | `StatTile`, `StatTileProps` |
-| `Tile.css` | `shared/ui/tiles/Tile.css` |  |
-| `Tile.tsx` | `shared/ui/tiles/Tile.tsx` | `Tile`, `TileProps` |
-| `datasetsApi.ts` | `datasets/datasetsApi.ts` | `DEMO_DATASET_ID`, `fetchDatasetProfile`, `fetchDatasetSummary`, `uploadDataset` |
-| `fieldDistribution.ts` | `datasets/fieldDistribution.ts` | `createDistributionBars` |
-| `fieldGroups.ts` | `datasets/fieldGroups.ts` | `FieldGroup`, `FieldGroupDefinition`, `FieldGroupKey`, `getFieldGroupDefinition`, `groupFieldProfiles`, `groupFields` |
-| `semanticRoles.ts` | `datasets/semanticRoles.ts` | `applySemanticRoleOverrides`, `getAllowedSemanticRoles`, `getSemanticRole`, `isCategoryField`, `isDateField`, `semanticRoleLabels` |
-| `types.ts` | `datasets/types.ts` | `DataField`, `DataRow`, `DataValue`, `Dataset`, `DatasetTab`, `FieldStatistics`, `SemanticRoleOverrides` |
-| `useDatasets.ts` | `datasets/useDatasets.ts` | `LoadedDataset`, `UseDatasetsResult`, `useDatasets` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `DataProfile.css` | 16 | `datasets/DataProfile.css` |  |
+| `DataProfile.tsx` | 16 | `datasets/DatasetProfileView.tsx` | `DataProfile`, `DataProfileProps`, `DatasetStat` |
+| `DatasetTree.css` | 15 | `datasets/FieldList.css` |  |
+| `DatasetTree.tsx` | 15 | `datasets/FieldList.tsx` | `DatasetTree`, `DatasetTreeProps` |
+| `FieldChip.css` | 15 | `datasets/FieldList.css` |  |
+| `FieldChip.tsx` | 15 | `datasets/FieldList.tsx` | `FieldChip`, `FieldChipProps` |
+| `FieldProfileTile.tsx` | 16 | `datasets/FieldProfileTile.tsx` | `FieldProfileTile`, `FieldProfileTileProps` |
+| `MiniHistogram.css` | 16 | `shared/ui/display/MiniHistogram.css` |  |
+| `MiniHistogram.tsx` | 16 | `shared/ui/display/MiniHistogram.tsx` | `HistogramBar`, `MiniHistogram`, `MiniHistogramProps` |
+| `StatTile.css` | 16 | `datasets/StatTile.css` |  |
+| `StatTile.tsx` | 16 | `datasets/StatTile.tsx` | `StatTile`, `StatTileProps` |
+| `Tile.css` | 16 | `shared/ui/tiles/Tile.css` |  |
+| `Tile.tsx` | 16 | `shared/ui/tiles/Tile.tsx` | `Tile`, `TileProps` |
+| `datasetsApi.ts` | 6 | `datasets/datasetsApi.ts` | `DEMO_DATASET_ID`, `fetchDatasetProfile`, `fetchDatasetSummary`, `uploadDataset` |
+| `fieldDistribution.ts` | 16 | `datasets/fieldDistribution.ts` | `createDistributionBars` |
+| `fieldGroups.ts` | 6 | `datasets/fieldGroups.ts` | `FieldGroup`, `FieldGroupDefinition`, `FieldGroupKey`, `getFieldGroupDefinition`, `groupFieldProfiles`, `groupFields` |
+| `semanticRoles.ts` | 6 | `datasets/semanticRoles.ts` | `applySemanticRoleOverrides`, `getAllowedSemanticRoles`, `getSemanticRole`, `isCategoryField`, `isDateField`, `semanticRoleLabels` |
+| `types.ts` | 6 | `datasets/types.ts` | `DataField`, `DataRow`, `DataValue`, `Dataset`, `DatasetTab`, `FieldStatistics`, `SemanticRoleOverrides` |
+| `useDatasets.ts` | 6 | `datasets/useDatasets.ts` | `LoadedDataset`, `UseDatasetsResult`, `useDatasets` |
 
 ## `datasets/table/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `CheckList.css` | `shared/ui/controls/CheckList.css` |  |
-| `CheckList.tsx` | `shared/ui/controls/CheckList.tsx` | `CheckList`, `CheckListOption`, `CheckListProps`, `CheckListSearch` |
-| `DataTable.css` | `table/DataTable.css` |  |
-| `DataTable.tsx` | `table/DataTable.tsx` | `DataTable`, `DataTableProps` |
-| `DataTableColumnHeader.tsx` | `table/DataTableColumnHeader.tsx` | `DataTableColumnHeader`, `DataTableColumnHeaderProps` |
-| `DataTableFilterControl.tsx` | `table/DataTableFilterControl.tsx` | `DataTableFilterControl` |
-| `DataTableFilterEditor.tsx` | `table/DataTableFilterEditor.tsx` | `DataTableFilterEditor`, `DataTableFilterEditorProps`, `FilterFormProps` |
-| `DataTableRow.tsx` | `table/DataTableRow.tsx` | `DataTableRow`, `DataTableRowProps` |
-| `DataTableToolbar.tsx` | `table/DataTableToolbar.tsx` | `DataTableToolbar`, `DataTableToolbarProps` |
-| `RangeControl.css` | `shared/ui/controls/RangeControl.css` |  |
-| `RangeControl.tsx` | `shared/ui/controls/RangeControl.tsx` | `RangeControl`, `RangeControlProps`, `RangeControlStyle` |
-| `measureSteps.ts` | `table/measureSteps.ts` | `createMeasureSteps` |
-| `rangeSteps.test.ts` | `shared/ui/controls/rangeSteps.test.ts` |  |
-| `rangeSteps.ts` | `shared/ui/controls/rangeSteps.ts` | `toStepIndices`, `toStepRange` |
-| `tableApi.ts` | `table/tableApi.ts` | `fetchFieldValues`, `fetchTableQuery` |
-| `tableFilters.ts` | `table/tableFilters.ts` | `formatTableFilter`, `setFieldFilter` |
-| `temporalSteps.ts` | `table/temporalSteps.ts` | `createTemporalSteps` |
-| `types.ts` | `table/types.ts` | `DataTableColumn` |
-| `useFieldValues.ts` | `table/useFieldValues.ts` | `useFieldValues` |
-| `useTableRows.ts` | `table/useTableRows.ts` | `TableRows`, `TableRowsState`, `useTableRows` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `CheckList.css` | 16 | `shared/ui/controls/CheckList.css` |  |
+| `CheckList.tsx` | 16 | `shared/ui/controls/CheckList.tsx` | `CheckList`, `CheckListOption`, `CheckListProps`, `CheckListSearch` |
+| `DataTable.css` | 16 | `table/DataTable.css` |  |
+| `DataTable.tsx` | 16 | `table/DataTable.tsx` | `DataTable`, `DataTableProps` |
+| `DataTableColumnHeader.tsx` | 16 | `table/DataTableColumnHeader.tsx` | `DataTableColumnHeader`, `DataTableColumnHeaderProps` |
+| `DataTableFilterControl.tsx` | 16 | `table/DataTableFilterControl.tsx` | `DataTableFilterControl` |
+| `DataTableFilterEditor.tsx` | 16 | `table/DataTableFilterEditor.tsx` | `DataTableFilterEditor`, `DataTableFilterEditorProps`, `FilterFormProps` |
+| `DataTableRow.tsx` | 16 | `table/DataTableRow.tsx` | `DataTableRow`, `DataTableRowProps` |
+| `DataTableToolbar.tsx` | 16 | `table/DataTableToolbar.tsx` | `DataTableToolbar`, `DataTableToolbarProps` |
+| `RangeControl.css` | 16 | `shared/ui/controls/RangeControl.css` |  |
+| `RangeControl.tsx` | 16 | `shared/ui/controls/RangeControl.tsx` | `RangeControl`, `RangeControlProps`, `RangeControlStyle` |
+| `measureSteps.ts` | 16 | `table/measureSteps.ts` | `createMeasureSteps` |
+| `rangeSteps.test.ts` | 16 | `shared/ui/controls/rangeSteps.test.ts` |  |
+| `rangeSteps.ts` | 16 | `shared/ui/controls/rangeSteps.ts` | `toStepIndices`, `toStepRange` |
+| `tableApi.ts` | 16 | `table/tableApi.ts` | `fetchFieldValues`, `fetchTableQuery` |
+| `tableFilters.ts` | 16 | `table/tableFilters.ts` | `formatTableFilter`, `setFieldFilter` |
+| `temporalSteps.ts` | 16 | `table/temporalSteps.ts` | `createTemporalSteps` |
+| `types.ts` | 16 | `table/types.ts` | `DataTableColumn` |
+| `useFieldValues.ts` | 16 | `table/useFieldValues.ts` | `useFieldValues` |
+| `useTableRows.ts` | 16 | `table/useTableRows.ts` | `TableRows`, `TableRowsState`, `useTableRows` |
 
 ## `editor/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `CanvasPanel.css` | `workspace/CanvasPanel.css` |  |
-| `CanvasPanel.tsx` | `workspace/CanvasPanel.tsx` | `CanvasPanel`, `CanvasPanelProps` |
-| `DashboardFormat.tsx` | `workspace/DashboardFormatPanel.tsx` | `DashboardFormat`, `DashboardFormatProps` |
-| `DashboardGrid.tsx` | `workspace/ChartGrid.tsx` | `DashboardGrid`, `DashboardGridProps`, `PlacePreview` |
-| `FieldDragOverlay.css` | `workspace/DragPreviewOverlay.css` |  |
-| `FieldDragOverlay.tsx` | `workspace/DragPreviewOverlay.tsx` | `FieldDragOverlay`, `FieldDragOverlayProps` |
-| `GridItem.css` | `styles/canvas/ChartItem.css` |  |
-| `GridItem.tsx` | `objects/ObjectFrame.tsx` | `GridItem`, `GridItemProps` |
-| `InspectorPanel.css` | `workspace/BuildPanel.css` |  |
-| `InspectorPanel.tsx` | `workspace/BuildPanel.tsx` | `InspectorPanel`, `InspectorPanelProps` |
-| `NavigatorPanel.css` | `workspace/BuildPanel.css` |  |
-| `NavigatorPanel.tsx` | `workspace/BuildPanel.tsx` | `NavigatorPanel`, `NavigatorPanelProps` |
-| `VisualHandles.tsx` | `objects/ObjectFrame.tsx` | `VisualHandles`, `VisualHandlesProps` |
-| `VisualToolbar.tsx` | `objects/ObjectFrame.tsx` | `VisualToolbar`, `VisualToolbarProps` |
-| `editorHistory.test.ts` | `workspace/workspaceHistory.test.ts` |  |
-| `editorHistory.ts` | `workspace/workspaceHistory.ts` | `EditorHistoryAction`, `EditorHistoryState`, `EditorSnapshot`, `editorHistoryReducer`, `initialEditorHistory` |
-| `editorReducer.test.ts` | `workspace/workspaceReducer.test.ts` |  |
-| `editorReducer.ts` | `workspace/types.ts`, `workspace/workspaceReducer.ts` | `EditorAction`, `EditorState`, `editorReducer`, `initialEditorState` |
-| `useEditor.ts` | `workspace/useChartWorkspace.ts` | `EditorProvider`, `useEditor` |
-| `useEditorDnd.ts` | `workspace/types.ts`, `workspace/useWorkspaceDnd.ts` | `DragPayload`, `DropTarget`, `useEditorDnd` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `CanvasPanel.css` | 13 | `workspace/CanvasPanel.css` |  |
+| `CanvasPanel.tsx` | 13 | `workspace/CanvasPanel.tsx` | `CanvasPanel`, `CanvasPanelProps` |
+| `DashboardFormat.tsx` | 14 | `workspace/DashboardFormatPanel.tsx` | `DashboardFormat`, `DashboardFormatProps` |
+| `DashboardGrid.tsx` | 13 | `workspace/ChartGrid.tsx` | `DashboardGrid`, `DashboardGridProps`, `PlacePreview` |
+| `FieldDragOverlay.css` | 15 | `workspace/DragPreviewOverlay.css` |  |
+| `FieldDragOverlay.tsx` | 15 | `workspace/DragPreviewOverlay.tsx` | `FieldDragOverlay`, `FieldDragOverlayProps` |
+| `GridItem.css` | 13 | `styles/canvas/ChartItem.css` |  |
+| `GridItem.tsx` | 13 | `objects/ObjectFrame.tsx` | `GridItem`, `GridItemProps` |
+| `InspectorPanel.css` | 12 | `workspace/BuildPanel.css` |  |
+| `InspectorPanel.tsx` | 12 | `workspace/BuildPanel.tsx` | `InspectorPanel`, `InspectorPanelProps` |
+| `NavigatorPanel.css` | 12 | `workspace/BuildPanel.css` |  |
+| `NavigatorPanel.tsx` | 12 | `workspace/BuildPanel.tsx` | `NavigatorPanel`, `NavigatorPanelProps` |
+| `VisualHandles.tsx` | 13 | `objects/ObjectFrame.tsx` | `VisualHandles`, `VisualHandlesProps` |
+| `VisualToolbar.tsx` | 13 | `objects/ObjectFrame.tsx` | `VisualToolbar`, `VisualToolbarProps` |
+| `editorHistory.test.ts` | 12 | `workspace/workspaceHistory.test.ts` |  |
+| `editorHistory.ts` | 12 | `workspace/workspaceHistory.ts` | `EditorHistoryAction`, `EditorHistoryState`, `EditorSnapshot`, `editorHistoryReducer`, `initialEditorHistory` |
+| `editorReducer.test.ts` | 12 | `workspace/workspaceReducer.test.ts` |  |
+| `editorReducer.ts` | 12 | `workspace/types.ts`, `workspace/workspaceReducer.ts` | `EditorAction`, `EditorState`, `editorReducer`, `initialEditorState` |
+| `useEditor.ts` | 12 | `workspace/useChartWorkspace.ts` | `EditorProvider`, `useEditor` |
+| `useEditorDnd.ts` | 15 | `workspace/types.ts`, `workspace/useWorkspaceDnd.ts` | `DragPayload`, `DropTarget`, `useEditorDnd` |
 
 ## `(src)/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `index.css` | `index.css` |  |
-| `main.tsx` | `main.tsx` |  |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `index.css` | 1 | `index.css` |  |
+| `main.tsx` | 1 | `main.tsx` |  |
 
 ## `queries/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `aggregations.ts` | `queries/types.ts`, `queries/aggregations.ts` | `AGGREGATIONS`, `AGGREGATION_CONTROL_FORM`, `Aggregation`, `getAggregatedLabel`, `getAggregationOptions`, `getAggregations` |
-| `queryFilter.ts` | `queries/types.ts` | `QueryFilter` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `aggregations.ts` | 6 | `queries/types.ts`, `queries/aggregations.ts` | `AGGREGATIONS`, `AGGREGATION_CONTROL_FORM`, `Aggregation`, `getAggregatedLabel`, `getAggregationOptions`, `getAggregations` |
+| `queryFilter.ts` | 6 | `queries/types.ts` | `QueryFilter` |
 
 ## `queries/selection/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `dataSelection.test.ts` | `queries/selection/dataSelection.test.ts` |  |
-| `dataSelection.ts` | `queries/selection/types.ts`, `queries/selection/dataSelection.ts` | `DataSelection`, `SelectionFilter`, `formatSelectionLabel`, `getRowSelection`, `getSelectionQueryFilters`, `isRowInSelection`, `isSameSelection`, `matchesSelectionFilter` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `dataSelection.test.ts` | 6 | `queries/selection/dataSelection.test.ts` |  |
+| `dataSelection.ts` | 6 | `queries/selection/types.ts`, `queries/selection/dataSelection.ts` | `DataSelection`, `SelectionFilter`, `formatSelectionLabel`, `getRowSelection`, `getSelectionQueryFilters`, `isRowInSelection`, `isSameSelection`, `matchesSelectionFilter` |
 
 ## `shared/api/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `client.ts` | `shared/api/client.ts` | `RequestOptions`, `get`, `post`, `postJson` |
-| `schema.ts` | `shared/api/schema.ts` | `$defs`, `AiCommandRequest`, `AiCommandResult`, `AiTypeRule`, `AiVisualContext`, `BodyCreateDatasetDatasetsPost`, `CardQueryRequest`, `CardQueryResult`, `ChartQueryPoint`, `ChartQueryRequest`, `ChartQueryResult`, `DatasetProfile`, `DatasetSummary`, `DateRangeFilter`, `DimensionStatistics`, `Field`, `FieldProfile`, `FieldValues`, `HttpValidationError`, `MeasureStatistics`, `PhysicalType`, `PointsQueryRequest`, `PointsQueryResult`, `RangeFilter`, `SemanticRole`, `SortDirection`, `TableQueryRequest`, `TableQueryResult`, `TableSort`, `TemporalStatistics`, `TimeGrain`, `ValidationError`, `ValueCount`, `ValuesFilter`, `components`, `operations`, `paths`, `webhooks` |
-| `useQuery.ts` | `shared/useQuery.ts` | `Query`, `QueryOptions`, `QueryState`, `useQuery` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `client.ts` | 1 | `shared/api/client.ts` | `RequestOptions`, `get`, `post`, `postJson` |
+| `schema.ts` | 1 | `shared/api/schema.ts` | `$defs`, `AiCommandRequest`, `AiCommandResult`, `AiTypeRule`, `AiVisualContext`, `BodyCreateDatasetDatasetsPost`, `CardQueryRequest`, `CardQueryResult`, `ChartQueryPoint`, `ChartQueryRequest`, `ChartQueryResult`, `DatasetProfile`, `DatasetSummary`, `DateRangeFilter`, `DimensionStatistics`, `Field`, `FieldProfile`, `FieldValues`, `HttpValidationError`, `MeasureStatistics`, `PhysicalType`, `PointsQueryRequest`, `PointsQueryResult`, `RangeFilter`, `SemanticRole`, `SortDirection`, `TableQueryRequest`, `TableQueryResult`, `TableSort`, `TemporalStatistics`, `TimeGrain`, `ValidationError`, `ValueCount`, `ValuesFilter`, `components`, `operations`, `paths`, `webhooks` |
+| `useQuery.ts` | 1 | `shared/useQuery.ts` | `Query`, `QueryOptions`, `QueryState`, `useQuery` |
 
 ## `shared/blocks/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `alignment.ts` | `shared/alignment.ts`, `shared/ui/groups/alignmentOptions.ts` | `ALIGNMENT_OPTIONS`, `Alignment` |
-| `anchor.ts` | `shared/position.ts` | `Anchor`, `Orientation`, `Side`, `getAnchorLabel`, `getSideOrientation`, `isSide` |
-| `color.ts` | `shared/colorValue.ts` | `Color`, `getColorCss`, `getColorKey`, `mixColors`, `normalizeHex` |
-| `dateFormat.ts` | `shared/format/valueFormats.ts` | `DATE_FORMAT_CONTROL_FORM`, `DATE_PRESETS_BY_GRAIN`, `DateFormat`, `DatePreset` |
-| `fill.ts` | `shared/fill.ts` | `FILL_GROUP_FORM`, `Fill`, `addPaint`, `getPaintsCss` |
-| `markEffect.ts` | `shared/effect.ts` | `MARK_EFFECT_GROUP_FORM`, `MarkEffect`, `SHADOW_GROUP_FORM`, `Shadow`, `createMarkEffect` |
-| `material.ts` | `shared/effect.ts`, `shared/surface.ts` | `DEFAULT_GRAIN`, `Grain`, `MATERIAL_GROUP_FORM`, `Material` |
-| `numberFormat.ts` | `shared/format/valueFormats.ts` | `CURRENCY_OPTIONS`, `CurrencyCode`, `DEFAULT_NUMBER_FORMAT`, `NUMBER_FORMAT_GROUP_FORM`, `NumberFormat`, `NumberFormatType` |
-| `paint.test.ts` | `shared/paint.test.ts` |  |
-| `paint.ts` | `shared/paint.ts` | `DEFAULT_GRADIENT_ANGLE`, `DEFAULT_RADIAL_SHAPE`, `GradientStop`, `LinearPaint`, `PAINT_KINDS`, `PAINT_KIND_LABELS`, `Paint`, `PaintKind`, `RadialPaint`, `RadialShape`, `SolidPaint`, `changePaintKind`, `createColorStops`, `createLinearPaint`, `createSolidPaint`, `getAddedStopPosition`, `getGradientStopAt`, `getGradientStopsCss`, `getLinearGradientPoints`, `getPaintColor`, `getPaintCss`, `getSortedStops`, `hasDataColor`, `placeGradientStop` |
-| `position.ts` | `shared/position.ts` | `Position` |
-| `shape.ts` | `shared/surface.ts` | `SHAPE_GROUP_FORM`, `Shape` |
-| `size.ts` | `shared/layout.ts` | `Size` |
-| `spacing.ts` | `shared/layout.ts` | `Spacing` |
-| `stroke.ts` | `shared/strokeStyle.ts` | `LINE_STYLE_OPTIONS`, `LineStyle`, `STROKE_GROUP_FORM`, `Stroke` |
-| `surface.ts` | `shared/surface.ts` | `SURFACE_GROUP_ENTRIES`, `Surface`, `SurfaceStyle`, `getSurfaceStyle` |
-| `surfaceShadow.ts` | `shared/effect.ts`, `shared/surface.ts` | `DEFAULT_INNER_SHADOW`, `SURFACE_SHADOW_GROUP_FORM`, `SurfaceShadow`, `createSurfaceShadow`, `getShadowsCss` |
-| `textStyle.test.ts` | `shared/ui/groups/fontFaceOptions.test.ts` |  |
-| `textStyle.ts` | `shared/textStyle.ts`, `shared/ui/groups/fontFaceOptions.ts` | `FONT_FACES`, `FontFace`, `TEXT_STYLE_GROUP_FORM`, `TextStyle`, `getTextFaceCss`, `getTextStyleCss` |
-| `timeGrain.test.ts` | `shared/timeGrain.test.ts` |  |
-| `timeGrain.ts` | `shared/format/valueFormats.ts`, `shared/timeGrain.ts` | `TIME_GRAIN_CONTROL_FORM`, `TIME_GRAIN_OPTIONS`, `addTimeGrain`, `getPeriodEnd`, `toIsoDate` |
-| `title.ts` | `shared/title.ts` | `DEFAULT_TITLE`, `TITLE_GROUP_FORM`, `Title`, `toTitleText` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `alignment.ts` | 4 | `shared/alignment.ts`, `shared/ui/groups/alignmentOptions.ts` | `ALIGNMENT_OPTIONS`, `Alignment` |
+| `anchor.ts` | 4 | `shared/position.ts` | `Anchor`, `Orientation`, `Side`, `getAnchorLabel`, `getSideOrientation`, `isSide` |
+| `color.ts` | 4 | `shared/colorValue.ts` | `Color`, `getColorCss`, `getColorKey`, `mixColors`, `normalizeHex` |
+| `dateFormat.ts` | 4 | `shared/format/valueFormats.ts` | `DATE_FORMAT_CONTROL_FORM`, `DATE_PRESETS_BY_GRAIN`, `DateFormat`, `DatePreset` |
+| `fill.ts` | 4 | `shared/fill.ts` | `FILL_GROUP_FORM`, `Fill`, `addPaint`, `getPaintsCss` |
+| `markEffect.ts` | 4 | `shared/effect.ts` | `MARK_EFFECT_GROUP_FORM`, `MarkEffect`, `SHADOW_GROUP_FORM`, `Shadow`, `createMarkEffect` |
+| `material.ts` | 4 | `shared/effect.ts`, `shared/surface.ts` | `DEFAULT_GRAIN`, `Grain`, `MATERIAL_GROUP_FORM`, `Material` |
+| `numberFormat.ts` | 4 | `shared/format/valueFormats.ts` | `CURRENCY_OPTIONS`, `CurrencyCode`, `DEFAULT_NUMBER_FORMAT`, `NUMBER_FORMAT_GROUP_FORM`, `NumberFormat`, `NumberFormatType` |
+| `paint.test.ts` | 4 | `shared/paint.test.ts` |  |
+| `paint.ts` | 4 | `shared/paint.ts` | `DEFAULT_GRADIENT_ANGLE`, `DEFAULT_RADIAL_SHAPE`, `GradientStop`, `LinearPaint`, `PAINT_KINDS`, `PAINT_KIND_LABELS`, `Paint`, `PaintKind`, `RadialPaint`, `RadialShape`, `SolidPaint`, `changePaintKind`, `createColorStops`, `createLinearPaint`, `createSolidPaint`, `getAddedStopPosition`, `getGradientStopAt`, `getGradientStopsCss`, `getLinearGradientPoints`, `getPaintColor`, `getPaintCss`, `getSortedStops`, `hasDataColor`, `placeGradientStop` |
+| `position.ts` | 4 | `shared/position.ts` | `Position` |
+| `shape.ts` | 4 | `shared/surface.ts` | `SHAPE_GROUP_FORM`, `Shape` |
+| `size.ts` | 4 | `shared/layout.ts` | `Size` |
+| `spacing.ts` | 4 | `shared/layout.ts` | `Spacing` |
+| `stroke.ts` | 4 | `shared/strokeStyle.ts` | `LINE_STYLE_OPTIONS`, `LineStyle`, `STROKE_GROUP_FORM`, `Stroke` |
+| `surface.ts` | 4 | `shared/surface.ts` | `SURFACE_GROUP_ENTRIES`, `Surface`, `SurfaceStyle`, `getSurfaceStyle` |
+| `surfaceShadow.ts` | 4 | `shared/effect.ts`, `shared/surface.ts` | `DEFAULT_INNER_SHADOW`, `SURFACE_SHADOW_GROUP_FORM`, `SurfaceShadow`, `createSurfaceShadow`, `getShadowsCss` |
+| `textStyle.test.ts` | 4 | `shared/ui/groups/fontFaceOptions.test.ts` |  |
+| `textStyle.ts` | 4 | `shared/textStyle.ts`, `shared/ui/groups/fontFaceOptions.ts` | `FONT_FACES`, `FontFace`, `TEXT_STYLE_GROUP_FORM`, `TextStyle`, `getTextFaceCss`, `getTextStyleCss` |
+| `timeGrain.test.ts` | 4 | `shared/timeGrain.test.ts` |  |
+| `timeGrain.ts` | 4 | `shared/format/valueFormats.ts`, `shared/timeGrain.ts` | `TIME_GRAIN_CONTROL_FORM`, `TIME_GRAIN_OPTIONS`, `addTimeGrain`, `getPeriodEnd`, `toIsoDate` |
+| `title.ts` | 4 | `shared/title.ts` | `DEFAULT_TITLE`, `TITLE_GROUP_FORM`, `Title`, `toTitleText` |
 
 ## `shared/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `config.ts` | `shared/config.ts` | `LOCALE` |
-| `platform.ts` | `shared/platform.ts` | `isMac` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `config.ts` | 1 | `shared/config.ts` | `LOCALE` |
+| `platform.ts` | 12 | `shared/platform.ts` | `isMac` |
 
 ## `shared/format/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `formatDate.test.ts` | `shared/format/formatDate.test.ts` |  |
-| `formatDate.ts` | `shared/format/formatDate.ts` | `DateFormatter`, `PresetFormat`, `createDateFormatter`, `formatDate`, `parseDateValue`, `resolveDatePreset` |
-| `formatNumber.ts` | `shared/format/formatNumber.ts` | `NumberFormatter`, `createNumberFormatter`, `formatCompactNumber`, `formatNumber`, `formatPercent`, `resolveNumberFormat` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `formatDate.test.ts` | 4 | `shared/format/formatDate.test.ts` |  |
+| `formatDate.ts` | 4 | `shared/format/formatDate.ts` | `DateFormatter`, `PresetFormat`, `createDateFormatter`, `formatDate`, `parseDateValue`, `resolveDatePreset` |
+| `formatNumber.ts` | 4 | `shared/format/formatNumber.ts` | `NumberFormatter`, `createNumberFormatter`, `formatCompactNumber`, `formatNumber`, `formatPercent`, `resolveNumberFormat` |
 
 ## `shared/ui/controls/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `AnchorControl.css` | `shared/ui/groups/PositionGroup.css` |  |
-| `AnchorControl.tsx` | `shared/ui/groups/PositionGroup.tsx` | `AnchorControl`, `AnchorControlForm` |
-| `ColorControl.css` | `shared/ui/groups/ColorGroup.css` |  |
-| `ColorControl.tsx` | `shared/ui/groups/ColorGroup.tsx` | `ColorControl`, `ColorControlForm` |
-| `GalleryControl.css` | `dashboardStyle/StyleGallery.css` |  |
-| `GalleryControl.tsx` | `dashboardStyle/StyleGallery.tsx` | `GalleryControl`, `GalleryControlForm` |
-| `ListControl.tsx` | neu: `kind: 'list'` | `ListControl`, `ListControlForm` |
-| `NumberControl.css` | `shared/ui/controls/NumberControl.css` |  |
-| `NumberControl.tsx` | `shared/ui/controls/NumberControl.tsx` | `NumberControl`, `NumberControlForm`, `NumberControlProps` |
-| `PaintControl.css` | `shared/ui/containers/PaintEditor.css` |  |
-| `PaintControl.tsx` | `shared/ui/containers/PaintEditor.tsx`, `shared/ui/controls/PaintControl.tsx` | `PaintControl`, `PaintControlForm`, `PaintControlProps` |
-| `SegmentedControl.css` | `shared/ui/controls/SegmentedControl.css`, `shared/ui/groups/StrokeGroup.css` |  |
-| `SegmentedControl.tsx` | `shared/ui/controls/SegmentedControl.tsx` | `SegmentedControl`, `SegmentedControlForm`, `SegmentedControlProps`, `SegmentedControlStyle` |
-| `SelectControl.css` | `shared/ui/controls/SelectControl.css` |  |
-| `SelectControl.tsx` | `shared/ui/controls/SelectControl.tsx` | `SelectControl`, `SelectControlForm`, `SelectControlProps`, `SelectControlVariant` |
-| `SliderControl.tsx` | neu: `kind: 'slider'` | `SliderControl`, `SliderControlForm` |
-| `StopsControl.css` | `shared/ui/controls/GradientBarControl.css` |  |
-| `StopsControl.tsx` | `shared/ui/controls/GradientBarControl.tsx` | `StopsControl`, `StopsControlForm`, `StopsControlProps` |
-| `TextControl.tsx` | neu: `kind: 'text'` | `TextControl`, `TextControlForm` |
-| `ToggleControl.tsx` | neu: `kind: 'toggle'` | `ToggleControl`, `ToggleControlForm` |
-| `anchorOptions.test.ts` | `shared/ui/groups/positionOptions.test.ts` |  |
-| `anchorOptions.ts` | `shared/ui/groups/positionOptions.ts` | `GridPosition`, `PositionKey`, `getPositionOptions`, `toPosition`, `toPositionKey` |
-| `colorPresets.ts` | `shared/ui/controls/colorPresets.ts` | `ColorPreset`, `DATA_COLOR_PRESET`, `SharedColorPresets`, `joinColorPresets` |
-| `controls.ts` | neu: `CONTROLS`: kind → Komponente, über `FormProvider` gereicht | `CONTROLS` |
-| `numberUnits.test.ts` | `shared/ui/controls/numberUnits.test.ts` |  |
-| `numberUnits.tsx` | `shared/ui/controls/numberUnits.tsx` | `NUMBER_UNITS`, `NumberUnit`, `NumberUnitSpec`, `ShownNumber`, `getShownNumber`, `toStoredNumber` |
-| `useScrub.test.ts` | `shared/ui/controls/useScrub.test.ts` |  |
-| `useScrub.ts` | `shared/ui/controls/useScrub.ts` | `DragState`, `ScrubOptions`, `getScrubValue`, `useScrub` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `AnchorControl.css` | 14 | `shared/ui/groups/PositionGroup.css` |  |
+| `AnchorControl.tsx` | 3 / 14 | `shared/ui/groups/PositionGroup.tsx` | `AnchorControl`, `AnchorControlForm` |
+| `ColorControl.css` | 14 | `shared/ui/groups/ColorGroup.css` |  |
+| `ColorControl.tsx` | 3 / 14 | `shared/ui/groups/ColorGroup.tsx` | `ColorControl`, `ColorControlForm` |
+| `GalleryControl.css` | 14 | `dashboardStyle/StyleGallery.css` |  |
+| `GalleryControl.tsx` | 3 / 14 | `dashboardStyle/StyleGallery.tsx` | `GalleryControl`, `GalleryControlForm` |
+| `ListControl.tsx` | 3 / 14 | neu: `kind: 'list'` | `ListControl`, `ListControlForm` |
+| `NumberControl.css` | 14 | `shared/ui/controls/NumberControl.css` |  |
+| `NumberControl.tsx` | 3 / 14 | `shared/ui/controls/NumberControl.tsx` | `NumberControl`, `NumberControlForm`, `NumberControlProps` |
+| `PaintControl.css` | 14 | `shared/ui/containers/PaintEditor.css` |  |
+| `PaintControl.tsx` | 3 / 14 | `shared/ui/containers/PaintEditor.tsx`, `shared/ui/controls/PaintControl.tsx` | `PaintControl`, `PaintControlForm`, `PaintControlProps` |
+| `SegmentedControl.css` | 14 | `shared/ui/controls/SegmentedControl.css`, `shared/ui/groups/StrokeGroup.css` |  |
+| `SegmentedControl.tsx` | 3 / 14 | `shared/ui/controls/SegmentedControl.tsx` | `SegmentedControl`, `SegmentedControlForm`, `SegmentedControlProps`, `SegmentedControlStyle` |
+| `SelectControl.css` | 14 | `shared/ui/controls/SelectControl.css` |  |
+| `SelectControl.tsx` | 3 / 14 | `shared/ui/controls/SelectControl.tsx` | `SelectControl`, `SelectControlForm`, `SelectControlProps`, `SelectControlVariant` |
+| `SliderControl.tsx` | 3 / 14 | neu: `kind: 'slider'` | `SliderControl`, `SliderControlForm` |
+| `StopsControl.css` | 14 | `shared/ui/controls/GradientBarControl.css` |  |
+| `StopsControl.tsx` | 3 / 14 | `shared/ui/controls/GradientBarControl.tsx` | `StopsControl`, `StopsControlForm`, `StopsControlProps` |
+| `TextControl.tsx` | 3 / 14 | neu: `kind: 'text'` | `TextControl`, `TextControlForm` |
+| `ToggleControl.tsx` | 3 / 14 | neu: `kind: 'toggle'` | `ToggleControl`, `ToggleControlForm` |
+| `anchorOptions.test.ts` | 14 | `shared/ui/groups/positionOptions.test.ts` |  |
+| `anchorOptions.ts` | 14 | `shared/ui/groups/positionOptions.ts` | `GridPosition`, `PositionKey`, `getPositionOptions`, `toPosition`, `toPositionKey` |
+| `colorPresets.ts` | 3 | `shared/ui/controls/colorPresets.ts` | `ColorPreset`, `DATA_COLOR_PRESET`, `SharedColorPresets`, `joinColorPresets` |
+| `controls.ts` | 14 | neu: `CONTROLS`: kind → Komponente, über `FormProvider` gereicht | `CONTROLS` |
+| `numberUnits.test.ts` | 1 | `shared/ui/controls/numberUnits.test.ts` |  |
+| `numberUnits.tsx` | 1 | `shared/ui/controls/numberUnits.tsx` | `NUMBER_UNITS`, `NumberUnit`, `NumberUnitSpec`, `ShownNumber`, `getShownNumber`, `toStoredNumber` |
+| `useScrub.test.ts` | 1 | `shared/ui/controls/useScrub.test.ts` |  |
+| `useScrub.ts` | 1 | `shared/ui/controls/useScrub.ts` | `DragState`, `ScrubOptions`, `getScrubValue`, `useScrub` |
 
 ## `shared/ui/display/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `EmptyState.css` | `shared/ui/display/EmptyState.css` |  |
-| `EmptyState.tsx` | `shared/ui/display/EmptyState.tsx` | `EmptyState`, `EmptyStateIconVariant`, `EmptyStateProps`, `EmptyStateSize`, `EmptyStateTone` |
-| `IconBadge.css` | `shared/ui/display/IconBadge.css` |  |
-| `IconBadge.tsx` | `shared/ui/display/IconBadge.tsx` | `IconBadge`, `IconBadgeProps` |
-| `OptionLabel.css` | `shared/ui/display/OptionLabel.css` |  |
-| `OptionLabel.tsx` | `shared/ui/display/OptionLabel.tsx` | `OptionLabel`, `OptionLabelProps` |
-| `Panel.css` | `shared/ui/containers/Panel.css` |  |
-| `Panel.tsx` | `shared/ui/containers/Panel.tsx` | `Panel`, `PanelProps`, `PanelSide` |
-| `Surface.css` | `shared/ui/display/Surface.css` |  |
-| `SurfaceBorder.tsx` | `shared/ui/display/SurfaceBorder.tsx` | `SurfaceBorder`, `SurfaceBorderProps`, `SurfaceBorderStyle` |
-| `SurfaceLayers.tsx` | `shared/ui/display/SurfaceLayers.tsx` | `SurfaceLayers`, `SurfaceLayersProps` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `EmptyState.css` | 1 | `shared/ui/display/EmptyState.css` |  |
+| `EmptyState.tsx` | 1 | `shared/ui/display/EmptyState.tsx` | `EmptyState`, `EmptyStateIconVariant`, `EmptyStateProps`, `EmptyStateSize`, `EmptyStateTone` |
+| `IconBadge.css` | 1 | `shared/ui/display/IconBadge.css` |  |
+| `IconBadge.tsx` | 1 | `shared/ui/display/IconBadge.tsx` | `IconBadge`, `IconBadgeProps` |
+| `OptionLabel.css` | 1 | `shared/ui/display/OptionLabel.css` |  |
+| `OptionLabel.tsx` | 1 | `shared/ui/display/OptionLabel.tsx` | `OptionLabel`, `OptionLabelProps` |
+| `Panel.css` | 12 | `shared/ui/containers/Panel.css` |  |
+| `Panel.tsx` | 12 | `shared/ui/containers/Panel.tsx` | `Panel`, `PanelProps`, `PanelSide` |
+| `Surface.css` | 5 | `shared/ui/display/Surface.css` |  |
+| `SurfaceBorder.tsx` | 5 | `shared/ui/display/SurfaceBorder.tsx` | `SurfaceBorder`, `SurfaceBorderProps`, `SurfaceBorderStyle` |
+| `SurfaceLayers.tsx` | 5 | `shared/ui/display/SurfaceLayers.tsx` | `SurfaceLayers`, `SurfaceLayersProps` |
 
 ## `shared/ui/form/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `Control.css` | `shared/ui/controls/Control.css` |  |
-| `Control.tsx` | neu: `ControlForm` + `Control`, `FormProvider` | `Control`, `ControlForm`, `ControlKind`, `FormProvider` |
-| `Group.css` | `shared/ui/groups/Group.css` |  |
-| `Group.tsx` | `shared/ui/groups/Group.tsx` | `Group`, `GroupEntry`, `GroupForm`, `GroupHeadProps`, `GroupProps` |
-| `Row.css` | `shared/ui/rows/Row.css` |  |
-| `Row.tsx` | `shared/ui/rows/Row.tsx` | `Row`, `RowForm`, `RowProps`, `RowRemove` |
-| `Section.tsx` | neu: `SectionForm` + `Section` | `Section`, `SectionForm` |
-| `VisibilityControl.tsx` | `shared/ui/controls/VisibilityControl.tsx` | `VisibilityControl`, `VisibilityControlProps` |
-| `createParts.test.ts` | `shared/ui/groups/createParts.test.ts` |  |
-| `createParts.ts` | `shared/ui/groups/createParts.ts` | `Part`, `createParts` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `Control.css` | 14 | `shared/ui/controls/Control.css` |  |
+| `Control.tsx` | 3 / 14 | neu: `ControlForm` + `Control`, `FormProvider` | `Control`, `ControlForm`, `ControlKind`, `FormProvider` |
+| `Group.css` | 14 | `shared/ui/groups/Group.css` |  |
+| `Group.tsx` | 3 / 14 | `shared/ui/groups/Group.tsx` | `Group`, `GroupEntry`, `GroupForm`, `GroupHeadProps`, `GroupProps` |
+| `Row.css` | 14 | `shared/ui/rows/Row.css` |  |
+| `Row.tsx` | 3 / 14 | `shared/ui/rows/Row.tsx` | `Row`, `RowForm`, `RowProps`, `RowRemove` |
+| `Section.tsx` | 3 / 14 | neu: `SectionForm` + `Section` | `Section`, `SectionForm` |
+| `VisibilityControl.tsx` | 14 | `shared/ui/controls/VisibilityControl.tsx` | `VisibilityControl`, `VisibilityControlProps` |
+| `createParts.test.ts` | 14 | `shared/ui/groups/createParts.test.ts` |  |
+| `createParts.ts` | 14 | `shared/ui/groups/createParts.ts` | `Part`, `createParts` |
 
 ## `shared/ui/primitives/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `Button.css` | `shared/ui/primitives/Button.css` |  |
-| `Button.tsx` | `shared/ui/primitives/Button.tsx` | `Button`, `ButtonContent`, `ButtonKind`, `ButtonOptions`, `ButtonProps`, `ButtonSize`, `ButtonVariant` |
-| `Chip.css` | `shared/ui/primitives/Chip.css` |  |
-| `Chip.tsx` | `shared/ui/primitives/Chip.tsx` | `Chip`, `ChipProps` |
-| `EditableText.css` | `shared/ui/EditableText.css` |  |
-| `EditableText.tsx` | `shared/ui/EditableText.tsx` | `EditableText`, `EditableTextProps` |
-| `IconButton.css` | `shared/ui/primitives/IconButton.css` |  |
-| `IconButton.tsx` | `shared/ui/primitives/IconButton.tsx` | `IconButton`, `IconButtonProps` |
-| `Input.tsx` | `shared/ui/primitives/Input.tsx` | `Input`, `InputMode`, `InputProps` |
-| `NumberInput.css` | `shared/ui/primitives/NumberInput.css` |  |
-| `NumberInput.tsx` | `shared/ui/primitives/NumberInput.tsx` | `NumberInput`, `NumberInputProps` |
-| `Popover.css` | `shared/ui/primitives/Popover.css` |  |
-| `Popover.tsx` | `shared/ui/primitives/Popover.tsx` | `Popover`, `PopoverProps`, `PopoverRole`, `PopoverTriggerProps`, `PopoverVariant` |
-| `SelectButton.css` | `shared/ui/primitives/SelectButton.css` |  |
-| `SelectButton.tsx` | `shared/ui/primitives/SelectButton.tsx` | `SelectButton`, `SelectButtonProps` |
-| `SelectMenu.css` | `shared/ui/primitives/SelectMenu.css` |  |
-| `SelectMenu.tsx` | `shared/ui/primitives/SelectMenu.tsx` | `SelectMenu`, `SelectMenuProps` |
-| `SwatchButton.css` | `shared/ui/primitives/SwatchButton.css` |  |
-| `SwatchButton.tsx` | `shared/ui/primitives/SwatchButton.tsx` | `SwatchButton`, `SwatchButtonProps` |
-| `TextInput.css` | `shared/ui/primitives/TextInput.css` |  |
-| `TextInput.tsx` | `shared/ui/primitives/TextInput.tsx` | `TextInput`, `TextInputProps`, `TextInputVariant` |
-| `TreeView.tsx` | neu: Baum mit Tastatur (WAI-ARIA Tree) | `TreeView` |
-| `inputDraft.test.ts` | `shared/ui/primitives/inputDraft.test.ts` |  |
-| `inputDraft.ts` | `shared/ui/primitives/inputDraft.ts` | `DraftKeyAction`, `NumberBounds`, `NumberDraft`, `boundNumber`, `getArrowSteps`, `getDraftKeyAction`, `readNumberDraft` |
-| `optionItem.ts` | `shared/optionItem.ts` | `OptionItem` |
-| `popoverContext.ts` | `shared/ui/primitives/popoverContext.ts` | `ClosePopover` |
-| `useDraftValue.ts` | `shared/useDraftValue.ts` | `useDraftValue` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `Button.css` | 1 | `shared/ui/primitives/Button.css` |  |
+| `Button.tsx` | 1 | `shared/ui/primitives/Button.tsx` | `Button`, `ButtonContent`, `ButtonKind`, `ButtonOptions`, `ButtonProps`, `ButtonSize`, `ButtonVariant` |
+| `Chip.css` | 1 | `shared/ui/primitives/Chip.css` |  |
+| `Chip.tsx` | 1 | `shared/ui/primitives/Chip.tsx` | `Chip`, `ChipProps` |
+| `EditableText.css` | 1 | `shared/ui/EditableText.css` |  |
+| `EditableText.tsx` | 1 | `shared/ui/EditableText.tsx` | `EditableText`, `EditableTextProps` |
+| `IconButton.css` | 1 | `shared/ui/primitives/IconButton.css` |  |
+| `IconButton.tsx` | 1 | `shared/ui/primitives/IconButton.tsx` | `IconButton`, `IconButtonProps` |
+| `Input.tsx` | 1 | `shared/ui/primitives/Input.tsx` | `Input`, `InputMode`, `InputProps` |
+| `NumberInput.css` | 1 | `shared/ui/primitives/NumberInput.css` |  |
+| `NumberInput.tsx` | 1 | `shared/ui/primitives/NumberInput.tsx` | `NumberInput`, `NumberInputProps` |
+| `Popover.css` | 14 | `shared/ui/primitives/Popover.css` |  |
+| `Popover.tsx` | 14 | `shared/ui/primitives/Popover.tsx` | `Popover`, `PopoverProps`, `PopoverRole`, `PopoverTriggerProps`, `PopoverVariant` |
+| `SelectButton.css` | 1 | `shared/ui/primitives/SelectButton.css` |  |
+| `SelectButton.tsx` | 1 | `shared/ui/primitives/SelectButton.tsx` | `SelectButton`, `SelectButtonProps` |
+| `SelectMenu.css` | 14 | `shared/ui/primitives/SelectMenu.css` |  |
+| `SelectMenu.tsx` | 14 | `shared/ui/primitives/SelectMenu.tsx` | `SelectMenu`, `SelectMenuProps` |
+| `SwatchButton.css` | 1 | `shared/ui/primitives/SwatchButton.css` |  |
+| `SwatchButton.tsx` | 1 | `shared/ui/primitives/SwatchButton.tsx` | `SwatchButton`, `SwatchButtonProps` |
+| `TextInput.css` | 1 | `shared/ui/primitives/TextInput.css` |  |
+| `TextInput.tsx` | 1 | `shared/ui/primitives/TextInput.tsx` | `TextInput`, `TextInputProps`, `TextInputVariant` |
+| `TreeView.tsx` | 15 | neu: Baum mit Tastatur (WAI-ARIA Tree) | `TreeView` |
+| `inputDraft.test.ts` | 1 | `shared/ui/primitives/inputDraft.test.ts` |  |
+| `inputDraft.ts` | 1 | `shared/ui/primitives/inputDraft.ts` | `DraftKeyAction`, `NumberBounds`, `NumberDraft`, `boundNumber`, `getArrowSteps`, `getDraftKeyAction`, `readNumberDraft` |
+| `optionItem.ts` | 1 | `shared/optionItem.ts` | `OptionItem` |
+| `popoverContext.ts` | 1 | `shared/ui/primitives/popoverContext.ts` | `ClosePopover` |
+| `useDraftValue.ts` | 1 | `shared/useDraftValue.ts` | `useDraftValue` |
 
 ## `shared/ui/theme/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `base.css` | `styles/base.css` |  |
-| `glass.css` | `styles/glass.css` |  |
-| `themes.css` | `styles/themes.css` |  |
-| `tokens.css` | `styles/tokens.css` |  |
-| `utilities.css` | `styles/utilities.css` |  |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `base.css` | 1 | `styles/base.css` |  |
+| `glass.css` | 1 | `styles/glass.css` |  |
+| `themes.css` | 1 | `styles/themes.css` |  |
+| `tokens.css` | 1 | `styles/tokens.css` |  |
+| `utilities.css` | 1 | `styles/utilities.css` |  |
 
 ## `style/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `StylePreview.css` | `dashboardStyle/StyleGallery.css` |  |
-| `StylePreview.tsx` | `dashboardStyle/StyleGallery.tsx` | `PreviewContainerProps`, `StylePreview`, `StylePreviewProps`, `StylePreviewStyle` |
-| `materials.ts` | `dashboardStyle/types.ts`, `dashboardStyle/materials.ts` | `MaterialPreset`, `StyleSurface`, `SurfacePlace`, `createStyleSurfaces` |
-| `resolveStyle.ts` | `dashboardStyle/types.ts`, `dashboardStyle/resolveStyle.ts` | `ResolvedStyle`, `resolveStyle` |
-| `resolveSurface.ts` | neu: Fläche je Stelle aus dem Stil (`material`, `border`, `shadows`) | `resolveSurface` |
-| `styleColorPresets.ts` | `dashboardStyle/styleColorPresets.ts` | `createStyleColorPresets` |
-| `styleRecipes.ts` | `dashboardStyle/types.ts`, `dashboardStyle/styleRecipes.ts` | `ColorScheme`, `GRAPHITE`, `PageGlow`, `STYLE_RECIPES`, `STYLE_SECTION_FORM`, `StyleColors`, `StyleRecipe` |
-| `styleToTokens.ts` | neu: CSS-Variablen aus dem Stil für alles auf der Page | `styleToTokens` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `StylePreview.css` | 5 | `dashboardStyle/StyleGallery.css` |  |
+| `StylePreview.tsx` | 5 | `dashboardStyle/StyleGallery.tsx` | `PreviewContainerProps`, `StylePreview`, `StylePreviewProps`, `StylePreviewStyle` |
+| `materials.ts` | 5 | `dashboardStyle/types.ts`, `dashboardStyle/materials.ts` | `MaterialPreset`, `StyleSurface`, `SurfacePlace`, `createStyleSurfaces` |
+| `resolveStyle.ts` | 5 | `dashboardStyle/types.ts`, `dashboardStyle/resolveStyle.ts` | `ResolvedStyle`, `resolveStyle` |
+| `resolveSurface.ts` | 5 | neu: Fläche je Stelle aus dem Stil (`material`, `border`, `shadows`) | `resolveSurface` |
+| `styleColorPresets.ts` | 5 | `dashboardStyle/styleColorPresets.ts` | `createStyleColorPresets` |
+| `styleRecipes.ts` | 5 | `dashboardStyle/types.ts`, `dashboardStyle/styleRecipes.ts` | `ColorScheme`, `GRAPHITE`, `PageGlow`, `STYLE_RECIPES`, `STYLE_SECTION_FORM`, `StyleColors`, `StyleRecipe` |
+| `styleToTokens.ts` | 5 | neu: CSS-Variablen aus dem Stil für alles auf der Page | `styleToTokens` |
 
 ## `visuals/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `FieldControl.tsx` | neu: ein Feld-Slot | `FieldControl`, `FieldControlProps` |
-| `FieldDropOverlay.css` | `objects/ObjectDropOverlay.css` |  |
-| `FieldDropOverlay.tsx` | `objects/ObjectDropOverlay.tsx` | `FieldDropBoxProps`, `FieldDropOverlay`, `FieldDropOverlayProps` |
-| `VisualFormat.tsx` | neu: Format-Tab: Sections aus dem Bauplan | `VisualFormat`, `VisualFormatProps` |
-| `VisualPicker.css` | `objects/ObjectPicker.css` |  |
-| `VisualPicker.tsx` | `objects/ObjectPicker.tsx` | `VisualPicker`, `VisualPickerProps` |
-| `VisualSetup.tsx` | neu: Setup-Tab: Feld-Slots, ihre Einstellungen, `setup` | `VisualSetup`, `VisualSetupProps` |
-| `VisualTitle.tsx` | `objects/ObjectTitle.tsx` | `VisualTitle`, `VisualTitleProps` |
-| `VisualView.css` | `styles/canvas/ChartItem.css` |  |
-| `VisualView.tsx` | `objects/ObjectFrame.tsx` | `VisualView`, `VisualViewProps` |
-| `container.ts` | `objects/object.ts` | `CONTAINER_SECTION_FORM`, `VisualContainer`, `createContainer`, `resolveContainer` |
-| `place.ts` | `workspace/chartLayout.ts` | `DASHBOARD_GRID`, `Place`, `PlaceBounds`, `PlaceMode`, `ResizeDirection`, `ResizeEdges`, `findFreePlace`, `findNeighborVisualId`, `getPlaceBounds`, `movePlace`, `resizePlace` |
-| `registry.ts` | `objects/objectRegistry.ts` | `getVisualDefinition`, `visualDefinitions` |
-| `titleSection.ts` | neu: `TITLE_SECTION_FORM` | `TITLE_SECTION_FORM`, `resolveTitle` |
-| `visual.ts` | `objects/object.ts` | `Visual`, `VisualKind`, `VisualPatch`, `copyVisual`, `createVisual`, `findVisual`, `getVisualTitle`, `updateVisual` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `FieldControl.tsx` | 15 | neu: ein Feld-Slot | `FieldControl`, `FieldControlProps` |
+| `FieldDropOverlay.css` | 15 | `objects/ObjectDropOverlay.css` |  |
+| `FieldDropOverlay.tsx` | 15 | `objects/ObjectDropOverlay.tsx` | `FieldDropBoxProps`, `FieldDropOverlay`, `FieldDropOverlayProps` |
+| `VisualFormat.tsx` | 14 | neu: Format-Tab: Sections aus dem Bauplan | `VisualFormat`, `VisualFormatProps` |
+| `VisualPicker.css` | 13 | `objects/ObjectPicker.css` |  |
+| `VisualPicker.tsx` | 13 | `objects/ObjectPicker.tsx` | `VisualPicker`, `VisualPickerProps` |
+| `VisualSetup.tsx` | 15 | neu: Setup-Tab: Feld-Slots, ihre Einstellungen, `setup` | `VisualSetup`, `VisualSetupProps` |
+| `VisualTitle.tsx` | 13 | `objects/ObjectTitle.tsx` | `VisualTitle`, `VisualTitleProps` |
+| `VisualView.css` | 13 | `styles/canvas/ChartItem.css` |  |
+| `VisualView.tsx` | 13 | `objects/ObjectFrame.tsx` | `VisualView`, `VisualViewProps` |
+| `container.ts` | 11 | `objects/object.ts` | `CONTAINER_SECTION_FORM`, `VisualContainer`, `createContainer`, `resolveContainer` |
+| `place.ts` | 11 | `workspace/chartLayout.ts` | `DASHBOARD_GRID`, `Place`, `PlaceBounds`, `PlaceMode`, `ResizeDirection`, `ResizeEdges`, `findFreePlace`, `findNeighborVisualId`, `getPlaceBounds`, `movePlace`, `resizePlace` |
+| `registry.ts` | 11 | `objects/objectRegistry.ts` | `getVisualDefinition`, `visualDefinitions` |
+| `titleSection.ts` | 11 | neu: `TITLE_SECTION_FORM` | `TITLE_SECTION_FORM`, `resolveTitle` |
+| `visual.ts` | 11 | `objects/object.ts` | `Visual`, `VisualKind`, `VisualPatch`, `copyVisual`, `createVisual`, `findVisual`, `getVisualTitle`, `updateVisual` |
 
 ## `visuals/definition/`
 
-| Datei | aus | Symbole |
-|---|---|---|
-| `VisualContext.tsx` | neu: Umgebung für den Inhalt: Datensätze, Stil, Datenauswahl | `VisualContext` |
-| `visualDefinition.ts` | `objects/object.ts` | `FieldSlot`, `FormContext`, `SectionKey`, `SetupContext`, `VisualBase`, `VisualContentProps`, `VisualDefinition`, `VisualTypeDefinition` |
+| Datei | Slice | aus | Symbole |
+|---|---|---|---|
+| `VisualContext.tsx` | 6 | neu: Umgebung für den Inhalt: Datensätze, Stil, Datenauswahl | `VisualContext` |
+| `visualDefinition.ts` | 6 | `objects/object.ts` | `FieldSlot`, `FormContext`, `SectionKey`, `SetupContext`, `VisualBase`, `VisualContentProps`, `VisualDefinition`, `VisualTypeDefinition` |
 

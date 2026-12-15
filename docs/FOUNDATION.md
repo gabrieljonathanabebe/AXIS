@@ -2460,6 +2460,85 @@ sind veraltet. Der Abschnitt entfällt am Ende des Umbaus.
   altem und neuem Modell; Listen alter Ordner in der Prüf-Konfiguration;
   alte Referenzbilder nachziehen.
 
+### 16.2 Die Slices (Paket 2)
+
+Das Modell entsteht von unten nach oben und wird durch Tests geprüft,
+die Oberfläche dort, wo man sie sieht. Formen entstehen mit ihren Typen
+(S4), deshalb zeigt das Format-Panel in Slice 14 alle Sections auf
+einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
+
+| # | Slice | Inhalt | Dateien | geprüft durch |
+|---|---|---|---|---|
+| 0 | Doku | 15.5, Schritt 1; Inventar-Kopf (16.1); Issues | – | Lesen |
+| 1 | Umzug | altes Frontend nach `legacy/`, Schalter `?next`, die unveränderte Basis am Zielort | 43 | alte Smoke-Suite, pixelgleich |
+| 2 | Prüfungen | 13.1 und 15.2: Grenzen mit `legacy`, Kreise, Kopien, Ungenutztes, Probe, `lint-imports`, Doc-Größen | Konfiguration | `check.sh` streng |
+| 3 | Grammatik | `shared/ui/form/`, Formen der Control-Arten (nur Typen), `colorPresets`, Form-Test-Helfer | 17 | Tests des Helfers |
+| 4 | Bausteine | `shared/blocks/` mit ihren Formen, `shared/format/` | 25 | Form- und Unit-Tests |
+| 5 | Stil | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`) | 11 | kein `null` übrig (11.5) |
+| 6 | Daten und Vertrag | Kern von `datasets/`, `queries/`, `visuals/definition/` | 11 | Unit-Tests |
+| 7 | Chart: Modell und Daten | `chartDefinition`, `chartTypeDefinitions`, `charts/data/` | 13 | Unit-Tests |
+| 8 | Chart: Optik | `charts/appearance/`: Typen, Formen, Auflösen | 17 | Form-Tests, Auflösen |
+| 9 | Chart: Zeichnen | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala | 39 | Unit-Tests |
+| 10 | Card | `cards/` | 10 | Form- und Unit-Tests |
+| 11 | Visual und Dashboard | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/` | 10 | Reducer-Tests |
+| 12 | Schale | `app/`, Editor-Zustand und Undo, Navigator und Inspector als Rahmen | 26 | Klickliste |
+| 13 | Canvas | Raster, `GridItem`, Griffe, Toolbar, `VisualView`, `VisualTitle`, Picker | 12 | Klickliste |
+| 14 | Format-Panel | Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `Popover`, `VisualFormat`, `DashboardFormat` | 23 | Klickliste |
+| 15 | Setup und Daten | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Ziehen | 12 | Klickliste |
+| 16 | Datasets-Workspace | Profil, Kacheln, `datasets/table/`, `DatasetsWorkspace` | 32 | Klickliste |
+| 17 | Umschalten | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht | 8 + Backend | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
+| 18 | Neue Smoke-Suite | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder | – | die Suite selbst |
+| 19 | Docs Schritt 2 | 15.5, Schritt 2 | – | Lesen |
+
+- Welche Zieldatei in welchen Slice gehört, sagt die Spalte „Slice“ im
+  Anhang des Inventars. Die Dateien der Grammatik entstehen in Slice 3
+  mit ihren Typen und bekommen in Slice 14 ihre Komponente („3 / 14“).
+- In Slice 14 haben die Charts noch keine Daten: Container und Titel
+  prüft seine Klickliste, Achsen, Legende und Farbskala die von Slice 15.
+- Ask Cevyn kommt in Slice 17: Das Backend kann nicht ohne Wegwerf-Code
+  beide Wortschätze bedienen.
+- Slice 1 zieht nur Dateien an ihren Zielort, die sich laut Inventar gar
+  nicht ändern und nur Unverändertes importieren (Theme-CSS, Primitives,
+  Display, API-Client, kleine Helfer); CSS zieht mit seiner Komponente.
+  Alles andere zieht nach `legacy/`.
+
+### 16.3 Ablauf je Slice (Paket 3)
+
+1. **Abgleich:** Der Agent liest den Abschnitt des Slices und seine
+   Inventar-Zeilen, vergleicht mit dem Code und meldet Lücken, bevor er
+   Code zeigt. Was den Plan ändert, kommt zuerst in den Plan (18).
+2. **Übernehmen statt abtippen:** Ist eine Zieldatei eine alte Datei mit
+   kleinen Änderungen, zeigt der Agent zuerst einen Kopier-Befehl aus
+   `legacy/` und dann nur die Änderungen. Neue und stark geänderte
+   Dateien tippt der Nutzer ganz.
+3. **Code und Tests zusammen.**
+4. **`scripts/check.sh --smoke-light`** ist grün; die alte Suite bleibt
+   grün, solange es `legacy/` gibt.
+5. **Klickliste** ab Slice 12, unter `?next`, die Konsole ohne Fehler.
+6. **`ROADMAP.md`** nachgeführt, ein PR, der Nutzer merged.
+
+### 16.4 Klicklisten
+
+| # | Punkte |
+|---|---|
+| 12 | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces; Panels ein- und ausklappen; hell und dunkel; Undo und Redo per Tastenkürzel ohne Fehler |
+| 13 | Chart und Card anlegen; verschieben, Größe ändern, kopieren, löschen; Undo und Redo; Titel direkt bearbeiten |
+| 14 | jede Section auf- und zuklappen; Werte ändern wirken; Auge blendet aus; Auto und eigen; `details`-Popover; Page und Stil-Galerie; Stil wechseln |
+| 15 | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten |
+| 16 | Profil, Tabelle, Filter, Upload eines Datensatzes |
+| 17 | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next` |
+
+### 16.5 Was wo gelöscht wird
+
+| Slice | gelöscht |
+|---|---|
+| 0 | `COMPONENTS.md`, `design-findings.md`, Skill `deletion-scan` |
+| 1 | nichts; alles zieht um |
+| 2 | `eslint.boundaries.config.js`, `check:boundaries`, `\|\| true` und `--no-exit-code` in den Skripten |
+| 3–16 | nichts; `legacy/` bleibt eingefroren |
+| 17 | `src/legacy/`, die alte Smoke-Suite mit ihren Bildern, der Schalter, die Ausnahmen für `legacy/` in den Prüfungen, im Backend `'none'` und die alten Aktionen |
+| 19 | `FOUNDATION.md`, `FOUNDATION_INVENTORY.md`, in `AGENTS.md` „Während des Umbaus“ |
+
 ## 17. Ideen für später
 
 Was beim Planen auffällt, aber nicht in den Umbau gehört. Beim Merge
@@ -2510,11 +2589,9 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
     Zielpfad, jedes Symbol seine Datei (Anhang „Zielbild“ im Inventar).
   - Prüfungen und Schluss-Probe (13.1): fertig.
 - **Stück 12 (entschieden): Regeln, Begriffe und Docs** (Abschnitt 15).
-- **Stück 13: Reihenfolge der Umsetzung.** Löschen, Commits, Tests,
-  Smoke; Prüfungen nach dem Strangler-Muster (neue Ordner streng, alte
-  ungeprüft bis leer, ESLint `--suppress-all` wo nötig, am Ende ganz
-  `src/` streng); der Doku-PR (15.5) als erster Schritt; die neue
-  `ROADMAP.md`.
+- **Stück 13: Reihenfolge der Umsetzung** (Abschnitt 16). Pakete 1–3
+  entschieden. Offen: die Schale (`App.tsx`, Layout) und Paket 4, die
+  neue `ROADMAP.md` aus den Slices.
 - **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
   (Liste, Profil, Tabelle, Upload, Feldrollen). Das Fundament legt nur
   die Orte seiner Dateien und die Schnittstelle zu den Visuals fest
