@@ -12,7 +12,7 @@ Format-Panel und Canvas. Sie ist der einzige Maßstab für diesen Umbau.
 - Code, Kommentare und Commit-Messages sind Englisch, Erklärungen
   Deutsch.
 
-**Stand:** Stücke 1–12 entschieden, Stück 13 offen (Abschnitt 17). Ideen für später: Abschnitt 16.
+**Stand:** Stücke 1–12 entschieden, Stück 13 in Arbeit (Abschnitt 16). Offen: Abschnitt 18. Ideen für später: Abschnitt 17.
 Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 über den Ist-Zustand stehen in den anderen Dokumenten.
 
@@ -30,7 +30,7 @@ Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 | 10 | Stil | entschieden |
 | 11 | Alle Dateien, Typ-Inventar, Ordner | entschieden (`FOUNDATION_INVENTORY.md`, 13) |
 | 12 | Regeln, Begriffe und Docs | entschieden (15) |
-| 13 | Reihenfolge der Umsetzung | offen |
+| 13 | Reihenfolge der Umsetzung | in Arbeit (16) |
 
 ## 1. Grundregeln
 
@@ -2126,7 +2126,7 @@ keinen Kreis.
 ## 14. Format-Klick (gelöscht)
 
 Formatieren per Klick auf den Canvas entfällt ganz. Kommt es zurück,
-meldet ein Klickziel einfach seinen `SectionKey`. Steht in Abschnitt 16.
+meldet ein Klickziel einfach seinen `SectionKey`. Steht in Abschnitt 17.
 
 ## 15. Stück 12: Regeln, Begriffe und Docs
 
@@ -2342,7 +2342,7 @@ die Größen (P1).
   Hinweis „veraltet; das Zielbild steht in `FOUNDATION.md`“;
 - in diesem Plan werden Abschnitt 1, die Regeln aus 13 und 13.1 und
   15.2–15.3 zu Verweisen auf §21;
-- je Zeile aus Abschnitt 16 ein `idea`-Issue; die offene „leere
+- je Zeile aus Abschnitt 17 ein `idea`-Issue; die offene „leere
   Kategorie“ des alten Glossars wird ein `tech-debt`-Issue;
 - die Links in `README.md` passen zu den Docs.
 
@@ -2406,7 +2406,28 @@ sind veraltet. Der Abschnitt entfällt am Ende des Umbaus.
 | Cascade Layers je Ebene (ROADMAP 3.14, Teil 10) | C11; die Komponenten werden neu geschrieben |
 | Label `accessibility` (unbenutzt) | gelöscht |
 
-## 16. Ideen für später
+## 16. Stück 13: Reihenfolge der Umsetzung
+
+### 16.1 Grundsätze (Paket 1)
+
+- **Das Inventar wird zu Beginn des Umbaus eingefroren.** Es ist ein
+  Schnappschuss des alten Codes; neu erzeugen ergäbe während des Umbaus
+  keinen Sinn, und die Urteile stünden sonst zweimal (Plan und Skripte).
+  Der Doku-PR ersetzt seinen Kopf:
+
+  ```text
+  Stand bei Umbau-Start, von Hand gepflegt.
+  Bei Widerspruch gilt FOUNDATION.md.
+  ```
+
+  - Ändert sich der Plan, ändert ein Doku-Commit Plan und betroffene
+    Inventar-Zeilen gemeinsam (Zeile und Anhang „Zielbild“).
+  - Das Inventar zeigt keinen Fortschritt; der steht in Roadmap und PRs.
+  - Bis zum Start bleibt der Anwendungscode unverändert.
+  - Entfällt: „Erzeugt aus dem Code … Nicht von Hand bearbeiten“; die
+    Hilfsskripte kommen nicht ins Repo.
+
+## 17. Ideen für später
 
 Was beim Planen auffällt, aber nicht in den Umbau gehört. Beim Merge
 wird jede Zeile ein Issue mit dem Label `idea`. Beim Planen aller
@@ -2444,7 +2465,7 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 | Stil als Datei exportieren und importieren (wie Themes in Power BI) | Stück 11, Style |
 | „Alles auf den Stil zurücksetzen“: jeder eigene Wert wieder Auto | Stück 11, Style |
 
-## 17. Offen
+## 18. Offen
 
 - **Stück 11 (entschieden): Inventar, Beschreibungen, Ordner.**
   - Inventar aller Typen und exportierten Symbole:
