@@ -2391,7 +2391,7 @@ sind veraltet. Der Abschnitt entfällt am Ende des Umbaus.
 | Heute | Neu |
 |---|---|
 | Ebenen Container, Element, Group, Row, Control, Primitive; Endungen `…Element`, `…Editor`; Basis `Editor` | Tab, Section, Group, Row, Control aus Formen (6.1) |
-| `createParts`, `getVisibility`, eigene Zeilen als `children`, Untergruppen, Group-Varianten, „Hülle nur mit Fachwissen“, „Kleine Group im Element“ | Formen; `Group` zeichnet (6.3) |
+| `getVisibility`, eigene Zeilen als `children`, Untergruppen, Group-Varianten, „Hülle nur mit Fachwissen“, „Kleine Group im Element“ | Formen; `Group` zeichnet (6.3) |
 | „Ein Popover beginnt eine neue Hierarchie“, Grenztyp `editors` | `details`-Popover zeichnet `Group` aus der Form (6.6) |
 | Ausnahmen-Liste (`ObjectFrame`, `ObjectPicker`, `StyleGallery` …) | `gallery`-Control, Rollenwörter |
 | S1 „Domäne zuerst“ mit der Liste der alten Ordner | Schichten (13) |
@@ -2426,6 +2426,39 @@ sind veraltet. Der Abschnitt entfällt am Ende des Umbaus.
   - Bis zum Start bleibt der Anwendungscode unverändert.
   - Entfällt: „Erzeugt aus dem Code … Nicht von Hand bearbeiten“; die
     Hilfsskripte kommen nicht ins Repo.
+- **`main` bleibt nach jedem Slice grün und lauffähig.** Ein Slice ist
+  ein Chat und ein PR; `scripts/check.sh` ist grün, die App startet.
+  Kein langer Umbau-Branch.
+- **Neu wird daneben aufgebaut, das Alte nicht umgebaut:**
+
+  ```text
+  src/legacy/…   altes Frontend: eingefroren, ungeprüft
+  src/charts/…   neues Frontend am Zielort: streng geprüft
+  main.tsx       mit ?next das neue Frontend, sonst das alte
+  ```
+
+  - Das alte Frontend zieht einmal nach `legacy/` (per Skript, Importe
+    mit). Was sich laut Plan gar nicht ändert und von beiden genutzt
+    wird, zieht gleich an seinen Zielort; `legacy/` importiert es von
+    dort. Geteilte Dateien ändern sich danach nur ergänzend; ändert sich
+    ihre Form, entsteht die neue Datei am Zielort und die alte bleibt in
+    `legacy/`.
+  - Neuer Code importiert nie aus `legacy/` (Grenzprüfung). Zwischen Alt
+    und Neu gibt es keinen Adapter.
+  - Das Backend ändert sich bis zum Umschalten nur ergänzend; was das
+    alte Frontend bricht, kommt erst im Umschalt-Slice.
+  - Alle Prüfungen laufen streng, nur `legacy/` ist ausgenommen; eine
+    Liste mit `--suppress-all` ist dann voraussichtlich nicht nötig.
+  - Am Ende: Schalter weg, `legacy/` gelöscht, Prüfungen über ganz `src/`.
+- **Smoke-Bilder:** Die alte Suite läuft unverändert weiter, solange es
+  `legacy/` gibt; das alte Frontend ändert sich nicht, also bleibt sie
+  grün und schützt die geteilten Dateien. Alte Bilder werden nie
+  aktualisiert, nur gelöscht (mit `legacy/`). Das neue Frontend prüfen
+  bis dahin Form- und Unit-Tests und je Slice eine kurze Klickliste im
+  Browser; eine neue Suite mit neuen Bildern kommt am Ende.
+- **Entfällt:** das alte Panel Stück für Stück umbauen; Adapter zwischen
+  altem und neuem Modell; Listen alter Ordner in der Prüf-Konfiguration;
+  alte Referenzbilder nachziehen.
 
 ## 17. Ideen für später
 
