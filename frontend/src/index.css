@@ -1,65 +1,18 @@
-@import './styles/tokens.css';
-@import './styles/themes.css';
-@import './styles/base.css';
+@import './shared/ui/theme/tokens.css';
+@import './shared/ui/theme/themes.css';
+@import './shared/ui/theme/base.css';
 
 @import './shared/ui/primitives/Button.css';
 @import './shared/ui/primitives/Chip.css';
-@import './shared/ui/controls/CheckList.css';
-@import './shared/ui/groups/ColorGroup.css';
 @import './shared/ui/primitives/SwatchButton.css';
-@import './shared/ui/rows/Row.css';
-@import './shared/ui/containers/Editor.css';
-@import './shared/ui/EditableText.css';
+@import './shared/ui/primitives/EditableText.css';
 @import './shared/ui/display/EmptyState.css';
-@import './shared/ui/containers/FormatPanel.css';
-@import './shared/ui/groups/Group.css';
-@import './shared/ui/controls/GradientBarControl.css';
 @import './shared/ui/display/IconBadge.css';
 @import './shared/ui/primitives/IconButton.css';
-@import './shared/ui/display/MiniHistogram.css';
 @import './shared/ui/primitives/NumberInput.css';
 @import './shared/ui/display/OptionLabel.css';
-@import './shared/ui/primitives/SelectMenu.css';
-@import './shared/ui/containers/PaintEditor.css';
-@import './charts/format/paletteOptions.css';
-@import './shared/ui/containers/Panel.css';
-@import './shared/ui/primitives/Popover.css';
-@import './shared/ui/groups/PositionGroup.css';
-@import './shared/ui/controls/RangeControl.css';
-@import './shared/ui/controls/NumberControl.css';
 @import './shared/ui/primitives/SelectButton.css';
-@import './shared/ui/controls/SelectControl.css';
-@import './shared/ui/controls/SegmentedControl.css';
-@import './datasets/StatTile.css';
-@import './shared/ui/groups/StrokeGroup.css';
-@import './shared/ui/display/Surface.css';
 @import './shared/ui/primitives/TextInput.css';
-@import './shared/ui/tiles/Tile.css';
 
-@import './shared/ui/controls/Control.css';
-@import './styles/glass.css';
-@import './styles/utilities.css';
-@import './app/App.css';
-@import './app/TopBar.css';
-@import './app/NavigationRail.css';
-
-@import './workspace/BuildPanel.css';
-@import './objects/ObjectPicker.css';
-@import './datasets/DatasetTile.css';
-@import './datasets/FieldList.css';
-
-@import './ai/AskCevynBar.css';
-@import './workspace/CanvasPanel.css';
-@import './styles/canvas/ChartItem.css';
-@import './charts/EChartCanvas.css';
-@import './charts/ChartColorScale.css';
-@import './charts/ChartLegend.css';
-@import './cards/CardItem.css';
-@import './objects/ObjectDropOverlay.css';
-@import './dashboardStyle/StyleGallery.css';
-
-@import './table/DataTable.css';
-@import './datasets/DataPanel.css';
-@import './datasets/DataProfile.css';
-
-@import './workspace/DragPreviewOverlay.css';
+@import './shared/ui/theme/glass.css';
+@import './shared/ui/theme/utilities.css';
