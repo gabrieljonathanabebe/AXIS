@@ -95,9 +95,9 @@ scripts/check.sh --smoke        # plus smoke test, both themes
 
 ## 16. Git: Branch, Checkpoint, PR
 
-Gearbeitet wird je Slice auf einem eigenen Branch, angelegt vom
-aktuellen `main` (`git switch main && git pull && git switch -c
-slice/<n>-<name>`); `main` ändert sich nur durch einen Merge.
+Gearbeitet wird je Slice auf einem eigenen Branch; `main` ändert sich nur
+durch einen Merge. Den Branch legt der Nutzer nach dem Merge an, vor dem
+neuen Chat; der neue Agent prüft ihn nur.
 
 Nach einer abgeschlossenen Einheit (Feature, Fix, Block eines Slices)
 schlägt der Agent einen Checkpoint vor, nie mitten in einer
@@ -123,8 +123,9 @@ der Nutzer merged mit „Create a merge commit“:
 ```bash
 cd "$(git rev-parse --show-toplevel)"
 gh pr create --fill
-# after the merge on GitHub:
-git switch main && git pull && git branch -d slice/<n>-<name>
+# after the merge on GitHub: close this slice, open the next one
+git switch main && git pull && git branch -d slice/<n>-<name> && \
+git switch -c slice/<n+1>-<name>
 ```
 
 ## 17. Kommunikation
@@ -174,12 +175,12 @@ einem prüfbaren Zwischenstand.
   vorher | jetzt.
 
 **Am Ende:** Prüfungen, `ROADMAP.md` nachführen, Checkpoint vorschlagen
-und unaufgefordert die Übergabe für den nächsten Chat als kopierbaren
-Prompt. Sie nennt den nächsten Slice mit seiner Zeile in der Roadmap
-(während des Umbaus: `FOUNDATION.md` 16.2), sein Ziel, offene
-Entscheidungen und nur die nötigen Dateien. Sie nennt keinen erledigten
-Stand (der steht in Git) und hält fest, dass der Nutzer den Code selbst
-eintippt.
+und unaufgefordert den PR-Befehl, den Branch-Block (§16) und die Übergabe
+für den nächsten Chat als kopierbaren Prompt. Sie nennt den nächsten
+Slice mit seiner Zeile in der Roadmap (während des Umbaus:
+`FOUNDATION.md` 16.2), sein Ziel, offene Entscheidungen und nur die
+nötigen Dateien. Sie nennt keinen erledigten Stand (der steht in Git) und
+hält fest, dass der Nutzer den Code selbst eintippt.
 
 ## 19. Code-Struktur
 
