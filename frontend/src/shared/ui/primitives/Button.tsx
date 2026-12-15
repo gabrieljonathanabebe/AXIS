@@ -36,9 +36,9 @@ type ButtonProps = ButtonContent &
 /** Classes of each kind; a size extends the first one. */
 const KIND_CLASSES = {
   chip: 'chip',
-  icon: 'icon-button control-surface',
-  swatch: 'button swatch-button control-surface',
-  text: 'button control-surface',
+  icon: 'icon-button pill',
+  swatch: 'button swatch-button pill',
+  text: 'button pill',
   tile: 'tile is-interactive',
 } satisfies Record<ButtonKind, string>
 

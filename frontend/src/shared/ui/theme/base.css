@@ -67,9 +67,9 @@ h2 {
   letter-spacing: -0.01em;
 }
 
-/* Surface of every pill control (`Button`, `TextInput`): background, thin
-   border, round ends. Here, before the components, so they can change it. */
-.control-surface {
+/* Pill shape of `Button` and `TextInput`: background, thin border,
+   round ends. Here, before the components, so they can change it. */
+.pill {
   background: var(--color-surface-default);
   border: var(--border-width-thin) solid;
   border-color: var(--control-border-color, var(--color-border-subtle));
