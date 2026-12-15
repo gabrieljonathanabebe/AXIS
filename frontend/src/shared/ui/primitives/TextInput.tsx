@@ -88,7 +88,11 @@ function TextInput({
   const input = (
     <Input
       {...inputProps}
-      className={['text-input', icon ? 'has-icon' : '', className]
+      className={[
+        'text-input control-surface',
+        icon ? 'has-icon' : '',
+        className,
+      ]
         .filter(Boolean)
         .join(' ')}
       type="text"

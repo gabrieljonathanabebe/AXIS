@@ -1201,7 +1201,7 @@ type ChartTypeDefinition = VisualTypeDefinition & {
   kartesisch X axis · Y axis · Color, bei Scatter dazu Size; Kreis
   Category · Value, ohne Color (die Kategorie färbt). Heute heißen sie
   beim Bar-Chart Category · Value · Series · Color.
-- Prüfung (Skript): kein Vergleich mit Charttyp-Namen im Code; die
+- Prüfung (ESLint): kein Vergleich mit Charttyp-Namen im Code; die
   ECharts-Ausgabe `type: 'bar'` ist erlaubt.
 
 ### 8.3 Daten auflösen
@@ -2176,41 +2176,31 @@ src/
 ### 13.1 Prüfungen (Schritt 5)
 
 Welche Werkzeuge was sichern, steht in `DEVELOPMENT.md` §21 (Prüfungen).
-Slice 2 macht sie streng in `scripts/check.sh`; hier steht, wie:
+Seit Slice 2 laufen sie streng in `scripts/check.sh`, ohne `legacy/`:
 
-```js
-// eslint.config.js: element types from bottom to top; each may import
-// the ones below it, with three exceptions
-const LAYERS = [
-  ['shared-root', 'src/shared/*.ts'],
-  ['api', 'src/shared/api'],
-  ['blocks', 'src/shared/blocks'],
-  ['format', 'src/shared/format'],
-  ['ui', 'src/shared/ui'],
-  ['style', 'src/style'],
-  ['queries', 'src/queries'],
-  ['datasets', 'src/datasets'],
-  ['definition', 'src/visuals/definition'],
-  ['kind', 'src/(charts|cards)'],
-  ['visuals', 'src/visuals'],
-  ['dashboard', 'src/dashboard'],
-  ['ai', 'src/ai'],
-  ['editor', 'src/editor'],
-  ['app', 'src/app'],
-  ['entry', 'src/main.tsx'],
-]
-// 1. blocks → ui: only `import type` (the grammar of the forms)
-// 2. a kind imports no other kind
-// 3. above visuals nobody imports a kind; they ask the registry
-```
+- **Grenzen und Probe** stehen in `frontend/eslint.config.js`: die
+  Schichten als Liste `LAYERS`, die Probe als Regeln mit
+  `no-restricted-syntax` statt als eigenes Skript. Eine Datei außerhalb
+  der Schichten ist ein Fehler.
+- **`legacy/`:** Neuer Code importiert nie daraus, auch CSS nicht. Die
+  Ausnahme für `main.tsx` (`allowImports('entry', ['legacy'])`) und die
+  Ausnahmen in `knip.json`, `.jscpd.json` und `check:cycles` entfallen in
+  Slice 17.
+- **Basis nur für `legacy/`:** `legacy/` zählt für `knip` als Nutzer.
+  Was nur dort gebraucht wurde, meldet `knip` ab Slice 17.
+- **Vorbau:** Baut ein Slice Code, dessen Verbraucher später kommt, trägt
+  er den Ordner als `entry` in `knip.json` ein (zusammen mit
+  `src/main.tsx`). Der Slice, der ihn anschließt, streicht ihn;
+  spätestens in Slice 17 ist die Liste leer.
 
-**Die Probe (Skript)** prüft:
+**Die Probe** prüft:
 
 - kein `types.ts` (Ausnahme `datasets/` bis zu seinem Stück);
 - kein Vergleich von `kind` mit einem Art-Namen außerhalb der Registry
-  und der Arten;
-- kein Vergleich mit Charttyp-Namen außerhalb von
-  `chartTypeDefinitions.ts` (8.2);
+  (`visuals/registry.ts`) und der Arten;
+- kein Vergleich von `type` mit Charttyp-Namen außerhalb von
+  `chartTypeDefinitions.ts` (8.2); eine neue Art oder ein neuer Charttyp
+  kommt in die Namenslisten der Config;
 - Beschreibungen heißen `…_SECTION_FORM`, `…_GROUP_FORM`,
   `…_CONTROL_FORM`, `…_GROUP_ENTRIES`.
 
