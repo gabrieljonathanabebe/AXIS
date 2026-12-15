@@ -1971,7 +1971,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `StrokeGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
-| `lineStyleOptions` | Konstante, intern | zieht um | `LINE_STYLE_OPTIONS` in `shared/stroke.ts` | S11 | manuell |
+| `lineStyleOptions` | Konstante, intern | zieht um | `LINE_STYLE_OPTIONS` in `shared/blocks/stroke.ts` | S11 | manuell |
 | `StrokeGroup` | Komponente | ersetzt | `STROKE_GROUP_FORM` | S11 | manuell |
 
 **`TextStyleGroup.tsx`** – **ersetzt** → `TEXT_STYLE_GROUP_FORM` (Daten) (S11)<br>Ziel: keine eigene Datei (`TEXT_STYLE_GROUP_FORM` in `shared/blocks/textStyle.ts`)
@@ -1989,11 +1989,11 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `TitleGroupProps` | Typ, intern | entfällt | mit der Komponente | S11 | manuell |
 | `TitleGroup` | Komponente | ersetzt | `TITLE_SECTION_FORM` (visuals/) | S11 | manuell |
 
-**`alignmentOptions.ts`** – **zieht um** → nach `shared/alignment.ts`, neben `Alignment` (S11)<br>Ziel: `shared/blocks/alignment.ts`
+**`alignmentOptions.ts`** – **zieht um** → nach `shared/blocks/alignment.ts`, neben `Alignment` (S11)<br>Ziel: `shared/blocks/alignment.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `ALIGNMENT_OPTIONS` | Konstante | zieht um | nach `shared/alignment.ts` | S11 | manuell |
+| `ALIGNMENT_OPTIONS` | Konstante | zieht um | nach `shared/blocks/alignment.ts` | S11 | manuell |
 
 **`createParts.test.ts`** – **bleibt**<br>Ziel: `shared/ui/form/createParts.test.ts`
 
@@ -2956,12 +2956,12 @@ liegen (310 Dateien). Jedes Symbol steht in genau einer Datei.
 | `place.ts` | 11 | `workspace/chartLayout.ts` | `DASHBOARD_GRID`, `Place`, `PlaceBounds`, `PlaceMode`, `ResizeDirection`, `ResizeEdges`, `findFreePlace`, `findNeighborVisualId`, `getPlaceBounds`, `movePlace`, `resizePlace` |
 | `registry.ts` | 11 | `objects/objectRegistry.ts` | `getVisualDefinition`, `visualDefinitions` |
 | `titleSection.ts` | 11 | neu: `TITLE_SECTION_FORM` | `TITLE_SECTION_FORM`, `resolveTitle` |
-| `visual.ts` | 11 | `objects/object.ts` | `Visual`, `VisualKind`, `VisualPatch`, `copyVisual`, `createVisual`, `findVisual`, `getVisualTitle`, `updateVisual` |
+| `visual.ts` | 11 | `objects/object.ts` | `Visual`, `VisualData`, `VisualKind`, `copyVisual`, `createVisual`, `findVisual`, `getVisualTitle`, `updateVisual` |
 
 ## `visuals/definition/`
 
 | Datei | Slice | aus | Symbole |
 |---|---|---|---|
 | `VisualContext.tsx` | 6 | neu: Umgebung für den Inhalt: Datensätze, Stil, Datenauswahl | `VisualContext` |
-| `visualDefinition.ts` | 6 | `objects/object.ts` | `FieldSlot`, `FormContext`, `SectionKey`, `SetupContext`, `VisualBase`, `VisualContentProps`, `VisualDefinition`, `VisualTypeDefinition` |
+| `visualDefinition.ts` | 6 | `objects/object.ts` | `AnyVisual`, `FieldSlot`, `FormContext`, `SectionKey`, `SetupContext`, `VisualBase`, `VisualContentProps`, `VisualDefinition`, `VisualPatch`, `VisualTypeDefinition` |
 
