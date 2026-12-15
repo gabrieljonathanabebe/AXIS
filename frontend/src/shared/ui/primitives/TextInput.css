@@ -6,10 +6,6 @@
   color: var(--color-text-primary);
   font: inherit;
   font-size: var(--control-font-size, var(--font-size-xs));
-  background: var(--color-surface-default);
-  border: var(--border-width-thin) solid;
-  border-color: var(--control-border-color, var(--color-border-subtle));
-  border-radius: var(--radius-pill);
 }
 
 .text-input::placeholder {

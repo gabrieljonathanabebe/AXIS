@@ -50,7 +50,7 @@ Lucide und kommen über `createLucideIcon()` dazu.
 ## 13. Prüfungen
 
 ```bash
-scripts/check.sh                # backend and frontend: format, lint, build, tests
+scripts/check.sh                # format, lint, structure, build, tests, doc sizes
 scripts/check.sh --smoke-light  # plus smoke test, light theme only
 scripts/check.sh --smoke        # plus smoke test, both themes
 ```
@@ -378,21 +378,21 @@ nicht mehr     Frame, Wrapper, Box, Instance, Manager, Helper, Element;
 
 ### Prüfungen
 
-| Werkzeug                             | sichert                              | Befehl              |
-| ------------------------------------ | ------------------------------------ | ------------------- |
-| ESLint                               | Lint                                 | `npm run lint`      |
-| Vitest                               | C4, Form-Tests                       | `npm run test`      |
-| pytest                               | C4 im Backend                        | `uv run pytest`     |
-| `openapi-typescript`                 | API-Typen erzeugt, nie von Hand (C1) | `npm run api:types` |
-| `eslint-plugin-boundaries`           | S2, S3, Schichten                    | geplant (Slice 2)   |
-| `consistent-type-imports`            | reine Typ-Importe als `import type`  | geplant (Slice 2)   |
-| `madge --circular`, ohne Typ-Importe | S3                                   | geplant (Slice 2)   |
-| `jscpd`, Schwelle 0                  | C1, S6                               | geplant (Slice 2)   |
-| `knip`                               | C1, C9                               | geplant (Slice 2)   |
-| Probe (Skript)                       | S5, M6, Namen der Formen             | geplant (Slice 2)   |
-| `import-linter`                      | S2, S3 im Backend                    | geplant (Slice 2)   |
-| Doc-Größen                           | Budget je Doc (`AGENTS.md`)          | geplant (Slice 2)   |
+| Werkzeug                             | sichert                              | Befehl                 |
+| ------------------------------------ | ------------------------------------ | ---------------------- |
+| ESLint                               | Lint                                 | `npm run lint`         |
+| Vitest                               | C4, Form-Tests                       | `npm run test`         |
+| pytest                               | C4 im Backend                        | `uv run pytest`        |
+| `openapi-typescript`                 | API-Typen erzeugt, nie von Hand (C1) | `npm run api:types`    |
+| `eslint-plugin-boundaries`           | S2, S3, Schichten                    | `npm run lint`         |
+| `consistent-type-imports`            | reine Typ-Importe als `import type`  | `npm run lint`         |
+| `madge --circular`, ohne Typ-Importe | S3                                   | `npm run check:cycles` |
+| `jscpd`, Schwelle 0                  | C1, S6                               | `npm run check:copies` |
+| `knip`                               | C1, C9                               | `npm run check:unused` |
+| Probe (ESLint)                       | S5, M6, Namen der Formen             | `npm run lint`         |
+| `import-linter`                      | S2, S3 im Backend                    | `uv run lint-imports`  |
+| Doc-Größen                           | Budget je Doc (`AGENTS.md`)          | `scripts/check.sh`     |
 
-Die oberen vier scheitern heute in `scripts/check.sh`. Die geplanten
-melden zum Teil schon als Bericht (`npm run check:…`,
-`uv run lint-imports`); Slice 2 macht sie streng (`FOUNDATION.md` 13.1).
+Alle scheitern in `scripts/check.sh` (`FOUNDATION.md` 13.1). Ausgenommen
+sind `frontend/src/legacy/` von den Strukturprüfungen (bis Slice 17),
+`ARCHITECTURE.md` und `DESIGN_SYSTEM.md` von den Doc-Größen (bis Slice 20).

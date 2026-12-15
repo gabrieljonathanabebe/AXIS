@@ -1,6 +1,11 @@
 {
   "path": ["src", "../backend/app"],
   "format": ["typescript", "tsx", "python", "css"],
-  "ignore": ["**/__pycache__/**", "**/shared/api/schema.ts"],
+  "ignore": [
+    "**/src/legacy/**",
+    "**/__pycache__/**",
+    "**/shared/api/schema.ts"
+  ],
+  "threshold": 0,
   "reporters": ["console"]
 }

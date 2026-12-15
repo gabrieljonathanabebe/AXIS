@@ -7,10 +7,9 @@
     "api:types": "uv run --directory ../backend python -m scripts.export_openapi | openapi-typescript --root-types --root-types-no-schema-prefix -o src/shared/api/schema.ts && prettier --write src/shared/api/schema.ts",
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "check:boundaries": "eslint --config eslint.boundaries.config.js src",
     "check:copies": "jscpd",
-    "check:cycles": "madge --circular --extensions ts,tsx --ts-config tsconfig.app.json src || true",
-    "check:unused": "knip --no-exit-code",
+    "check:cycles": "madge --circular --extensions ts,tsx --ts-config tsconfig.app.json --exclude '^legacy/' src",
+    "check:unused": "knip",
     "format": "prettier --write . ../docs ../AGENTS.md ../README.md",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -51,6 +50,16 @@
     "typescript-eslint": "^8.67.0",
     "vite": "^8.2.2",
     "vitest": "^5.1.0"
+  },
+  "madge": {
+    "detectiveOptions": {
+      "ts": {
+        "skipTypeImports": true
+      },
+      "tsx": {
+        "skipTypeImports": true
+      }
+    }
   },
   "overrides": {
     "madge": {

@@ -36,9 +36,6 @@ root_package = "app"
 [[tool.importlinter.contracts]]
 name = "Domains point down: main -> ai -> queries -> datasets"
 type = "layers"
-layers = [
-    "app.main",
-    "app.ai",
-    "app.queries",
-    "app.datasets",
-]
+containers = ["app"]
+layers = ["main", "ai", "queries", "datasets"]
+exhaustive = true
