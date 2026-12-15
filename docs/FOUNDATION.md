@@ -12,7 +12,7 @@ Format-Panel und Canvas. Sie ist der einzige Maßstab für diesen Umbau.
 - Code, Kommentare und Commit-Messages sind Englisch, Erklärungen
   Deutsch.
 
-**Stand:** Stücke 1–12 entschieden, Stück 13 in Arbeit (Abschnitt 16). Offen: Abschnitt 18. Ideen für später: Abschnitt 17.
+**Stand:** Stücke 1–13 entschieden (Umsetzung: Abschnitt 16). Offen: Abschnitt 18. Ideen für später: Abschnitt 17.
 Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 über den Ist-Zustand stehen in den anderen Dokumenten.
 
@@ -30,7 +30,7 @@ Alles hier ist **geplant**, nichts davon ist implementiert. Aussagen
 | 10 | Stil | entschieden |
 | 11 | Alle Dateien, Typ-Inventar, Ordner | entschieden (`FOUNDATION_INVENTORY.md`, 13) |
 | 12 | Regeln, Begriffe und Docs | entschieden (15) |
-| 13 | Reihenfolge der Umsetzung | in Arbeit (16) |
+| 13 | Reihenfolge der Umsetzung | entschieden (16) |
 
 ## 1. Grundregeln
 
@@ -1484,7 +1484,7 @@ left: Data panel                canvas                       right: Inspector
 ```
 
 - **Links, `NavigatorPanel`:** Tabs Data (`DatasetTree`) und Ask
-  (`AskCevyn`); später kommt der Ebenen-Baum dazu. Wie links und rechts
+  (`Assistant`); später kommt der Ebenen-Baum dazu. Wie links und rechts
   in Xcode: Navigator und Inspector.
 - **Tab Data:** woher die Daten kommen. Ein Baum mit
   Datensatz, Gruppe (`fieldGroups`: Measures, Dimensions, Time,
@@ -1591,7 +1591,7 @@ type Dashboard = {
 
 ```ts
 // intent level, the same names as the editor actions
-type CevynAction =
+type AssistantAction =
   | { type: 'visual/create'; kind: VisualKind; visualType: string
       data?: Partial<VisualData> }
   | { type: 'visual/update'; id: string; visualType?: string
@@ -1609,7 +1609,11 @@ type CevynAction =
 - Das Backend zieht mit: gleiche Aktionen, `series` geht in `color`
   auf, ohne `'none'`, `Aggregation` als Name.
 - Ask Cevyn zieht als Tab „Ask“ ins linke Panel, wie heute, ohne
-  Verlauf. Den Verlauf bringt 3.22.
+  Verlauf. Den Verlauf bringt der Slice „Ask Cevyn ausbauen“ (16.6).
+- Code-Namen beschreiben die Funktion, nicht die Marke: `AssistantAction`,
+  `Assistant` (Tab), `useAssistant`, `parseAssistantActions`; im Backend
+  ebenso. Angezeigt wird der Name aus `APP_NAME` und `ASSISTANT_NAME` in
+  `shared/config.ts` (16.6).
 
 ### 10.5 Was wegfällt
 
@@ -1623,7 +1627,7 @@ type CevynAction =
 | `EncodingsGroup` | Zeilen mit `FieldControl` (geteilt) |
 | Aggregation der Card in der Section Value (Group „Function“) | unter dem Slot der Card (`slotSettings`) |
 | `AggregationGroup`, Zeitraster in `EncodingsGroup` | unter dem Slot (`slotSettings`, `FieldSlot.settings`) |
-| `AskCevynBar` unten auf dem Canvas | `AskCevyn` im Tab Ask des `NavigatorPanel` |
+| `AskCevynBar` unten auf dem Canvas | `Assistant` im Tab Ask des `NavigatorPanel` |
 | 6 Cevyn-Aktionen `chart/…` | `visual/create`, `visual/update`, `visual/remove` |
 | `createChart` (an `createObject` vorbei), `setChartTitle` mit `createDefaultTitle` | `createVisual`, Patch auf `title` |
 | `validateCevynAction` je Chart | Prüfung über den Bauplan |
@@ -2005,7 +2009,7 @@ src/
     workspaces/       DashboardsWorkspace, DatasetsWorkspace: setzen Teile zusammen
   editor/             Bearbeiten: Sitzung (aktiv, Datenauswahl, Undo), Canvas,
                       NavigatorPanel, InspectorPanel, DashboardFormat, Drag-and-drop
-  ai/                 Ask Cevyn: Tab AskCevyn, useAskCevyn, API, CevynActions
+  ai/                 Ask Cevyn: Tab Assistant, useAssistant, API, AssistantActions
   dashboard/          das Dokument: Dashboard, DashboardPage, Aktionen, Reducer,
                       Migrationen, PAGE_SECTION_FORM, resolvePage
   visuals/            was alle Visuals teilen: Registry, Visual (= Chart | Card),
@@ -2185,7 +2189,7 @@ Schichten von `shared/ui` nach Ordnern (`primitives` → `controls` →
 `rows` → `groups` → `containers`), `editorFrame`, `editors`, `uiViews`,
 `orchestration`, `table` als Art.
 
-**Schluss-Probe des Plans** (per Skript, Stand 14.12.2026): alle
+**Schluss-Probe des Plans** (per Skript, Stand 15.12.2026): alle
 870 Symbole und 341 Dateien mit Urteil und Zielpfad; 716 bleibende und
 neue Symbole in genau einer Datei, keine Datei außerhalb des Baums;
 alle Namen in den Spalten „Heute“ gibt es im Code; die Schichtfolge hat
@@ -2554,9 +2558,10 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 14 | Format-Panel | Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat` | 23 | Klickliste |
 | 15 | Setup und Daten | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`) | 11 | Klickliste |
 | 16 | Datasets-Workspace | Profil, Kacheln, `datasets/table/`, `DatasetsWorkspace` | 32 | Klickliste |
-| 17 | Umschalten | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht | 8 + Backend | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
-| 18 | Neue Smoke-Suite | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder | – | die Suite selbst |
-| 19 | Docs Schritt 2 | 15.5, Schritt 2 | – | Lesen |
+| 17 | Umschalten | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht | 8 + Backend | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
+| 18 | Design | Grundlagen und Canvas-Dichte (bisher ROADMAP 3.15): Tokens für Schrift, Rundung, Abstände, Flächentöne; Plot-Ränder nach Bedarf; Seite ohne Rahmen bei „Auto“; #33, #37, #44 | – | Klickliste, vorher und nachher gemessen |
+| 19 | Neue Smoke-Suite | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder | – | die Suite selbst |
+| 20 | Docs Schritt 2 | 15.5, Schritt 2 | – | Lesen |
 
 - Welche Zieldatei in welchen Slice gehört, sagt die Spalte „Slice“ im
   Anhang des Inventars. Die Dateien der Grammatik entstehen in Slice 3
@@ -2566,6 +2571,9 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
   prüft seine Klickliste, Achsen, Legende und Farbskala die von Slice 15.
 - Ask Cevyn kommt in Slice 17: Das Backend kann nicht ohne Wegwerf-Code
   beide Wortschätze bedienen.
+- Design kommt nach dem Umschalten, weil Tokens das geteilte Theme
+  ändern und die alte Suite rot würde; und vor der neuen Suite, damit
+  Referenzbilder und `DESIGN_SYSTEM.md` nur einmal entstehen.
 - Slice 1 zieht nur Dateien an ihren Zielort, die sich laut Inventar gar
   nicht ändern und nur Unverändertes importieren (Theme-CSS, Primitives,
   Display, API-Client, kleine Helfer); CSS zieht mit seiner Komponente.
@@ -2573,9 +2581,11 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
 ### 16.3 Ablauf je Slice (Paket 3)
 
-1. **Abgleich:** Der Agent liest den Abschnitt des Slices und seine
-   Inventar-Zeilen, vergleicht mit dem Code und meldet Lücken, bevor er
-   Code zeigt. Was den Plan ändert, kommt zuerst in den Plan (18).
+1. **Abgleich:** Der Agent liest nur, was sein Slice braucht: seine
+   Zeile in 16.2, die dort genannten Plan-Abschnitte und die
+   Inventar-Zeilen seines Slices (Suche nach der Spalte „Slice“), nie
+   Plan und Inventar ganz. Er vergleicht mit dem Code und meldet Lücken,
+   bevor er Code zeigt. Was den Plan ändert, kommt zuerst in den Plan (18).
 2. **Übernehmen statt abtippen:** Ist eine Zieldatei eine alte Datei mit
    kleinen Änderungen, zeigt der Agent zuerst einen Kopier-Befehl aus
    `legacy/` und dann nur die Änderungen. Neue und stark geänderte
@@ -2596,6 +2606,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 15 | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten |
 | 16 | Profil, Tabelle, Filter, Upload eines Datensatzes |
 | 17 | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next` |
+| 18 | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter |
 
 ### 16.5 Was wo gelöscht wird
 
@@ -2606,7 +2617,58 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 2 | `eslint.boundaries.config.js`, `check:boundaries`, `\|\| true` und `--no-exit-code` in den Skripten |
 | 3–16 | nichts; `legacy/` bleibt eingefroren |
 | 17 | `src/legacy/`, die alte Smoke-Suite mit ihren Bildern, der Schalter, die Ausnahmen für `legacy/` in den Prüfungen, im Backend `'none'` und die alten Aktionen |
-| 19 | `FOUNDATION.md`, `FOUNDATION_INVENTORY.md`, in `AGENTS.md` „Während des Umbaus“ |
+| 20 | `FOUNDATION.md`, `FOUNDATION_INVENTORY.md`, in `AGENTS.md` „Während des Umbaus“ |
+
+### 16.6 Die Roadmap (Paket 4)
+
+Die neue `ROADMAP.md` entsteht im Doku-PR (Slice 0). Die Liste der
+Umbau-Slices steht nur hier in 16.2; die Roadmap nennt den aktuellen.
+
+```text
+Zweck      3 Zeilen: was als Nächstes kommt; Erledigtes steht in Git
+Stand      3–4 Zeilen
+Jetzt      Umbau: aktueller Slice; Reihenfolge und Inhalt in FOUNDATION 16.2
+Danach     Alpha: die Slices unten, je 2–3 Zeilen
+Später     Verweis auf den Milestone „MVP“ und die Issues
+```
+
+| bisher | wird |
+|---|---|
+| 3.14 Refactoring | dieser Plan |
+| 3.15 Design-Richtlinien | Format-Panel durch den Umbau erledigt; Grundlagen und Canvas als Slice 18 |
+| 3.16 Build Panel | durch den Umbau erledigt; es bleibt der Ebenen-Baum |
+| 3.17 Daten für Panel und Canvas | bleibt |
+| 3.18 Table-Objekt | bleibt, als Art `tables/` |
+| 3.19 Tooltip-Felder | bleibt |
+| 3.20 Datenansicht | Alpha-Slice „Datasets“ (unten, 4), das eigene Stück nach dem Fundament |
+| 3.21 Dashboard-Einstellungen | Hintergrund und Abstände der Page erledigt; bleiben Dokumentname und Textobjekt, Seitengröße, Locale, Cross-Highlight |
+| 3.22 Ask Cevyn ausbauen | Cards erledigt (ein Wortschatz); der Rest bleibt |
+| 3.23 Unabhängigkeit vom App-Namen | Code-Namen in Slice 17; die Wahl des Namens wird ein Issue |
+| 3.24 Persistenz | bleibt; `Dashboard.version` und Migrationen vorbereitet |
+| 3.25 Alpha-Infrastruktur | bleibt; die CI ruft `scripts/check.sh` |
+| 4 Nach dem Alpha | Issues (Milestone „MVP“); der Slicer mit seinen Beschlüssen |
+| 5 MVP-Definition | `PRODUCT_VISION.md` |
+| 6 Erreicht | entfällt (Git) |
+
+**Alpha nach dem Umbau, in dieser Reihenfolge:**
+1. Daten für Panel und Canvas: geteilter Abfrage-Cache, abgeleitete Werte
+   im Panel; Table und Tooltip nutzen ihn.
+2. Table.
+3. Tooltip-Felder: dieselbe Feldliste wie die Table.
+4. Datasets: der Workspace mit der Tabellen-Komponente der Table.
+5. Dashboard-Einstellungen.
+6. Ebenen-Baum: zeigt dann auch die Textobjekte.
+7. Ask Cevyn ausbauen: kann nur, was es als Aktion gibt.
+8. Persistenz: nach allen Formänderungen am Modell, auch #11.
+9. Alpha-Infrastruktur und Vollbild.
+
+**Issues:**
+- Der Umbau schließt per `Fixes #…`: #35 (Slice 12, `Activity`), #58
+  (Slice 14), #40 (Slice 16, strenge Prüfung), #12 und #49 (Slice 17),
+  #33, #37, #44 (Slice 18).
+- Der Doku-PR schließt #8 (den Format-Modus gibt es nicht mehr) und #10
+  (Vitest läuft, jeder Slice bringt Tests) und legt Issues an: je Thema
+  aus „Nach dem Alpha“ und die Wahl des App-Namens.
 
 ## 17. Ideen für später
 
@@ -2659,9 +2721,8 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
     Zielpfad, jedes Symbol seine Datei (Anhang „Zielbild“ im Inventar).
   - Prüfungen und Schluss-Probe (13.1): fertig.
 - **Stück 12 (entschieden): Regeln, Begriffe und Docs** (Abschnitt 15).
-- **Stück 13: Reihenfolge der Umsetzung** (Abschnitt 16). Pakete 1–3
-  und die Schale (10.6) entschieden. Offen: Paket 4, die neue
-  `ROADMAP.md` aus den Slices.
+- **Stück 13 (entschieden): Reihenfolge der Umsetzung** (Abschnitt 16),
+  mit der Schale (10.6) und der Roadmap (16.6).
 - **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
   (Liste, Profil, Tabelle, Upload, Feldrollen). Das Fundament legt nur
   die Orte seiner Dateien und die Schnittstelle zu den Visuals fest

@@ -35,47 +35,47 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `actions/`
 
-**`parseCevynActions.ts`** – **zieht um** → nach `ai/`; neue Aktionen `visual/create`, `visual/update`, `visual/remove` (S9, S11)<br>Ziel: `ai/parseCevynActions.ts`
+**`parseCevynActions.ts`** – **zieht um** → `ai/parseAssistantActions.ts`; neue Aktionen `visual/create`, `visual/update`, `visual/remove` (S9, S11, S13)<br>Ziel: `ai/parseAssistantActions.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `PropertyRule` | Typ, intern | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
 | `ActionShapes` | Typ, intern | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
-| `parseCevynActions` | Funktion | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
+| `parseCevynActions` | Funktion | umbenannt | `parseAssistantActions` (Code-Namen ohne Marke, 16.6) | S9, S13 | manuell |
 
-**`translateCevynActions.ts`** – **zieht um** → nach `ai/`; über `createVisual` und `visual/update` (S9, S11)<br>Ziel: `ai/translateCevynActions.ts`
+**`translateCevynActions.ts`** – **zieht um** → `ai/translateAssistantActions.ts`; über `createVisual` und `visual/update` (S9, S11, S13)<br>Ziel: `ai/translateAssistantActions.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
 | `createChart` | Funktion, intern | ersetzt | `createVisual`, Patch auf `title` | S9 | Tabelle |
 | `setChartTitle` | Funktion, intern | ersetzt | `createVisual`, Patch auf `title` | S9 | Tabelle |
-| `translateCevynActions` | Funktion | bleibt | über `createVisual` und `visual/update` | S9 | manuell |
+| `translateCevynActions` | Funktion | umbenannt | `translateAssistantActions`: über `createVisual` und `visual/update` | S9, S13 | manuell |
 
-**`types.ts`** – **zieht um** → `ai/cevynActions.ts`; neue Aktionen `visual/create`, `visual/update`, `visual/remove` (S9, S11)<br>Ziel: `ai/cevynActions.ts`
-
-| Symbol | Art | Urteil | Ziel | Stück | Quelle |
-|---|---|---|---|---|---|
-| `CevynAction` | Typ | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
-| `CevynActionError` | Typ | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
-| `CevynActionParseResult` | Typ | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
-| `CevynActionResult` | Typ | bleibt | neue Aktionen `visual/create`, `visual/update`, `visual/remove` | S9 | manuell |
-
-**`validateCevynAction.ts`** – **zieht um** → nach `ai/`; Prüfung über den Bauplan (S9, S11)<br>Ziel: `ai/validateCevynAction.ts`
+**`types.ts`** – **zieht um** → `ai/assistantActions.ts`; neue Aktionen `visual/create`, `visual/update`, `visual/remove` (S9, S11)<br>Ziel: `ai/assistantActions.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `validateCevynAction` | Funktion | bleibt | Prüfung über den Bauplan: `types`, Felder, `fit` | S9 | manuell |
+| `CevynAction` | Typ | umbenannt | `AssistantAction`; neue Aktionen `visual/create`, `visual/update`, `visual/remove` (Code-Namen ohne Marke, 16.6) | S9, S13 | manuell |
+| `CevynActionError` | Typ | umbenannt | `AssistantActionError`; neue Aktionen `visual/create`, `visual/update`, `visual/remove` (Code-Namen ohne Marke, 16.6) | S9, S13 | manuell |
+| `CevynActionParseResult` | Typ | umbenannt | `AssistantActionParseResult`; neue Aktionen `visual/create`, `visual/update`, `visual/remove` (Code-Namen ohne Marke, 16.6) | S9, S13 | manuell |
+| `CevynActionResult` | Typ | umbenannt | `AssistantActionResult`; neue Aktionen `visual/create`, `visual/update`, `visual/remove` (Code-Namen ohne Marke, 16.6) | S9, S13 | manuell |
+
+**`validateCevynAction.ts`** – **zieht um** → `ai/validateAssistantAction.ts`; Prüfung über den Bauplan (S9, S11, S13)<br>Ziel: `ai/validateAssistantAction.ts`
+
+| Symbol | Art | Urteil | Ziel | Stück | Quelle |
+|---|---|---|---|---|---|
+| `validateCevynAction` | Funktion | umbenannt | `validateAssistantAction`: Prüfung über den Bauplan: `types`, Felder, `fit` | S9, S13 | manuell |
 
 ## `ai/`
 
-**`AskCevynBar.css`** – **umbenannt** → `AskCevyn.css` (S9, S11)<br>Ziel: `ai/AskCevyn.css`
+**`AskCevynBar.css`** – **umbenannt** → `Assistant.css` (S9, S11, S13)<br>Ziel: `ai/Assistant.css`
 
-**`AskCevynBar.tsx`** – **umbenannt** → `AskCevyn.tsx`: Tab Ask im `NavigatorPanel` (S9, S11)<br>Ziel: `ai/AskCevyn.tsx`
+**`AskCevynBar.tsx`** – **umbenannt** → `Assistant.tsx`: Tab Ask im `NavigatorPanel` (Code-Namen ohne Marke, 16.6) (S9, S11, S13)<br>Ziel: `ai/Assistant.tsx`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `AskCevynBarProps` | Typ, intern | umbenannt | `AskCevynProps` | S11 | manuell |
-| `AskCevynBar` | Komponente | umbenannt | `AskCevyn` (Tab „Ask“) | S9, S11 | manuell |
+| `AskCevynBarProps` | Typ, intern | umbenannt | `AssistantProps` | S11, S13 | manuell |
+| `AskCevynBar` | Komponente | umbenannt | `Assistant` (Tab „Ask“) | S9, S11, S13 | manuell |
 
 **`aiApi.ts`** – **bleibt**<br>Ziel: `ai/aiApi.ts`
 
@@ -83,13 +83,13 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 |---|---|---|---|---|---|
 | `postAiCommand` | Funktion | bleibt |  |  | manuell |
 
-**`useAskCevyn.ts`** – **bleibt** → Kontext: Visuals und Regeln je Typ (S9)<br>Ziel: `ai/useAskCevyn.ts`
+**`useAskCevyn.ts`** – **umbenannt** → `useAssistant.ts`; Kontext: Visuals und Regeln je Typ (Code-Namen ohne Marke, 16.6) (S9, S13)<br>Ziel: `ai/useAssistant.ts`
 
 | Symbol | Art | Urteil | Ziel | Stück | Quelle |
 |---|---|---|---|---|---|
-| `UseAskCevynParams` | Typ, intern | bleibt | Kontext aus Visuals und Bauplan | S9 | manuell |
-| `AskCevynState` | Typ | bleibt | Kontext aus Visuals und Bauplan | S9 | manuell |
-| `useAskCevyn` | Hook | bleibt | Kontext aus Visuals und Bauplan | S9 | manuell |
+| `UseAskCevynParams` | Typ, intern | umbenannt | `UseAssistantParams` | S13 | manuell |
+| `AskCevynState` | Typ | umbenannt | `AssistantState` | S13 | manuell |
+| `useAskCevyn` | Hook | umbenannt | `useAssistant`: Kontext aus Visuals und Bauplan | S9, S13 | manuell |
 
 ## `app/`
 
@@ -2479,14 +2479,14 @@ liegen (310 Dateien). Jedes Symbol steht in genau einer Datei.
 
 | Datei | Slice | aus | Symbole |
 |---|---|---|---|
-| `AskCevyn.css` | 17 | `ai/AskCevynBar.css` |  |
-| `AskCevyn.tsx` | 17 | `ai/AskCevynBar.tsx` | `AskCevyn`, `AskCevynProps` |
+| `Assistant.css` | 17 | `ai/AskCevynBar.css` |  |
+| `Assistant.tsx` | 17 | `ai/AskCevynBar.tsx` | `Assistant`, `AssistantProps` |
 | `aiApi.ts` | 17 | `ai/aiApi.ts` | `postAiCommand` |
-| `cevynActions.ts` | 17 | `actions/types.ts` | `CevynAction`, `CevynActionError`, `CevynActionParseResult`, `CevynActionResult` |
-| `parseCevynActions.ts` | 17 | `actions/parseCevynActions.ts` | `ActionShapes`, `PropertyRule`, `parseCevynActions` |
-| `translateCevynActions.ts` | 17 | `actions/translateCevynActions.ts` | `translateCevynActions` |
-| `useAskCevyn.ts` | 17 | `ai/useAskCevyn.ts` | `AskCevynState`, `UseAskCevynParams`, `useAskCevyn` |
-| `validateCevynAction.ts` | 17 | `actions/validateCevynAction.ts` | `validateCevynAction` |
+| `assistantActions.ts` | 17 | `actions/types.ts` | `AssistantAction`, `AssistantActionError`, `AssistantActionParseResult`, `AssistantActionResult` |
+| `parseAssistantActions.ts` | 17 | `actions/parseCevynActions.ts` | `ActionShapes`, `PropertyRule`, `parseAssistantActions` |
+| `translateAssistantActions.ts` | 17 | `actions/translateCevynActions.ts` | `translateAssistantActions` |
+| `useAssistant.ts` | 17 | `ai/useAskCevyn.ts` | `AssistantState`, `UseAssistantParams`, `useAssistant` |
+| `validateAssistantAction.ts` | 17 | `actions/validateCevynAction.ts` | `validateAssistantAction` |
 
 ## `app/`
 
