@@ -3,8 +3,9 @@
 Anhang zu `FOUNDATION.md`, Stück 11. Jede Datei und jedes Symbol des
 heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
-- Erzeugt aus dem Code (TypeScript-Parser), den Tabellen „Was wegfällt“
-  und den Urteilen aus Stück 11. Nicht von Hand bearbeiten.
+- Stand bei Umbau-Start, von Hand gepflegt. Bei Widerspruch gilt
+  `FOUNDATION.md`. Ändert sich der Plan, ändert ein Doku-Commit Plan und
+  betroffene Zeilen gemeinsam (FOUNDATION 16.1).
 - Ein eigenes Urteil bekommen alle Typen und alle exportierten Symbole.
   Interne Hilfsfunktionen und Tests folgen ihrer Datei.
 - Urteile: **bleibt** · **umbenannt** · **zieht um** · **ersetzt** ·

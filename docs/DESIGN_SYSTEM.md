@@ -1,5 +1,9 @@
 # Cevyn – Design System
 
+> **Veraltet.** Diese Datei beschreibt den Stand vor dem Umbau. Das
+> Zielbild steht in `FOUNDATION.md`; neu geschrieben wird sie am Ende
+> des Umbaus (FOUNDATION 15.5, Schritt 2).
+
 ## 1. Design Direction
 
 Cevyn verwendet eine moderne, minimalistische und hochwertige
