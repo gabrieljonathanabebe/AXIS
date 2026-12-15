@@ -19,8 +19,8 @@ ein Alpha-Release für einen kleinen Kreis von Testern.
 werden nach `FOUNDATION.md` neu aufgebaut, das alte Frontend läuft
 daneben weiter. Reihenfolge und Inhalt der Slices: `FOUNDATION.md` 16.2.
 
-Aktueller Slice: **1, Umzug** (geplant): altes Frontend nach `legacy/`,
-Schalter `?next`, die unveränderte Basis am Zielort.
+Aktueller Slice: **2, Prüfungen** (geplant): Grenzen mit `legacy/`,
+Kreise, Kopien, Ungenutztes und Doc-Größen streng in `check.sh`.
 
 ## Danach: Alpha
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { OptionItem } from '@/shared/optionItem'
+import type { OptionItem } from '@/shared/ui/primitives/optionItem'
 
 type OptionLabelProps<TValue extends string> = {
   icon?: ReactNode

@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 
-import { useDraftValue } from '@/shared/useDraftValue'
+import { useDraftValue } from '@/shared/ui/primitives/useDraftValue'
 import { getDraftKeyAction } from './inputDraft'
 
 import type { ComponentProps, FocusEvent, KeyboardEvent } from 'react'
