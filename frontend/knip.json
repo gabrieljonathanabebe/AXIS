@@ -1,5 +1,10 @@
 {
   "$schema": "./node_modules/knip/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "src/shared/blocks/*.{ts,tsx}",
+    "src/shared/ui/{controls,form}/*.{ts,tsx}"
+  ],
   "project": ["src/**/*.{ts,tsx}"],
   "ignore": ["src/legacy/**", "src/shared/api/schema.ts"],
   "ignoreBinaries": ["uv"],

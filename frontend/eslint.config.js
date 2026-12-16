@@ -83,6 +83,11 @@ const LAYER_POLICIES = [
   ),
   // The grammar of the forms lives next to the components that draw it.
   allowImports('blocks', ['ui'], { dependency: { kind: 'type' } }),
+  // Layers order what runs in the app; the tests of a block check its form.
+  {
+    allow: { to: { file: { categories: 'form-rules' } } },
+    from: { file: { categories: 'block-test' } },
+  },
   // The switch `?next` loads the old frontend; goes away with `legacy/`.
   allowImports('entry', ['legacy']),
 ]
@@ -197,9 +202,17 @@ export default defineConfig([
           ([type, pattern]) => ({ pattern, type }),
         ),
       ],
-      'boundaries/files': LAYERS.filter(isFileLayer).map(
-        ([category, pattern]) => ({ category, pattern }),
-      ),
+      'boundaries/files': [
+        ...LAYERS.filter(isFileLayer).map(([category, pattern]) => ({
+          category,
+          pattern,
+        })),
+        { category: 'block-test', pattern: 'src/shared/blocks/**/*.test.ts' },
+        {
+          category: 'form-rules',
+          pattern: 'src/shared/ui/form/formRules.ts',
+        },
+      ],
       'import/resolver': { typescript: { project: 'tsconfig.app.json' } },
     },
   },

@@ -19,8 +19,8 @@ ein Alpha-Release für einen kleinen Kreis von Testern.
 werden nach `FOUNDATION.md` neu aufgebaut, das alte Frontend läuft
 daneben weiter. Reihenfolge und Inhalt der Slices: `FOUNDATION.md` 16.2.
 
-Aktueller Slice: **3, Grammatik** (geplant): `shared/ui/form/`, die Formen
-der Control-Arten als Typen, `colorPresets` und der Form-Test-Helfer.
+Aktueller Slice: **4, Bausteine** (geplant): `shared/blocks/` mit ihren
+Formen und `shared/format/`.
 
 ## Danach: Alpha
 
