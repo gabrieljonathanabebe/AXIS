@@ -644,34 +644,41 @@ type SectionForm<T, C> = {
 }
 
 type GroupEntry<T, C> = {
-  key?: keyof T // a block of T; omitted: the group edits keys of T (Layout)
   title: string // 'Border'
-  form: GroupForm // of T[key], or of some keys of T
   limits?: Limits | ((value: T, ctx: C) => Limits)
-  // other bounds at this place: gap max 40, X max = columns − width
+  // other bounds at this place, by key, also of inner blocks:
+  // { spacing: { gap: { max: 40 } } }
   when?: (setup: C['setup']) => boolean // the whole group shown only if read
-}
+} & (
+  | { key: K; form: GroupForm<T[K], C> } // a block of T
+  | { form: GroupForm<T, C> } // no key: some keys of T (Layout, a list)
+)
 
-type GroupForm<T, K extends keyof T = keyof T> =
+type GroupForm<T, C = AnyFormContext> =
   | {
       eye?: BooleanKeyOf<T> // the eye in the group head
-      rows: RowForm<K>[]
-      controls: { [P in Exclude<K, eye>]: ControlForm<T[P]> } // each once
+      rows: RowForm<K>[] // K: every key of T but the eye
+      controls: { [P in K]: ControlForm<T[P], C> } // each once
     }
   | {
       // a block with variants
       by: DiscriminantOf<T> // e.g. 'kind' of MarkEffect
-      variants: { [V in T[by]]: GroupForm<VariantOf<T, V>> }
-    } // first row: the switch
+      eye?: BooleanKeyOf<T>
+      switch: SegmentedControlForm & { label: string } // wide first row
+      variants: { [V in T[by]]: { rows; controls } } // without by and eye
+    }
 
 type RowForm<K> = [K] | [K, K] // wide or pair, nothing else
 
 type ControlForm<V, C> = ControlKindForm<V, C> & {
   // the kinds: 6.6
-  label: string // always; shown above the field
+  label: string // shown above the field; only `kind: 'group'` has none
   enabled?: (block, ctx: C) => boolean // else dimmed
   when?: (setup: C['setup']) => boolean // only a wide field or an inner block
 }
+
+// the least a form knows about its place; names no visual
+type AnyFormContext = { setup: unknown }
 
 type SetupContext<V extends AnyVisual> = {
   // what the Setup tab decides
@@ -699,9 +706,15 @@ type DashboardContext = {
   `controls` ein Schlüssel, ist das ein Typfehler. Ein Test je Section
   prüft, dass jeder Schlüssel des Werts genau einmal vorkommt und jedes
   Control in genau einer Zeile steht.
+  Bei einem Eintrag ohne `key` (Layout, eine Liste) kann der Compiler
+  das nicht wissen, dort prüft es nur der Test.
+- **Eine geteilte Form passt überall:** Ohne Angabe liest eine Form nur
+  `AnyFormContext` (`GroupForm<Stroke>`), deshalb passt sie in jede
+  Section. Wer mehr liest, nennt seinen Kontext.
 - **Bausteine mit Varianten** (`MarkEffect`: Shadow oder Glow) haben
-  `by` und `variants`. Die Group zeigt zuerst die Auswahl der Variante,
-  darunter die Zeilen der gewählten.
+  `by`, `switch` und `variants`. Die Group zeigt zuerst die Auswahl der
+  Variante (`switch`: Segmented mit Icon und Label, breit), darunter die
+  Zeilen der gewählten.
 - **Optionen und Bedingungen dürfen den Kontext lesen:**
   `options: (ctx) => ctx.setup.type.dataLabelPlacements`,
   `when: (setup) => setup.data.colorMode === 'categorical'`. So entscheidet
@@ -817,7 +830,8 @@ type DashboardContext = {
 - **Paar oder breit, nie halb.** Breit nur, wo das Control die Breite
   braucht: Texteingabe, Feld-Slot, Format-Auswahl, Regler,
   Positionsraster, Auswahl eines Listeneintrags.
-- **Jedes Feld hat ein kleines Label darüber** (`label` ist Pflicht).
+- **Jedes Feld hat ein kleines Label darüber** (`label` ist Pflicht,
+  nur `kind: 'group'` hat keins: Dort haben es die inneren Felder).
   Zwei Ausnahmen:
   - **Eine Group, die nur ein Feld zeigt:** Der Kopf ist das Label (6.2).
     _Unter Vorbehalt; nach der Umsetzung ansehen._
@@ -848,9 +862,17 @@ type DashboardContext = {
 | `paint`     | `PaintControl`     | `Paint`: ein breites Feld [■ Hex oder Name · Deckkraft]; öffnet das Popover mit Solid · Linear · Radial                                                     |
 | `stops`     | `StopsControl`     | `GradientStop[]`: ein Balken (Stopp wählen, ziehen, Pfeiltasten in 1-%-Schritten); darunter die Farbe des gewählten Stopps (`ColorControl`), − entfernt ihn |
 | `anchor`    | `AnchorControl`    | `Anchor` (Positionsraster)                                                                                                                                  |
-| `list`      | `ListControl`      | eine Liste; ein Eintrag öffnet seine `GroupForm` im Popover                                                                                                 |
+| `list`      | `ListControl`      | eine Liste; ein Eintrag steht in seiner Zeile oder öffnet seine `GroupForm` im Popover (`show`)                                                             |
 | `gallery`   | `GalleryControl`   | einen Wert aus Optionen mit großer Vorschau, zwei Spalten; eine Radiogruppe (Pfeiltasten wählen, Tab springt weiter)                                        |
 | `group`     | –                  | ein innerer Baustein, Zeilen inline                                                                                                                         |
+
+**Optionen** aller Arten sind `OptionItem<V>`: ein Wert beliebigen Typs
+(`boolean` bei Notation, ein Baustein bei der Sortierung), optional mit
+Untermenü (`options`, Währung). Auto ist die Option mit dem Wert `null`.
+
+**Eine Liste sagt mit `show`, wo ein Eintrag bearbeitet wird:**
+`'inline'` in seiner Zeile (`Paint[]` der Page) oder `'popover'` mit
+seiner `GroupForm` (`SurfaceShadow[]`).
 
 **Das Popover rahmt, die Group füllt:**
 
@@ -2192,6 +2214,10 @@ Seit Slice 2 laufen sie streng in `scripts/check.sh`, ohne `legacy/`:
   er den Ordner als `entry` in `knip.json` ein (zusammen mit
   `src/main.tsx`). Der Slice, der ihn anschließt, streicht ihn;
   spätestens in Slice 17 ist die Liste leer.
+- **Tests der Bausteine:** Die Schichten ordnen, was in der App läuft,
+  Tests gehören nicht dazu. Nur `*.test.ts` in `shared/blocks/` dürfen
+  deshalb `shared/ui/form/formRules` importieren, sonst nichts aus
+  `shared/ui`.
 
 **Die Probe** prüft:
 
@@ -2204,10 +2230,13 @@ Seit Slice 2 laufen sie streng in `scripts/check.sh`, ohne `legacy/`:
 - Beschreibungen heißen `…_SECTION_FORM`, `…_GROUP_FORM`,
   `…_CONTROL_FORM`, `…_GROUP_ENTRIES`.
 
-**Die Form-Tests** (je Section und Baustein) prüfen: Jeder Schlüssel
+**Die Form-Tests** (je Section und Baustein) nutzen
+`getGroupFormIssues` und `getSectionFormIssues` aus
+`shared/ui/form/formRules.ts` und prüfen: Jeder Schlüssel
 kommt genau einmal vor (6.4); „Layout“ enthält nur `position`, `anchor`,
-`size`, `spacing` (6.4); ein Feld mit `when` steht allein in seiner
-Zeile (6.2); jeder Resolver lässt kein `null` aus dem Stil übrig (11.5).
+`size`, `spacing` (6.4); ein Feld mit `when` und ein innerer Baustein
+stehen allein in ihrer Zeile (6.2); `switch` bietet jede Variante genau
+einmal an; jeder Resolver lässt kein `null` aus dem Stil übrig (11.5).
 
 **Aus der alten Config fällt weg:** `eslint.boundaries.config.js`, die
 Schichten von `shared/ui` nach Ordnern (`primitives` → `controls` →
@@ -2435,33 +2464,35 @@ die Oberfläche dort, wo man sie sieht. Formen entstehen mit ihren Typen
 (S4), deshalb zeigt das Format-Panel in Slice 14 alle Sections auf
 einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
-| #   | Slice                   | Inhalt                                                                                                                                                                       | Dateien       | geprüft durch                                       |
-| --- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------- |
-| 0   | Doku                    | 15.5, Schritt 1; Inventar-Kopf (16.1); Issues                                                                                                                                | –             | Lesen                                               |
-| 1   | Umzug                   | altes Frontend nach `legacy/`, Schalter `?next`, die unveränderte Basis am Zielort                                                                                           | 43            | alte Smoke-Suite, pixelgleich                       |
-| 2   | Prüfungen               | 13.1 und 15.2: Grenzen mit `legacy`, Kreise, Kopien, Ungenutztes, Probe, `lint-imports`, Doc-Größen (ohne `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bis Slice 20)             | Konfiguration | `check.sh` streng                                   |
-| 3   | Grammatik               | `shared/ui/form/`, Formen der Control-Arten (nur Typen), `colorPresets`, Form-Test-Helfer                                                                                    | 17            | Tests des Helfers                                   |
-| 4   | Bausteine               | `shared/blocks/` mit ihren Formen, `shared/format/`                                                                                                                          | 25            | Form- und Unit-Tests                                |
-| 5   | Stil                    | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`)                                                                                               | 11            | kein `null` übrig (11.5)                            |
-| 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`                                                                                                                      | 11            | Unit-Tests                                          |
-| 7   | Chart: Modell und Daten | `chartDefinition`, `chartTypeDefinitions`, `charts/data/`                                                                                                                    | 13            | Unit-Tests                                          |
-| 8   | Chart: Optik            | `charts/appearance/`: Typen, Formen, Auflösen                                                                                                                                | 17            | Form-Tests, Auflösen                                |
-| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala                                                                                                              | 39            | Unit-Tests                                          |
-| 10  | Card                    | `cards/`                                                                                                                                                                     | 10            | Form- und Unit-Tests                                |
-| 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                               | 10            | Reducer-Tests                                       |
-| 12  | Schale                  | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                  | 27            | Klickliste                                          |
-| 13  | Canvas                  | Raster, `GridItem`, Griffe, Toolbar, `VisualView`, `VisualTitle`, Picker, `EditorDnd` zum Verschieben                                                                        | 13            | Klickliste                                          |
-| 14  | Format-Panel            | Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat`               | 23            | Klickliste                                          |
-| 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`)                                                                                               | 11            | Klickliste                                          |
-| 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, `DatasetsWorkspace`                                                                                                                      | 32            | Klickliste                                          |
-| 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht     | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
-| 18  | Design                  | Grundlagen und Canvas-Dichte (bisher ROADMAP 3.15): Tokens für Schrift, Rundung, Abstände, Flächentöne; Plot-Ränder nach Bedarf; Seite ohne Rahmen bei „Auto“; #33, #37, #44 | –             | Klickliste, vorher und nachher gemessen             |
-| 19  | Neue Smoke-Suite        | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder                                                                                                               | –             | die Suite selbst                                    |
-| 20  | Docs Schritt 2          | 15.5, Schritt 2                                                                                                                                                              | –             | Lesen                                               |
+| #   | Slice                   | Inhalt                                                                                                                                                                                 | Dateien       | geprüft durch                                       |
+| --- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------- |
+| 0   | Doku                    | 15.5, Schritt 1; Inventar-Kopf (16.1); Issues                                                                                                                                          | –             | Lesen                                               |
+| 1   | Umzug                   | altes Frontend nach `legacy/`, Schalter `?next`, die unveränderte Basis am Zielort                                                                                                     | 43            | alte Smoke-Suite, pixelgleich                       |
+| 2   | Prüfungen               | 13.1 und 15.2: Grenzen mit `legacy`, Kreise, Kopien, Ungenutztes, Probe, `lint-imports`, Doc-Größen (ohne `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bis Slice 20)                       | Konfiguration | `check.sh` streng                                   |
+| 3   | Grammatik               | `shared/ui/form/`, Formen der Control-Arten (nur Typen), `colorPresets`, Form-Test-Helfer (`formRules`); aus `shared/blocks/` `color` und die Typen von `paint`, `anchor`, `alignment` | 24            | Tests des Helfers, Typ-Test                         |
+| 4   | Bausteine               | `shared/blocks/` mit ihren Formen, `shared/format/`                                                                                                                                    | 24            | Form- und Unit-Tests                                |
+| 5   | Stil                    | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`)                                                                                                         | 11            | kein `null` übrig (11.5)                            |
+| 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`                                                                                                                                | 11            | Unit-Tests                                          |
+| 7   | Chart: Modell und Daten | `chartDefinition`, `chartTypeDefinitions`, `charts/data/`                                                                                                                              | 13            | Unit-Tests                                          |
+| 8   | Chart: Optik            | `charts/appearance/`: Typen, Formen, Auflösen                                                                                                                                          | 17            | Form-Tests, Auflösen                                |
+| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala                                                                                                                        | 39            | Unit-Tests                                          |
+| 10  | Card                    | `cards/`                                                                                                                                                                               | 10            | Form- und Unit-Tests                                |
+| 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                         | 10            | Reducer-Tests                                       |
+| 12  | Schale                  | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                            | 27            | Klickliste                                          |
+| 13  | Canvas                  | Raster, `GridItem`, Griffe, Toolbar, `VisualView`, `VisualTitle`, Picker, `EditorDnd` zum Verschieben                                                                                  | 13            | Klickliste                                          |
+| 14  | Format-Panel            | Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat`                         | 23            | Klickliste                                          |
+| 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`)                                                                                                         | 11            | Klickliste                                          |
+| 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, `DatasetsWorkspace`                                                                                                                                | 32            | Klickliste                                          |
+| 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht               | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
+| 18  | Design                  | Grundlagen und Canvas-Dichte (bisher ROADMAP 3.15): Tokens für Schrift, Rundung, Abstände, Flächentöne; Plot-Ränder nach Bedarf; Seite ohne Rahmen bei „Auto“; #33, #37, #44           | –             | Klickliste, vorher und nachher gemessen             |
+| 19  | Neue Smoke-Suite        | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder                                                                                                                         | –             | die Suite selbst                                    |
+| 20  | Docs Schritt 2          | 15.5, Schritt 2                                                                                                                                                                        | –             | Lesen                                               |
 
 - Welche Zieldatei in welchen Slice gehört, sagt die Spalte „Slice“ im
   Anhang des Inventars. Die Dateien der Grammatik entstehen in Slice 3
   mit ihren Typen und bekommen in Slice 14 ihre Komponente („3 / 14“);
+  `paint`, `anchor` und `alignment` bekommen in Slice 4 ihren Rest
+  („3 / 4“);
   `EditorDnd` entsteht in Slice 13 und lernt in 15 das Ziehen von Feldern.
 - In Slice 14 haben die Charts noch keine Daten: Container und Titel
   prüft seine Klickliste, Achsen, Legende und Farbskala die von Slice 15.
