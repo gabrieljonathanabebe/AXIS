@@ -168,9 +168,9 @@ einem prüfbaren Zwischenstand.
   um die Änderungen darüber verschoben;
 - bei Ersetzungen den ganzen neuen Abschnitt; übernimmt eine Datei viel
   aus `legacy/`, zuerst einen Kopier-Befehl, dann nur die Änderungen;
-- nach jedem Block wenige Stichpunkte aus Review-Sicht (Verantwortung,
-  Datenfluss, Entscheidung), keine Syntax-Erklärung; dann den
-  gespeicherten Stand prüfen;
+- unter jedem Codeblock im Chat eine kurze, einfache Erklärung auf
+  Deutsch: was er tut und warum so, gern mit Beispiel, keine Syntax;
+  nach jedem Block den gespeicherten Stand prüfen;
 - ändert ein Schritt etwas Sichtbares, eine Tabelle: was sich ändert |
   vorher | jetzt.
 

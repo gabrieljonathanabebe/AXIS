@@ -59,6 +59,8 @@ const LINE_GROUP_FORM = {
 
 const EFFECT_GROUP_FORM = {
   by: 'kind',
+  createVariant: (kind, { visible }) =>
+    kind === 'glow' ? { blur: 1, kind, visible } : { kind, offset: 1, visible },
   eye: 'visible',
   switch: {
     kind: 'segmented',

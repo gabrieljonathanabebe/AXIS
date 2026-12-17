@@ -27,6 +27,8 @@ const MARK_GROUP_FORM: GroupForm<Mark> = {
 
 const SCALE_GROUP_FORM: GroupForm<Scale> = {
   by: 'mode',
+  createVariant: (mode) =>
+    mode === 'fixed' ? { mode, size: 1 } : { max: 9, mode },
   switch: {
     kind: 'segmented',
     label: 'Mode',
@@ -48,7 +50,7 @@ const SCALE_GROUP_FORM: GroupForm<Scale> = {
 }
 
 const { color, paint, width } = MARK_GROUP_FORM.controls
-const { by, switch: scaleSwitch, variants } = SCALE_GROUP_FORM
+const { by, createVariant, switch: scaleSwitch, variants } = SCALE_GROUP_FORM
 
 /**
  * Takes a form of the given type, so the compiler checks it in place.
@@ -87,10 +89,13 @@ test('refuses a form that leaves out a key or a variant', () => {
   })
   checkForm<GroupForm<Scale>>({
     by,
+    createVariant,
     switch: scaleSwitch,
     // @ts-expect-error `range` has no form
     variants: { fixed: variants.fixed },
   })
+  // @ts-expect-error nothing creates the value of the chosen variant
+  checkForm<GroupForm<Scale>>({ by, switch: scaleSwitch, variants })
 })
 
 test('refuses a control that does not fit the value', () => {

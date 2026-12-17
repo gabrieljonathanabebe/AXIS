@@ -663,6 +663,7 @@ type GroupForm<T, C = AnyFormContext> =
   | {
       // a block with variants
       by: DiscriminantOf<T> // e.g. 'kind' of MarkEffect
+      createVariant: (kind: T[by], previous: T) => T // keeps shared values
       eye?: BooleanKeyOf<T>
       switch: SegmentedControlForm & { label: string } // wide first row
       variants: { [V in T[by]]: { rows; controls } } // without by and eye
@@ -712,9 +713,12 @@ type DashboardContext = {
   `AnyFormContext` (`GroupForm<Stroke>`), deshalb passt sie in jede
   Section. Wer mehr liest, nennt seinen Kontext.
 - **Bausteine mit Varianten** (`MarkEffect`: Shadow oder Glow) haben
-  `by`, `switch` und `variants`. Die Group zeigt zuerst die Auswahl der
-  Variante (`switch`: Segmented mit Icon und Label, breit), darunter die
-  Zeilen der gewählten.
+  `by`, `createVariant`, `switch` und `variants`. Die Group zeigt zuerst
+  die Auswahl der Variante (`switch`: Segmented mit Icon und Label,
+  breit), darunter die Zeilen der gewählten.
+- **Startwerte kommen aus `create…`**, benannt nach dem, was entsteht:
+  `createItem` für das ＋ einer Liste, `createVariant` beim Wechsel einer
+  Variante. Was beide Varianten haben, bleibt dabei erhalten (Auge, Blur).
 - **Optionen und Bedingungen dürfen den Kontext lesen:**
   `options: (ctx) => ctx.setup.type.dataLabelPlacements`,
   `when: (setup) => setup.data.colorMode === 'categorical'`. So entscheidet
@@ -746,8 +750,10 @@ type DashboardContext = {
   abhängen (X höchstens Spalten − Breite), sind eine Funktion.
 - **Eine geteilte Form, die ihren Ort braucht, ist eine Funktion:**
   `createAxisLabelsGroupForm('x' | 'y' | 'color')` weiß, welches Feld sie
-  beschriftet (Zahl oder Datum). Standardtexte brauchen das nicht: Ein
-  Feld auf `null` zeigt den aufgelösten Wert als Platzhalter.
+  beschriftet (Zahl oder Datum). `createDateFormatControlForm(getGrain)`
+  bekommt gesagt, wo der Time grain steht, und bietet nur passende
+  Formate an. Standardtexte brauchen das nicht: Ein Feld auf `null`
+  zeigt den aufgelösten Wert als Platzhalter.
 
 ### 6.3 Zeichnen und Ändern
 
@@ -2217,7 +2223,10 @@ Seit Slice 2 laufen sie streng in `scripts/check.sh`, ohne `legacy/`:
 - **Tests der Bausteine:** Die Schichten ordnen, was in der App läuft,
   Tests gehören nicht dazu. Nur `*.test.ts` in `shared/blocks/` dürfen
   deshalb `shared/ui/form/formRules` importieren, sonst nichts aus
-  `shared/ui`.
+  `shared/ui`. Die Formen aller Bausteine prüft `blockForms.test.ts`.
+- **Beispiele in Optionen** („Mar 2025“, „1.2K“) stehen als fester Text
+  in `shared/blocks/`, weil `format` darüber liegt. Ein Test in
+  `shared/format/` vergleicht sie mit der echten Ausgabe.
 
 **Die Probe** prüft:
 
@@ -2496,6 +2505,10 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
   `EditorDnd` entsteht in Slice 13 und lernt in 15 das Ziehen von Feldern.
 - In Slice 14 haben die Charts noch keine Daten: Container und Titel
   prüft seine Klickliste, Achsen, Legende und Farbskala die von Slice 15.
+- Aus Slice 4 offen: In Slice 13 den Abstand zwischen Titel und Inhalt
+  ansehen (`DEFAULT_SPACING.gap`, 4 px ist ein Startwert). In Slice 14
+  entscheiden, ob die Schriftauswahl jede Option in ihrem Schnitt zeigt
+  wie heute; `OptionItem` kann das noch nicht.
 - Ask Cevyn kommt in Slice 17: Das Backend kann nicht ohne Wegwerf-Code
   beide Wortschätze bedienen.
 - Design kommt nach dem Umschalten, weil Tokens das geteilte Theme

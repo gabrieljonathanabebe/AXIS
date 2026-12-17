@@ -1,0 +1,44 @@
+import { expect, test } from 'vitest'
+
+import {
+  DEFAULT_NUMBER_FORMAT,
+  NOTATION_OPTIONS,
+} from '@/shared/blocks/numberFormat'
+import { createNumberFormatter } from './formatNumber'
+
+import type { NumberFormat } from '@/shared/blocks/numberFormat'
+
+/**
+ * Formats a value in the default format with some changes.
+ * @param value Number to format.
+ * @param changes What differs from the default format.
+ */
+function format(value: number, changes: Partial<NumberFormat>): string {
+  return createNumberFormatter({ ...DEFAULT_NUMBER_FORMAT, ...changes })(value)
+}
+
+test('lets the type decide how many decimals show', () => {
+  expect(format(1234.567, {})).toBe('1,234.57')
+  expect(format(0.1234, { type: 'percent' })).toBe('12.3%')
+  expect(format(1200, { type: 'EUR' })).toBe('€1,200.00')
+  expect(format(1200, { type: 'JPY' })).toBe('¥1,200')
+})
+
+test('keeps the chosen decimals, also when compact', () => {
+  expect(format(1234, { decimals: 1 })).toBe('1,234.0')
+  expect(format(1234, { compact: true, decimals: 2 })).toBe('1.23K')
+})
+
+test('ignores the compact notation for a percentage', () => {
+  expect(format(0.125, { compact: true, type: 'percent' })).toBe('12.5%')
+})
+
+test('puts prefix and suffix around the number', () => {
+  expect(format(5, { prefix: '~', suffix: ' days' })).toBe('~5 days')
+})
+
+test('writes the notations as their options show them', () => {
+  for (const { label, value } of NOTATION_OPTIONS) {
+    expect(format(1200, { compact: value })).toBe(label)
+  }
+})
