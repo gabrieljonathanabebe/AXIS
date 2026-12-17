@@ -1,8 +1,11 @@
 import { expect, test } from 'vitest'
 
+import { DEFAULT_GRAIN } from './material'
+import { createSolidPaint } from './paint'
 import { getSurfaceStyle } from './surface'
 import { createSurfaceShadow } from './surfaceShadow'
 
+import type { Material } from './material'
 import type { Surface } from './surface'
 
 const SURFACE: Surface = {
@@ -34,4 +37,14 @@ test('draws nothing for what is still null', () => {
   const bare = getSurfaceStyle({ ...SURFACE, material: null, shadows: null })
   expect(bare['--surface-background']).toBe('none')
   expect(bare['--surface-shadow']).toBe('none')
+})
+
+test('draws a color without a hex value in the text color', () => {
+  const material: Material = {
+    blur: 0,
+    fill: createSolidPaint({ hex: null, opacity: 1 }),
+    grain: DEFAULT_GRAIN,
+  }
+  const style = getSurfaceStyle({ ...SURFACE, material })
+  expect(style['--surface-background']).toContain('currentColor')
 })
