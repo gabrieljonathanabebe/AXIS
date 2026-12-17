@@ -746,8 +746,10 @@ type DashboardContext = {
   abhängen (X höchstens Spalten − Breite), sind eine Funktion.
 - **Eine geteilte Form, die ihren Ort braucht, ist eine Funktion:**
   `createAxisLabelsGroupForm('x' | 'y' | 'color')` weiß, welches Feld sie
-  beschriftet (Zahl oder Datum). Standardtexte brauchen das nicht: Ein
-  Feld auf `null` zeigt den aufgelösten Wert als Platzhalter.
+  beschriftet (Zahl oder Datum). `createDateFormatControlForm(getGrain)`
+  bekommt gesagt, wo der Time grain steht, und bietet nur passende
+  Formate an. Standardtexte brauchen das nicht: Ein Feld auf `null`
+  zeigt den aufgelösten Wert als Platzhalter.
 
 ### 6.3 Zeichnen und Ändern
 
@@ -2217,7 +2219,10 @@ Seit Slice 2 laufen sie streng in `scripts/check.sh`, ohne `legacy/`:
 - **Tests der Bausteine:** Die Schichten ordnen, was in der App läuft,
   Tests gehören nicht dazu. Nur `*.test.ts` in `shared/blocks/` dürfen
   deshalb `shared/ui/form/formRules` importieren, sonst nichts aus
-  `shared/ui`.
+  `shared/ui`. Die Formen aller Bausteine prüft `blockForms.test.ts`.
+- **Beispiele in Optionen** („Mar 2025“, „1.2K“) stehen als fester Text
+  in `shared/blocks/`, weil `format` darüber liegt. Ein Test in
+  `shared/format/` vergleicht sie mit der echten Ausgabe.
 
 **Die Probe** prüft:
 
