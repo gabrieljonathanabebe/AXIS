@@ -7,10 +7,10 @@ import type { Alignment } from './alignment'
 /** Edge of a surface something is docked at. */
 export type Side = 'top' | 'right' | 'bottom' | 'left'
 
-/** Place of a docked element, e.g. a legend at the start of the top. */
+/** Place of something docked, e.g. a legend at the start of the top. */
 export type Anchor = { alignment: Alignment; side: Side }
 
-/** Direction in which an element lines up its items. */
+/** Direction in which items line up, e.g. the entries of a legend. */
 export type Orientation = 'horizontal' | 'vertical'
 
 // ===== CONSTANTS =============================================================
@@ -24,9 +24,9 @@ const SIDE_LABELS: Record<Side, string> = {
 
 // ===== FUNCTIONS =============================================================
 /**
- * Direction of an element at a side: along the top and bottom it runs
+ * Direction of the place at a side: along the top and bottom it runs
  * horizontally, along the left and right vertically, e.g. a legend.
- * @param side Side the element is docked at.
+ * @param side Side something is docked at.
  * @returns The orientation that follows from the side.
  */
 export function getSideOrientation(side: Side): Orientation {
@@ -35,7 +35,7 @@ export function getSideOrientation(side: Side): Orientation {
 
 /**
  * Tells an edge from another place, e.g. a label inside its mark.
- * @param place Place of an element.
+ * @param place Place to check, e.g. that of a data label.
  * @returns True when the place is one of the four sides.
  */
 export function isSide(place: string): place is Side {

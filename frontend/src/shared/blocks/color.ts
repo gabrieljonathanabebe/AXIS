@@ -1,6 +1,6 @@
 // ===== TYPES =================================================================
 /**
- * Color of an element. `hex` null is the color that follows from the
+ * Color of a text or a shadow. `hex` null is the color that follows from the
  * place: the data color on marks, the color of the style elsewhere.
  * Opacity runs from 0 to 1.
  */
@@ -39,7 +39,7 @@ function getHexChannels(hex: string): number[] {
 }
 
 /**
- * Turns a color into CSS for elements rendered as HTML; below full
+ * Turns a color into CSS for what is rendered as HTML; below full
  * opacity it is mixed with transparent, e.g. a shadow at 25 %.
  * @param color Color of the model, e.g. of a title.
  * @param autoColor CSS color that stands in for `hex` null, e.g. the

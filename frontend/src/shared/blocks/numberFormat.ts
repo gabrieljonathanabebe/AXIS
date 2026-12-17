@@ -21,7 +21,7 @@ export type NumberFormat = {
 }
 
 // ===== CONSTANTS =============================================================
-/** Format of a new element: Auto, without extra text. */
+/** Format a number starts with: Auto, without extra text. */
 export const DEFAULT_NUMBER_FORMAT: NumberFormat = {
   compact: false,
   decimals: null,

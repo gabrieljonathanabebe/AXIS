@@ -60,7 +60,7 @@ export function getTextFaceCss(fontFace: FontFace): CSSProperties {
 
 /**
  * Turns a text style into CSS for texts rendered as HTML.
- * @param textStyle Text style of one element, e.g. a title.
+ * @param textStyle Text style, e.g. of a title.
  * @returns Color, size, slant and weight as inline style.
  */
 export function getTextStyleCss(textStyle: TextStyle): CSSProperties {

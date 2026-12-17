@@ -49,9 +49,7 @@ export const MARK_EFFECT_GROUP_FORM: GroupForm<MarkEffect> = {
   },
   variants: {
     glow: {
-      controls: {
-        blur: { kind: 'slider', label: 'Blur', max: 40, min: 0, unit: 'px' },
-      },
+      controls: { blur: SHADOW_GROUP_FORM.controls.blur },
       rows: [['blur']],
     },
     shadow: SHADOW_GROUP_FORM,

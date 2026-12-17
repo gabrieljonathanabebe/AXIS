@@ -105,7 +105,7 @@ function createPresetFormatter(
 /**
  * Preset a date format shows for a grain: its own preset if it fits the
  * grain, else the auto preset of the grain.
- * @param format Date format of the element.
+ * @param format Date format, e.g. of the labels of an axis.
  * @param grain Time grain of the dates; without one they show as days.
  * @returns The preset that is written.
  */

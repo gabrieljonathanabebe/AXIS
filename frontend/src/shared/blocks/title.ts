@@ -7,7 +7,7 @@ import type { TextStyle } from './textStyle'
 
 // ===== TYPES =================================================================
 /**
- * Title of an element, e.g. of a visual or an axis. `text` null is the
+ * Title of a visual, an axis or a color scale. `text` null is the
  * default title, e.g. the name of the field; `wrap` breaks a long text
  * into lines instead of cutting it off.
  */

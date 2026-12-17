@@ -21,7 +21,7 @@ export const DEFAULT_SHADOW: Shadow = {
 }
 
 /** Edits a shadow: where it falls, how soft it is, then its color. */
-export const SHADOW_GROUP_FORM: GroupForm<Shadow> = {
+export const SHADOW_GROUP_FORM = {
   controls: {
     blur: { kind: 'slider', label: 'Blur', max: 40, min: 0, unit: 'px' },
     color: { kind: 'color', label: 'Color' },
@@ -29,4 +29,4 @@ export const SHADOW_GROUP_FORM: GroupForm<Shadow> = {
     offsetY: { kind: 'number', label: 'Y', max: 40, min: -40, unit: 'px' },
   },
   rows: [['offsetX', 'offsetY'], ['blur'], ['color']],
-}
+} satisfies GroupForm<Shadow>

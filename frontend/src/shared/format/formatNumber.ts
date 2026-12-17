@@ -40,7 +40,7 @@ export function formatPercent(value: number): string {
  * Intl options of a number format: its type, its decimals and whether it
  * is compact, e.g. 1.2K. Without decimals the type decides how many show;
  * a percentage is never compact.
- * @param format Number format of one element.
+ * @param format Number format of a value.
  * @returns Options for Intl.NumberFormat.
  */
 function getIntlOptions({
@@ -70,7 +70,7 @@ function getIntlOptions({
 /**
  * Formatter for a number format, e.g. the one chosen for an axis. Auto
  * formats like number; places with their own default resolve it first.
- * @param format Number format of one element.
+ * @param format Number format of a value.
  * @returns Function that turns a value into its text, with prefix and suffix.
  */
 export function createNumberFormatter(format: NumberFormat): NumberFormatter {
@@ -81,10 +81,10 @@ export function createNumberFormatter(format: NumberFormat): NumberFormatter {
 
 /**
  * Picks the format a value is shown in; auto hands over to the format the
- * element follows, e.g. data labels follow the Y axis.
- * @param format Number format of the element.
- * @param fallback Number format the element follows with auto.
- * @returns The element's own format, or the fallback for auto.
+ * place follows, e.g. data labels follow the Y axis.
+ * @param format Number format of the value.
+ * @param fallback Number format it follows with auto.
+ * @returns Its own format, or the fallback for auto.
  */
 export function resolveNumberFormat(
   format: NumberFormat,
