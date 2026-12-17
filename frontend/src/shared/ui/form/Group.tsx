@@ -76,7 +76,11 @@ type VariantForms<
   >
 }
 
-/** A block with variants: the switch in the first row, then one of them. */
+/**
+ * A block with variants: the switch in the first row, then one of them.
+ * `createVariant` makes the value of the chosen one and keeps what both
+ * have, e.g. the blur of a glow that becomes a shadow.
+ */
 type VariantGroupForm<
   T,
   TContext extends AnyFormContext,
@@ -84,6 +88,7 @@ type VariantGroupForm<
   TEye extends keyof T = BooleanKeyOf<T>,
 > = {
   by: TBy
+  createVariant: (kind: T[TBy], previous: T) => T
   switch: SegmentedControlForm<T[TBy]> & { label: string }
 } & (
   | { eye?: undefined; variants: VariantForms<T, TContext, TBy, TBy> }

@@ -3,6 +3,7 @@
   "entry": [
     "src/main.tsx",
     "src/shared/blocks/*.{ts,tsx}",
+    "src/shared/format/*.{ts,tsx}",
     "src/shared/ui/{controls,form}/*.{ts,tsx}"
   ],
   "project": ["src/**/*.{ts,tsx}"],

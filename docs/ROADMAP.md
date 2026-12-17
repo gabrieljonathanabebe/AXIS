@@ -19,8 +19,8 @@ ein Alpha-Release für einen kleinen Kreis von Testern.
 werden nach `FOUNDATION.md` neu aufgebaut, das alte Frontend läuft
 daneben weiter. Reihenfolge und Inhalt der Slices: `FOUNDATION.md` 16.2.
 
-Aktueller Slice: **4, Bausteine** (geplant): `shared/blocks/` mit ihren
-Formen und `shared/format/`.
+Aktueller Slice: **5, Stil** (geplant): `style/` mit Rezepten und
+Auflösen, `StylePreview` und die Zeichnung der Flächen.
 
 ## Danach: Alpha
 
