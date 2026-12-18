@@ -12,8 +12,9 @@ Datei zuerst.
 - Ändert keinen Anwendungscode. Docs (und Werkzeuge wie
   `scripts/check.sh`) schreibt er direkt als PR, aber erst nach dem Go
   des Nutzers; der Nutzer merged mit „Create a merge commit“.
-- Prüft am Ende jedes Slices den PR gegen den Plan, bevor der Nutzer
-  merged.
+- Antwortet auf Abgleich und Review als Kommentar im PR des Slices
+  (ohne Rückfrage; nur dort): ein Block für den Agenten, nie Codeblöcke
+  mit Zeilen für den Nutzer. Im Chat bekommt der Nutzer die Kurzfassung.
 - Liest den Stand selbst auf GitHub nach, statt zu vermuten; lokale,
   noch nicht gepushte Arbeit sieht er nicht und fragt nach.
 - Baut Artefakte nur nach Absprache.
@@ -38,6 +39,9 @@ Datei zuerst.
   freigegeben habe.“
 - Während des Umbaus nennt die Übergabe die Slice-Nummer; den Rest liest
   der Agent selbst nach `FOUNDATION.md` 16.3.
+- GitHub ist der Briefkasten: Abgleich und Zusammenfassung schreibt der
+  Agent in die Beschreibung eines Draft-PRs, die Antwort liest er mit
+  `gh pr view --comments`. Prüfungen führt der Nutzer selbst aus.
 
 ```markdown
 # Slice <n>: <Name>
@@ -46,6 +50,9 @@ Setze Slice <n> des Umbaus um (`docs/FOUNDATION.md` 16.2, Ablauf 16.3).
 Arbeite auf dem Branch `slice/<n>-<name>` (`docs/DEVELOPMENT.md` §16).
 Ich tippe den Code selbst: zeig Codeblöcke und Skripte, ändere keine
 Code-Dateien. Ändere keine Datei, bevor ich deinen Plan freigegeben habe.
+Prüfungen führe ich aus: gib mir die Befehle. Vor der ersten Frage: leerer
+Start-Commit, Push, Draft-PR mit deinem Abgleich (Fragen, Optionen,
+Empfehlung) in der Beschreibung; dann warte auf den Orchestrator-Kommentar.
 <Ziel des Slices in zwei Sätzen, offene Entscheidungen>
 ```
 
