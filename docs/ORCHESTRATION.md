@@ -59,19 +59,19 @@ Empfehlung) in der Beschreibung; dann warte auf den Orchestrator-Kommentar.
 ## 4. Grundsätze
 
 - Konsistenz vor Sonderfall: erst die Regel, dann der Code.
-- Ändert sich der Plan, ändert ein Doku-PR Plan und Inventar gemeinsam,
-  bevor Code entsteht.
-- Sparsam mit dem Limit: gezielt lesen statt ganzer Dateien; Checks
-  lässt der Nutzer im Terminal laufen; bei langen Verläufen ein neuer
-  Chat.
+- Ändert sich der Plan, ändert ein Doku-PR erst Plan und Inventar.
+- Sparsam mit dem Limit: gezielt lesen statt ganzer Dateien; bei langen
+  Verläufen ein neuer Chat.
+- Fragen eines Agenten gehen nur an den Orchestrator, wenn sich das
+  Modell ändert, eine Regel oder Ausnahme dazukommt oder die Empfehlung
+  dem Plan widerspricht bzw. unklar ist. Sonst gilt „Recommended“.
 - Beitrags-Challenge: Der Nutzer committet täglich. Fehlt die Zeit,
   reicht ein kleiner, sinnvoller PR des Orchestrators; gezählt wird der
   Merge-Commit des Nutzers vor Mitternacht.
 
 ## 5. Neuer Orchestrator-Chat
 
-Remote-Session auf dem Repo AXIS; Denkstufe „High“, „Extra High“ nur für
-große Architekturentscheidungen. Startprompt:
+Remote-Session auf AXIS; „High“, „Extra High“ nur für große Entscheidungen:
 
 ```markdown
 Du bist Berater und Orchestrator für Cevyn (Repo AXIS). Lies
