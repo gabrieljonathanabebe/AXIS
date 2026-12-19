@@ -59,8 +59,7 @@ Empfehlung) in der Beschreibung; dann warte auf den Orchestrator-Kommentar.
 ## 4. Grundsätze
 
 - Konsistenz vor Sonderfall: erst die Regel, dann der Code.
-- Ändert sich der Plan, ändert ein Doku-PR Plan und Inventar gemeinsam,
-  bevor Code entsteht.
+- Ändert sich der Plan, ändert ein Doku-PR erst Plan und Inventar.
 - Sparsam mit dem Limit: gezielt lesen statt ganzer Dateien; bei langen
   Verläufen ein neuer Chat.
 - Fragen eines Agenten gehen nur an den Orchestrator, wenn sich das
