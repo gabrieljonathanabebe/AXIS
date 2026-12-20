@@ -44,7 +44,8 @@ In dieser Reihenfolge nach dem Umbau:
    kleines Testset typischer Anfragen.
 8. **Persistenz:** `.cevyn`-Datei mit Version und Migrationen
    (`Dashboard.version`), Autosave; Feldrollen zum Datensatz (#29),
-   Scroll und Fokus beim Laden (#27, #28).
+   Scroll und Fokus beim Laden (#27, #28). Vorher den App-Namen
+   festlegen (#113), weil er in Dateiendung und Format eingeht.
 9. **Alpha-Infrastruktur und Vollbild:** Docker-Images, CI ruft
    `scripts/check.sh` (vorher `package-lock.json` neu erzeugen),
    Zugangsschutz, Limits, Datenschutz-Hinweis, Vollbild zum Analysieren
@@ -55,6 +56,8 @@ deckt gemeinsames Filtern ab.
 
 ## Später
 
-Alles nach dem Alpha steht als Issue im Milestone „MVP“ (Slicer,
-Charttypen, Canvas-Objekte, Daten, Explore, Share). Was der MVP können
-muss: `PRODUCT_VISION.md`.
+Alles nach dem Alpha steht als Issue im Milestone „MVP“: je Thema ein
+Sammel-Issue (Slicer #115, Bearbeitung am Visual #116, Charttypen #117,
+Canvas #118, Daten #119, Explore #120, Share #121), dazu einzelne
+Issues. Ideen ohne Entscheidung tragen das Label `idea`. Was der MVP
+können muss: `PRODUCT_VISION.md`.
