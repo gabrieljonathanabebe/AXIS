@@ -971,7 +971,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | ------------------------- | -------- | ------- | --------------------------------------------------------- | ----- | ------- |
 | `createApplyStyleActions` | Funktion | ersetzt | ein `dashboard/update` mit `style`; `null` folgt dem Stil | S10   | Tabelle |
 
-**`materials.ts`** – **bleibt** → baut `StyleSurface` je Stelle (S10)<br>Ziel: `style/materials.ts`
+**`materials.ts`** – **umbenannt** → `styleSurfaces.ts`, baut `StyleSurface` je Stelle (S10)<br>Ziel: `style/styleSurfaces.ts`
 
 | Symbol                    | Art         | Urteil  | Ziel                  | Stück | Quelle  |
 | ------------------------- | ----------- | ------- | --------------------- | ----- | ------- |
@@ -999,7 +999,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `GRAPHITE`      | Konstante | bleibt |                                |       | manuell |
 | `STYLE_RECIPES` | Konstante | bleibt | jedes Rezept bekommt eine `id` | S11   | manuell |
 
-**`types.ts`** – **aufgeteilt** → kein `types.ts`: `StyleRecipe` in `styleRecipes.ts`, `ResolvedStyle` in `resolveStyle.ts`, `MaterialPreset` in `materials.ts` (S10, S11)<br>Ziel: `style/styleRecipes.ts`, `style/resolveStyle.ts`, `style/materials.ts`
+**`types.ts`** – **aufgeteilt** → kein `types.ts`: `StyleRecipe` in `styleRecipes.ts`, `ResolvedStyle` in `resolveStyle.ts`, `MaterialPreset` in `styleSurfaces.ts` (S10, S11)<br>Ziel: `style/styleRecipes.ts`, `style/resolveStyle.ts`, `style/styleSurfaces.ts`
 
 | Symbol            | Art         | Urteil    | Ziel                                                                                           | Stück        | Quelle  |
 | ----------------- | ----------- | --------- | ---------------------------------------------------------------------------------------------- | ------------ | ------- |
@@ -2936,16 +2936,19 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `style/`
 
-| Datei                  | Slice | aus                                                                  | Symbole                                                                                                    |
-| ---------------------- | ----- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `StylePreview.css`     | 5     | `dashboardStyle/StyleGallery.css`                                    |                                                                                                            |
-| `StylePreview.tsx`     | 5     | `dashboardStyle/StyleGallery.tsx`                                    | `PreviewContainerProps`, `StylePreview`, `StylePreviewProps`, `StylePreviewStyle`                          |
-| `materials.ts`         | 5     | `dashboardStyle/types.ts`, `dashboardStyle/materials.ts`             | `MaterialPreset`, `StyleSurface`, `SurfacePlace`, `createStyleSurfaces`                                    |
-| `resolveStyle.ts`      | 5     | `dashboardStyle/types.ts`, `dashboardStyle/resolveStyle.ts`          | `ResolvedStyle`, `resolveStyle`                                                                            |
-| `resolveSurface.ts`    | 5     | neu: Fläche je Stelle aus dem Stil (`material`, `border`, `shadows`) | `resolveSurface`                                                                                           |
-| `styleColorPresets.ts` | 5     | `dashboardStyle/styleColorPresets.ts`                                | `createStyleColorPresets`                                                                                  |
-| `styleRecipes.ts`      | 5     | `dashboardStyle/types.ts`, `dashboardStyle/styleRecipes.ts`          | `ColorScheme`, `GRAPHITE`, `PageGlow`, `STYLE_RECIPES`, `STYLE_SECTION_FORM`, `StyleColors`, `StyleRecipe` |
-| `styleToTokens.ts`     | 5     | neu: CSS-Variablen aus dem Stil für alles auf der Page               | `styleToTokens`                                                                                            |
+| Datei                    | Slice | aus                                                                  | Symbole                                                                                                    |
+| ------------------------ | ----- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `StylePreview.css`       | 5     | `dashboardStyle/StyleGallery.css`                                    |                                                                                                            |
+| `StylePreview.tsx`       | 5     | `dashboardStyle/StyleGallery.tsx`                                    | `PreviewContainerProps`, `StylePreview`, `StylePreviewProps`, `StylePreviewStyle`                          |
+| `resolveStyle.ts`        | 5     | `dashboardStyle/types.ts`, `dashboardStyle/resolveStyle.ts`          | `ResolvedStyle`, `resolveStyle`                                                                            |
+| `resolveSurface.test.ts` | 5     | neu: kein `null` übrig (11.5)                                        |                                                                                                            |
+| `resolveSurface.ts`      | 5     | neu: Fläche je Stelle aus dem Stil (`material`, `border`, `shadows`) | `resolveSurface`                                                                                           |
+| `styleColorPresets.ts`   | 5     | `dashboardStyle/styleColorPresets.ts`                                | `createStyleColorPresets`                                                                                  |
+| `styleRecipes.test.ts`   | 5     | neu: Form und Kontext der Stil-Section                               |                                                                                                            |
+| `styleRecipes.ts`        | 5     | `dashboardStyle/types.ts`, `dashboardStyle/styleRecipes.ts`          | `ColorScheme`, `GRAPHITE`, `PageGlow`, `STYLE_RECIPES`, `STYLE_SECTION_FORM`, `StyleColors`, `StyleRecipe` |
+| `styleSurfaces.ts`       | 5     | `dashboardStyle/types.ts`, `dashboardStyle/materials.ts`             | `MaterialPreset`, `StyleSurface`, `SurfacePlace`, `createStyleSurfaces`                                    |
+| `styleToTokens.test.ts`  | 5     | neu                                                                  |                                                                                                            |
+| `styleToTokens.ts`       | 5     | neu: CSS-Variablen aus dem Stil für alles auf der Page               | `styleToTokens`                                                                                            |
 
 ## `visuals/`
 

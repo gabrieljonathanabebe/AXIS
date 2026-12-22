@@ -56,7 +56,7 @@ type TypedControlForm<TValue, TContext extends AnyFormContext> = [
  * value that may be null cannot use it.
  */
 export type ControlKindForm<TValue, TContext extends AnyFormContext> =
-  | GalleryControlForm<TValue, TContext>
+  | GalleryControlForm<TValue>
   | SelectControlForm<TValue, TContext>
   | (null extends TValue ? never : SegmentedControlForm<TValue>)
   | TypedControlForm<NonNullable<TValue>, TContext>
@@ -65,7 +65,7 @@ export type ControlKindForm<TValue, TContext extends AnyFormContext> =
 export type ControlKind =
   | AnchorControlForm['kind']
   | ColorControlForm['kind']
-  | GalleryControlForm<unknown, unknown>['kind']
+  | GalleryControlForm<unknown>['kind']
   | InnerGroupForm<unknown, AnyFormContext>['kind']
   | ListControlForm<unknown, AnyFormContext>['kind']
   | NumberControlForm['kind']

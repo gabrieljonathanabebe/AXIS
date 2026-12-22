@@ -4,7 +4,8 @@
     "src/main.tsx",
     "src/shared/blocks/*.{ts,tsx}",
     "src/shared/format/*.{ts,tsx}",
-    "src/shared/ui/{controls,form}/*.{ts,tsx}"
+    "src/shared/ui/{controls,form}/*.{ts,tsx}",
+    "src/style/*.{ts,tsx}"
   ],
   "project": ["src/**/*.{ts,tsx}"],
   "ignore": ["src/legacy/**", "src/shared/api/schema.ts"],

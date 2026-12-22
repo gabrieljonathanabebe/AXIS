@@ -1,0 +1,77 @@
+/* Mini dashboard of one style: its page with three containers. The frame
+   around it, also of the active one, belongs to the gallery. */
+.style-preview {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 5px;
+  aspect-ratio: 16 / 10;
+  padding: 7px;
+  border-radius: var(--radius-sm);
+  background: var(--style-preview-page);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Content of a preview container; the surface comes from
+   .surface and SurfaceLayers. */
+.style-preview-container {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px;
+}
+
+.style-preview-container.is-chart {
+  grid-row: span 2;
+}
+
+.style-preview-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 100%;
+}
+
+.style-preview-bar {
+  flex: 1;
+  border-radius: 1px;
+}
+
+.style-preview-bar:nth-child(1) {
+  height: 85%;
+}
+
+.style-preview-bar:nth-child(2) {
+  height: 60%;
+}
+
+.style-preview-bar:nth-child(3) {
+  height: 45%;
+}
+
+.style-preview-bar:nth-child(4) {
+  height: 30%;
+}
+
+.style-preview-text,
+.style-preview-accent {
+  height: 4px;
+  border-radius: 2px;
+}
+
+.style-preview-text {
+  width: 70%;
+  background: var(--color-text-primary);
+}
+
+.style-preview-text.is-muted {
+  width: 45%;
+  background: var(--color-text-secondary);
+}
+
+.style-preview-accent {
+  width: 40%;
+  margin-top: auto;
+  background: var(--color-accent);
+}

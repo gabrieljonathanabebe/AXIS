@@ -876,6 +876,15 @@ type DashboardContext = {
 (`boolean` bei Notation, ein Baustein bei der Sortierung), optional mit
 Untermenü (`options`, Währung). Auto ist die Option mit dem Wert `null`.
 
+**Ist ein Wert ein ganzer Baustein, sagt `getKey`, welche Option aktiv
+ist**, z. B. die `id` eines Stils: Nach dem Laden einer Datei ist es nicht
+mehr dasselbe Objekt. `GalleryControlForm` verlangt `getKey` immer.
+`SelectControlForm` bekommt es unter demselben Namen mit der Sortierung,
+der ersten Auswahl über Bausteine.
+
+**Formen sind Daten, ohne JSX:** Sie nennen eine Komponente, das Control
+zeichnet sie (`icon` einer Option, `Preview` der Galerie).
+
 **Eine Liste sagt mit `show`, wo ein Eintrag bearbeitet wird:**
 `'inline'` in seiner Zeile (`Paint[]` der Page) oder `'popover'` mit
 seiner `GroupForm` (`SurfaceShadow[]`).
@@ -919,8 +928,9 @@ entscheidet, es gibt keine Optionen dafür (Stück 11).
 Eine Group je Zeile, rechts ihre Zeilen (`/` trennt Zeilen, `·` steht
 zwischen den Feldern eines Paars). 👁 Auge im Kopf, ◐ Kopf zeigt Auto
 oder eigen (11.7), ＋ Liste, `*` nur, wenn das Setup es zulässt (`when`).
-Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards lesen
-`DashboardContext` (6.2).
+Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards bekommen
+`DashboardContext` (6.2); `STYLE_SECTION_FORM` liest nichts daraus und
+liegt deshalb in `style/`, unter dem Dashboard.
 
 **Für alle Arten** (`visuals/`):
 
@@ -1793,6 +1803,10 @@ type Dashboard = {
 - `hex: null` an Marks heißt Datenfarbe. Überall sonst heißt es die
   Farbe des Stils für diese Stelle (Text, Achse, Gitterlinie, Rand,
   inaktiv).
+- In einer Fläche (Füllung, Rand, Schatten) kommt `hex: null` nicht vor:
+  Dort ist der ganze Baustein `null`, und das Panel bietet es nicht an.
+  Steht es doch in einer Datei oder kommt es von Ask Cevyn, zeichnet CSS
+  `currentColor`, die Textfarbe.
 - Was nicht vom Stil kommt, hat einen festen Standard: Form, Abstände,
   Schriftgrößen.
 
@@ -1829,13 +1843,13 @@ type StyleSurface = {
 ```
 
 - `resolveStyle(recipe)` baut alle Werte. Die Detailarbeit je Material
-  liegt einmal in `materials.ts` (`createStyleSurfaces`).
+  liegt einmal in `styleSurfaces.ts` (`createStyleSurfaces`).
 - Ein Stil wählt ein Material und dazu passende Ränder und Schatten je
   Stelle. Die Legende bekommt keine Scheibe (Fill mit Deckkraft 0).
 - Die Galerie zeigt die Rezepte (`GalleryControl` in `STYLE_SECTION_FORM`,
   6.7). Ihre Vorschau (`StylePreview`) liest `ResolvedStyle` wie das
-  Dashboard. Aktiv ist das Rezept mit der `id` des Dashboard-Stils; ein
-  angepasster Stil bekommt später eine neue `id`.
+  Dashboard. Aktiv ist das Rezept mit der `id` des Dashboard-Stils
+  (`getKey`, 6.6); ein angepasster Stil bekommt später eine neue `id`.
 
 ### 11.3 Fläche und Material
 
@@ -1988,8 +2002,14 @@ function styleToTokens(style: ResolvedStyle): CSSProperties
 ```
 
 - Die Dashboard-Seite setzt die semantischen Tokens der App neu
-  (`--color-text-primary`, `--color-text-secondary`, `--color-accent`,
-  `--color-border-…`, `--color-surface-…`).
+  (`--color-text-primary`, `--color-text-secondary`,
+  `--color-text-inverse`, `--color-accent`, `--color-accent-…`,
+  `--color-border-…`, `--color-surface-…`, `--color-background`).
+- Alle Werte folgen aus `ResolvedStyle`, keiner aus dem Theme der App:
+  Ränder sind Anteile von `border`, Hover und aktiv Anteile von `text`,
+  `--color-surface-overlay` ist die Füllung des Tooltips,
+  `--color-background` und `--color-text-inverse` sind die Grundfarbe der
+  Page.
 - Controls lesen nur diese Tokens. Ein Control sieht damit im Panel aus
   wie die App und auf der Seite wie der Stil (verschachteltes Theming
   wie bei Radix Themes).
@@ -2095,7 +2115,7 @@ src/
                       DatasetTree, FieldChip, DataProfile
     table/            die Datentabelle zum Erkunden, kein Visual
   queries/            Aggregation, QueryFilter, Datenauswahl
-  style/              Stil: Rezepte, resolveStyle, materials.ts, resolveSurface,
+  style/              Stil: Rezepte, resolveStyle, styleSurfaces, resolveSurface,
                       StylePreview, STYLE_SECTION_FORM, styleToTokens
   shared/
     blocks/           je Baustein eine Datei: Typ, Standard, Optionen,
