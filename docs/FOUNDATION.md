@@ -319,8 +319,8 @@ type VisualDefinition<
   getDefaultTitle: (visual: V, fields: DataField[]) => string
   Content: ComponentType<VisualContentProps<V>>
   sections: SectionForm<Part, FormContext<V, D, T>>[] // Format tab, in this order (6.2);
-  // Part: container, title or a key of appearance
-  setup: GroupEntry<V['data']>[] // Setup tab: groups after the fields (chart: Order)
+  // Part: container, title or a key of appearance, each key bound to its part
+  setup: GroupEntry<V['data'], FormContext<V, D, T>>[] // Setup tab: groups after the fields (chart: Order)
   slotSettings: {
     [K in keyof V['data']]?: ControlForm<V['data'][K], FormContext<V, D, T>>
   }
