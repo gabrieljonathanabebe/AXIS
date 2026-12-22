@@ -1286,7 +1286,9 @@ function resolveChartData(chart: Chart, fields: DataField[]): ResolvedChartData
 - **Eine Regel für Aggregationen** (Stück 11): `getAggregations(field)`
   in `queries/aggregations.ts` (Kennzahl: alle, sonst nur `count`).
   `resolveChartData` und `resolveCardData` rufen sie; heute steht sie
-  doppelt (`isCountOnly`, `getCardAggregations`).
+  doppelt (`isCountOnly`, `getCardAggregations`). Das Ergebnis steht als
+  `aggregations` im Aufgelösten; `AGGREGATION_CONTROL_FORM` liest es
+  dort über einen strukturellen Kontext und kennt den Vertrag nicht.
 - **`colorMode`:** `continuous`, wenn das Farbfeld eine Kennzahl ist
   oder ein Datum bei `dataMode: 'points'`; `constant` ohne Farbfeld;
   sonst `categorical`. Radiale Charts sind immer `categorical`.

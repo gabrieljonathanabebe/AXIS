@@ -2,6 +2,7 @@
   "$schema": "./node_modules/knip/schema.json",
   "entry": [
     "src/datasets/*.{ts,tsx}",
+    "src/queries/**/*.{ts,tsx}",
     "src/shared/blocks/*.{ts,tsx}",
     "src/shared/format/*.{ts,tsx}",
     "src/shared/ui/{controls,form}/*.{ts,tsx}",
