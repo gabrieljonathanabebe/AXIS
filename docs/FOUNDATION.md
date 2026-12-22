@@ -900,7 +900,8 @@ Untermenü (`options`, Währung). Auto ist die Option mit dem Wert `null`.
 ist**, z. B. die `id` eines Stils: Nach dem Laden einer Datei ist es nicht
 mehr dasselbe Objekt. `GalleryControlForm` verlangt `getKey` immer.
 `SelectControlForm` bekommt es unter demselben Namen mit der Sortierung,
-der ersten Auswahl über Bausteine.
+der ersten Auswahl über Bausteine, dort optional: Einfache Werte
+vergleicht das Select selbst.
 
 **Formen sind Daten, ohne JSX:** Sie nennen eine Komponente, das Control
 zeichnet sie (`icon` einer Option, `Preview` der Galerie).
@@ -1259,6 +1260,9 @@ type ChartTypeDefinition = VisualTypeDefinition & {
   kartesisch X axis · Y axis · Color, bei Scatter dazu Size; Kreis
   Category · Value, ohne Color (die Kategorie färbt). Heute heißen sie
   beim Bar-Chart Category · Value · Series · Color.
+- **Color nimmt, was heute geht:** Bar eine Dimension (empfohlen) oder
+  eine Kennzahl (Skala); Line nur eine Dimension (Skala für Line: #69);
+  Scatter eine Dimension, eine Kennzahl oder ein Datum (Skala, 8.3).
 - Prüfung (ESLint): kein Vergleich mit Charttyp-Namen im Code; die
   ECharts-Ausgabe `type: 'bar'` ist erlaubt.
 
@@ -1270,6 +1274,7 @@ type ResolvedChartData = {
   fields: { x?: DataField; y?: DataField; color?: DataField; size?: DataField } // only the type's encodings
   valueField: DataField | undefined
   aggregation: Aggregation | null // null for points
+  aggregations: Aggregation[] // getAggregations(valueField); empty for points
   colorMode: ColorMode // 'constant' | 'categorical' | 'continuous'
   colorAggregation: Aggregation | null
   timeGrain: TimeGrain | null
@@ -1277,7 +1282,11 @@ type ResolvedChartData = {
   missing: EncodingDefinition[]
 }
 
-function resolveChartData(chart: Chart, fields: DataField[]): ResolvedChartData
+// reads only type and data, so a Chart fits as it is (like AnyVisual)
+function resolveChartData(
+  chart: { type: ChartType; data: ChartData },
+  fields: DataField[],
+): ResolvedChartData
 ```
 
 - `ChartData` ist die Einstellung, `ResolvedChartData` das, was daraus
@@ -1289,6 +1298,10 @@ function resolveChartData(chart: Chart, fields: DataField[]): ResolvedChartData
   doppelt (`isCountOnly`, `getCardAggregations`). Das Ergebnis steht als
   `aggregations` im Aufgelösten; `AGGREGATION_CONTROL_FORM` liest es
   dort über einen strukturellen Kontext und kennt den Vertrag nicht.
+- **`colorAggregation` hat feste Optionen**
+  (`MEASURE_AGGREGATION_CONTROL_FORM`, `queries/aggregations.ts`): Es
+  steht nur bei `continuous` und `aggregated` unter Color, und dann ist
+  jede Aggregation erlaubt.
 - **`colorMode`:** `continuous`, wenn das Farbfeld eine Kennzahl ist
   oder ein Datum bei `dataMode: 'points'`; `constant` ohne Farbfeld;
   sonst `categorical`. Radiale Charts sind immer `categorical`.
@@ -2529,9 +2542,9 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 4   | Bausteine               | `shared/blocks/` mit ihren Formen, `shared/format/`                                                                                                                                    | 24            | Form- und Unit-Tests                                |
 | 5   | Stil                    | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`)                                                                                                         | 11            | kein `null` übrig (11.5)                            |
 | 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`; `shared/blocks/place.ts`                                                                                                      | 13            | Unit-Tests                                          |
-| 7   | Chart: Modell und Daten | `chartDefinition`, `chartTypeDefinitions`, `charts/data/`                                                                                                                              | 13            | Unit-Tests                                          |
-| 8   | Chart: Optik            | `charts/appearance/`: Typen, Formen, Auflösen                                                                                                                                          | 17            | Form-Tests, Auflösen                                |
-| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala                                                                                                                        | 39            | Unit-Tests                                          |
+| 7   | Chart: Modell und Daten | `chartTypeDefinitions`, `ChartData`, `charts/data/` ohne Feld-Slots; `getKey` im Select                                                                                                | 12            | Unit-Tests                                          |
+| 8   | Chart: Optik            | `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `chartFieldSlots`                                                                                           | 18            | Form-Tests, Auflösen                                |
+| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala; das Objekt `chartDefinition`                                                                                          | 39            | Unit-Tests                                          |
 | 10  | Card                    | `cards/`                                                                                                                                                                               | 10            | Form- und Unit-Tests                                |
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                         | 10            | Reducer-Tests                                       |
 | 12  | Schale                  | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                            | 27            | Klickliste                                          |
@@ -2552,6 +2565,10 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
   `EditorDnd` entsteht in Slice 13 und lernt in 15 das Ziehen von Feldern.
 - In Slice 14 haben die Charts noch keine Daten: Container und Titel
   prüft seine Klickliste, Achsen, Legende und Farbskala die von Slice 15.
+- `chartDefinition.ts` wächst über drei Slices („7 / 8 / 9“): Slice 7
+  `ChartData`, Slice 8 `Chart` und `ChartAppearance`, Slice 9 das Objekt
+  mit `Content`. Bis dahin nimmt `resolveChartData` nur `type` und
+  `data` (8.3).
 - Aus Slice 4 offen: In Slice 13 den Abstand zwischen Titel und Inhalt
   ansehen (`DEFAULT_SPACING.gap`, 4 px ist ein Startwert). In Slice 14
   entscheiden, ob die Schriftauswahl jede Option in ihrem Schnitt zeigt
@@ -2712,6 +2729,11 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 - **Stück 12 (entschieden): Regeln, Begriffe und Docs** (Abschnitt 15).
 - **Stück 13 (entschieden): Reihenfolge der Umsetzung** (Abschnitt 16),
   mit der Schale (10.6) und der Roadmap (16.6).
+- **Datensatz beim Ablegen (10.3), mit Slice 15:** `FieldSlot.fit` und
+  `setField` erfahren den Datensatz des Felds nicht (`DataField` hat
+  keine `datasetId`). Slice 7 legt nur `datasetId` in `ChartData` an;
+  „anderer Datensatz → `invalid`“ und der Wechsel auf einem leeren
+  Visual kommen mit dem Ziehen von Feldern und ändern dann den Vertrag.
 - **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
   (Liste, Profil, Tabelle, Upload, Feldrollen). Das Fundament legt nur
   die Orte seiner Dateien und die Schnittstelle zu den Visuals fest
