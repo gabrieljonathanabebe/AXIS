@@ -299,8 +299,8 @@ Was gespeichert wird und wie (Prüfung: Review, Form-Tests).
 Ein Ordner importiert nur, was unter ihm steht. Von unten nach oben:
 
 ```text
-shared (root, api, blocks, format) → shared/ui → style, queries
-→ datasets → visuals/definition → charts, cards → visuals
+shared (root, api, blocks, format) → shared/ui → style, datasets
+→ queries → visuals/definition → charts, cards → visuals
 → dashboard → ai → editor → app → main.tsx
 ```
 

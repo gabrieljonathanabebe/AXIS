@@ -1105,17 +1105,17 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`types.ts`** – **bleibt**<br>Ziel: `datasets/types.ts`
 
-| Symbol                  | Art | Urteil    | Ziel                                                         | Stück | Quelle  |
-| ----------------------- | --- | --------- | ------------------------------------------------------------ | ----- | ------- |
-| `DataField`             | Typ | bleibt    |                                                              |       | manuell |
-| `SemanticRoleOverrides` | Typ | bleibt    | gehören zum Datensatz                                        | S9    | manuell |
-| `Dataset`               | Typ | bleibt    |                                                              |       | manuell |
-| `DataRow`               | Typ | bleibt    |                                                              |       | manuell |
-| `DataValue`             | Typ | bleibt    |                                                              |       | manuell |
-| `FieldStatistics`       | Typ | bleibt    |                                                              |       | manuell |
-| `DataView`              | Typ | umbenannt | `DatasetTab` (`'profile' \| 'table'`); „View“ ist Rollenwort | S11   | manuell |
+| Symbol                  | Art | Urteil    | Ziel                                                          | Stück | Quelle  |
+| ----------------------- | --- | --------- | ------------------------------------------------------------- | ----- | ------- |
+| `DataField`             | Typ | bleibt    |                                                               |       | manuell |
+| `SemanticRoleOverrides` | Typ | bleibt    | gehören zum Datensatz                                         | S9    | manuell |
+| `Dataset`               | Typ | bleibt    | mit `id`, `name`; Rollen angewandt, gespeichert nur Overrides | S9    | manuell |
+| `DataRow`               | Typ | bleibt    |                                                               |       | manuell |
+| `DataValue`             | Typ | bleibt    |                                                               |       | manuell |
+| `FieldStatistics`       | Typ | bleibt    |                                                               |       | manuell |
+| `DataView`              | Typ | umbenannt | `DatasetTab` (`'profile' \| 'table'`); „View“ ist Rollenwort  | S11   | manuell |
 
-**`useDatasets.ts`** – **bleibt** → `useDatasets.tsx`: mehrere Datensätze, `dashboard.datasetIds`; `DatasetsProvider` für beide Workspaces (10.6) (S9)<br>Ziel: `datasets/useDatasets.tsx`
+**`useDatasets.ts`** – **bleibt** → `useDatasets.tsx`: mehrere Datensätze, `dashboard.datasetIds`; `DatasetsProvider` für beide Workspaces (10.6) (S9); Hook und Provider getrennt (react-refresh)<br>Ziel: `datasets/useDatasets.ts`, `datasets/DatasetsProvider.tsx`
 
 | Symbol               | Art         | Urteil    | Ziel                                      | Stück | Quelle  |
 | -------------------- | ----------- | --------- | ----------------------------------------- | ----- | ------- |
@@ -2388,12 +2388,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `DragPreviewOverlayProps` | Typ, intern | umbenannt | `FieldDragOverlayProps`            | S6    | manuell |
 | `DragPreviewOverlay`      | Komponente  | ersetzt   | `FieldDragOverlay` mit `FieldChip` | S6    | manuell |
 
-**`chartLayout.ts`** – **zieht um** → `visuals/place.ts` (S6)<br>Ziel: `visuals/place.ts`
+**`chartLayout.ts`** – **zieht um** → `visuals/place.ts`; `Place` als Baustein nach `shared/blocks/place.ts` (S1, S6). Die Geometrie (`movePlace`, `resizePlace`, `getPlaceBounds`) kann ihm in Slice 11 folgen; `findFreePlace` bleibt in `visuals/`, weil es Visuals kennt<br>Ziel: `visuals/place.ts`, `shared/blocks/place.ts`
 
 | Symbol                 | Art              | Urteil    | Ziel                                         | Stück | Quelle  |
 | ---------------------- | ---------------- | --------- | -------------------------------------------- | ----- | ------- |
 | `GridDelta`            | Typ              | ersetzt   | `Position` (als Verschiebung)                | S6    | manuell |
-| `ContainerPlace`       | Typ              | ersetzt   | `Place`                                      | S6    | manuell |
+| `ContainerPlace`       | Typ              | ersetzt   | `Place` in `shared/blocks/place.ts`          | S6    | manuell |
 | `ResizeEdges`          | Typ              | zieht um  | nach `visuals/place.ts`                      | S6    | manuell |
 | `PlaceBounds`          | Typ              | zieht um  | nach `visuals/place.ts`                      | S6    | manuell |
 | `CHART_GRID`           | Konstante        | umbenannt | `DASHBOARD_GRID` in `visuals/place.ts`       | S6    | manuell |
@@ -2680,6 +2680,7 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 | ---------------------- | ----- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `DataProfile.css`      | 16    | `datasets/DataProfile.css`            |                                                                                                                                    |
 | `DataProfile.tsx`      | 16    | `datasets/DatasetProfileView.tsx`     | `DataProfile`, `DataProfileProps`, `DatasetStat`                                                                                   |
+| `DatasetsProvider.tsx` | 6     | `datasets/useDatasets.ts`             | `DatasetsProvider`                                                                                                                 |
 | `DatasetTree.css`      | 15    | `datasets/FieldList.css`              |                                                                                                                                    |
 | `DatasetTree.tsx`      | 15    | `datasets/FieldList.tsx`              | `DatasetTree`, `DatasetTreeProps`                                                                                                  |
 | `FieldChip.css`        | 15    | `datasets/FieldList.css`              |                                                                                                                                    |
@@ -2696,7 +2697,7 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 | `fieldGroups.ts`       | 6     | `datasets/fieldGroups.ts`             | `FieldGroup`, `FieldGroupDefinition`, `FieldGroupKey`, `getFieldGroupDefinition`, `groupFieldProfiles`, `groupFields`              |
 | `semanticRoles.ts`     | 6     | `datasets/semanticRoles.ts`           | `applySemanticRoleOverrides`, `getAllowedSemanticRoles`, `getSemanticRole`, `isCategoryField`, `isDateField`, `semanticRoleLabels` |
 | `types.ts`             | 6     | `datasets/types.ts`                   | `DataField`, `DataRow`, `DataValue`, `Dataset`, `DatasetTab`, `FieldStatistics`, `SemanticRoleOverrides`                           |
-| `useDatasets.tsx`      | 6     | `datasets/useDatasets.ts`             | `DatasetsProvider`, `LoadedDataset`, `UseDatasetsResult`, `useDatasets`                                                            |
+| `useDatasets.ts`       | 6     | `datasets/useDatasets.ts`             | `LoadedDataset`, `UseDatasetsResult`, `useDatasets`                                                                                |
 
 ## `datasets/table/`
 
@@ -2793,6 +2794,7 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 | `numberFormat.ts`    | 4     | `shared/format/valueFormats.ts`                                                       | `CURRENCY_OPTIONS`, `CurrencyCode`, `DEFAULT_NUMBER_FORMAT`, `NOTATION_OPTIONS`, `NUMBER_FORMAT_GROUP_FORM`, `NumberFormat`, `NumberFormatType`                                                                                                                                                                                                                                                                                                             |
 | `paint.test.ts`      | 4     | `shared/paint.test.ts`                                                                |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `paint.ts`           | 3 / 4 | `shared/paint.ts`                                                                     | `DEFAULT_GRADIENT_ANGLE`, `DEFAULT_RADIAL_SHAPE`, `GradientStop`, `LinearPaint`, `PAINT_KINDS`, `PAINT_KIND_LABELS`, `Paint`, `PaintKind`, `RadialPaint`, `RadialShape`, `SolidPaint`, `changePaintKind`, `createColorStops`, `createLinearPaint`, `createSolidPaint`, `getAddedStopPosition`, `getGradientStopAt`, `getGradientStopsCss`, `getLinearGradientPoints`, `getPaintColor`, `getPaintCss`, `getSortedStops`, `hasDataColor`, `placeGradientStop` |
+| `place.ts`           | 6     | `workspace/chartLayout.ts`                                                            | `Place`                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `position.ts`        | 4     | `shared/position.ts`                                                                  | `POSITION_GROUP_FORM`, `Position`                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `shadow.ts`          | 4     | `shared/effect.ts`                                                                    | `DEFAULT_SHADOW`, `SHADOW_GROUP_FORM`, `Shadow`                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `shape.ts`           | 4     | `shared/surface.ts`                                                                   | `DEFAULT_SHAPE`, `SHAPE_GROUP_FORM`, `Shape`                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -2952,27 +2954,27 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `visuals/`
 
-| Datei                  | Slice | aus                                                     | Symbole                                                                                                                                                                        |
-| ---------------------- | ----- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `FieldControl.tsx`     | 15    | neu: ein Feld-Slot                                      | `FieldControl`, `FieldControlProps`                                                                                                                                            |
-| `FieldDropOverlay.css` | 15    | `objects/ObjectDropOverlay.css`                         |                                                                                                                                                                                |
-| `FieldDropOverlay.tsx` | 15    | `objects/ObjectDropOverlay.tsx`                         | `FieldDropBoxProps`, `FieldDropOverlay`, `FieldDropOverlayProps`                                                                                                               |
-| `VisualFormat.tsx`     | 14    | neu: Format-Tab: Sections aus dem Bauplan               | `VisualFormat`, `VisualFormatProps`                                                                                                                                            |
-| `VisualPicker.css`     | 13    | `objects/ObjectPicker.css`                              |                                                                                                                                                                                |
-| `VisualPicker.tsx`     | 13    | `objects/ObjectPicker.tsx`                              | `VisualPicker`, `VisualPickerProps`                                                                                                                                            |
-| `VisualSetup.tsx`      | 15    | neu: Setup-Tab: Feld-Slots, ihre Einstellungen, `setup` | `VisualSetup`, `VisualSetupProps`                                                                                                                                              |
-| `VisualTitle.tsx`      | 13    | `objects/ObjectTitle.tsx`                               | `VisualTitle`, `VisualTitleProps`                                                                                                                                              |
-| `VisualView.css`       | 13    | `styles/canvas/ChartItem.css`                           |                                                                                                                                                                                |
-| `VisualView.tsx`       | 13    | `objects/ObjectFrame.tsx`                               | `VisualView`, `VisualViewProps`                                                                                                                                                |
-| `container.ts`         | 11    | `objects/object.ts`                                     | `CONTAINER_SECTION_FORM`, `VisualContainer`, `createContainer`, `resolveContainer`                                                                                             |
-| `place.ts`             | 11    | `workspace/chartLayout.ts`                              | `DASHBOARD_GRID`, `Place`, `PlaceBounds`, `PlaceMode`, `ResizeDirection`, `ResizeEdges`, `findFreePlace`, `findNeighborVisualId`, `getPlaceBounds`, `movePlace`, `resizePlace` |
-| `registry.ts`          | 11    | `objects/objectRegistry.ts`                             | `getVisualDefinition`, `visualDefinitions`                                                                                                                                     |
-| `titleSection.ts`      | 11    | neu: `TITLE_SECTION_FORM`                               | `TITLE_SECTION_FORM`, `resolveTitle`                                                                                                                                           |
-| `visual.ts`            | 11    | `objects/object.ts`                                     | `Visual`, `VisualData`, `VisualKind`, `copyVisual`, `createVisual`, `findVisual`, `getVisualTitle`, `updateVisual`                                                             |
+| Datei                  | Slice | aus                                                     | Symbole                                                                                                                                                               |
+| ---------------------- | ----- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FieldControl.tsx`     | 15    | neu: ein Feld-Slot                                      | `FieldControl`, `FieldControlProps`                                                                                                                                   |
+| `FieldDropOverlay.css` | 15    | `objects/ObjectDropOverlay.css`                         |                                                                                                                                                                       |
+| `FieldDropOverlay.tsx` | 15    | `objects/ObjectDropOverlay.tsx`                         | `FieldDropBoxProps`, `FieldDropOverlay`, `FieldDropOverlayProps`                                                                                                      |
+| `VisualFormat.tsx`     | 14    | neu: Format-Tab: Sections aus dem Bauplan               | `VisualFormat`, `VisualFormatProps`                                                                                                                                   |
+| `VisualPicker.css`     | 13    | `objects/ObjectPicker.css`                              |                                                                                                                                                                       |
+| `VisualPicker.tsx`     | 13    | `objects/ObjectPicker.tsx`                              | `VisualPicker`, `VisualPickerProps`                                                                                                                                   |
+| `VisualSetup.tsx`      | 15    | neu: Setup-Tab: Feld-Slots, ihre Einstellungen, `setup` | `VisualSetup`, `VisualSetupProps`                                                                                                                                     |
+| `VisualTitle.tsx`      | 13    | `objects/ObjectTitle.tsx`                               | `VisualTitle`, `VisualTitleProps`                                                                                                                                     |
+| `VisualView.css`       | 13    | `styles/canvas/ChartItem.css`                           |                                                                                                                                                                       |
+| `VisualView.tsx`       | 13    | `objects/ObjectFrame.tsx`                               | `VisualView`, `VisualViewProps`                                                                                                                                       |
+| `container.ts`         | 11    | `objects/object.ts`                                     | `CONTAINER_SECTION_FORM`, `createContainer`, `resolveContainer`                                                                                                       |
+| `place.ts`             | 11    | `workspace/chartLayout.ts`                              | `DASHBOARD_GRID`, `PlaceBounds`, `PlaceMode`, `ResizeDirection`, `ResizeEdges`, `findFreePlace`, `findNeighborVisualId`, `getPlaceBounds`, `movePlace`, `resizePlace` |
+| `registry.ts`          | 11    | `objects/objectRegistry.ts`                             | `getVisualDefinition`, `visualDefinitions`                                                                                                                            |
+| `titleSection.ts`      | 11    | neu: `TITLE_SECTION_FORM`                               | `TITLE_SECTION_FORM`, `resolveTitle`                                                                                                                                  |
+| `visual.ts`            | 11    | `objects/object.ts`                                     | `Visual`, `VisualData`, `VisualKind`, `copyVisual`, `createVisual`, `findVisual`, `getVisualTitle`, `updateVisual`                                                    |
 
 ## `visuals/definition/`
 
-| Datei                 | Slice | aus                                                          | Symbole                                                                                                                                                              |
-| --------------------- | ----- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VisualContext.tsx`   | 6     | neu: Umgebung für den Inhalt: Datensätze, Stil, Datenauswahl | `VisualContext`                                                                                                                                                      |
-| `visualDefinition.ts` | 6     | `objects/object.ts`                                          | `AnyVisual`, `FieldSlot`, `FormContext`, `SectionKey`, `SetupContext`, `VisualBase`, `VisualContentProps`, `VisualDefinition`, `VisualPatch`, `VisualTypeDefinition` |
+| Datei                 | Slice | aus                                                          | Symbole                                                                                                                                                                                 |
+| --------------------- | ----- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VisualContext.tsx`   | 6     | neu: Umgebung für den Inhalt: Datensätze, Stil, Datenauswahl | `VisualContext`                                                                                                                                                                         |
+| `visualDefinition.ts` | 6     | `objects/object.ts`                                          | `AnyVisual`, `FieldSlot`, `FormContext`, `SectionKey`, `SetupContext`, `VisualBase`, `VisualContainer`, `VisualContentProps`, `VisualDefinition`, `VisualPatch`, `VisualTypeDefinition` |

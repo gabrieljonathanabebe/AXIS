@@ -302,23 +302,27 @@ const { state, dispatch, dispatchBatch, undo, redo, canUndo, canRedo } =
 ### 4.1 Der Bauplan einer Art
 
 ```ts
-type VisualDefinition<V extends AnyVisual> = {
+type VisualDefinition<
+  V extends AnyVisual,
+  D = unknown, // resolved data: ResolvedChartData, ResolvedCardData
+  T extends VisualTypeDefinition = VisualTypeDefinition, // ChartTypeDefinition, …
+> = {
   kind: V['kind']
   label: string // 'Chart'
   pluralLabel: string // 'Charts' (picker section)
   icon: LucideIcon // picker section
-  types: Record<V['type'], VisualTypeDefinition> // one tile each
+  types: Record<V['type'], T> // one tile each
   defaultSize: Size
   minSize: Size
   defaultData: V['data']
   defaultAppearance: V['appearance'] // style values are null
   getDefaultTitle: (visual: V, fields: DataField[]) => string
   Content: ComponentType<VisualContentProps<V>>
-  sections: SectionForm<Part, FormContext<V>>[] // Format tab, in this order (6.2);
+  sections: SectionForm<Part, FormContext<V, D, T>>[] // Format tab, in this order (6.2);
   // Part: container, title or a key of appearance
   setup: GroupEntry<V['data']>[] // Setup tab: groups after the fields (chart: Order)
   slotSettings: {
-    [K in keyof V['data']]?: ControlForm<V['data'][K], FormContext<V>>
+    [K in keyof V['data']]?: ControlForm<V['data'][K], FormContext<V, D, T>>
   }
   // controls shown under a slot (10.2)
   getFieldSlots: (visual: V) => FieldSlot<V>[]
@@ -328,7 +332,12 @@ type VisualDefinition<V extends AnyVisual> = {
 type VisualTypeDefinition = { label: string; icon: LucideIcon }
 ```
 
-- Ein Typparameter. Der Bauplan enthält nur, was je Art verschieden ist.
+- Drei Typparameter: die Art `V`, ihre aufgelösten Daten `D` und ihre
+  Typ-Beschreibung `T`. Der Vertrag kennt die Arten nicht und kann von
+  `Chart` nicht auf `ResolvedChartData` schließen; ausdrückliche
+  Parameter statt Declaration Merging (C3). Jede Art nennt sie einmal
+  (`ChartDefinition`, `ChartFormContext`). Der Bauplan enthält nur, was
+  je Art verschieden ist.
 - Was das Panel zeigt, beschreibt der Bauplan als Daten (Stück 5). Was
   der Bauplan selbst zeichnet (`Content`), ist eine Komponente.
 - `Definition` ist der Begriff für den Bauplan. `Plugin` bleibt frei
@@ -530,8 +539,10 @@ type Surface = {
   border: Stroke | null // null = the style's
   shadows: SurfaceShadow[] | null // null = the style's
 }
+// shared/blocks/place.ts: a block, used by grid, container and later text
 type Place = { position: Position; size: Size }
 
+// visuals/definition/visualDefinition.ts: VisualBase needs it
 type VisualContainer = Surface &
   Place & {
     spacing: Spacing // padding: inside; gap: between title and content
@@ -681,17 +692,26 @@ type ControlForm<V, C> = ControlKindForm<V, C> & {
 // the least a form knows about its place; names no visual
 type AnyFormContext = { setup: unknown }
 
-type SetupContext<V extends AnyVisual> = {
+// D and T as in VisualDefinition (4.1); each kind names them once:
+// type ChartFormContext = FormContext<Chart, ResolvedChartData, ChartTypeDefinition>
+type SetupContext<
+  D = unknown,
+  T extends VisualTypeDefinition = VisualTypeDefinition,
+> = {
   // what the Setup tab decides
-  data: ResolvedData<V> // ResolvedChartData, ResolvedCardData
-  type: TypeDefinitionOf<V> // ChartTypeDefinition, …
+  data: D // ResolvedChartData, ResolvedCardData
+  type: T // ChartTypeDefinition, …
 }
 
-type FormContext<V extends AnyVisual> = {
+type FormContext<
+  V extends AnyVisual,
+  D = unknown,
+  T extends VisualTypeDefinition = VisualTypeDefinition,
+> = {
   // a visual's sections
-  setup: SetupContext<V>
+  setup: SetupContext<D, T>
   visual: V
-  definition: VisualDefinition<V> // the blueprint: minSize, …
+  definition: VisualDefinition<V, D, T> // the blueprint: minSize, …
   style: ResolvedStyle
 }
 
@@ -1632,6 +1652,9 @@ Setup (Card)
 ### 10.3 Mehrere Datensätze
 
 ```ts
+// roles applied, so derived; only the overrides are stored (#29)
+type Dataset = { id: string; name: string; fields: DataField[] }
+
 type ChartData = { datasetId: string | null; … }
 type CardData = { datasetId: string | null; … }
 
@@ -2110,10 +2133,12 @@ src/
                       TITLE_SECTION_FORM, place.ts
   charts/  cards/     die Arten, innen wie das Modell (siehe unten)
   visuals/definition/ was eine Art umsetzt: VisualDefinition, VisualBase,
-                      FieldSlot, FormContext, VisualContentProps, VisualContext
+                      VisualContainer, FieldSlot, FormContext,
+                      VisualContentProps, VisualContext
   datasets/           Datensätze: Typen, API, Felder und Rollen, DatasetsProvider,
                       DatasetTree, FieldChip, DataProfile
-    table/            die Datentabelle zum Erkunden, kein Visual
+    table/            die Datentabelle zum Erkunden, kein Visual; geplant
+                      als eigene Schicht über queries (Slice 16)
   queries/            Aggregation, QueryFilter, Datenauswahl
   style/              Stil: Rezepte, resolveStyle, styleSurfaces, resolveSurface,
                       StylePreview, STYLE_SECTION_FORM, styleToTokens
@@ -2501,7 +2526,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 3   | Grammatik               | `shared/ui/form/`, Formen der Control-Arten (nur Typen), `colorPresets`, Form-Test-Helfer (`formRules`); aus `shared/blocks/` `color` und die Typen von `paint`, `anchor`, `alignment` | 24            | Tests des Helfers, Typ-Test                         |
 | 4   | Bausteine               | `shared/blocks/` mit ihren Formen, `shared/format/`                                                                                                                                    | 24            | Form- und Unit-Tests                                |
 | 5   | Stil                    | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`)                                                                                                         | 11            | kein `null` übrig (11.5)                            |
-| 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`                                                                                                                                | 11            | Unit-Tests                                          |
+| 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`; `shared/blocks/place.ts`                                                                                                      | 13            | Unit-Tests                                          |
 | 7   | Chart: Modell und Daten | `chartDefinition`, `chartTypeDefinitions`, `charts/data/`                                                                                                                              | 13            | Unit-Tests                                          |
 | 8   | Chart: Optik            | `charts/appearance/`: Typen, Formen, Auflösen                                                                                                                                          | 17            | Form-Tests, Auflösen                                |
 | 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala                                                                                                                        | 39            | Unit-Tests                                          |
