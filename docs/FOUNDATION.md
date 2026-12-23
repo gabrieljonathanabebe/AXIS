@@ -112,7 +112,9 @@ function createVisual(kind, type, data, place): Visual {
     container: createContainer(place),
     title: DEFAULT_TITLE,
     data: { ...definition.defaultData, ...data },
-    appearance: definition.defaultAppearance,
+    appearance:
+      definition.startAppearance?.(definition.types[type]) ??
+      definition.defaultAppearance,
   }
 }
 ```
@@ -123,6 +125,9 @@ function createVisual(kind, type, data, place): Visual {
 - Der Stil ist keine Eingabe: Was vom Stil kommt, ist `null` (Stück 10).
 - Standardwerte kennen den Typ nicht. Was vom Typ abhängt, ist `null`
   und wird beim Lesen aufgelöst.
+- Einzige Ausnahme ist ein Auge, das nie `null` ist: Beim Anlegen setzt
+  `startAppearance` es nach dem Typ, z. B. die Data Labels eines Charts
+  nach `dataLabelsOnCreate` (8.2). Beim Typwechsel bleibt alles.
 - Es gibt keine Templates. Eine Picker-Option ist `{ kind, type }` plus
   Label und Icon.
 
@@ -316,6 +321,8 @@ type VisualDefinition<
   minSize: Size
   defaultData: V['data']
   defaultAppearance: V['appearance'] // style values are null
+  // only on create: an eye by the type (chart: data labels; 2.2)
+  startAppearance?: (type: T) => V['appearance']
   getDefaultTitle: (visual: V, fields: DataField[]) => string
   Content: ComponentType<VisualContentProps<V>>
   sections: SectionForm<Part, FormContext<V, D, T>>[] // Format tab, in this order (6.2);
@@ -325,7 +332,7 @@ type VisualDefinition<
     [K in keyof V['data']]?: ControlForm<V['data'][K], FormContext<V, D, T>>
   }
   // controls shown under a slot (10.2)
-  getFieldSlots: (visual: V) => FieldSlot<V>[]
+  getFieldSlots: (visual: V, data: D) => FieldSlot<V>[] // data: resolved once by the caller
   setField: (visual: V, slot: string, field: DataField | null) => VisualPatch<V>
 }
 
@@ -649,7 +656,7 @@ type SectionKey<V extends AnyVisual> =
 type SectionForm<T, C> = {
   key: string // SectionKey<V>; dashboard: 'style' | 'page'
   title: string // 'Legend'
-  icon: ComponentType // its tab in the row of parts (6.5)
+  icon: LucideIcon // its tab in the row of parts (6.5)
   eye?: BooleanKeyOf<T> // the eye next to the name of the part
   groups: GroupEntry<T, C>[] // in this order (6.4)
   when?: (setup: C['setup']) => boolean // shown only if it is read
@@ -884,7 +891,8 @@ type DashboardContext = {
     dem Paar, die Felder zeigen nur ihr Icon, ihr eigenes `label` wird
     Tooltip und `aria-label`. Nur, wo Icon und Label sonst doppelt
     stünden: Position [X] · [Y], Size [W] · [H], Offset [X] · [Y]. Ein
-    Test in `formRules` prüft, dass beide Felder ein `icon` haben.
+    Test in `formRules` prüft, dass beide Felder ein `icon` haben. Das
+    `label` sagt, was das Feld ist („X position“, „Width“, „X offset“).
 - **Segmented oder Auswahl:** Segmented, wenn die Optionen jetzt und
   künftig ins Feld passen und es kein Auto gibt; im breiten Feld zeigt
   jedes Segment Icon und Label, im Paar nur das Icon (mit Tooltip).
@@ -892,9 +900,15 @@ type DashboardContext = {
   mit `null` bekommt immer eine Auswahl, weil Auto zeigt, was es gerade
   heißt („Auto (Top)“).
 - **Im Feld** stehen hinten die Einheit (px, %, °), vorn das Icon eines
-  Zahlenfelds oder Reglers (`icon`, eine Komponente; auch Buchstaben
-  wie X und W). Das Icon ist der Griff zum Scrubben wie im alten
-  `NumberControl`; ohne `icon` ein neutraler Griff.
+  Zahlenfelds oder Reglers (`icon`, ein `LucideIcon` wie überall im
+  Code). Das Icon ist der Griff zum Scrubben wie im alten
+  `NumberControl`; ohne `icon` ein neutraler Griff, bei Grad das Icon
+  der Einheit.
+- **Buchstaben-Icons** (`LetterX`, `LetterY`, `LetterW`, `LetterH`) und
+  `createPathIcon(name, d)` liegen in `shared/pathIcons.ts`, der
+  untersten Schicht, weil `shared/blocks` sie als Wert braucht. Die
+  Pfade sehen aus wie Buchstaben, nicht wie Symbole (ein X ist kein ×):
+  höher als breit, gleiche Versalhöhe und Grundlinie.
 - **Die Icon-Spalte** (20 px) gibt es nur für −, in den Zeilen einer
   Liste; das − steht unter dem ＋ im Kopf. Alle anderen Zeilen nutzen
   die volle Breite, keine Spalte wird freigehalten. Auge und ＋ stehen
@@ -1206,6 +1220,14 @@ data        → field slots  → Setup tab (one FieldControl each)
 Setup-Tab und Canvas lesen dieselbe Liste und setzen über dieselbe
 Funktion (`setField`).
 
+- `getFieldSlots(visual, data)` bekommt die aufgelösten Daten (`D`),
+  denn `settings` hängen vom Feldtyp ab: Time grain nur bei einem
+  Datum, Aggregation nur, wenn mehr als `count` geht. Der Aufrufer löst
+  einmal auf, für Slots und Panel.
+- `fit` prüft nur die Rollen, `setField` ändert nur `encoding` (beim
+  Entfernen fällt der Schlüssel weg). Den Datensatz kennen beide nicht
+  (10.3, 18).
+
 ### 7.5 Ziehen
 
 ```ts
@@ -1278,9 +1300,14 @@ type ChartTypeDefinition = VisualTypeDefinition & {
   hasHole: boolean
   encodings: EncodingDefinition[] // become the field slots
   dataLabelPlacements: DataLabelPlacement[] // first = default
+  dataLabelsOnCreate: boolean // pie, donut: true; others: false
   tooltipTrigger: TooltipTrigger // 'item' | 'axis'
 }
 ```
+
+- `dataLabelsOnCreate`: Ein neuer Kreis zeigt seine Anteile als Labels
+  (wie Power BI), alle anderen Typen nicht. Nur beim Anlegen gelesen
+  (`startAppearance`, 2.2); beim Typwechsel bleibt alles (8.4).
 
 - Erlaubte Aggregationen folgen aus `dataMode` (`aggregated`: alle,
   `points`: keine).
@@ -1355,11 +1382,12 @@ type MarksAppearance = {
   effect: MarkEffect
   barShape: { width: number; borderRadius: number }
   pointShape: {
-    symbol: PointSymbol
+    symbol: PointSymbol // 'circle' | 'rect' | 'triangle' | 'diamond'
     size: number
     sizeRange: { min: number; max: number }
   }
   lineShape: { curve: LineCurve; points: boolean | null } // LineCurve: 'straight' | 'smooth'
+  // points null: only while there are few enough (stays null, 11.5)
   sliceShape: { innerRadius: number } // read only with hasHole
   labels: DataLabels
 }
@@ -1402,7 +1430,7 @@ type LegendAppearance = Surface & {
   spacing: Spacing
   textStyle: TextStyle
   items: {
-    symbol: LegendSymbol | null // null = type decides
+    symbol: LegendSymbol | null // 'circle' | 'rect' | 'line'; null = type decides
     size: number
   }
   // too many entries: the legend scrolls by itself; a hidden entry takes
@@ -1563,13 +1591,13 @@ type ResolvedCardData = {
 }
 function resolveCardData(card: Card, fields: DataField[]): ResolvedCardData
 
-getFieldSlots: (card) => [
+getFieldSlots: (card, data) => [
   {
     key: 'field',
     label: 'Value',
     fieldName: card.data.field,
     fit,
-    settings: isMeasure ? ['aggregation'] : [],
+    settings: data.aggregations.length > 1 ? ['aggregation'] : [],
   },
 ]
 setField: (card, _slot, field) => ({ data: { field: field?.name ?? null } }) // aggregation untouched
@@ -1642,7 +1670,7 @@ left: Data panel                canvas                       right: Inspector
 slotSettings: { [K in keyof V['data']]?: ControlForm<V['data'][K], FormContext<V>> }
 setup: GroupEntry<V['data']>[]   // groups after the fields (chart: Order)
 
-// from getFieldSlots: which settings a slot shows now
+// from getFieldSlots(visual, data): which settings a slot shows now
 type FieldSlot<V> = { …; settings: (keyof V['data'])[] }   // e.g. ['aggregation']
 ```
 
@@ -1711,7 +1739,9 @@ type Dashboard = {
 - Ein Visual liest genau einen Datensatz; Verknüpfungen gibt es nicht.
 - Feld-Slots passen nur zu Feldern des eigenen Datensatzes. Ein Feld
   aus einem anderen Datensatz auf einem leeren Visual wechselt dessen
-  Datensatz; hat das Visual schon Felder, ist der Slot `invalid`.
+  Datensatz; hat das Visual schon Felder, ist der Slot `invalid`. Das
+  kommt mit dem Ziehen in Slice 15; bis dahin prüft `fit` nur die
+  Rollen (7.4, 18).
 - `createVisual` nimmt den Datensatz des abgelegten Felds oder den
   ersten des Dashboards. Ein Upload fügt zu `datasetIds` hinzu.
 - `VisualContext` liefert alle Datensätze; `resolve…Data` nimmt den des
@@ -1988,7 +2018,8 @@ function createContainer(place: Place): VisualContainer
   prüft das mit einem frisch angelegten Visual.
 - Bleibende `null` haben eine feste Bedeutung beim Zeichnen: `hex` an
   Marks heißt Datenfarbe, `range` und `tickCount` überlässt ECharts,
-  `limit` heißt alle.
+  `limit` heißt alle, `points` heißt „nur bei wenigen Punkten“ (hängt
+  von der Zahl der Daten ab).
 - Begründung: Eigene `Resolved…`-Typen würden jeden Baustein
   verdoppeln. `ResolvedChartData` ist kein Gegenbeispiel, weil dort
   neue Inhalte entstehen (Felder statt Namen).
@@ -2186,6 +2217,7 @@ src/
   style/              Stil: Rezepte, resolveStyle, styleSurfaces, resolveSurface,
                       StylePreview, STYLE_SECTION_FORM, styleToTokens
   shared/
+    pathIcons.ts      createPathIcon, Buchstaben-Icons; unterste Schicht, auch für blocks/
     blocks/           je Baustein eine Datei: Typ, Standard, Optionen,
                       CSS-Umrechner und seine Beschreibung (STROKE_GROUP_FORM)
     format/           Werte als Text: formatNumber, formatDate
@@ -2561,29 +2593,29 @@ die Oberfläche dort, wo man sie sieht. Formen entstehen mit ihren Typen
 (S4), deshalb zeigt das Format-Panel in Slice 14 alle Sections auf
 einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
-| #   | Slice                   | Inhalt                                                                                                                                                                                                                                                      | Dateien       | geprüft durch                                       |
-| --- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------- |
-| 0   | Doku                    | 15.5, Schritt 1; Inventar-Kopf (16.1); Issues                                                                                                                                                                                                               | –             | Lesen                                               |
-| 1   | Umzug                   | altes Frontend nach `legacy/`, Schalter `?next`, die unveränderte Basis am Zielort                                                                                                                                                                          | 43            | alte Smoke-Suite, pixelgleich                       |
-| 2   | Prüfungen               | 13.1 und 15.2: Grenzen mit `legacy`, Kreise, Kopien, Ungenutztes, Probe, `lint-imports`, Doc-Größen (ohne `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bis Slice 20)                                                                                            | Konfiguration | `check.sh` streng                                   |
-| 3   | Grammatik               | `shared/ui/form/`, Formen der Control-Arten (nur Typen), `colorPresets`, Form-Test-Helfer (`formRules`); aus `shared/blocks/` `color` und die Typen von `paint`, `anchor`, `alignment`                                                                      | 24            | Tests des Helfers, Typ-Test                         |
-| 4   | Bausteine               | `shared/blocks/` mit ihren Formen, `shared/format/`                                                                                                                                                                                                         | 24            | Form- und Unit-Tests                                |
-| 5   | Stil                    | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`)                                                                                                                                                                              | 11            | kein `null` übrig (11.5)                            |
-| 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`; `shared/blocks/place.ts`                                                                                                                                                                           | 13            | Unit-Tests                                          |
-| 7   | Chart: Modell und Daten | `chartTypeDefinitions`, `ChartData`, `charts/data/` ohne Feld-Slots; `getKey` im Select                                                                                                                                                                     | 12            | Unit-Tests                                          |
-| 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `chartFieldSlots` | 18            | Form-Tests, Auflösen                                |
-| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala; das Objekt `chartDefinition`                                                                                                                                                               | 39            | Unit-Tests                                          |
-| 10  | Card                    | `cards/`                                                                                                                                                                                                                                                    | 10            | Form- und Unit-Tests                                |
-| 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                                                                                              | 10            | Reducer-Tests                                       |
-| 12  | Schale                  | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                                                                                                 | 27            | Klickliste                                          |
-| 13  | Canvas                  | Raster, `GridItem`, Griffe, Toolbar, `VisualView`, `VisualTitle`, Picker, `EditorDnd` zum Verschieben                                                                                                                                                       | 13            | Klickliste                                          |
-| 14  | Format-Panel            | Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat`                                                                          | 23            | Klickliste                                          |
-| 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`)                                                                                                                                                                              | 11            | Klickliste                                          |
-| 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, `DatasetsWorkspace`                                                                                                                                                                                                     | 32            | Klickliste                                          |
-| 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht                                                                                    | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
-| 18  | Design                  | Grundlagen und Canvas-Dichte (bisher ROADMAP 3.15): Tokens für Schrift, Rundung, Abstände, Flächentöne; Plot-Ränder nach Bedarf; Seite ohne Rahmen bei „Auto“; #33, #37, #44                                                                                | –             | Klickliste, vorher und nachher gemessen             |
-| 19  | Neue Smoke-Suite        | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder                                                                                                                                                                                              | –             | die Suite selbst                                    |
-| 20  | Docs Schritt 2          | 15.5, Schritt 2                                                                                                                                                                                                                                             | –             | Lesen                                               |
+| #   | Slice                   | Inhalt                                                                                                                                                                                                                                                                                                                                                      | Dateien       | geprüft durch                                       |
+| --- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------- |
+| 0   | Doku                    | 15.5, Schritt 1; Inventar-Kopf (16.1); Issues                                                                                                                                                                                                                                                                                                               | –             | Lesen                                               |
+| 1   | Umzug                   | altes Frontend nach `legacy/`, Schalter `?next`, die unveränderte Basis am Zielort                                                                                                                                                                                                                                                                          | 43            | alte Smoke-Suite, pixelgleich                       |
+| 2   | Prüfungen               | 13.1 und 15.2: Grenzen mit `legacy`, Kreise, Kopien, Ungenutztes, Probe, `lint-imports`, Doc-Größen (ohne `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bis Slice 20)                                                                                                                                                                                            | Konfiguration | `check.sh` streng                                   |
+| 3   | Grammatik               | `shared/ui/form/`, Formen der Control-Arten (nur Typen), `colorPresets`, Form-Test-Helfer (`formRules`); aus `shared/blocks/` `color` und die Typen von `paint`, `anchor`, `alignment`                                                                                                                                                                      | 24            | Tests des Helfers, Typ-Test                         |
+| 4   | Bausteine               | `shared/blocks/` mit ihren Formen, `shared/format/`                                                                                                                                                                                                                                                                                                         | 24            | Form- und Unit-Tests                                |
+| 5   | Stil                    | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`)                                                                                                                                                                                                                                                                              | 11            | kein `null` übrig (11.5)                            |
+| 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`; `shared/blocks/place.ts`                                                                                                                                                                                                                                                                           | 13            | Unit-Tests                                          |
+| 7   | Chart: Modell und Daten | `chartTypeDefinitions`, `ChartData`, `charts/data/` ohne Feld-Slots; `getKey` im Select                                                                                                                                                                                                                                                                     | 12            | Unit-Tests                                          |
+| 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)` | 19            | Form-Tests, Auflösen                                |
+| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala; das Objekt `chartDefinition`                                                                                                                                                                                                                                                               | 39            | Unit-Tests                                          |
+| 10  | Card                    | `cards/`                                                                                                                                                                                                                                                                                                                                                    | 10            | Form- und Unit-Tests                                |
+| 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                                                                                                                                                                                              | 10            | Reducer-Tests                                       |
+| 12  | Schale                  | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                                                                                                                                                                                                 | 27            | Klickliste                                          |
+| 13  | Canvas                  | Raster, `GridItem`, Griffe, Toolbar, `VisualView`, `VisualTitle`, Picker, `EditorDnd` zum Verschieben                                                                                                                                                                                                                                                       | 13            | Klickliste                                          |
+| 14  | Format-Panel            | Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat`                                                                                                                                                                          | 23            | Klickliste                                          |
+| 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`)                                                                                                                                                                                                                                                                              | 11            | Klickliste                                          |
+| 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, `DatasetsWorkspace`                                                                                                                                                                                                                                                                                                     | 32            | Klickliste                                          |
+| 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht                                                                                                                                                                                    | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
+| 18  | Design                  | Grundlagen und Canvas-Dichte (bisher ROADMAP 3.15): Tokens für Schrift, Rundung, Abstände, Flächentöne; Plot-Ränder nach Bedarf; Seite ohne Rahmen bei „Auto“; #33, #37, #44                                                                                                                                                                                | –             | Klickliste, vorher und nachher gemessen             |
+| 19  | Neue Smoke-Suite        | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder                                                                                                                                                                                                                                                                                              | –             | die Suite selbst                                    |
+| 20  | Docs Schritt 2          | 15.5, Schritt 2                                                                                                                                                                                                                                                                                                                                             | –             | Lesen                                               |
 
 - Welche Zieldatei in welchen Slice gehört, sagt die Spalte „Slice“ im
   Anhang des Inventars. Die Dateien der Grammatik entstehen in Slice 3
@@ -2594,7 +2626,8 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 - In Slice 14 haben die Charts noch keine Daten: Container und Titel
   prüft seine Klickliste, Achsen, Legende und Farbskala die von Slice 15.
 - `chartDefinition.ts` wächst über drei Slices („7 / 8 / 9“): Slice 7
-  `ChartData`, Slice 8 `Chart` und `ChartAppearance`, Slice 9 das Objekt
+  `ChartData`, Slice 8 `Chart`, `ChartAppearance`, `ChartFormContext` und
+  `DEFAULT_CHART_APPEARANCE`, Slice 9 das Objekt
   mit `Content`. Bis dahin nimmt `resolveChartData` nur `type` und
   `data` (8.3).
 - Aus Slice 4 offen: In Slice 13 den Abstand zwischen Titel und Inhalt

@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (314 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2552,7 +2552,7 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 | `ChartContent.tsx`           | 9         | `charts/ChartItem.tsx`, `charts/EChartCanvas.tsx` | `ChartContent`                                                                                                                                                                                                                       |
 | `EChart.css`                 | 9         | `charts/EChartCanvas.css`                         |                                                                                                                                                                                                                                      |
 | `EChart.tsx`                 | 9         | `charts/EChartCanvas.tsx`                         | `EChart`, `EChartProps`                                                                                                                                                                                                              |
-| `chartDefinition.ts`         | 7 / 8 / 9 | `charts/chartObject.ts`, `charts/types.ts`        | `Chart`, `ChartAppearance`, `ChartData`, `DEFAULT_CHART_APPEARANCE`, `DEFAULT_CHART_DATA`, `chartDefinition`                                                                                                                         |
+| `chartDefinition.ts`         | 7 / 8 / 9 | `charts/chartObject.ts`, `charts/types.ts`        | `Chart`, `ChartAppearance`, `ChartData`, `ChartFormContext`, `DEFAULT_CHART_APPEARANCE`, `DEFAULT_CHART_DATA`, `chartDefinition`                                                                                                     |
 | `chartIcons.ts`              | 7         | `charts/chartIcons.ts`                            | `BarLabelInside`, `BarLabelTop`, `IconElement`, `PointLabelInside`, `PointLabelRight`, `PointLabelTop`, `SliceLabelInside`, `SliceLabelOutside`                                                                                      |
 | `chartTypeDefinitions.ts`    | 7         | `charts/chartDefinitions.ts`, `charts/types.ts`   | `ChartCoordinates`, `ChartDataMode`, `ChartEncoding`, `ChartMark`, `ChartType`, `ChartTypeDefinition`, `DataLabelPlacement`, `EncodingDefinition`, `EncodingKey`, `TooltipTrigger`, `chartTypeDefinitions`, `getChartTypeDefinition` |
 | `getNumericDomain.ts`        | 9         | `charts/getNumericDomain.ts`                      | `NumericDomain`, `getNumericDomain`                                                                                                                                                                                                  |
@@ -2602,9 +2602,9 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/appearance/`
 
-| Datei                       | Slice | aus                                                    | Symbole                                             |
-| --------------------------- | ----- | ------------------------------------------------------ | --------------------------------------------------- |
-| `resolveChartAppearance.ts` | 8     | neu: macht jedes `null` aus Typ und Stil zu einem Wert | `ResolvedChartAppearance`, `resolveChartAppearance` |
+| Datei                       | Slice | aus                                                                                          | Symbole                  |
+| --------------------------- | ----- | -------------------------------------------------------------------------------------------- | ------------------------ |
+| `resolveChartAppearance.ts` | 8     | neu: macht jedes `null` aus Typ und Stil zu einem Wert; gibt `ChartAppearance` zurück (11.5) | `resolveChartAppearance` |
 
 ## `charts/appearance/tooltip/`
 
@@ -2813,10 +2813,11 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `shared/`
 
-| Datei         | Slice | aus                  | Symbole  |
-| ------------- | ----- | -------------------- | -------- |
-| `config.ts`   | 1     | `shared/config.ts`   | `LOCALE` |
-| `platform.ts` | 12    | `shared/platform.ts` | `isMac`  |
+| Datei          | Slice | aus                                                                        | Symbole                                                      |
+| -------------- | ----- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `config.ts`    | 1     | `shared/config.ts`                                                         | `LOCALE`                                                     |
+| `pathIcons.ts` | 8     | neu: `createLineIcon` aus `shared/blocks/stroke.ts`, Buchstaben X, Y, W, H | `LetterH`, `LetterW`, `LetterX`, `LetterY`, `createPathIcon` |
+| `platform.ts`  | 12    | `shared/platform.ts`                                                       | `isMac`                                                      |
 
 ## `shared/format/`
 
