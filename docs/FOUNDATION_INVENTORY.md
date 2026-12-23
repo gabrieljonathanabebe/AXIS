@@ -1666,12 +1666,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`FormatPanel.tsx`** – **ersetzt** → `InspectorPanel` (editor/) und `VisualFormat` mit seinen Sections (S5, S11)<br>Ziel: keine eigene Datei (`editor/InspectorPanel.tsx` und `visuals/VisualFormat.tsx`)
 
-| Symbol                | Art         | Urteil   | Ziel                                       | Stück   | Quelle  |
-| --------------------- | ----------- | -------- | ------------------------------------------ | ------- | ------- |
-| `FormatElementOption` | Typ         | entfällt | Gliederung der Sections statt Auswahlliste | S5, S11 | manuell |
-| `FormatElementSelect` | Typ, intern | entfällt | Gliederung der Sections statt Auswahlliste | S5, S11 | manuell |
-| `FormatPanelProps`    | Typ, intern | entfällt | Gliederung der Sections statt Auswahlliste | S5, S11 | manuell |
-| `FormatPanel`         | Komponente  | entfällt | Gliederung der Sections statt Auswahlliste | S5, S11 | manuell |
+| Symbol                | Art         | Urteil   | Ziel                                    | Stück   | Quelle  |
+| --------------------- | ----------- | -------- | --------------------------------------- | ------- | ------- |
+| `FormatElementOption` | Typ         | entfällt | Teile als Icon-Reihe statt Auswahlliste | S5, S11 | manuell |
+| `FormatElementSelect` | Typ, intern | entfällt | Teile als Icon-Reihe statt Auswahlliste | S5, S11 | manuell |
+| `FormatPanelProps`    | Typ, intern | entfällt | Teile als Icon-Reihe statt Auswahlliste | S5, S11 | manuell |
+| `FormatPanel`         | Komponente  | entfällt | Teile als Icon-Reihe statt Auswahlliste | S5, S11 | manuell |
 
 **`PaintEditor.css`** – **geht auf** → in das CSS von `PaintControl` (S11)<br>Ziel: `shared/ui/controls/PaintControl.css`
 
@@ -1710,7 +1710,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`Control.css`** – **bleibt** → gemeinsamer Rahmen aller Controls<br>Ziel: `shared/ui/form/Control.css`
 
-**`DetailsControl.tsx`** – **entfällt** → der Auslöser steckt in den Controls mit Popover (`ColorControl`, `PaintControl`, `AnchorControl`, `ListControl`) (S11)<br>Ziel: keine eigene Datei
+**`DetailsControl.tsx`** – **entfällt** → der Auslöser steckt in den Controls mit Popover (`ColorControl`, `PaintControl`, `ListControl`) (S11)<br>Ziel: keine eigene Datei
 
 | Symbol                | Art         | Urteil   | Ziel                                 | Stück | Quelle  |
 | --------------------- | ----------- | -------- | ------------------------------------ | ----- | ------- |
