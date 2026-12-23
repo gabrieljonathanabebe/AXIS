@@ -2633,7 +2633,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 5   | Stil                    | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`)                                                                                                                                                                                                                                                                                                                                                          | 11            | kein `null` übrig (11.5)                            |
 | 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`; `shared/blocks/place.ts`                                                                                                                                                                                                                                                                                                                                                       | 13            | Unit-Tests                                          |
 | 7   | Chart: Modell und Daten | `chartTypeDefinitions`, `ChartData`, `charts/data/` ohne Feld-Slots; `getKey` im Select                                                                                                                                                                                                                                                                                                                                                 | 12            | Unit-Tests                                          |
-| 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`, Icons an `SORT_OPTIONS`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)`, `charts/appearance/symbol.ts`, `createAutoOption` | 21            | Form-Tests, Auflösen                                |
+| 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`, Icons an `SORT_OPTIONS`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)`, `charts/appearance/symbol.ts`, `createAutoOption` | 23            | Form-Tests, Auflösen                                |
 | 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala; das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                                                                           | 39            | Unit-Tests                                          |
 | 10  | Card                    | `cards/`                                                                                                                                                                                                                                                                                                                                                                                                                                | 10            | Form- und Unit-Tests                                |
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                                                                                                                                                                                                                                                                          | 10            | Reducer-Tests                                       |
@@ -2825,9 +2825,21 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   keine `datasetId`). Slice 7 legt nur `datasetId` in `ChartData` an;
   „anderer Datensatz → `invalid`“ und der Wechsel auf einem leeren
   Visual kommen mit dem Ziehen von Feldern und ändern dann den Vertrag.
-- **Auto im `PaintControl`, mit Slice 14:** Ob `[■ Auto · 100 %]`
-  der Regel aus 6.6 folgt (geltender Wert gedämpft, das Wort Auto nur
-  im Menü), entscheidet Slice 14, wenn das Control gebaut wird.
+- **Auto im `PaintControl` und im `AnchorControl`, mit Slice 14:** Ob
+  `[■ Auto · 100 %]` der Regel aus 6.6 folgt (geltender Wert gedämpft,
+  das Wort Auto nur im Menü), entscheidet Slice 14, wenn das Control
+  gebaut wird. Dasselbe gilt für den Anker der Legende: Seine Auswahl
+  mit Auto baut das `AnchorControl` selbst, nicht die Form; es braucht
+  dafür den aufgelösten Anker aus `resolveChartAppearance`.
+- **Platz für Labels außen am Pie, mit Slice 9:** Bei kleinem Container
+  und Legende rechts schneidet ECharts die Labels ab („…“) oder schiebt
+  sie über den Rand, weil der Radius fest 68 % ist. Slice 9 zeichnet
+  das Pie so, dass Labels außen Platz bekommen: kleinerer Radius, wenn
+  sie außen stehen; Labels an den Rand ausgerichtet (`alignTo`,
+  `edgeDistance`); überlappende und die sehr kleiner Stücke ausblenden
+  (`labelLayout.hideOverlap`, `minShowLabelAngle`). Mehr Platz für die
+  Fläche (Slice 18) löst es nicht, weil Charts beliebig klein sein
+  dürfen.
 - **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
   (Liste, Profil, Tabelle, Upload, Feldrollen). Das Fundament legt nur
   die Orte seiner Dateien und die Schnittstelle zu den Visuals fest

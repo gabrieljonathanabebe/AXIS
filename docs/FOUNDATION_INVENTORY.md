@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (316 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (318 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2578,35 +2578,36 @@ liegen (316 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/appearance/legend/`
 
-| Datei             | Slice | aus                      | Symbole                                                   |
-| ----------------- | ----- | ------------------------ | --------------------------------------------------------- |
-| `ChartLegend.css` | 9     | `charts/ChartLegend.css` |                                                           |
-| `ChartLegend.tsx` | 9     | `charts/ChartLegend.tsx` | `ChartLegend`, `ChartLegendProps`                         |
-| `legend.ts`       | 8     | `charts/types.ts`        | `LEGEND_SECTION_FORM`, `LegendAppearance`, `LegendSymbol` |
+| Datei             | Slice | aus                      | Symbole                                                                             |
+| ----------------- | ----- | ------------------------ | ----------------------------------------------------------------------------------- |
+| `ChartLegend.css` | 9     | `charts/ChartLegend.css` |                                                                                     |
+| `ChartLegend.tsx` | 9     | `charts/ChartLegend.tsx` | `ChartLegend`, `ChartLegendProps`                                                   |
+| `legend.ts`       | 8     | `charts/types.ts`        | `LEGEND_SECTION_FORM`, `LegendAppearance`, `LegendSymbol`, `getLegendSymbolOptions` |
 
 ## `charts/appearance/marks/`
 
-| Datei                    | Slice | aus                                                           | Symbole                                              |
-| ------------------------ | ----- | ------------------------------------------------------------- | ---------------------------------------------------- |
-| `barShape.ts`            | 8     | `charts/types.ts`                                             | `BAR_SHAPE_GROUP_FORM`, `BarShape`                   |
-| `dataColor.ts`           | 8     | `charts/types.ts`                                             | `DATA_COLOR_GROUP_FORM`, `DataColor`                 |
-| `dataLabels.ts`          | 8     | `charts/types.ts`                                             | `DATA_LABELS_GROUP_FORM`, `DataLabels`               |
-| `lineShape.ts`           | 8     | `charts/types.ts`                                             | `LINE_SHAPE_GROUP_FORM`, `LineCurve`, `LineShape`    |
-| `marks.ts`               | 8     | `charts/types.ts`                                             | `MARKS_SECTION_FORM`, `MARK_KEYS`, `MarksAppearance` |
-| `PalettePreview.css`     | 8     | `charts/format/paletteOptions.css`                            |                                                      |
-| `PalettePreview.tsx`     | 8     | `charts/format/paletteOptions.tsx`                            | `PalettePreview`                                     |
-| `paletteOptions.test.ts` | 8     | `charts/format/paletteOptions.test.ts`                        |                                                      |
-| `paletteOptions.ts`      | 8     | `charts/format/paletteOptions.tsx`, `charts/colorPalettes.ts` | `PALETTE_OPTIONS`, `getPaletteKey`                   |
-| `pointShape.ts`          | 8     | `charts/types.ts`                                             | `POINT_SHAPE_GROUP_FORM`, `PointShape`               |
-| `sliceShape.ts`          | 8     | `charts/types.ts`                                             | `SLICE_SHAPE_GROUP_FORM`, `SliceShape`               |
+| Datei                    | Slice | aus                                                           | Symbole                                                       |
+| ------------------------ | ----- | ------------------------------------------------------------- | ------------------------------------------------------------- |
+| `barShape.ts`            | 8     | `charts/types.ts`                                             | `BAR_SHAPE_GROUP_FORM`, `BarShape`                            |
+| `dataColor.ts`           | 8     | `charts/types.ts`                                             | `DATA_COLOR_GROUP_FORM`, `DataColor`                          |
+| `dataLabels.ts`          | 8     | `charts/types.ts`                                             | `DATA_LABELS_GROUP_FORM`, `DataLabels`, `getPlacementOptions` |
+| `lineShape.ts`           | 8     | `charts/types.ts`                                             | `LINE_SHAPE_GROUP_FORM`, `LineCurve`, `LineShape`             |
+| `marks.ts`               | 8     | `charts/types.ts`                                             | `MARKS_SECTION_FORM`, `MARK_KEYS`, `MarksAppearance`          |
+| `PalettePreview.css`     | 8     | `charts/format/paletteOptions.css`                            |                                                               |
+| `PalettePreview.tsx`     | 8     | `charts/format/paletteOptions.tsx`                            | `PalettePreview`                                              |
+| `paletteOptions.test.ts` | 8     | `charts/format/paletteOptions.test.ts`                        |                                                               |
+| `paletteOptions.ts`      | 8     | `charts/format/paletteOptions.tsx`, `charts/colorPalettes.ts` | `PALETTE_OPTIONS`, `getPaletteKey`                            |
+| `pointShape.ts`          | 8     | `charts/types.ts`                                             | `POINT_SHAPE_GROUP_FORM`, `PointShape`                        |
+| `sliceShape.ts`          | 8     | `charts/types.ts`                                             | `SLICE_SHAPE_GROUP_FORM`, `SliceShape`                        |
 
 ## `charts/appearance/`
 
-| Datei                       | Slice | aus                                                                                          | Symbole                               |
-| --------------------------- | ----- | -------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `appearanceForms.test.ts`   | 8     | neu: Form-Regeln je Section, Groups je Mark                                                  |                                       |
-| `resolveChartAppearance.ts` | 8     | neu: macht jedes `null` aus Typ und Stil zu einem Wert; gibt `ChartAppearance` zurück (11.5) | `resolveChartAppearance`              |
-| `symbol.ts`                 | 8     | `charts/types.ts` (`ScatterSymbol`); Symbole von Punkten und Legende                         | `CHART_SYMBOL_OPTIONS`, `ChartSymbol` |
+| Datei                            | Slice | aus                                                                                          | Symbole                               |
+| -------------------------------- | ----- | -------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `appearanceForms.test.ts`        | 8     | neu: Form-Regeln je Section, Groups je Mark                                                  |                                       |
+| `resolveChartAppearance.test.ts` | 8     | neu: kein `null` aus dem Stil übrig, Auto je Typ, eigene Werte bleiben                       |                                       |
+| `resolveChartAppearance.ts`      | 8     | neu: macht jedes `null` aus Typ und Stil zu einem Wert; gibt `ChartAppearance` zurück (11.5) | `resolveChartAppearance`              |
+| `symbol.ts`                      | 8     | `charts/types.ts` (`ScatterSymbol`); Symbole von Punkten und Legende                         | `CHART_SYMBOL_OPTIONS`, `ChartSymbol` |
 
 ## `charts/appearance/tooltip/`
 
@@ -2926,6 +2927,7 @@ liegen (316 Dateien). Jedes Symbol steht in genau einer Datei.
 | `TreeView.tsx`       | 15    | neu: Baum mit Tastatur (WAI-ARIA Tree)                          | `TreeView`                                                                                                              |
 | `inputDraft.test.ts` | 1     | `shared/ui/primitives/inputDraft.test.ts`                       |                                                                                                                         |
 | `inputDraft.ts`      | 1     | `shared/ui/primitives/inputDraft.ts`                            | `DraftKeyAction`, `NumberBounds`, `NumberDraft`, `boundNumber`, `getArrowSteps`, `getDraftKeyAction`, `readNumberDraft` |
+| `optionItem.test.ts` | 8     | neu: `createAutoOption`                                         |                                                                                                                         |
 | `optionItem.ts`      | 1     | `shared/optionItem.ts`; `createAutoOption` neu in Slice 8 (6.6) | `OptionItem`, `createAutoOption`                                                                                        |
 | `popoverContext.ts`  | 1     | `shared/ui/primitives/popoverContext.ts`                        | `ClosePopover`                                                                                                          |
 | `useDraftValue.ts`   | 1     | `shared/useDraftValue.ts`                                       | `useDraftValue`                                                                                                         |
