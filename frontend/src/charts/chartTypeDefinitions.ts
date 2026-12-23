@@ -130,7 +130,7 @@ export const chartTypeDefinitions = {
         supportedRoles: [],
       },
     ],
-    dataLabelPlacements: ['top', 'right', 'inside'],
+    dataLabelPlacements: ['right', 'top', 'inside'],
     dataLabelsOnCreate: false,
     tooltipTrigger: 'item',
   },

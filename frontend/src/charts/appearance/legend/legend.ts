@@ -5,6 +5,8 @@ import { ANCHOR_CONTROL_FORM } from '@/shared/blocks/anchor'
 import { SPACING_GROUP_FORM } from '@/shared/blocks/spacing'
 import { SURFACE_GROUP_ENTRIES } from '@/shared/blocks/surface'
 import { TEXT_STYLE_GROUP_FORM } from '@/shared/blocks/textStyle'
+import { createAutoOption } from '@/shared/ui/primitives/optionItem'
+import { resolveChartAppearance } from '../resolveChartAppearance'
 
 import type { ChartSymbol } from '@/charts/appearance/symbol'
 import type { ChartFormContext } from '@/charts/chartDefinition'
@@ -37,16 +39,34 @@ export type LegendAppearance = Surface & {
 }
 
 // ===== OPTIONS ===============================================================
-/** The symbols of the entries, Auto first. */
-const LEGEND_SYMBOL_OPTIONS: OptionItem<LegendSymbol | null>[] = [
-  { label: 'Auto', value: null },
+/** The symbols of the entries: those of the marks, then a line. */
+const LEGEND_SYMBOL_OPTIONS: OptionItem<LegendSymbol>[] = [
   ...CHART_SYMBOL_OPTIONS,
   { icon: Minus, label: 'Line', value: 'line' },
 ]
 
+// ===== FUNCTIONS =============================================================
+/**
+ * Lists the symbols of the entries, Auto first with the one it means
+ * now, e.g. "Auto (Line)" for a line chart.
+ * @param context Chart, setup and style the form reads.
+ * @returns The options of the select.
+ */
+export function getLegendSymbolOptions({
+  setup,
+  style,
+  visual,
+}: ChartFormContext): OptionItem<LegendSymbol | null>[] {
+  const { legend } = resolveChartAppearance(visual, setup.data, style)
+  return [
+    createAutoOption(LEGEND_SYMBOL_OPTIONS, legend.items.symbol),
+    ...LEGEND_SYMBOL_OPTIONS,
+  ]
+}
+
 // ===== FORM ==================================================================
 /** Edits the entries in one row: their symbol and size. */
-const LEGEND_ITEMS_GROUP_FORM: GroupForm<LegendItems> = {
+const LEGEND_ITEMS_GROUP_FORM: GroupForm<LegendItems, ChartFormContext> = {
   controls: {
     size: {
       icon: Scaling,
@@ -56,7 +76,11 @@ const LEGEND_ITEMS_GROUP_FORM: GroupForm<LegendItems> = {
       min: 8,
       unit: 'px',
     },
-    symbol: { kind: 'select', label: 'Symbol', options: LEGEND_SYMBOL_OPTIONS },
+    symbol: {
+      kind: 'select',
+      label: 'Symbol',
+      options: getLegendSymbolOptions,
+    },
   },
   rows: [['symbol', 'size']],
 }

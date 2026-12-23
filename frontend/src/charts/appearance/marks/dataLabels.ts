@@ -9,6 +9,8 @@ import {
 } from '@/charts/chartIcons'
 import { NUMBER_FORMAT_GROUP_FORM } from '@/shared/blocks/numberFormat'
 import { TEXT_STYLE_GROUP_FORM } from '@/shared/blocks/textStyle'
+import { createAutoOption } from '@/shared/ui/primitives/optionItem'
+import { resolveChartAppearance } from '../resolveChartAppearance'
 
 import type { ChartFormContext } from '@/charts/chartDefinition'
 import type {
@@ -54,6 +56,26 @@ const PLACEMENT_OPTIONS: Record<ChartMark, OptionItem<DataLabelPlacement>[]> = {
   ],
 }
 
+// ===== FUNCTIONS =============================================================
+/**
+ * Lists the placements of the chart type, Auto first with the one it
+ * means now, e.g. "Auto (Top)" for a bar chart.
+ * @param context Chart, setup and style the form reads.
+ * @returns The options of the select.
+ */
+export function getPlacementOptions({
+  setup,
+  style,
+  visual,
+}: ChartFormContext): OptionItem<DataLabelPlacement | null>[] {
+  const { type } = setup
+  const options = PLACEMENT_OPTIONS[type.mark].filter(({ value }) => {
+    return type.dataLabelPlacements.includes(value)
+  })
+  const { marks } = resolveChartAppearance(visual, setup.data, style)
+  return [createAutoOption(options, marks.labels.placement), ...options]
+}
+
 // ===== FORM ==================================================================
 /**
  * Edits the data labels: where they sit, how their text looks, then how
@@ -69,12 +91,7 @@ export const DATA_LABELS_GROUP_FORM: GroupForm<DataLabels, ChartFormContext> = {
     placement: {
       kind: 'select',
       label: 'Placement',
-      options: ({ setup: { type } }) => [
-        { label: 'Auto', value: null },
-        ...PLACEMENT_OPTIONS[type.mark].filter(({ value }) =>
-          type.dataLabelPlacements.includes(value),
-        ),
-      ],
+      options: getPlacementOptions,
     },
     textStyle: { form: TEXT_STYLE_GROUP_FORM, kind: 'group' },
   },
