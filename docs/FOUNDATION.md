@@ -952,13 +952,16 @@ Baustein ist; einfache Werte vergleicht das Select selbst.
 **Formen sind Daten, ohne JSX:** Sie nennen eine Komponente, das Control
 zeichnet sie (`icon` einer Option, `Preview` der Galerie).
 Ein Select kann ebenso eine `Preview` nennen
-(`ComponentType<{ value, context }>`), z. B. den Farbstreifen einer
+(`FunctionComponent<{ value, context }>`), z. B. den Farbstreifen einer
 Palette. Button und Optionen zeigen beide Preview und Label; für Auto
-(`null`) liest die Preview den Kontext (die Palette des Stils).
+(`null`) liest die Preview den Kontext (die Palette des Stils). Eine
+Funktionskomponente, weil `ComponentType` den Kontext invariant machte
+und eine geteilte Form dann nicht mehr überall passte.
 
 **Eine Liste sagt mit `show`, wo ein Eintrag bearbeitet wird:**
 `'inline'` in seiner Zeile (`Paint[]` der Page) oder `'popover'` mit
-seiner `GroupForm` (`SurfaceShadow[]`).
+seiner `GroupForm` (`SurfaceShadow[]`); `'popover'` gibt es nur für
+Einträge, die Bausteine sind, nie für Texte oder Zahlen.
 
 **Das Popover rahmt, die Group füllt:**
 
@@ -2613,7 +2616,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 5   | Stil                    | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`)                                                                                                                                                                                                                                                                                                       | 11            | kein `null` übrig (11.5)                            |
 | 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`; `shared/blocks/place.ts`                                                                                                                                                                                                                                                                                                    | 13            | Unit-Tests                                          |
 | 7   | Chart: Modell und Daten | `chartTypeDefinitions`, `ChartData`, `charts/data/` ohne Feld-Slots; `getKey` im Select                                                                                                                                                                                                                                                                                              | 12            | Unit-Tests                                          |
-| 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`, Icons an `SORT_OPTIONS`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)` | 18            | Form-Tests, Auflösen                                |
+| 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`, Icons an `SORT_OPTIONS`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)` | 19            | Form-Tests, Auflösen                                |
 | 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala; das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                        | 39            | Unit-Tests                                          |
 | 10  | Card                    | `cards/`                                                                                                                                                                                                                                                                                                                                                                             | 10            | Form- und Unit-Tests                                |
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                                                                                                                                                                                                                       | 10            | Reducer-Tests                                       |

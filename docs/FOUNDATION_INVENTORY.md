@@ -369,7 +369,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `fetchChartQuery`  | Funktion | bleibt |      |       | manuell |
 | `fetchPointsQuery` | Funktion | bleibt |      |       | manuell |
 
-**`colorPalettes.ts`** – **geht auf** in `paletteOptions.tsx`: ohne Palette „Style“ (`null`) bleiben nur feste Vorgaben (S10)<br>Ziel: `charts/appearance/marks/paletteOptions.tsx`
+**`colorPalettes.ts`** – **geht auf** in `paletteOptions.ts`: ohne Palette „Style“ (`null`) bleiben nur feste Vorgaben (S10)<br>Ziel: `charts/appearance/marks/paletteOptions.ts`
 
 | Symbol                    | Art      | Urteil   | Ziel                                     | Stück | Quelle  |
 | ------------------------- | -------- | -------- | ---------------------------------------- | ----- | ------- |
@@ -892,11 +892,11 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `toSideSize`       | Funktion    | entfällt | Length · Thickness direkt | S11   | manuell |
 | `createSizeLayout` | Funktion    | entfällt | Length · Thickness direkt | S11   | manuell |
 
-**`paletteOptions.css`** – **bleibt**<br>Ziel: `charts/appearance/marks/paletteOptions.css`
+**`paletteOptions.css`** – **umbenannt** → zieht mit dem Streifen in `PalettePreview.css`<br>Ziel: `charts/appearance/marks/PalettePreview.css`
 
 **`paletteOptions.test.ts`** – **bleibt**<br>Ziel: `charts/appearance/marks/paletteOptions.test.ts`
 
-**`paletteOptions.tsx`** – **bleibt** → Palette „Style“ heißt `null` (S10)<br>Ziel: `charts/appearance/marks/paletteOptions.tsx`
+**`paletteOptions.tsx`** – **aufgeteilt** → Optionen und Key in `paletteOptions.ts`, der Streifen als Komponente in `PalettePreview.tsx` (Fast Refresh: eine `.tsx` exportiert nur Komponenten); Palette „Style“ heißt `null` (S10)<br>Ziel: `charts/appearance/marks/paletteOptions.ts`, `charts/appearance/marks/PalettePreview.tsx`
 
 | Symbol                | Art      | Urteil   | Ziel                                            | Stück | Quelle  |
 | --------------------- | -------- | -------- | ----------------------------------------------- | ----- | ------- |
@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (314 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2560,10 +2560,10 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/appearance/axes/`
 
-| Datei           | Slice | aus               | Symbole                                   |
-| --------------- | ----- | ----------------- | ----------------------------------------- |
-| `axis.ts`       | 8     | `charts/types.ts` | `AxisAppearance`, `createAxisSectionForm` |
-| `axisLabels.ts` | 8     | `charts/types.ts` | `AxisLabels`, `createAxisLabelsGroupForm` |
+| Datei           | Slice | aus               | Symbole                                                     |
+| --------------- | ----- | ----------------- | ----------------------------------------------------------- |
+| `axis.ts`       | 8     | `charts/types.ts` | `AxisAppearance`, `createAxisSectionForm`                   |
+| `axisLabels.ts` | 8     | `charts/types.ts` | `AxisLabels`, `createAxisLabelsGroupForm`, `getLabelValues` |
 
 ## `charts/appearance/colorScale/`
 
@@ -2593,9 +2593,10 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 | `dataLabels.ts`          | 8     | `charts/types.ts`                                             | `DATA_LABELS_GROUP_FORM`, `DataLabels`                |
 | `lineShape.ts`           | 8     | `charts/types.ts`                                             | `LINE_SHAPE_GROUP_FORM`, `LineCurve`, `LineShape`     |
 | `marks.ts`               | 8     | `charts/types.ts`                                             | `MARKS_SECTION_FORM`, `MARK_KEYS`, `MarksAppearance`  |
-| `paletteOptions.css`     | 8     | `charts/format/paletteOptions.css`                            |                                                       |
+| `PalettePreview.css`     | 8     | `charts/format/paletteOptions.css`                            |                                                       |
+| `PalettePreview.tsx`     | 8     | `charts/format/paletteOptions.tsx`                            | `PalettePreview`                                      |
 | `paletteOptions.test.ts` | 8     | `charts/format/paletteOptions.test.ts`                        |                                                       |
-| `paletteOptions.tsx`     | 8     | `charts/format/paletteOptions.tsx`, `charts/colorPalettes.ts` | `PALETTE_OPTIONS`, `PalettePreview`, `getPaletteKey`  |
+| `paletteOptions.ts`      | 8     | `charts/format/paletteOptions.tsx`, `charts/colorPalettes.ts` | `PALETTE_OPTIONS`, `getPaletteKey`                    |
 | `pointShape.ts`          | 8     | `charts/types.ts`                                             | `POINT_SHAPE_GROUP_FORM`, `PointShape`, `PointSymbol` |
 | `sliceShape.ts`          | 8     | `charts/types.ts`                                             | `SLICE_SHAPE_GROUP_FORM`, `SliceShape`                |
 
