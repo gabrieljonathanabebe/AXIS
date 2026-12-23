@@ -951,6 +951,10 @@ Baustein ist; einfache Werte vergleicht das Select selbst.
 
 **Formen sind Daten, ohne JSX:** Sie nennen eine Komponente, das Control
 zeichnet sie (`icon` einer Option, `Preview` der Galerie).
+Ein Select kann ebenso eine `Preview` nennen
+(`ComponentType<{ value, context }>`), z. B. den Farbstreifen einer
+Palette. Button und Optionen zeigen beide Preview und Label; für Auto
+(`null`) liest die Preview den Kontext (die Palette des Stils).
 
 **Eine Liste sagt mit `show`, wo ein Eintrag bearbeitet wird:**
 `'inline'` in seiner Zeile (`Paint[]` der Page) oder `'popover'` mit
@@ -1435,7 +1439,7 @@ type LegendAppearance = Surface & {
   spacing: Spacing
   textStyle: TextStyle
   items: {
-    symbol: LegendSymbol | null // 'circle' | 'rect' | 'line'; null = type decides
+    symbol: LegendSymbol | null // PointSymbol | 'line'; null = from the marks
     size: number
   }
   // too many entries: the legend scrolls by itself; a hidden entry takes
@@ -1901,9 +1905,9 @@ type Dashboard = {
 - `null` heißt „wie im Stil“: an einem ganzen Baustein (`material`,
   `border`, `shadows`, Page-Hintergrund, Palette) oder an einer Farbe
   (`hex: null`).
-- `hex: null` an Marks heißt Datenfarbe. Überall sonst heißt es die
-  Farbe des Stils für diese Stelle (Text, Achse, Gitterlinie, Rand,
-  inaktiv).
+- `hex: null` an Fill, Line und Area der Marks heißt Datenfarbe.
+  Überall sonst heißt es die Farbe des Stils für diese Stelle (Text,
+  Achse, Gitterlinie, Rand, auch der Rand der Marks, inaktiv).
 - In einer Fläche (Füllung, Rand, Schatten) kommt `hex: null` nicht vor:
   Dort ist der ganze Baustein `null`, und das Panel bietet es nicht an.
   Steht es doch in einer Datei oder kommt es von Ask Cevyn, zeichnet CSS
@@ -2022,7 +2026,7 @@ function createContainer(place: Place): VisualContainer
   Auflösen ist kein `null` aus dem Stil übrig. Ein Test je Resolver
   prüft das mit einem frisch angelegten Visual.
 - Bleibende `null` haben eine feste Bedeutung beim Zeichnen: `hex` an
-  Marks heißt Datenfarbe, `range` und `tickCount` überlässt ECharts,
+  Fill, Line und Area der Marks heißt Datenfarbe, `range` und `tickCount` überlässt ECharts,
   `limit` heißt alle, `points` heißt „nur bei wenigen Punkten“ (hängt
   von der Zahl der Daten ab).
 - Begründung: Eigene `Resolved…`-Typen würden jeden Baustein
@@ -2609,7 +2613,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 5   | Stil                    | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`)                                                                                                                                                                                                                                                                                                       | 11            | kein `null` übrig (11.5)                            |
 | 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`; `shared/blocks/place.ts`                                                                                                                                                                                                                                                                                                    | 13            | Unit-Tests                                          |
 | 7   | Chart: Modell und Daten | `chartTypeDefinitions`, `ChartData`, `charts/data/` ohne Feld-Slots; `getKey` im Select                                                                                                                                                                                                                                                                                              | 12            | Unit-Tests                                          |
-| 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`, Icons an `SORT_OPTIONS`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)` | 19            | Form-Tests, Auflösen                                |
+| 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`, Icons an `SORT_OPTIONS`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)` | 18            | Form-Tests, Auflösen                                |
 | 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala; das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                        | 39            | Unit-Tests                                          |
 | 10  | Card                    | `cards/`                                                                                                                                                                                                                                                                                                                                                                             | 10            | Form- und Unit-Tests                                |
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                                                                                                                                                                                                                       | 10            | Reducer-Tests                                       |

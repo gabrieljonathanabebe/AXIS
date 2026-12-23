@@ -369,12 +369,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `fetchChartQuery`  | Funktion | bleibt |      |       | manuell |
 | `fetchPointsQuery` | Funktion | bleibt |      |       | manuell |
 
-**`colorPalettes.ts`** – **bleibt** → Palette „Style“ heißt `null` (S10)<br>Ziel: `charts/appearance/marks/colorPalettes.ts`
+**`colorPalettes.ts`** – **geht auf** in `paletteOptions.tsx`: ohne Palette „Style“ (`null`) bleiben nur feste Vorgaben (S10)<br>Ziel: `charts/appearance/marks/paletteOptions.tsx`
 
-| Symbol                    | Art      | Urteil | Ziel                         | Stück | Quelle  |
-| ------------------------- | -------- | ------ | ---------------------------- | ----- | ------- |
-| `CategoricalColorPalette` | Typ      | bleibt | Palette „Style“ heißt `null` | S10   | manuell |
-| `getCategoricalPalettes`  | Funktion | bleibt | Palette „Style“ heißt `null` | S10   | manuell |
+| Symbol                    | Art      | Urteil   | Ziel                                     | Stück | Quelle  |
+| ------------------------- | -------- | -------- | ---------------------------------------- | ----- | ------- |
+| `CategoricalColorPalette` | Typ      | entfällt | eine Option ist Name und Farben          | S10   | manuell |
+| `getCategoricalPalettes`  | Funktion | ersetzt  | `PALETTE_OPTIONS` (Konstante, ohne Stil) | S10   | manuell |
 
 **`createChartActions.ts`** – **entfällt** → keine gebundenen Aktionsobjekte (S2)<br>Ziel: keine eigene Datei
 
@@ -898,12 +898,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`paletteOptions.tsx`** – **bleibt** → Palette „Style“ heißt `null` (S10)<br>Ziel: `charts/appearance/marks/paletteOptions.tsx`
 
-| Symbol                | Art      | Urteil | Ziel                         | Stück | Quelle  |
-| --------------------- | -------- | ------ | ---------------------------- | ----- | ------- |
-| `getPaletteOptions`   | Funktion | bleibt | Palette „Style“ heißt `null` | S10   | manuell |
-| `toPaletteName`       | Funktion | bleibt | Palette „Style“ heißt `null` | S10   | manuell |
-| `toPaletteColors`     | Funktion | bleibt | Palette „Style“ heißt `null` | S10   | manuell |
-| `renderPaletteOption` | Funktion | bleibt | Palette „Style“ heißt `null` | S10   | manuell |
+| Symbol                | Art      | Urteil   | Ziel                                            | Stück | Quelle  |
+| --------------------- | -------- | -------- | ----------------------------------------------- | ----- | ------- |
+| `getPaletteOptions`   | Funktion | ersetzt  | `PALETTE_OPTIONS`, Palette „Style“ heißt `null` | S10   | manuell |
+| `toPaletteName`       | Funktion | ersetzt  | `getPaletteKey` (`getKey` des Selects)          | S10   | manuell |
+| `toPaletteColors`     | Funktion | entfällt | der Wert einer Option sind ihre Farben          | S10   | manuell |
+| `renderPaletteOption` | Funktion | ersetzt  | `PalettePreview` (`Preview` des Selects, 6.6)   | S10   | manuell |
 
 ## `charts/format/marks/`
 
@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (314 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2586,19 +2586,18 @@ liegen (314 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/appearance/marks/`
 
-| Datei                    | Slice | aus                                    | Symbole                                                                        |
-| ------------------------ | ----- | -------------------------------------- | ------------------------------------------------------------------------------ |
-| `barShape.ts`            | 8     | `charts/types.ts`                      | `BAR_SHAPE_GROUP_FORM`, `BarShape`                                             |
-| `colorPalettes.ts`       | 8     | `charts/colorPalettes.ts`              | `CategoricalColorPalette`, `getCategoricalPalettes`                            |
-| `dataColor.ts`           | 8     | `charts/types.ts`                      | `DATA_COLOR_GROUP_FORM`, `DataColor`                                           |
-| `dataLabels.ts`          | 8     | `charts/types.ts`                      | `DATA_LABELS_GROUP_FORM`, `DataLabels`                                         |
-| `lineShape.ts`           | 8     | `charts/types.ts`                      | `LINE_SHAPE_GROUP_FORM`, `LineCurve`, `LineShape`                              |
-| `marks.ts`               | 8     | `charts/types.ts`                      | `MARKS_SECTION_FORM`, `MARK_KEYS`, `MarksAppearance`                           |
-| `paletteOptions.css`     | 8     | `charts/format/paletteOptions.css`     |                                                                                |
-| `paletteOptions.test.ts` | 8     | `charts/format/paletteOptions.test.ts` |                                                                                |
-| `paletteOptions.tsx`     | 8     | `charts/format/paletteOptions.tsx`     | `getPaletteOptions`, `renderPaletteOption`, `toPaletteColors`, `toPaletteName` |
-| `pointShape.ts`          | 8     | `charts/types.ts`                      | `POINT_SHAPE_GROUP_FORM`, `PointShape`, `PointSymbol`                          |
-| `sliceShape.ts`          | 8     | `charts/types.ts`                      | `SLICE_SHAPE_GROUP_FORM`, `SliceShape`                                         |
+| Datei                    | Slice | aus                                                           | Symbole                                               |
+| ------------------------ | ----- | ------------------------------------------------------------- | ----------------------------------------------------- |
+| `barShape.ts`            | 8     | `charts/types.ts`                                             | `BAR_SHAPE_GROUP_FORM`, `BarShape`                    |
+| `dataColor.ts`           | 8     | `charts/types.ts`                                             | `DATA_COLOR_GROUP_FORM`, `DataColor`                  |
+| `dataLabels.ts`          | 8     | `charts/types.ts`                                             | `DATA_LABELS_GROUP_FORM`, `DataLabels`                |
+| `lineShape.ts`           | 8     | `charts/types.ts`                                             | `LINE_SHAPE_GROUP_FORM`, `LineCurve`, `LineShape`     |
+| `marks.ts`               | 8     | `charts/types.ts`                                             | `MARKS_SECTION_FORM`, `MARK_KEYS`, `MarksAppearance`  |
+| `paletteOptions.css`     | 8     | `charts/format/paletteOptions.css`                            |                                                       |
+| `paletteOptions.test.ts` | 8     | `charts/format/paletteOptions.test.ts`                        |                                                       |
+| `paletteOptions.tsx`     | 8     | `charts/format/paletteOptions.tsx`, `charts/colorPalettes.ts` | `PALETTE_OPTIONS`, `PalettePreview`, `getPaletteKey`  |
+| `pointShape.ts`          | 8     | `charts/types.ts`                                             | `POINT_SHAPE_GROUP_FORM`, `PointShape`, `PointSymbol` |
+| `sliceShape.ts`          | 8     | `charts/types.ts`                                             | `SLICE_SHAPE_GROUP_FORM`, `SliceShape`                |
 
 ## `charts/appearance/`
 
