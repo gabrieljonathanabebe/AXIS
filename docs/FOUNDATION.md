@@ -649,7 +649,8 @@ type SectionKey<V extends AnyVisual> =
 type SectionForm<T, C> = {
   key: string // SectionKey<V>; dashboard: 'style' | 'page'
   title: string // 'Legend'
-  eye?: BooleanKeyOf<T> // the eye in the section head
+  icon: ComponentType // its tab in the row of parts (6.5)
+  eye?: BooleanKeyOf<T> // the eye next to the name of the part
   groups: GroupEntry<T, C>[] // in this order (6.4)
   when?: (setup: C['setup']) => boolean // shown only if it is read
 }
@@ -680,11 +681,14 @@ type GroupForm<T, C = AnyFormContext> =
       variants: { [V in T[by]]: { rows; controls } } // without by and eye
     }
 
-type RowForm<K> = [K] | [K, K] // wide or pair, nothing else
+type RowForm<K> =
+  | [K] // wide
+  | [K, K] // pair, a label above each field
+  | { label: string; keys: [K, K] } // pair under one label, fields show their icon
 
 type ControlForm<V, C> = ControlKindForm<V, C> & {
   // the kinds: 6.6
-  label: string // shown above the field; only `kind: 'group'` has none
+  label: string // above the field, else tooltip; only `kind: 'group'` has none
   enabled?: (block, ctx: C) => boolean // else dimmed
   when?: (setup: C['setup']) => boolean // only a wide field or an inner block
 }
@@ -833,23 +837,37 @@ type DashboardContext = {
 
 ### 6.5 Aussehen
 
-- **Gliederung statt Auswahlliste:** alle Sections untereinander,
-  klappbar, von außen nach innen (Container, Title, dann die Sections
-  der Art). Immer nur eine Section offen; welche, merkt sich das Panel
-  je Art für die Sitzung.
+- **Ein Teil zur Zeit:** Unter Setup | Format steht eine Reihe von
+  Icons, eine je Section (`icon`, Name als Tooltip), von außen nach
+  innen (Container, Title, dann die Sections der Art). Ein Klick zeigt
+  diesen Teil: darunter sein Name, rechts sein Auge, dann seine Groups.
+  Eine Section mit `when` fehlt in der Reihe, wenn das Setup sie nicht
+  liest. Die Reihe ist eine Tab-Leiste (Pfeiltasten wechseln).
+- **Welcher Teil offen ist,** merkt sich der Inspector je Art für die
+  Sitzung. Das ist Zustand des Inspectors, nicht des Editors; erst ein
+  zweiter Weg zur Auswahl (später der Ebenen-Baum) hebt ihn an.
+  ```ts
+  type ShownSections = Partial<Record<VisualKind, SectionKey>>
+  ```
+- **Kein Klick am Chart wählt einen Teil:** Klick und Hover gehören dort
+  den Daten (Datenauswahl, Legende blendet Reihen aus, Tooltip). Ein
+  Klick am Canvas wählt das Visual.
 - **Panel-Kopf:** Titel des Visuals (eigener oder Standardtitel), darin
   der Typ, dazu Einklappen. Die Breite ist ziehbar (228–360 px).
-- **Drei Schriftstufen:** Section (13 px, kräftig, Pfeil links, Auge
-  rechts), Group (12 px, normal, gedämpft) und Feld-Label (klein,
-  gedämpft, über dem Feld). Alle in normaler Schreibweise.
+- **Zwei Stufen im Teil:** Group-Kopf (12 px, kräftig; Auge, ＋, Auto
+  oder eigen) und Feld-Label (klein, gedämpft, über dem Feld). Eine
+  Linie trennt die Groups. Darüber steht nur der Name des Teils. Alle in
+  normaler Schreibweise.
 - **Auto und eigen** (Stück 10): Ein Baustein auf `null` zeigt die
   Werte des Stils gedämpft, der Kopf ist grau. Eigen heißt farbiger
   Kopf, ein Klick darauf setzt zurück.
-- **Ausgeblendet:** Section gedämpft und nicht aufklappbar; Group
-  gedämpft, nur der Kopf.
-- **Dashboard ohne aktives Visual:** ebenfalls eine Gliederung mit den
-  Sections Style (Galerie) und Page (Layout, Background; 6.7).
-- Feinheiten wie Abstände und Luft werden in der Umsetzung geplant.
+- **Ausgeblendet:** Teil: sein Icon in der Reihe gedämpft, seine Groups
+  gedämpft und nicht bedienbar; Group: gedämpft, nur der Kopf.
+- **Dashboard ohne aktives Visual:** dieselbe Reihe mit den Teilen
+  Style (Galerie) und Page (Layout, Background; 6.7).
+- Feinheiten wie der Kopf des Teils, Abstände und Luft werden in der
+  Umsetzung geplant. Entwurf: Artefakt „Cevyn – Format-Panel Bar-Chart
+  (Entwurf)“, Variante 2.
 
 ### 6.6 Zeilen und Controls
 
@@ -862,24 +880,33 @@ type DashboardContext = {
   - **Eine Group, die nur ein Feld zeigt:** Der Kopf ist das Label (6.2).
     _Unter Vorbehalt; nach der Umsetzung ansehen._
   - **Einträge einer Liste:** Der Kopf der Group ist das Label.
+  - **Eine Zeile mit Label** (`{ label, keys }`): Das Label steht über
+    dem Paar, die Felder zeigen nur ihr Icon, ihr eigenes `label` wird
+    Tooltip und `aria-label`. Nur, wo Icon und Label sonst doppelt
+    stünden: Position [X] · [Y], Size [W] · [H], Offset [X] · [Y]. Ein
+    Test in `formRules` prüft, dass beide Felder ein `icon` haben.
 - **Segmented oder Auswahl:** Segmented, wenn die Optionen jetzt und
   künftig ins Feld passen und es kein Auto gibt; im breiten Feld zeigt
   jedes Segment Icon und Label, im Paar nur das Icon (mit Tooltip).
   Sonst eine Auswahl, mit Icon und Label, wo es ein Icon gibt. Ein Wert
   mit `null` bekommt immer eine Auswahl, weil Auto zeigt, was es gerade
   heißt („Auto (Top)“).
-- **Im Feld** stehen nur Einheiten (px, %, °) und Buchstaben wie X und
-  Y. **Die Icon-Spalte** (20 px) gibt es nur für −, höchstens ein Icon
-  je Zeile. Auge und ＋ stehen nur im Kopf. Kein ⚙: Ein Klick aufs Feld
-  öffnet sein Popover.
+- **Im Feld** stehen hinten die Einheit (px, %, °), vorn das Icon eines
+  Zahlenfelds oder Reglers (`icon`, eine Komponente; auch Buchstaben
+  wie X und W). Das Icon ist der Griff zum Scrubben wie im alten
+  `NumberControl`; ohne `icon` ein neutraler Griff.
+- **Die Icon-Spalte** (20 px) gibt es nur für −, in den Zeilen einer
+  Liste; das − steht unter dem ＋ im Kopf. Alle anderen Zeilen nutzen
+  die volle Breite, keine Spalte wird freigehalten. Auge und ＋ stehen
+  nur im Kopf. Kein ⚙: Ein Klick aufs Feld öffnet sein Popover.
 - Keine Einrückung, 8 px Innenrand links und rechts.
 
 **Die Control-Arten**, jede zu einem Werttyp, keine ist ein Sonderfall:
 
 | `kind`      | Control            | bearbeitet                                                                                                                                                  |
 | ----------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `number`    | `NumberControl`    | Zahl mit Einheit und Grenzen                                                                                                                                |
-| `slider`    | `SliderControl`    | Zahl auf einer Skala (Form, Blur)                                                                                                                           |
+| `number`    | `NumberControl`    | Zahl mit Einheit, Grenzen und `icon` (Griff)                                                                                                                |
+| `slider`    | `SliderControl`    | Zahl auf einer Skala (Form, Blur), mit `icon`                                                                                                               |
 | `text`      | `TextControl`      | Text                                                                                                                                                        |
 | `toggle`    | `ToggleControl`    | Ja/Nein, außer dem Auge                                                                                                                                     |
 | `select`    | `SelectControl`    | einen Wert aus einer Liste, auch einen ganzen Baustein (Sortierung); Untermenüs (Währung)                                                                   |
@@ -887,7 +914,7 @@ type DashboardContext = {
 | `color`     | `ColorControl`     | `Color`: ein breites Feld [■ Hex · Deckkraft]; das Farbfeld öffnet den Farbwähler                                                                           |
 | `paint`     | `PaintControl`     | `Paint`: ein breites Feld [■ Hex oder Name · Deckkraft]; öffnet das Popover mit Solid · Linear · Radial                                                     |
 | `stops`     | `StopsControl`     | `GradientStop[]`: ein Balken (Stopp wählen, ziehen, Pfeiltasten in 1-%-Schritten); darunter die Farbe des gewählten Stopps (`ColorControl`), − entfernt ihn |
-| `anchor`    | `AnchorControl`    | `Anchor` (Positionsraster)                                                                                                                                  |
+| `anchor`    | `AnchorControl`    | `Anchor`: links das Raster zum Klicken (Radiogruppe), rechts die Auswahl mit Auto zuerst; kein Popover                                                      |
 | `list`      | `ListControl`      | eine Liste; ein Eintrag steht in seiner Zeile oder öffnet seine `GroupForm` im Popover (`show`)                                                             |
 | `gallery`   | `GalleryControl`   | einen Wert aus Optionen mit großer Vorschau, zwei Spalten; eine Radiogruppe (Pfeiltasten wählen, Tab springt weiter)                                        |
 | `group`     | –                  | ein innerer Baustein, Zeilen inline                                                                                                                         |
@@ -920,23 +947,23 @@ seiner `GroupForm` (`SurfaceShadow[]`).
 
 **Die Zeilen der geteilten Bausteine:**
 
-| Baustein                     | Zeilen (Label über jedem Feld)                                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `Position`                   | X · Y (in Layout)                                                                                                              |
-| `Size`                       | Width · Height (in Layout)                                                                                                     |
-| `Spacing`                    | Padding · Gap (in Layout)                                                                                                      |
-| `Anchor`                     | ein breites `AnchorControl` mit Auto (in Layout)                                                                               |
-| `Shape`                      | ein breiter Regler; der Kopf „Corner radius“ ist das Label                                                                     |
-| `Title`                      | Text (breit) / Alignment · Wrap / Font · Size / Color                                                                          |
-| `TextStyle`                  | Font · Size / Color (breit)                                                                                                    |
-| `Fill`                       | ein breites `PaintControl`; der Kopf mit Auge ist das Label                                                                    |
-| `Paint[]` (Page-Hintergrund) | Einträge: ein breites `PaintControl` −, ohne Label                                                                             |
-| `Material`                   | Fill (breit) / Blur (Regler, breit) / Grain · Grain size                                                                       |
-| `Stroke`                     | Width · Style / Paint (breit)                                                                                                  |
-| `SurfaceShadow[]`            | Einträge [◰ Drop · 12 px] −: Icon und Art, rechts gedämpft der Blur; Popover: [Drop \| Inner] / X · Y / Blur (Regler) / Color  |
-| `MarkEffect`                 | inline: Type [Shadow \| Glow] (breit, Icon und Label), darunter die Zeilen der Variante; kein Popover                          |
-| `NumberFormat`               | Format (breit; Währung im Untermenü) / Decimals · Notation `[1,200 \| 1.2K]` (Notation bei Percent gedämpft) / Prefix · Suffix |
-| `DateFormat`                 | eine breite Auswahl; der Kopf ist das Label                                                                                    |
+| Baustein                     | Zeilen (Label über jedem Feld)                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `Position`                   | Zeile mit Label: Position [X] · [Y] (in Layout)                                                                                 |
+| `Size`                       | Zeile mit Label: Size [W] · [H] (in Layout)                                                                                     |
+| `Spacing`                    | Padding · Gap, je mit Label und Icon (in Layout)                                                                                |
+| `Anchor`                     | ein breites `AnchorControl` mit Auto (in Layout)                                                                                |
+| `Shape`                      | ein breiter Regler; der Kopf „Corner radius“ ist das Label                                                                      |
+| `Title`                      | Text (breit) / Alignment · Wrap / Font · Size / Color                                                                           |
+| `TextStyle`                  | Font · Size / Color (breit)                                                                                                     |
+| `Fill`                       | ein breites `PaintControl`; der Kopf mit Auge ist das Label                                                                     |
+| `Paint[]` (Page-Hintergrund) | Einträge: ein breites `PaintControl` −, ohne Label                                                                              |
+| `Material`                   | Fill (breit) / Blur (Regler, breit) / Grain · Grain size                                                                        |
+| `Stroke`                     | Width · Style / Paint (breit)                                                                                                   |
+| `SurfaceShadow[]`            | Einträge [◰ Drop · 12 px] −: Icon und Art, rechts gedämpft der Blur; Popover: [Drop \| Inner] / Offset [X] · [Y] / Blur / Color |
+| `MarkEffect`                 | inline: Type [Shadow \| Glow] (breit, Icon und Label), darunter die Zeilen der Variante; kein Popover                           |
+| `NumberFormat`               | Format (breit; Währung im Untermenü) / Decimals · Notation `[1,200 \| 1.2K]` (Notation bei Percent gedämpft) / Prefix · Suffix  |
+| `DateFormat`                 | eine breite Auswahl; der Kopf ist das Label                                                                                     |
 
 Alignment und Style (Strichart) sind Segmented mit Icons im Paar.
 
@@ -946,8 +973,9 @@ entscheidet, es gibt keine Optionen dafür (Stück 11).
 
 ### 6.7 Die Sections
 
-Eine Group je Zeile, rechts ihre Zeilen (`/` trennt Zeilen, `·` steht
-zwischen den Feldern eines Paars). 👁 Auge im Kopf, ◐ Kopf zeigt Auto
+● ist ein Teil mit seinem Icon in der Reihe (6.5). Eine Group je
+Zeile, rechts ihre Zeilen (`/` trennt Zeilen, `·` steht zwischen den
+Feldern eines Paars). 👁 Auge im Kopf, ◐ Kopf zeigt Auto
 oder eigen (11.7), ＋ Liste, `*` nur, wenn das Setup es zulässt (`when`).
 Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards bekommen
 `DashboardContext` (6.2); `STYLE_SECTION_FORM` liest nichts daraus und
@@ -956,14 +984,14 @@ liegt deshalb in `style/`, unter dem Dashboard.
 **Für alle Arten** (`visuals/`):
 
 ```text
-▾ Container                 CONTAINER_SECTION_FORM, kein Auge
-  Layout          X · Y / Width · Height / Padding · Gap
+● Container                 CONTAINER_SECTION_FORM, kein Auge
+  Layout          Position / Size / Padding · Gap
   Corner radius   ein Regler
   Material ◐      Fill / Blur / Grain · Grain size
   Border ◐ 👁      Width · Style / Paint
   Shadows ◐ ＋     Einträge [◰ Drop · 12 px] −
 
-▾ Title 👁                   TITLE_SECTION_FORM, ein Baustein: ohne Group-Kopf
+● Title 👁                   TITLE_SECTION_FORM, ein Baustein: ohne Group-Kopf
                   Text / Alignment · Wrap / Font · Size / Color
                   Text leer = Standardtitel als Platzhalter
 ```
@@ -976,11 +1004,11 @@ liegt deshalb in `style/`, unter dem Dashboard.
 **Dashboard ohne aktives Visual:**
 
 ```text
-▾ Style                     STYLE_SECTION_FORM, kein Auge, ein Baustein: ohne Group-Kopf
+● Style                     STYLE_SECTION_FORM, kein Auge, ein Baustein: ohne Group-Kopf
                   [GalleryControl] je Rezept: Vorschau (Page, drei Flächen
                   im Material, Palette, Text, Akzent), darunter der Name;
                   der aktive Stil mit Rahmen; ein Klick wendet ihn an
-▾ Page                      PAGE_SECTION_FORM
+● Page                      PAGE_SECTION_FORM
   Layout          Padding · Gap
   Background ◐ ＋  Einträge [■ Paint] −
 ```
@@ -989,7 +1017,7 @@ liegt deshalb in `style/`, unter dem Dashboard.
 · Y axis · Legend · Color scale · Tooltip.
 
 ```text
-▾ Marks                     MARKS_SECTION_FORM, kein Auge; Groups mit when nach MARK_KEYS
+● Marks                     MARKS_SECTION_FORM, kein Auge; Groups mit when nach MARK_KEYS
   Color           eine Farbe*: [■ Auto · 100 %]         kein Farbfeld
                   Palette*:    [▮▮▮▮▮ Style ▾]          Kategorie
                   Skala*:      Stops / Min · Max        Zahl
@@ -1003,12 +1031,12 @@ liegt deshalb in `style/`, unter dem Dashboard.
   Area 👁          [PaintControl], Auge anfangs aus      line
   Border 👁        Width · Style / Paint                 bar · point · slice
   Effect 👁        Type [Shadow | Glow] / Zeilen der Variante
-                  Shadow: X · Y / Blur / Color; Glow: Blur
+                  Shadow: Offset / Blur / Color; Glow: Blur
   Labels 👁        Placement / Font · Size / Color
                   / Format* / Decimals · Notation* / Prefix · Suffix*
                   Zahlen nicht bei slice: Kreislabels zeigen den Namen
 
-▾ X axis 👁, Y axis 👁        createAxisSectionForm('x' | 'y'), nur kartesisch
+● X axis 👁, Y axis 👁        createAxisSectionForm('x' | 'y'), nur kartesisch
   Title 👁         Text / Alignment · Wrap / Font · Size / Color
   Labels 👁        Rotation · Tick count / Font · Size / Color
                   / Format* / Decimals · Notation* / Prefix · Suffix* / Date format*
@@ -1018,7 +1046,7 @@ liegt deshalb in `style/`, unter dem Dashboard.
   Gridlines 👁     Width · Style / Paint                 Width bis 4 px
   Range*          Min · Max                             nur bei einer Zahl
 
-▾ Legend 👁                  nur bei colorMode 'categorical'
+● Legend 👁                  nur bei colorMode 'categorical'
   Layout          Anchor / Padding · Gap                Gap bis 40 px
   Corner radius   ein Regler
   Material ◐      Fill / Blur / Grain · Grain size
@@ -1027,7 +1055,7 @@ liegt deshalb in `style/`, unter dem Dashboard.
   Text            Font · Size / Color
   Items           Symbol · Size                         Symbol eine Auswahl (Auto)
 
-▾ Color scale 👁             nur bei colorMode 'continuous'
+● Color scale 👁             nur bei colorMode 'continuous'
   Layout          Anchor / Length · Thickness
   Corner radius   ein Regler                            des Balkens
   Border 👁        Width · Style / Paint                 des Balkens
@@ -1035,7 +1063,7 @@ liegt deshalb in `style/`, unter dem Dashboard.
   Labels 👁        createAxisLabelsGroupForm('color')
   Ticks 👁         Width · Style / Paint                 Width bis 4 px
 
-▾ Tooltip 👁
+● Tooltip 👁
   Layout          Padding · Gap                         Gap bis 24 px
   Corner radius   ein Regler
   Material ◐      Fill / Blur / Grain · Grain size
@@ -1048,7 +1076,7 @@ liegt deshalb in `style/`, unter dem Dashboard.
 **Card**, Reihenfolge der Sections: Container · Title · Value.
 
 ```text
-▾ Value                     VALUE_SECTION_FORM, kein Auge
+● Value                     VALUE_SECTION_FORM, kein Auge
   Alignment       [Left | Center | Right]               breit: Icon und Label
   Text            Font · Size / Color                   Size 16–96 px
   Number format   Format / Decimals · Notation / Prefix · Suffix
@@ -1091,7 +1119,7 @@ liegt deshalb in `style/`, unter dem Dashboard.
 | Options-Dateien in `shared/ui` (`alignmentOptions`, `fontFaceOptions`, `effectKindOptions`, `positionOptions`)                         | neben ihrem Typ, im Control oder in der Form                                                 |
 | `SOLID_PAINT_OPTIONS`, `toSolidPaintPart`, `paintParts`                                                                                | der Typ entscheidet (`Color` oder `Paint`)                                                   |
 | Titel als Group im Container                                                                                                           | Section `title`                                                                              |
-| Auswahlliste im Panel-Kopf, „Chart format“/„Card format“                                                                               | Gliederung, Titel und Typ im Kopf                                                            |
+| Auswahlliste im Panel-Kopf, „Chart format“/„Card format“                                                                               | Teile als Icon-Reihe, Titel und Typ im Kopf                                                  |
 | Überschriften in Großbuchstaben (O20), `is-subgroup`                                                                                   | drei Schriftstufen, normale Schreibweise                                                     |
 | Zeilen mit drei Controls (`has-lead`), halbe Zeilen                                                                                    | Paar oder breit                                                                              |
 | ⚙ in der Icon-Spalte, 24 px Icon-Spalte, 12 px Innenrand                                                                               | Popover über das Feld, 20 px, 8 px                                                           |
@@ -1516,7 +1544,7 @@ type SelectionLabel = {
 }
 ```
 
-- Gliederung im Panel: Container, Title, Value (6.7).
+- Teile im Panel: Container, Title, Value (6.7).
 - **Ausrichtung jetzt** (Stück 11): Wert und Auswahl-Label haben je
   eine Ausrichtung, das Label wie der Titel dazu `wrap`. Beides nutzt
   vorhandene Bausteine (`Alignment`, Segmented).
@@ -1579,7 +1607,7 @@ left: Data panel                canvas                       right: Inspector
 [ Data ] [ Ask ]                toolbar: ＋ Insert            title · type of the visual
 ▾ Sales.csv                     → VisualPicker (popover):    [ Setup ]  [ Format ]
   ▾ Measures                      Charts: icon buttons        Setup  → field slots + settings
-      # Revenue                   Cards:  icon buttons        Format → outline of the sections
+      # Revenue                   Cards:  icon buttons        Format → row of parts, groups of one part
   ▸ Dimensions
 ▸ Customers.xlsx
 ```
@@ -2533,29 +2561,29 @@ die Oberfläche dort, wo man sie sieht. Formen entstehen mit ihren Typen
 (S4), deshalb zeigt das Format-Panel in Slice 14 alle Sections auf
 einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
-| #   | Slice                   | Inhalt                                                                                                                                                                                 | Dateien       | geprüft durch                                       |
-| --- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------- |
-| 0   | Doku                    | 15.5, Schritt 1; Inventar-Kopf (16.1); Issues                                                                                                                                          | –             | Lesen                                               |
-| 1   | Umzug                   | altes Frontend nach `legacy/`, Schalter `?next`, die unveränderte Basis am Zielort                                                                                                     | 43            | alte Smoke-Suite, pixelgleich                       |
-| 2   | Prüfungen               | 13.1 und 15.2: Grenzen mit `legacy`, Kreise, Kopien, Ungenutztes, Probe, `lint-imports`, Doc-Größen (ohne `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bis Slice 20)                       | Konfiguration | `check.sh` streng                                   |
-| 3   | Grammatik               | `shared/ui/form/`, Formen der Control-Arten (nur Typen), `colorPresets`, Form-Test-Helfer (`formRules`); aus `shared/blocks/` `color` und die Typen von `paint`, `anchor`, `alignment` | 24            | Tests des Helfers, Typ-Test                         |
-| 4   | Bausteine               | `shared/blocks/` mit ihren Formen, `shared/format/`                                                                                                                                    | 24            | Form- und Unit-Tests                                |
-| 5   | Stil                    | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`)                                                                                                         | 11            | kein `null` übrig (11.5)                            |
-| 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`; `shared/blocks/place.ts`                                                                                                      | 13            | Unit-Tests                                          |
-| 7   | Chart: Modell und Daten | `chartTypeDefinitions`, `ChartData`, `charts/data/` ohne Feld-Slots; `getKey` im Select                                                                                                | 12            | Unit-Tests                                          |
-| 8   | Chart: Optik            | `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `chartFieldSlots`                                                                                           | 18            | Form-Tests, Auflösen                                |
-| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala; das Objekt `chartDefinition`                                                                                          | 39            | Unit-Tests                                          |
-| 10  | Card                    | `cards/`                                                                                                                                                                               | 10            | Form- und Unit-Tests                                |
-| 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                         | 10            | Reducer-Tests                                       |
-| 12  | Schale                  | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                            | 27            | Klickliste                                          |
-| 13  | Canvas                  | Raster, `GridItem`, Griffe, Toolbar, `VisualView`, `VisualTitle`, Picker, `EditorDnd` zum Verschieben                                                                                  | 13            | Klickliste                                          |
-| 14  | Format-Panel            | Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat`                         | 23            | Klickliste                                          |
-| 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`)                                                                                                         | 11            | Klickliste                                          |
-| 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, `DatasetsWorkspace`                                                                                                                                | 32            | Klickliste                                          |
-| 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht               | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
-| 18  | Design                  | Grundlagen und Canvas-Dichte (bisher ROADMAP 3.15): Tokens für Schrift, Rundung, Abstände, Flächentöne; Plot-Ränder nach Bedarf; Seite ohne Rahmen bei „Auto“; #33, #37, #44           | –             | Klickliste, vorher und nachher gemessen             |
-| 19  | Neue Smoke-Suite        | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder                                                                                                                         | –             | die Suite selbst                                    |
-| 20  | Docs Schritt 2          | 15.5, Schritt 2                                                                                                                                                                        | –             | Lesen                                               |
+| #   | Slice                   | Inhalt                                                                                                                                                                                                                                                      | Dateien       | geprüft durch                                       |
+| --- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------- |
+| 0   | Doku                    | 15.5, Schritt 1; Inventar-Kopf (16.1); Issues                                                                                                                                                                                                               | –             | Lesen                                               |
+| 1   | Umzug                   | altes Frontend nach `legacy/`, Schalter `?next`, die unveränderte Basis am Zielort                                                                                                                                                                          | 43            | alte Smoke-Suite, pixelgleich                       |
+| 2   | Prüfungen               | 13.1 und 15.2: Grenzen mit `legacy`, Kreise, Kopien, Ungenutztes, Probe, `lint-imports`, Doc-Größen (ohne `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bis Slice 20)                                                                                            | Konfiguration | `check.sh` streng                                   |
+| 3   | Grammatik               | `shared/ui/form/`, Formen der Control-Arten (nur Typen), `colorPresets`, Form-Test-Helfer (`formRules`); aus `shared/blocks/` `color` und die Typen von `paint`, `anchor`, `alignment`                                                                      | 24            | Tests des Helfers, Typ-Test                         |
+| 4   | Bausteine               | `shared/blocks/` mit ihren Formen, `shared/format/`                                                                                                                                                                                                         | 24            | Form- und Unit-Tests                                |
+| 5   | Stil                    | `style/`, `StylePreview`, Flächen-Zeichnung (`SurfaceLayers`, `SurfaceBorder`)                                                                                                                                                                              | 11            | kein `null` übrig (11.5)                            |
+| 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`; `shared/blocks/place.ts`                                                                                                                                                                           | 13            | Unit-Tests                                          |
+| 7   | Chart: Modell und Daten | `chartTypeDefinitions`, `ChartData`, `charts/data/` ohne Feld-Slots; `getKey` im Select                                                                                                                                                                     | 12            | Unit-Tests                                          |
+| 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `chartFieldSlots` | 18            | Form-Tests, Auflösen                                |
+| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala; das Objekt `chartDefinition`                                                                                                                                                               | 39            | Unit-Tests                                          |
+| 10  | Card                    | `cards/`                                                                                                                                                                                                                                                    | 10            | Form- und Unit-Tests                                |
+| 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                                                                                              | 10            | Reducer-Tests                                       |
+| 12  | Schale                  | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                                                                                                 | 27            | Klickliste                                          |
+| 13  | Canvas                  | Raster, `GridItem`, Griffe, Toolbar, `VisualView`, `VisualTitle`, Picker, `EditorDnd` zum Verschieben                                                                                                                                                       | 13            | Klickliste                                          |
+| 14  | Format-Panel            | Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat`                                                                          | 23            | Klickliste                                          |
+| 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`)                                                                                                                                                                              | 11            | Klickliste                                          |
+| 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, `DatasetsWorkspace`                                                                                                                                                                                                     | 32            | Klickliste                                          |
+| 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht                                                                                    | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
+| 18  | Design                  | Grundlagen und Canvas-Dichte (bisher ROADMAP 3.15): Tokens für Schrift, Rundung, Abstände, Flächentöne; Plot-Ränder nach Bedarf; Seite ohne Rahmen bei „Auto“; #33, #37, #44                                                                                | –             | Klickliste, vorher und nachher gemessen             |
+| 19  | Neue Smoke-Suite        | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder                                                                                                                                                                                              | –             | die Suite selbst                                    |
+| 20  | Docs Schritt 2          | 15.5, Schritt 2                                                                                                                                                                                                                                             | –             | Lesen                                               |
 
 - Welche Zieldatei in welchen Slice gehört, sagt die Spalte „Slice“ im
   Anhang des Inventars. Die Dateien der Grammatik entstehen in Slice 3
@@ -2602,15 +2630,15 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
 ### 16.4 Klicklisten
 
-| #   | Punkte                                                                                                                                                                |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces; Panels ein- und ausklappen; hell und dunkel; Undo und Redo per Tastenkürzel ohne Fehler       |
-| 13  | Chart und Card anlegen; verschieben, Größe ändern, kopieren, löschen; Undo und Redo; Titel direkt bearbeiten                                                          |
-| 14  | jede Section auf- und zuklappen; Werte ändern wirken; Auge blendet aus; Auto und eigen; `details`-Popover; Page und Stil-Galerie; Stil wechseln                       |
-| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten  |
-| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                     |
-| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                    |
-| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter |
+| #   | Punkte                                                                                                                                                                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces; Panels ein- und ausklappen; hell und dunkel; Undo und Redo per Tastenkürzel ohne Fehler                                                          |
+| 13  | Chart und Card anlegen; verschieben, Größe ändern, kopieren, löschen; Undo und Redo; Titel direkt bearbeiten                                                                                                             |
+| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; `details`-Popover; Page und Stil-Galerie; Stil wechseln |
+| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                     |
+| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                        |
+| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                       |
+| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter                                                    |
 
 ### 16.5 Was wo gelöscht wird
 
