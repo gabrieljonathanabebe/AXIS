@@ -1,21 +1,12 @@
-import {
-  ArrowDownToLine,
-  ArrowUpToLine,
-  Circle,
-  Diamond,
-  Scaling,
-  Square,
-  Triangle,
-} from 'lucide-react'
+import { ArrowDownToLine, ArrowUpToLine, Scaling } from 'lucide-react'
 
+import { CHART_SYMBOL_OPTIONS } from '@/charts/appearance/symbol'
+
+import type { ChartSymbol } from '@/charts/appearance/symbol'
 import type { ChartFormContext } from '@/charts/chartDefinition'
 import type { GroupForm } from '@/shared/ui/form/Group'
-import type { OptionItem } from '@/shared/ui/primitives/optionItem'
 
 // ===== TYPES =================================================================
-/** Shape of a point, e.g. of a scatter chart. */
-export type PointSymbol = 'circle' | 'rect' | 'triangle' | 'diamond'
-
 /**
  * Shape of the points: their symbol and one size, or, while a field sets
  * the size, the smallest and the largest size, all in px.
@@ -23,17 +14,8 @@ export type PointSymbol = 'circle' | 'rect' | 'triangle' | 'diamond'
 export type PointShape = {
   size: number
   sizeRange: { max: number; min: number }
-  symbol: PointSymbol
+  symbol: ChartSymbol
 }
-
-// ===== OPTIONS ===============================================================
-/** The symbols with their icons; the legend offers them too. */
-export const POINT_SYMBOL_OPTIONS: OptionItem<PointSymbol>[] = [
-  { icon: Circle, label: 'Circle', value: 'circle' },
-  { icon: Square, label: 'Square', value: 'rect' },
-  { icon: Triangle, label: 'Triangle', value: 'triangle' },
-  { icon: Diamond, label: 'Diamond', value: 'diamond' },
-]
 
 // ===== FORM ==================================================================
 /** Edits the smallest and the largest size in one row. */
@@ -79,7 +61,7 @@ export const POINT_SHAPE_GROUP_FORM: GroupForm<PointShape, ChartFormContext> = {
       kind: 'group',
       when: ({ data }) => data.fields.size !== undefined,
     },
-    symbol: { kind: 'select', label: 'Symbol', options: POINT_SYMBOL_OPTIONS },
+    symbol: { kind: 'select', label: 'Symbol', options: CHART_SYMBOL_OPTIONS },
   },
   rows: [['symbol', 'size'], ['sizeRange']],
 }

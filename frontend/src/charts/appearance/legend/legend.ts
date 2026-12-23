@@ -1,12 +1,12 @@
 import { List, Minus, Scaling } from 'lucide-react'
 
-import { POINT_SYMBOL_OPTIONS } from '@/charts/appearance/marks/pointShape'
+import { CHART_SYMBOL_OPTIONS } from '@/charts/appearance/symbol'
 import { ANCHOR_CONTROL_FORM } from '@/shared/blocks/anchor'
 import { SPACING_GROUP_FORM } from '@/shared/blocks/spacing'
 import { SURFACE_GROUP_ENTRIES } from '@/shared/blocks/surface'
 import { TEXT_STYLE_GROUP_FORM } from '@/shared/blocks/textStyle'
 
-import type { PointSymbol } from '@/charts/appearance/marks/pointShape'
+import type { ChartSymbol } from '@/charts/appearance/symbol'
 import type { ChartFormContext } from '@/charts/chartDefinition'
 import type { Anchor } from '@/shared/blocks/anchor'
 import type { Spacing } from '@/shared/blocks/spacing'
@@ -17,8 +17,8 @@ import type { SectionForm } from '@/shared/ui/form/Section'
 import type { OptionItem } from '@/shared/ui/primitives/optionItem'
 
 // ===== TYPES =================================================================
-/** Symbol of an entry: that of a point, or a line. */
-export type LegendSymbol = PointSymbol | 'line'
+/** Symbol of an entry; a line only here, e.g. for a line chart. */
+export type LegendSymbol = ChartSymbol | 'line'
 
 /** The entries of a legend: their symbol, null from the marks, and size. */
 type LegendItems = { size: number; symbol: LegendSymbol | null }
@@ -40,7 +40,7 @@ export type LegendAppearance = Surface & {
 /** The symbols of the entries, Auto first. */
 const LEGEND_SYMBOL_OPTIONS: OptionItem<LegendSymbol | null>[] = [
   { label: 'Auto', value: null },
-  ...POINT_SYMBOL_OPTIONS,
+  ...CHART_SYMBOL_OPTIONS,
   { icon: Minus, label: 'Line', value: 'line' },
 ]
 
