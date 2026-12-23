@@ -437,7 +437,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | --------------------- | -------- | ------- | ---------------------- | ----- | ------- |
 | `getCompatibleFields` | Funktion | ersetzt | `fit` eines Feld-Slots | S6    | manuell |
 
-**`getEffectiveAggregation.ts`** – **geht auf** → Regel „nur Kennzahlen summieren“ in `getAggregations` (queries/), der Rest in `resolveChartData`; `getValueLabel` bleibt (S7, S11)<br>Ziel: keine eigene Datei (Regel in `getAggregations` (`queries/aggregations.ts`), Rest in `charts/data/resolveChartData.ts`)
+**`getEffectiveAggregation.ts`** – **geht auf** → Regel „nur Kennzahlen summieren“ in `getAggregations` (queries/), der Rest in `resolveChartData`; `getValueLabel` bleibt (S7, S11)<br>Ziel: keine eigene Datei (Regel in `getAggregations` (`queries/aggregations.ts`), Rest in `charts/data/resolveChartData.ts`, `getValueLabel` in `charts/data/getChartTitle.ts`)
 
 | Symbol                    | Art      | Urteil  | Ziel                                                | Stück | Quelle  |
 | ------------------------- | -------- | ------- | --------------------------------------------------- | ----- | ------- |
@@ -574,16 +574,16 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`categoryOrderOptions.ts`** – **umbenannt** → `orderOptions.ts`, Optionen von `ORDER_GROUP_FORM` (S7, S11)<br>Ziel: `charts/data/order.ts`
 
-| Symbol            | Art       | Urteil | Ziel                                                                            | Stück   | Quelle  |
-| ----------------- | --------- | ------ | ------------------------------------------------------------------------------- | ------- | ------- |
-| `SortChoice`      | Typ       | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
-| `LimitChoice`     | Typ       | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
-| `SORT_OPTIONS`    | Konstante | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
-| `toSortChoice`    | Funktion  | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
-| `fromSortChoice`  | Funktion  | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
-| `toLimitChoice`   | Funktion  | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
-| `fromLimitChoice` | Funktion  | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
-| `getLimitOptions` | Funktion  | bleibt | zieht mit nach `orderOptions.ts`; Sort und Show wählen je einen ganzen Baustein | S7, S11 | manuell |
+| Symbol            | Art       | Urteil    | Ziel                                                            | Stück   | Quelle  |
+| ----------------- | --------- | --------- | --------------------------------------------------------------- | ------- | ------- |
+| `SortChoice`      | Typ       | entfällt  | die Optionen tragen `ChartSort` und `ChartLimit` direkt (C9)    | S7, S11 | manuell |
+| `LimitChoice`     | Typ       | entfällt  | die Optionen tragen `ChartSort` und `ChartLimit` direkt (C9)    | S7, S11 | manuell |
+| `SORT_OPTIONS`    | Konstante | bleibt    | Werte sind `ChartSort`, `getKey` ist `getSortKey`               | S7, S11 | manuell |
+| `toSortChoice`    | Funktion  | umbenannt | `getSortKey`, der `getKey` des Selects (6.6)                    | S7, S11 | manuell |
+| `fromSortChoice`  | Funktion  | entfällt  | die Optionen tragen `ChartSort` und `ChartLimit` direkt (C9)    | S7, S11 | manuell |
+| `toLimitChoice`   | Funktion  | umbenannt | `getLimitKey`, der `getKey` des Selects (6.6)                   | S7, S11 | manuell |
+| `fromLimitChoice` | Funktion  | entfällt  | die Optionen tragen `ChartSort` und `ChartLimit` direkt (C9)    | S7, S11 | manuell |
+| `getLimitOptions` | Funktion  | bleibt    | Werte sind `ChartLimit` oder `null`, `getKey` ist `getLimitKey` | S7, S11 | manuell |
 
 **`chartData.tsx`** – **ersetzt** → `setup` im `chartDefinition` (Daten) (S9, S11)<br>Ziel: keine eigene Datei (`setup` in `charts/chartDefinition.ts`)
 
@@ -2547,16 +2547,16 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/`
 
-| Datei                        | Slice | aus                                               | Symbole                                                                                                                                                                                                                         |
-| ---------------------------- | ----- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ChartContent.tsx`           | 9     | `charts/ChartItem.tsx`, `charts/EChartCanvas.tsx` | `ChartContent`                                                                                                                                                                                                                  |
-| `EChart.css`                 | 9     | `charts/EChartCanvas.css`                         |                                                                                                                                                                                                                                 |
-| `EChart.tsx`                 | 9     | `charts/EChartCanvas.tsx`                         | `EChart`, `EChartProps`                                                                                                                                                                                                         |
-| `chartDefinition.ts`         | 7     | `charts/chartObject.ts`, `charts/types.ts`        | `Chart`, `ChartAppearance`, `ChartData`, `DEFAULT_CHART_APPEARANCE`, `DEFAULT_CHART_DATA`, `chartDefinition`                                                                                                                    |
-| `chartIcons.ts`              | 7     | `charts/chartIcons.ts`                            | `BarLabelInside`, `BarLabelTop`, `IconElement`, `PointLabelInside`, `PointLabelRight`, `PointLabelTop`, `SliceLabelInside`, `SliceLabelOutside`                                                                                 |
-| `chartTypeDefinitions.ts`    | 7     | `charts/chartDefinitions.ts`, `charts/types.ts`   | `ChartCoordinates`, `ChartDataMode`, `ChartMark`, `ChartType`, `ChartTypeDefinition`, `DataLabelPlacement`, `DataMode`, `EncodingDefinition`, `EncodingKey`, `TooltipTrigger`, `chartTypeDefinitions`, `getChartTypeDefinition` |
-| `getNumericDomain.ts`        | 9     | `charts/getNumericDomain.ts`                      | `NumericDomain`, `getNumericDomain`                                                                                                                                                                                             |
-| `usePrefersReducedMotion.ts` | 9     | `charts/usePrefersReducedMotion.ts`               | `usePrefersReducedMotion`                                                                                                                                                                                                       |
+| Datei                        | Slice     | aus                                               | Symbole                                                                                                                                                                                                                              |
+| ---------------------------- | --------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ChartContent.tsx`           | 9         | `charts/ChartItem.tsx`, `charts/EChartCanvas.tsx` | `ChartContent`                                                                                                                                                                                                                       |
+| `EChart.css`                 | 9         | `charts/EChartCanvas.css`                         |                                                                                                                                                                                                                                      |
+| `EChart.tsx`                 | 9         | `charts/EChartCanvas.tsx`                         | `EChart`, `EChartProps`                                                                                                                                                                                                              |
+| `chartDefinition.ts`         | 7 / 8 / 9 | `charts/chartObject.ts`, `charts/types.ts`        | `Chart`, `ChartAppearance`, `ChartData`, `DEFAULT_CHART_APPEARANCE`, `DEFAULT_CHART_DATA`, `chartDefinition`                                                                                                                         |
+| `chartIcons.ts`              | 7         | `charts/chartIcons.ts`                            | `BarLabelInside`, `BarLabelTop`, `IconElement`, `PointLabelInside`, `PointLabelRight`, `PointLabelTop`, `SliceLabelInside`, `SliceLabelOutside`                                                                                      |
+| `chartTypeDefinitions.ts`    | 7         | `charts/chartDefinitions.ts`, `charts/types.ts`   | `ChartCoordinates`, `ChartDataMode`, `ChartEncoding`, `ChartMark`, `ChartType`, `ChartTypeDefinition`, `DataLabelPlacement`, `EncodingDefinition`, `EncodingKey`, `TooltipTrigger`, `chartTypeDefinitions`, `getChartTypeDefinition` |
+| `getNumericDomain.ts`        | 9         | `charts/getNumericDomain.ts`                      | `NumericDomain`, `getNumericDomain`                                                                                                                                                                                                  |
+| `usePrefersReducedMotion.ts` | 9         | `charts/usePrefersReducedMotion.ts`               | `usePrefersReducedMotion`                                                                                                                                                                                                            |
 
 ## `charts/appearance/axes/`
 
@@ -2614,18 +2614,19 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/data/`
 
-| Datei                      | Slice | aus                                                                                | Symbole                                                                                                                                                                             |
-| -------------------------- | ----- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chartFieldSlots.ts`       | 7     | `charts/chartDropSlots.ts`, `charts/types.ts`                                      | `ChartEncoding`, `getChartFieldSlots`, `setChartField`                                                                                                                              |
-| `chartsApi.ts`             | 7     | `charts/chartsApi.ts`                                                              | `fetchChartQuery`, `fetchPointsQuery`                                                                                                                                               |
-| `createChartQuery.test.ts` | 7     | `charts/createChartQuery.test.ts`                                                  |                                                                                                                                                                                     |
-| `createChartQuery.ts`      | 7     | `charts/createChartQuery.ts`                                                       | `createChartQuery`, `createHighlightQuery`, `createPointsQuery`                                                                                                                     |
-| `getChartTitle.ts`         | 7     | `charts/getChartTitle.ts`                                                          | `getDefaultAxisTitle`, `getDefaultChartTitle`, `getDefaultColorScaleTitle`                                                                                                          |
-| `order.test.ts`            | 7     | `charts/data/categoryOrderOptions.test.ts`                                         |                                                                                                                                                                                     |
-| `order.ts`                 | 7     | `charts/data/categoryOrderOptions.ts`, `charts/types.ts`                           | `ChartLimit`, `ChartSort`, `LimitChoice`, `ORDER_GROUP_FORM`, `SORT_OPTIONS`, `SortChoice`, `fromLimitChoice`, `fromSortChoice`, `getLimitOptions`, `toLimitChoice`, `toSortChoice` |
-| `resolveChartData.test.ts` | 7     | `charts/getEffectiveCategoryOrder.test.ts`, `charts/getEffectiveTimeGrain.test.ts` |                                                                                                                                                                                     |
-| `resolveChartData.ts`      | 7     | neu: macht `null` und Felder zu `ResolvedChartData`                                | `ColorMode`, `ResolvedChartData`, `getValueLabel`, `resolveChartData`                                                                                                               |
-| `useChartResult.ts`        | 7     | neu: eine Abfrage je Chart                                                         | `useChartResult`                                                                                                                                                                    |
+| Datei                      | Slice | aus                                                                                | Symbole                                                                                                       |
+| -------------------------- | ----- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `chartFieldSlots.ts`       | 8     | `charts/chartDropSlots.ts`, `charts/types.ts`                                      | `getChartFieldSlots`, `setChartField`                                                                         |
+| `chartsApi.ts`             | 7     | `charts/chartsApi.ts`                                                              | `fetchChartQuery`, `fetchPointsQuery`                                                                         |
+| `createChartQuery.test.ts` | 7     | `charts/createChartQuery.test.ts`                                                  |                                                                                                               |
+| `createChartQuery.ts`      | 7     | `charts/createChartQuery.ts`                                                       | `createChartQuery`, `createHighlightQuery`, `createPointsQuery`                                               |
+| `getChartTitle.test.ts`    | 7     | neu: Fälle von `getValueLabel`                                                     |                                                                                                               |
+| `getChartTitle.ts`         | 7     | `charts/getChartTitle.ts`                                                          | `getDefaultAxisTitle`, `getDefaultChartTitle`, `getDefaultColorScaleTitle`, `getValueLabel`                   |
+| `order.test.ts`            | 7     | `charts/data/categoryOrderOptions.test.ts`                                         |                                                                                                               |
+| `order.ts`                 | 7     | `charts/data/categoryOrderOptions.ts`, `charts/types.ts`                           | `ChartLimit`, `ChartSort`, `ORDER_GROUP_FORM`, `SORT_OPTIONS`, `getLimitKey`, `getLimitOptions`, `getSortKey` |
+| `resolveChartData.test.ts` | 7     | `charts/getEffectiveCategoryOrder.test.ts`, `charts/getEffectiveTimeGrain.test.ts` |                                                                                                               |
+| `resolveChartData.ts`      | 7     | neu: macht `null` und Felder zu `ResolvedChartData`                                | `ColorMode`, `ResolvedChartData`, `resolveChartData`                                                          |
+| `useChartResult.ts`        | 7     | neu: eine Abfrage je Chart                                                         | `useChartResult`                                                                                              |
 
 ## `charts/echarts/`
 
@@ -2758,10 +2759,10 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `queries/`
 
-| Datei             | Slice | aus                                           | Symbole                                                                                                                     |
-| ----------------- | ----- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `aggregations.ts` | 6     | `queries/types.ts`, `queries/aggregations.ts` | `AGGREGATIONS`, `AGGREGATION_CONTROL_FORM`, `Aggregation`, `getAggregatedLabel`, `getAggregationOptions`, `getAggregations` |
-| `queryFilter.ts`  | 6     | `queries/types.ts`                            | `QueryFilter`                                                                                                               |
+| Datei             | Slice | aus                                           | Symbole                                                                                                                                                         |
+| ----------------- | ----- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aggregations.ts` | 6 / 7 | `queries/types.ts`, `queries/aggregations.ts` | `AGGREGATIONS`, `AGGREGATION_CONTROL_FORM`, `Aggregation`, `MEASURE_AGGREGATION_CONTROL_FORM`, `getAggregatedLabel`, `getAggregationOptions`, `getAggregations` |
+| `queryFilter.ts`  | 6     | `queries/types.ts`                            | `QueryFilter`                                                                                                                                                   |
 
 ## `queries/selection/`
 

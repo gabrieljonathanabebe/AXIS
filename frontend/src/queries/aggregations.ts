@@ -121,3 +121,10 @@ export const AGGREGATION_CONTROL_FORM: ControlForm<
   label: 'Aggregation',
   options: (context) => getAggregationOptions(context.setup.data.aggregations),
 }
+
+/** Edits the aggregation of a measure, which allows every aggregation. */
+export const MEASURE_AGGREGATION_CONTROL_FORM: ControlForm<Aggregation> = {
+  kind: 'select',
+  label: 'Aggregation',
+  options: getAggregationOptions(AGGREGATIONS),
+}

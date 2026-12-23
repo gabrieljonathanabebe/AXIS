@@ -15,6 +15,8 @@ type Mark = { color: Color; paint: Paint; width: number; wrap: boolean }
 
 type Scale = { mode: 'fixed'; size: number } | { max: number; mode: 'range' }
 
+type Sort = { by: 'name' | 'value' }
+
 const MARK_GROUP_FORM: GroupForm<Mark> = {
   controls: {
     color: { kind: 'color', label: 'Color' },
@@ -113,6 +115,16 @@ test('refuses a segmented control for a value that may be Auto', () => {
   checkForm<ControlForm<'top'>>(form)
   // @ts-expect-error null is Auto, which a segmented control cannot show
   checkForm<ControlForm<'top' | null>>(form)
+})
+
+test('asks for a key when a select chooses whole blocks', () => {
+  const options = [{ label: 'A–Z', value: { by: 'name' as const } }]
+  const form = { kind: 'select' as const, label: 'Sort', options }
+  checkForm<ControlForm<Sort>>({ ...form, getKey: ({ by }) => by })
+  // @ts-expect-error a copy of a block is not the same object
+  checkForm<ControlForm<Sort>>(form)
+  // @ts-expect-error plain values need no key
+  checkForm<ControlForm<'name'>>({ ...form, getKey: String, options: [] })
 })
 
 test('asks for a label, except for an inner block', () => {
