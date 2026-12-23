@@ -972,7 +972,7 @@ seiner `GroupForm` (`SurfaceShadow[]`).
 | `Size`                       | Zeile mit Label: Size [W] · [H] (in Layout)                                                                                     |
 | `Spacing`                    | Padding · Gap, je mit Label und Icon (in Layout)                                                                                |
 | `Anchor`                     | ein breites `AnchorControl` mit Auto (in Layout)                                                                                |
-| `Shape`                      | ein breiter Regler; der Kopf „Corner radius“ ist das Label                                                                      |
+| `Shape`                      | ein breiter Regler mit Icon; der Kopf „Corner radius“ ist das Label                                                             |
 | `Title`                      | Text (breit) / Alignment · Wrap / Font · Size / Color                                                                           |
 | `TextStyle`                  | Font · Size / Color (breit)                                                                                                     |
 | `Fill`                       | ein breites `PaintControl`; der Kopf mit Auge ist das Label                                                                     |
