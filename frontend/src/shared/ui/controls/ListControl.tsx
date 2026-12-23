@@ -19,9 +19,11 @@ export type ListControlForm<TItem, TContext extends AnyFormContext> = {
   kind: 'list'
 } & (
   | { control: ControlKindForm<TItem, TContext>; show: 'inline' }
-  | {
-      form: GroupForm<TItem, TContext>
-      getSummary: (item: TItem) => ListItemSummary
-      show: 'popover'
-    }
+  | ([TItem] extends [object]
+      ? {
+          form: GroupForm<TItem, TContext>
+          getSummary: (item: TItem) => ListItemSummary
+          show: 'popover'
+        }
+      : never)
 )

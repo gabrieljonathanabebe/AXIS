@@ -127,6 +127,7 @@ export type VisualDefinition<
   minSize: Size
   defaultData: V['data']
   defaultAppearance: V['appearance']
+  createAppearance?: (type: T) => V['appearance']
   getDefaultTitle: (visual: V, fields: DataField[]) => string
   Content: ComponentType<VisualContentProps<V>>
   sections: VisualSectionForm<V, FormContext<V, D, T>>[]
@@ -134,6 +135,6 @@ export type VisualDefinition<
   slotSettings: {
     [K in keyof V['data']]?: ControlForm<V['data'][K], FormContext<V, D, T>>
   }
-  getFieldSlots: (visual: V) => FieldSlot<V>[]
+  getFieldSlots: (visual: V, data: D) => FieldSlot<V>[]
   setField: (visual: V, slot: string, field: DataField | null) => VisualPatch<V>
 }

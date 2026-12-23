@@ -1,7 +1,30 @@
+import { createMarkEffect } from '@/shared/blocks/markEffect'
+import { DEFAULT_NUMBER_FORMAT } from '@/shared/blocks/numberFormat'
+import { createSolidPaint } from '@/shared/blocks/paint'
+import { DEFAULT_TITLE } from '@/shared/blocks/title'
+
 import type { Aggregation } from '@/queries/aggregations'
 import type { TimeGrain } from '@/shared/api/schema'
-import type { ChartEncoding } from './chartTypeDefinitions'
+import type { Stroke } from '@/shared/blocks/stroke'
+import type { TextStyle } from '@/shared/blocks/textStyle'
+import type { Title } from '@/shared/blocks/title'
+import type {
+  FormContext,
+  VisualBase,
+} from '@/visuals/definition/visualDefinition'
+import type { AxisAppearance } from './appearance/axes/axis'
+import type { AxisLabels } from './appearance/axes/axisLabels'
+import type { ColorScaleAppearance } from './appearance/colorScale/colorScale'
+import type { LegendAppearance } from './appearance/legend/legend'
+import type { MarksAppearance } from './appearance/marks/marks'
+import type { TooltipAppearance } from './appearance/tooltip/tooltip'
+import type {
+  ChartEncoding,
+  ChartType,
+  ChartTypeDefinition,
+} from './chartTypeDefinitions'
 import type { ChartLimit, ChartSort } from './data/order'
+import type { ResolvedChartData } from './data/resolveChartData'
 
 // ===== DATA ==================================================================
 /**
@@ -28,3 +51,157 @@ export const DEFAULT_CHART_DATA: ChartData = {
   sort: { by: 'value', direction: 'desc' },
   limit: null,
 }
+
+// ===== APPEARANCE ============================================================
+/**
+ * How a chart looks, one part per section of the Format tab, in their
+ * order. What is null comes from the type or the style when it is read
+ * (`resolveChartAppearance`).
+ */
+export type ChartAppearance = {
+  marks: MarksAppearance
+  xAxis: AxisAppearance
+  yAxis: AxisAppearance
+  legend: LegendAppearance
+  colorScale: ColorScaleAppearance
+  tooltip: TooltipAppearance
+}
+
+/** Text drawn in a chart, e.g. axis labels; the style gives its color. */
+const CHART_TEXT_STYLE: TextStyle = {
+  color: { hex: null, opacity: 1 },
+  fontFace: 'medium',
+  fontSize: 12,
+}
+
+/** A solid line, 1 px, in the color of its place. */
+const AXIS_LINE: Stroke = {
+  lineStyle: 'solid',
+  paint: createSolidPaint({ hex: null, opacity: 1 }),
+  visible: true,
+  width: 1,
+}
+
+/** The same line, hidden; showing it takes the color of its place. */
+const HIDDEN_LINE: Stroke = { ...AXIS_LINE, visible: false }
+
+/** Title of an axis or the color scale; null is the name of its field. */
+const AXIS_TITLE: Title = {
+  ...DEFAULT_TITLE,
+  alignment: 'center',
+  textStyle: CHART_TEXT_STYLE,
+}
+
+/** Labels of an axis or the color scale in the formats of their field. */
+const AXIS_LABELS: AxisLabels = {
+  dateFormat: null,
+  numberFormat: DEFAULT_NUMBER_FORMAT,
+  rotation: 0,
+  textStyle: CHART_TEXT_STYLE,
+  tickCount: null,
+  visible: true,
+}
+
+/** An axis of a new chart; X and Y start the same. */
+const DEFAULT_AXIS: AxisAppearance = {
+  gridLines: {
+    ...AXIS_LINE,
+    paint: createSolidPaint({ hex: null, opacity: 0.1 }),
+  },
+  labels: AXIS_LABELS,
+  line: AXIS_LINE,
+  range: { max: null, min: null },
+  title: AXIS_TITLE,
+  visible: true,
+}
+
+/**
+ * Look of a new chart, the same for every type. Colors of marks are the
+ * data colors, all other colors and the surfaces come from the style.
+ */
+export const DEFAULT_CHART_APPEARANCE: ChartAppearance = {
+  marks: {
+    area: {
+      paint: createSolidPaint({ hex: null, opacity: 0.25 }),
+      visible: false,
+    },
+    barShape: { borderRadius: 4, width: 24 },
+    border: HIDDEN_LINE,
+    color: {
+      palette: null,
+      scale: {
+        max: null,
+        min: null,
+        stops: [
+          { color: { hex: '#FE0314', opacity: 1 }, position: 0 },
+          { color: { hex: '#00FA2E', opacity: 1 }, position: 1 },
+        ],
+      },
+      single: { hex: null, opacity: 1 },
+    },
+    effect: { ...createMarkEffect('shadow'), visible: false },
+    fill: { paint: createSolidPaint({ hex: null, opacity: 1 }), visible: true },
+    labels: {
+      numberFormat: DEFAULT_NUMBER_FORMAT,
+      placement: null,
+      textStyle: CHART_TEXT_STYLE,
+      visible: false,
+    },
+    line: { ...AXIS_LINE, width: 3 },
+    lineShape: { curve: 'straight', points: null },
+    pointShape: { size: 10, sizeRange: { max: 28, min: 6 }, symbol: 'circle' },
+    sliceShape: { innerRadius: 42 },
+  },
+  xAxis: DEFAULT_AXIS,
+  yAxis: DEFAULT_AXIS,
+  legend: {
+    anchor: null,
+    border: null,
+    items: { size: 14, symbol: null },
+    material: null,
+    shadows: null,
+    shape: { borderRadius: 8 },
+    spacing: { gap: 8, padding: 8 },
+    textStyle: CHART_TEXT_STYLE,
+    visible: true,
+  },
+  colorScale: {
+    anchor: null,
+    border: HIDDEN_LINE,
+    labels: {
+      ...AXIS_LABELS,
+      numberFormat: { ...DEFAULT_NUMBER_FORMAT, compact: true },
+    },
+    shape: { borderRadius: 0 },
+    size: { length: 200, thickness: 20 },
+    ticks: HIDDEN_LINE,
+    title: AXIS_TITLE,
+    visible: true,
+  },
+  tooltip: {
+    border: null,
+    material: null,
+    numberFormat: DEFAULT_NUMBER_FORMAT,
+    shadows: null,
+    shape: { borderRadius: 18 },
+    spacing: { gap: 4, padding: 10 },
+    textStyle: { ...CHART_TEXT_STYLE, fontSize: 13 },
+    visible: true,
+  },
+}
+
+// ===== CHART =================================================================
+/** A chart: its type, what it reads and how it looks (2.1). */
+export type Chart = VisualBase & {
+  kind: 'chart'
+  type: ChartType
+  data: ChartData
+  appearance: ChartAppearance
+}
+
+/** What the forms of a chart read: setup, chart, blueprint and style. */
+export type ChartFormContext = FormContext<
+  Chart,
+  ResolvedChartData,
+  ChartTypeDefinition
+>
