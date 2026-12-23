@@ -1,24 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  getLimitOptions,
-  SORT_OPTIONS,
-  toLimitChoice,
-  toSortChoice,
-} from './order'
+import { getLimitKey, getLimitOptions, getSortKey, SORT_OPTIONS } from './order'
 
 describe('order', () => {
   it('gives each sort option its own key', () => {
-    const keys = SORT_OPTIONS.map(({ value }) => toSortChoice(value))
+    const keys = SORT_OPTIONS.map(({ value }) => getSortKey(value))
     expect(new Set(keys).size).toBe(SORT_OPTIONS.length)
   })
 
   it('keys a limit by where it starts and its count', () => {
-    expect(toLimitChoice({ from: 'bottom', count: 10 })).toBe('bottom-10')
+    expect(getLimitKey({ from: 'bottom', count: 10 })).toBe('bottom-10')
   })
 
   it('keys no limit as all', () => {
-    expect(toLimitChoice(null)).toBe('all')
+    expect(getLimitKey(null)).toBe('all')
   })
 
   it('adds a count outside the presets as its own option', () => {

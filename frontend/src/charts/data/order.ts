@@ -53,7 +53,7 @@ function getLimitLabel({ count, from }: ChartLimit): string {
  * @param sort By what and in which direction.
  * @returns E.g. "value-desc".
  */
-export function toSortChoice({ by, direction }: ChartSort): string {
+export function getSortKey({ by, direction }: ChartSort): string {
   return `${by}-${direction}`
 }
 
@@ -62,7 +62,7 @@ export function toSortChoice({ by, direction }: ChartSort): string {
  * @param limit Top or bottom and the count; null shows all.
  * @returns E.g. "top-5", or "all" without a limit.
  */
-export function toLimitChoice(limit: ChartLimit | null): string {
+export function getLimitKey(limit: ChartLimit | null): string {
   return limit ? `${limit.from}-${limit.count}` : 'all'
 }
 
@@ -95,13 +95,13 @@ export const ORDER_GROUP_FORM: GroupForm<
 > = {
   controls: {
     sort: {
-      getKey: toSortChoice,
+      getKey: getSortKey,
       kind: 'select',
       label: 'Sort',
       options: SORT_OPTIONS,
     },
     limit: {
-      getKey: toLimitChoice,
+      getKey: getLimitKey,
       kind: 'select',
       label: 'Show',
       options: (context) => {

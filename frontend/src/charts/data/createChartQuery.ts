@@ -39,7 +39,7 @@ export function createChartQuery(
   return {
     aggregation,
     categories: null,
-    color: data.colorAggregation ? color : null,
+    color: data.colorMode === 'continuous' ? color : null,
     color_aggregation: data.colorAggregation,
     filters: [],
     limit: limit ? { kind: limit.from, count: limit.count } : null,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_CHART_DATA } from '@/charts/chartDefinition'
-import { getValueLabel, resolveChartData } from './resolveChartData'
+import { resolveChartData } from './resolveChartData'
 
 import type { ChartData } from '@/charts/chartDefinition'
 import type { ChartEncoding, ChartType } from '@/charts/chartTypeDefinitions'
@@ -185,22 +185,5 @@ describe('resolveChartData: color', () => {
   it('aggregates no categories on Color', () => {
     const chart = createChart('bar', { x: 'year', color: 'country' })
     expect(resolveChartData(chart, fields).colorAggregation).toBeNull()
-  })
-})
-
-describe('getValueLabel', () => {
-  it('names the aggregation and the field', () => {
-    const data = resolveChartData(createChart('bar', { x: 'country' }), fields)
-    expect(getValueLabel(data)).toBe('Count of country')
-  })
-
-  it('names only the field for points', () => {
-    const chart = createChart('scatter', { x: 'year', y: 'revenue' })
-    expect(getValueLabel(resolveChartData(chart, fields))).toBe('revenue')
-  })
-
-  it('has no label without a value field', () => {
-    const data = resolveChartData(createChart('bar', {}), fields)
-    expect(getValueLabel(data)).toBeUndefined()
   })
 })

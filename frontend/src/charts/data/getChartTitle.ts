@@ -1,9 +1,23 @@
 import { getAggregatedLabel } from '@/queries/aggregations'
-import { getValueLabel } from './resolveChartData'
 
 import type { ResolvedChartData } from './resolveChartData'
 
 // ===== FUNCTIONS =============================================================
+/**
+ * Names the drawn value after its field and aggregation.
+ * @param data Resolved data of the chart.
+ * @returns E.g. "Count of country", the field alone for points, or
+ *   undefined without a value field.
+ */
+export function getValueLabel(data: ResolvedChartData): string | undefined {
+  if (!data.valueField) {
+    return undefined
+  }
+  return data.aggregation
+    ? getAggregatedLabel(data.valueField.name, data.aggregation)
+    : data.valueField.name
+}
+
 /**
  * Default title of a chart: the value by X, or the value vs. X for points.
  * @param data Resolved data of the chart.

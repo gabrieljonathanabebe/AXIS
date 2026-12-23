@@ -900,8 +900,8 @@ Untermenü (`options`, Währung). Auto ist die Option mit dem Wert `null`.
 ist**, z. B. die `id` eines Stils: Nach dem Laden einer Datei ist es nicht
 mehr dasselbe Objekt. `GalleryControlForm` verlangt `getKey` immer.
 `SelectControlForm` bekommt es unter demselben Namen mit der Sortierung,
-der ersten Auswahl über Bausteine, dort optional: Einfache Werte
-vergleicht das Select selbst.
+der ersten Auswahl über Bausteine: Pflicht, sobald der Wert ein
+Baustein ist; einfache Werte vergleicht das Select selbst.
 
 **Formen sind Daten, ohne JSX:** Sie nennen eine Komponente, das Control
 zeichnet sie (`icon` einer Option, `Preview` der Galerie).
@@ -1271,7 +1271,7 @@ type ChartTypeDefinition = VisualTypeDefinition & {
 ```ts
 type ResolvedChartData = {
   type: ChartTypeDefinition
-  fields: { x?: DataField; y?: DataField; color?: DataField; size?: DataField } // only the type's encodings
+  fields: Partial<Record<EncodingKey, DataField>> // only the type's encodings
   valueField: DataField | undefined
   aggregation: Aggregation | null // null for points
   aggregations: Aggregation[] // getAggregations(valueField); empty for points

@@ -1,6 +1,6 @@
 import { getChartTypeDefinition } from '@/charts/chartTypeDefinitions'
 import { isCategoryField, isDateField } from '@/datasets/semanticRoles'
-import { getAggregatedLabel, getAggregations } from '@/queries/aggregations'
+import { getAggregations } from '@/queries/aggregations'
 
 import type { ChartData } from '@/charts/chartDefinition'
 import type {
@@ -8,6 +8,7 @@ import type {
   ChartType,
   ChartTypeDefinition,
   EncodingDefinition,
+  EncodingKey,
 } from '@/charts/chartTypeDefinitions'
 import type { DataField } from '@/datasets/types'
 import type { Aggregation } from '@/queries/aggregations'
@@ -19,12 +20,7 @@ import type { ChartLimit, ChartSort } from './order'
 export type ColorMode = 'constant' | 'categorical' | 'continuous'
 
 /** The fields of a chart, by encoding; only those its type shows. */
-type ChartFields = {
-  x?: DataField
-  y?: DataField
-  color?: DataField
-  size?: DataField
-}
+type ChartFields = Partial<Record<EncodingKey, DataField>>
 
 /**
  * What applies to a chart now, derived from its data and fields; query,
@@ -150,19 +146,4 @@ export function resolveChartData(
       return required && !chartFields[key]
     }),
   }
-}
-
-/**
- * Names the drawn value after its field and aggregation.
- * @param data Resolved data of the chart.
- * @returns E.g. "Count of country", the field alone for points, or
- *   undefined without a value field.
- */
-export function getValueLabel(data: ResolvedChartData): string | undefined {
-  if (!data.valueField) {
-    return undefined
-  }
-  return data.aggregation
-    ? getAggregatedLabel(data.valueField.name, data.aggregation)
-    : data.valueField.name
 }
