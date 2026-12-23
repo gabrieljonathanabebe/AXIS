@@ -1,3 +1,7 @@
+import { Droplet } from 'lucide-react'
+
+import { LetterX, LetterY } from '@/shared/pathIcons'
+
 import type { GroupForm } from '@/shared/ui/form/Group'
 import type { Color } from './color'
 
@@ -23,10 +27,35 @@ export const DEFAULT_SHADOW: Shadow = {
 /** Edits a shadow: where it falls, how soft it is, then its color. */
 export const SHADOW_GROUP_FORM = {
   controls: {
-    blur: { kind: 'slider', label: 'Blur', max: 40, min: 0, unit: 'px' },
+    blur: {
+      icon: Droplet,
+      kind: 'slider',
+      label: 'Blur',
+      max: 40,
+      min: 0,
+      unit: 'px',
+    },
     color: { kind: 'color', label: 'Color' },
-    offsetX: { kind: 'number', label: 'X', max: 40, min: -40, unit: 'px' },
-    offsetY: { kind: 'number', label: 'Y', max: 40, min: -40, unit: 'px' },
+    offsetX: {
+      icon: LetterX,
+      kind: 'number',
+      label: 'X offset',
+      max: 40,
+      min: -40,
+      unit: 'px',
+    },
+    offsetY: {
+      icon: LetterY,
+      kind: 'number',
+      label: 'Y offset',
+      max: 40,
+      min: -40,
+      unit: 'px',
+    },
   },
-  rows: [['offsetX', 'offsetY'], ['blur'], ['color']],
+  rows: [
+    { keys: ['offsetX', 'offsetY'], label: 'Offset' },
+    ['blur'],
+    ['color'],
+  ],
 } satisfies GroupForm<Shadow>

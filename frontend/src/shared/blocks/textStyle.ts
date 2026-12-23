@@ -1,3 +1,5 @@
+import { ALargeSmall } from 'lucide-react'
+
 import { getColorCss } from './color'
 
 import type { CSSProperties } from 'react'
@@ -84,7 +86,14 @@ export const TEXT_STYLE_GROUP_FORM: GroupForm<TextStyle> = {
         value,
       })),
     },
-    fontSize: { kind: 'number', label: 'Size', max: 28, min: 9, unit: 'px' },
+    fontSize: {
+      icon: ALargeSmall,
+      kind: 'number',
+      label: 'Size',
+      max: 28,
+      min: 9,
+      unit: 'px',
+    },
   },
   rows: [['fontFace', 'fontSize'], ['color']],
 }

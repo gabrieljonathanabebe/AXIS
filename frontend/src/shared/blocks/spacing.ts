@@ -1,3 +1,5 @@
+import { Fullscreen, Space } from 'lucide-react'
+
 import type { GroupForm } from '@/shared/ui/form/Group'
 
 /**
@@ -13,6 +15,7 @@ export const DEFAULT_SPACING: Spacing = { gap: 4, padding: 4 }
 export const SPACING_GROUP_FORM: GroupForm<Spacing> = {
   controls: {
     gap: {
+      icon: Space,
       kind: 'number',
       label: 'Gap',
       max: 48,
@@ -21,6 +24,7 @@ export const SPACING_GROUP_FORM: GroupForm<Spacing> = {
       unit: 'px',
     },
     padding: {
+      icon: Fullscreen,
       kind: 'number',
       label: 'Padding',
       max: 64,

@@ -1,5 +1,7 @@
+import { List } from 'lucide-react'
 import { describe, expect, test } from 'vitest'
 
+import { LetterX, LetterY } from '@/shared/pathIcons'
 import { getGroupFormIssues, getSectionFormIssues } from './formRules'
 
 import type { GroupForm } from './Group'
@@ -88,10 +90,10 @@ const LAYOUT_ENTRY = {
       position: {
         form: {
           controls: {
-            x: { kind: 'number', label: 'X' },
-            y: { kind: 'number', label: 'Y' },
+            x: { icon: LetterX, kind: 'number', label: 'X position' },
+            y: { icon: LetterY, kind: 'number', label: 'Y position' },
           },
-          rows: [['x', 'y']],
+          rows: [{ keys: ['x', 'y'], label: 'Position' }],
         },
         kind: 'group',
       },
@@ -131,6 +133,7 @@ const LINES_ENTRY = {
 const LEGEND_SECTION_FORM = {
   eye: 'visible',
   groups: [LAYOUT_ENTRY, LINES_ENTRY],
+  icon: List,
   key: 'legend',
   title: 'Legend',
 } satisfies SectionForm<Legend>
@@ -175,6 +178,19 @@ describe('getGroupFormIssues', () => {
     expect(getGroupFormIssues(form, LINE)).toEqual([
       '"width": must stand alone in its row',
       '"dash": must stand alone in its row',
+    ])
+  })
+
+  test('finds a field without an icon under a row label', () => {
+    const form = {
+      controls: {
+        x: { icon: LetterX, kind: 'number', label: 'X position' },
+        y: { kind: 'number', label: 'Y position' },
+      },
+      rows: [{ keys: ['x', 'y'], label: 'Position' }],
+    }
+    expect(getGroupFormIssues(form, { x: 0, y: 0 })).toEqual([
+      '"y": needs an icon under the row label',
     ])
   })
 

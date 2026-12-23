@@ -1,3 +1,10 @@
+import {
+  ArrowDownAZ,
+  ArrowDownWideNarrow,
+  ArrowDownZA,
+  ArrowUpNarrowWide,
+} from 'lucide-react'
+
 import type { SortDirection } from '@/shared/api/schema'
 import type { GroupForm } from '@/shared/ui/form/Group'
 import type { OptionItem } from '@/shared/ui/primitives/optionItem'
@@ -23,10 +30,26 @@ type OrderContext = {
 // ===== CONSTANTS =============================================================
 /** Sorts the sort row offers, from the largest value to Z–A. */
 export const SORT_OPTIONS: OptionItem<ChartSort>[] = [
-  { label: 'Value ↓', value: { by: 'value', direction: 'desc' } },
-  { label: 'Value ↑', value: { by: 'value', direction: 'asc' } },
-  { label: 'A–Z', value: { by: 'category', direction: 'asc' } },
-  { label: 'Z–A', value: { by: 'category', direction: 'desc' } },
+  {
+    icon: ArrowDownWideNarrow,
+    label: 'Largest first',
+    value: { by: 'value', direction: 'desc' },
+  },
+  {
+    icon: ArrowUpNarrowWide,
+    label: 'Smallest first',
+    value: { by: 'value', direction: 'asc' },
+  },
+  {
+    icon: ArrowDownAZ,
+    label: 'A–Z',
+    value: { by: 'category', direction: 'asc' },
+  },
+  {
+    icon: ArrowDownZA,
+    label: 'Z–A',
+    value: { by: 'category', direction: 'desc' },
+  },
 ]
 
 /** Limits the show row offers; any other count still shows as its own. */
