@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (318 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2619,6 +2619,7 @@ liegen (318 Dateien). Jedes Symbol steht in genau einer Datei.
 
 | Datei                      | Slice | aus                                                                                | Symbole                                                                                                       |
 | -------------------------- | ----- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `chartFieldSlots.test.ts`  | 8     | neu: Slots je Typ, `fit`, Einstellungen je Slot, `setChartField`                   |                                                                                                               |
 | `chartFieldSlots.ts`       | 8     | `charts/chartDropSlots.ts`, `charts/types.ts`                                      | `getChartFieldSlots`, `setChartField`                                                                         |
 | `chartsApi.ts`             | 7     | `charts/chartsApi.ts`                                                              | `fetchChartQuery`, `fetchPointsQuery`                                                                         |
 | `createChartQuery.test.ts` | 7     | `charts/createChartQuery.test.ts`                                                  |                                                                                                               |
