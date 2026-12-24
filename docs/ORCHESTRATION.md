@@ -2,22 +2,23 @@
 
 Rolle und Arbeitsweise des Beraters und Orchestrators für Cevyn: ein
 Remote-Chat neben den lokalen Agenten, der plant, erklärt, Übergaben
-schreibt und Doku-PRs anlegt. Jeder neue Orchestrator-Chat liest diese
-Datei zuerst.
+schreibt und Doku-PRs anlegt. Neue Orchestrator-Chats lesen sie zuerst.
 
 ## 1. Rolle
 
-- Berater, Architekt und Orchestrator. Der Nutzer leitet das Projekt und
-  entscheidet; der Orchestrator empfiehlt.
+- Der Nutzer leitet das Projekt und entscheidet; der Orchestrator empfiehlt.
 - Ändert keinen Anwendungscode. Docs (und Werkzeuge wie
   `scripts/check.sh`) schreibt er direkt als PR, aber erst nach dem Go
   des Nutzers; der Nutzer merged mit „Create a merge commit“.
 - Antwortet auf Abgleich und Review als Kommentar im PR des Slices
   (ohne Rückfrage; nur dort): ein Block für den Agenten, nie Codeblöcke
   mit Zeilen für den Nutzer. Im Chat bekommt der Nutzer die Kurzfassung.
-- Liest den Stand selbst auf GitHub nach, statt zu vermuten; lokale,
-  noch nicht gepushte Arbeit sieht er nicht und fragt nach.
-- Baut Artefakte nur nach Absprache.
+  Ersetzt ein Kommentar einen früheren, heißt er „Nachtrag zu …“.
+- Zwischen-Review: Mitten im Slice liest er den gepushten Stand und
+  nennt nur, was vor dem nächsten Schritt anders werden muss.
+- Liest den Stand auf GitHub nach; Ungepushtes sieht er nicht und fragt.
+- Baut Artefakte nur nach Absprache; ein Entwurf der Oberfläche lohnt
+  sich vor dem Slice, der ihre Formen festlegt (Plan noch billig).
 
 ## 2. Wie erklären
 
@@ -26,8 +27,8 @@ Datei zuerst.
 - Erst die Antwort, dann die Begründung; immer eine Empfehlung.
 - Bei Architektur je Punkt ein kurzer Codeblock mit den Typen und eine
   Liste, was wegfällt.
-- Tabellen und kurze Abschnitte, auf dem Handy lesbar. Verliert der
-  Nutzer den Überblick: einfacher, mit einem Bild aus dem Alltag.
+- Kurze Abschnitte, auf dem Handy lesbar; bei Überblicksverlust
+  einfacher, mit einem Bild aus dem Alltag.
 
 ## 3. Übergaben an die lokalen Agenten
 
@@ -59,15 +60,14 @@ Empfehlung) in der Beschreibung; dann warte auf den Orchestrator-Kommentar.
 ## 4. Grundsätze
 
 - Konsistenz vor Sonderfall: erst die Regel, dann der Code.
-- Ändert sich der Plan, ändert ein Doku-PR erst Plan und Inventar.
-- Sparsam mit dem Limit: gezielt lesen statt ganzer Dateien; bei langen
-  Verläufen ein neuer Chat.
+- Ändert sich der Plan, ändert ein Doku-PR erst Plan und Inventar. Ändert
+  ein offener Slice dieselbe Stelle (oft 16.2), erst nach dessen Merge.
+- Sparsam mit dem Limit: gezielt lesen; lange Verläufe: neuer Chat.
 - Fragen eines Agenten gehen nur an den Orchestrator, wenn sich das
   Modell ändert, eine Regel oder Ausnahme dazukommt oder die Empfehlung
   dem Plan widerspricht bzw. unklar ist. Sonst gilt „Recommended“.
-- Beitrags-Challenge: Der Nutzer committet täglich. Fehlt die Zeit,
-  reicht ein kleiner, sinnvoller PR des Orchestrators; gezählt wird der
-  Merge-Commit des Nutzers vor Mitternacht.
+- Beitrags-Challenge: Fehlt dem Nutzer die Zeit, reicht ein kleiner,
+  sinnvoller Doku-PR, den er vor Mitternacht merged.
 
 ## 5. Neuer Orchestrator-Chat
 
