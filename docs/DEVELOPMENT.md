@@ -96,12 +96,13 @@ scripts/check.sh --smoke        # plus smoke test, both themes
 ## 16. Git: Branch, Checkpoint, PR
 
 Gearbeitet wird je Slice auf einem eigenen Branch; `main` ändert sich nur
-durch einen Merge. Den Branch legt der Nutzer nach dem Merge an, vor dem
-neuen Chat; der neue Agent prüft ihn nur.
+durch einen Merge. Den Ablauf vom Start-Commit bis zum fertigen PR führt
+der Skill `/slice <n>` (`.claude/skills/slice/`): Er legt Branch und
+Draft-PR an und committet Docs.
 
 Nach einer abgeschlossenen Einheit (Feature, Fix, Block eines Slices)
 schlägt der Agent einen Checkpoint vor, nie mitten in einer
-unvollständigen Änderung. Er committet und pusht nicht selbst.
+unvollständigen Änderung. Code committet und pusht der Nutzer.
 
 ```bash
 cd "$(git rev-parse --show-toplevel)"
@@ -117,15 +118,12 @@ git push -u origin slice/<n>-<name>
   der Oberfläche `--smoke-light` (§13).
 - Prefixe: `feat:`, `fix:`, `refactor:`, `docs:`, `style:`, `chore:`.
 
-Am Ende des Slices öffnet der Nutzer den PR, der Orchestrator prüft ihn,
-der Nutzer merged mit „Create a merge commit“:
+Am Ende des Slices prüft der Orchestrator den PR, der Nutzer merged mit
+„Create a merge commit“. GitHub löscht den Branch, lokal räumt ein Skript
+auf (`main` holen, gemergte Branches löschen):
 
 ```bash
-cd "$(git rev-parse --show-toplevel)"
-gh pr create --fill
-# after the merge on GitHub: close this slice, open the next one
-git switch main && git pull && git branch -d slice/<n>-<name> && \
-git switch -c slice/<n+1>-<name>
+scripts/after-merge.sh
 ```
 
 ## 17. Kommunikation
@@ -174,13 +172,9 @@ einem prüfbaren Zwischenstand.
 - ändert ein Schritt etwas Sichtbares, eine Tabelle: was sich ändert |
   vorher | jetzt.
 
-**Am Ende:** Prüfungen, `ROADMAP.md` nachführen, Checkpoint vorschlagen
-und unaufgefordert den PR-Befehl, den Branch-Block (§16) und die Übergabe
-für den nächsten Chat als kopierbaren Prompt. Sie nennt den nächsten
-Slice mit seiner Zeile in der Roadmap (während des Umbaus:
-`FOUNDATION.md` 16.2), sein Ziel, offene Entscheidungen und nur die
-nötigen Dateien. Sie nennt keinen erledigten Stand (der steht in Git) und
-hält fest, dass der Nutzer den Code selbst eintippt.
+**Am Ende:** Prüfungen, `ROADMAP.md` nachführen, Zusammenfassung in die
+PR-Beschreibung. Die Übergabe für den nächsten Slice schreibt der
+Orchestrator (`ORCHESTRATION.md` §3); er startet in einem neuen Chat.
 
 ## 19. Code-Struktur
 

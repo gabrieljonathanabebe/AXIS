@@ -28,7 +28,8 @@ lies nur, was die Aufgabe braucht.
    gilt als erledigt, nur weil es in einem Prompt oder Plan stand.
 7. **Nie committen oder pushen ohne Auftrag.** Am Ende einer Einheit
    einen Checkpoint vorschlagen (`docs/DEVELOPMENT.md` §16); gearbeitet
-   wird auf einem Branch je Slice, nie direkt auf `main`.
+   wird auf einem Branch je Slice, nie direkt auf `main`. Der Aufruf von
+   `/slice` ist der Auftrag für die Git-Schritte, die der Skill nennt.
 8. **Öffentliches Repo:** keine Secrets, keine persönlichen oder
    beruflichen Screenshots.
 9. **Sprache:** Docs Deutsch; Code, Kommentare und Commits Englisch.
@@ -42,6 +43,7 @@ cd "$(git rev-parse --show-toplevel)"
 scripts/check.sh                # all checks, backend and frontend
 scripts/check.sh --smoke-light  # plus smoke test, light (UI changes)
 scripts/check.sh --smoke        # plus smoke test, both themes
+scripts/after-merge.sh          # after a merge: update main, delete merged branches
 ```
 
 - `scripts/check.sh` läuft aus jedem Ordner und hält beim ersten Fehler.

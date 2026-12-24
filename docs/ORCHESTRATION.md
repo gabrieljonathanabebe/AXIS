@@ -32,29 +32,22 @@ schreibt und Doku-PRs anlegt. Neue Orchestrator-Chats lesen sie zuerst.
 
 ## 3. Übergaben an die lokalen Agenten
 
-- Ein Copy-Paste-Block, schlank: nur, was der kommende Slice braucht,
-  kein erledigter Stand (der steht in Git).
-- Immer ausdrücklich: Der Nutzer tippt den Code selbst; der Agent zeigt
-  Codeblöcke bzw. Skripte und ändert keine Code-Dateien.
-- Planen vor Umsetzen: „Ändere keine Datei, bevor ich deinen Plan
-  freigegeben habe.“
-- Während des Umbaus nennt die Übergabe die Slice-Nummer; den Rest liest
-  der Agent selbst nach `FOUNDATION.md` 16.3.
-- GitHub ist der Briefkasten: Abgleich und Zusammenfassung schreibt der
-  Agent in die Beschreibung eines Draft-PRs, die Antwort liest er mit
-  `gh pr view --comments`. Prüfungen führt der Nutzer selbst aus.
+- Den festen Ablauf (Branch, Draft-PR, Abgleich, Abschluss) und die Regel
+  „Der Nutzer tippt den Code“ enthält der Skill `/slice`
+  (`.claude/skills/slice/`). Ändert sich der Ablauf, ändert er sich dort.
+- Die Übergabe nennt nur, was der Skill und der Plan nicht wissen:
+  Entscheidungen aus dem Chat, Korrekturen am Plan, bekannte Fallen.
+  Kein erledigter Stand (der steht in Git). Ein neuer Slice ist ein neuer
+  Chat.
+- Aufträge ohne Slice: ein Copy-Paste-Block, der ausdrücklich sagt, dass
+  der Nutzer den Code tippt und erst der Plan freigegeben wird.
+- GitHub ist der Briefkasten: Der Agent schreibt in die Beschreibung des
+  PRs, der Orchestrator antwortet als Kommentar.
 
 ```markdown
-# Slice <n>: <Name>
+/slice <n>
 
-Setze Slice <n> des Umbaus um (`docs/FOUNDATION.md` 16.2, Ablauf 16.3).
-Arbeite auf dem Branch `slice/<n>-<name>` (`docs/DEVELOPMENT.md` §16).
-Ich tippe den Code selbst: zeig Codeblöcke und Skripte, ändere keine
-Code-Dateien. Ändere keine Datei, bevor ich deinen Plan freigegeben habe.
-Prüfungen führe ich aus: gib mir die Befehle. Vor der ersten Frage: leerer
-Start-Commit, Push, Draft-PR mit deinem Abgleich (Fragen, Optionen,
-Empfehlung) in der Beschreibung; dann warte auf den Orchestrator-Kommentar.
-<Ziel des Slices in zwei Sätzen, offene Entscheidungen>
+<Entscheidungen, Korrekturen am Plan, bekannte Fallen; sonst nichts>
 ```
 
 ## 4. Grundsätze
