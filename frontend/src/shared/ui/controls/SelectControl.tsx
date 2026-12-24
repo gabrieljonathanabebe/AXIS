@@ -1,8 +1,5 @@
 import type { FunctionComponent } from 'react'
-import type { OptionItem } from '@/shared/ui/primitives/optionItem'
-
-/** Values a select compares by itself. */
-type Primitive = string | number | boolean
+import type { OptionItem, Primitive } from '@/shared/ui/primitives/optionItem'
 
 /**
  * The key of the active choice: required when the values are whole
