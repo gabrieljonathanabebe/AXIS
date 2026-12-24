@@ -19,9 +19,9 @@ ein Alpha-Release für einen kleinen Kreis von Testern.
 werden nach `FOUNDATION.md` neu aufgebaut, das alte Frontend läuft
 daneben weiter. Reihenfolge und Inhalt der Slices: `FOUNDATION.md` 16.2.
 
-Aktueller Slice: **8, Chart: Optik** (geplant): `charts/appearance/`
-mit Typen, Formen und Auflösen; dazu `Chart`, `ChartAppearance` und
-`chartFieldSlots`.
+Aktueller Slice: **9, Chart: Zeichnen** (geplant): `charts/echarts/`,
+`ChartContent`, `EChart`, Legende und Farbskala; dazu das Objekt
+`chartDefinition`.
 
 ## Danach: Alpha
 
