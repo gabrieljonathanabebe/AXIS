@@ -2831,6 +2831,10 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   gebaut wird. Dasselbe gilt für den Anker der Legende: Seine Auswahl
   mit Auto baut das `AnchorControl` selbst, nicht die Form; es braucht
   dafür den aufgelösten Anker aus `resolveChartAppearance`.
+- **Auto im Select, mit Slice 14:** Ist der Wert `null`, zeigt der
+  Button `shortLabel` mit Icon in gedämpfter Schrift; Tooltip und
+  `aria-label` lauten „Auto: …“ (6.6). Die Form liefert das schon über
+  `createAutoOption`, das Control baut es.
 - **Platz für Labels außen am Pie, mit Slice 9:** Bei kleinem Container
   und Legende rechts schneidet ECharts die Labels ab („…“) oder schiebt
   sie über den Rand, weil der Radius fest 68 % ist. Slice 9 zeichnet

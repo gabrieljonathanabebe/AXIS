@@ -2929,7 +2929,7 @@ liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 | `inputDraft.test.ts` | 1     | `shared/ui/primitives/inputDraft.test.ts`                       |                                                                                                                         |
 | `inputDraft.ts`      | 1     | `shared/ui/primitives/inputDraft.ts`                            | `DraftKeyAction`, `NumberBounds`, `NumberDraft`, `boundNumber`, `getArrowSteps`, `getDraftKeyAction`, `readNumberDraft` |
 | `optionItem.test.ts` | 8     | neu: `createAutoOption`                                         |                                                                                                                         |
-| `optionItem.ts`      | 1     | `shared/optionItem.ts`; `createAutoOption` neu in Slice 8 (6.6) | `OptionItem`, `createAutoOption`                                                                                        |
+| `optionItem.ts`      | 1     | `shared/optionItem.ts`; `createAutoOption` neu in Slice 8 (6.6) | `OptionItem`, `Primitive`, `createAutoOption`                                                                           |
 | `popoverContext.ts`  | 1     | `shared/ui/primitives/popoverContext.ts`                        | `ClosePopover`                                                                                                          |
 | `useDraftValue.ts`   | 1     | `shared/useDraftValue.ts`                                       | `useDraftValue`                                                                                                         |
 
