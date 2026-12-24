@@ -1,13 +1,21 @@
 // ===== TYPES =================================================================
 /** What the rules read of any control. */
-type AnyControlForm = { form?: AnyGroupForm; kind: string; when?: unknown }
+type AnyControlForm = {
+  form?: AnyGroupForm
+  icon?: unknown
+  kind: string
+  when?: unknown
+}
+
+/** What the rules read of any row: keys, or a pair under one label. */
+type AnyRow = string[] | { keys: string[]; label: string }
 
 /** What the rules read of any group, with or without variants. */
 type AnyGroupForm = {
   by?: string
   controls?: Record<string, AnyControlForm | undefined>
   eye?: string
-  rows?: string[][]
+  rows?: AnyRow[]
   switch?: { options: { value: string }[] }
   variants?: Record<string, AnyGroupForm>
 }
@@ -29,6 +37,15 @@ const LAYOUT_TITLE = 'Layout'
 const LAYOUT_KEYS = ['position', 'anchor', 'size', 'spacing']
 
 // ===== HELPERS ===============================================================
+/**
+ * Lists the keys of a row, also of a pair under one label.
+ * @param row Row of a group, e.g. `['width', 'lineStyle']`.
+ * @returns Its keys in their order.
+ */
+function getRowKeys(row: AnyRow): string[] {
+  return Array.isArray(row) ? row : row.keys
+}
+
 /**
  * Compares keys with those expected once each, e.g. a control that stands
  * in two rows.
@@ -100,20 +117,28 @@ function getInnerIssues(
 
 /**
  * Checks the rows of a group and of everything inside: each control in
- * one row; a control that can be hidden, and an inner block, alone in it.
+ * one row; a control that can be hidden, and an inner block, alone in it;
+ * each field under a row label with an icon.
  * @param form Form of the group.
  * @param value Value the group edits.
  */
 function getRowIssues(form: AnyGroupForm, value: AnyBlock): string[] {
   const { controls = {}, rows = [], variants = {} } = form
-  const pairedKeys = rows.filter((row) => row.length > 1).flat()
+  const rowKeys = rows.map(getRowKeys)
+  const pairedKeys = rowKeys.filter((keys) => keys.length > 1).flat()
+  const labeledKeys = rows.flatMap((row) =>
+    Array.isArray(row) ? [] : row.keys,
+  )
   const chosenVariant = getVariant(form, value)
 
   return [
-    ...getCountIssues(rows.flat(), Object.keys(controls), 'rows'),
+    ...getCountIssues(rowKeys.flat(), Object.keys(controls), 'rows'),
     ...pairedKeys
       .filter((key) => controls[key]?.when || controls[key]?.kind === 'group')
       .map((key) => `"${key}": must stand alone in its row`),
+    ...labeledKeys
+      .filter((key) => !controls[key]?.icon)
+      .map((key) => `"${key}": needs an icon under the row label`),
     ...Object.entries(controls).flatMap(([key, control]) =>
       control?.form ? getInnerIssues(key, control.form, value[key]) : [],
     ),
@@ -136,7 +161,7 @@ function getRowIssues(form: AnyGroupForm, value: AnyBlock): string[] {
  * @param group Group of a section.
  */
 function getLayoutIssues({ form, key, title }: AnyGroupEntry): string[] {
-  const keys = key ? [key] : (form.rows ?? []).flat()
+  const keys = key ? [key] : (form.rows ?? []).flatMap(getRowKeys)
   if (title !== LAYOUT_TITLE) {
     return keys
       .filter((other) => LAYOUT_KEYS.includes(other))

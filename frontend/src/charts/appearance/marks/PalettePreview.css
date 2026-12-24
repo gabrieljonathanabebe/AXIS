@@ -1,0 +1,14 @@
+/* One palette as a strip of its colors; the select names it next to it. */
+.palette-preview {
+  display: flex;
+  flex: none;
+  width: 30px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+
+.palette-preview-swatch {
+  flex: 1;
+  min-width: 0;
+}

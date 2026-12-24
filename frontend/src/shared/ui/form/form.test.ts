@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 
+import { LetterX, LetterY } from '@/shared/pathIcons'
 import { getGroupFormIssues } from './formRules'
 
 import type { Color } from '@/shared/blocks/color'
@@ -131,4 +132,19 @@ test('asks for a label, except for an inner block', () => {
   // @ts-expect-error the label is missing
   checkForm<ControlForm<number>>({ kind: 'number' })
   checkForm<ControlForm<Mark>>({ form: MARK_GROUP_FORM, kind: 'group' })
+})
+
+test('takes a row label over a pair, never over one field', () => {
+  type Point = { x: number; y: number }
+  const x = { icon: LetterX, kind: 'number' as const, label: 'X position' }
+  const y = { icon: LetterY, kind: 'number' as const, label: 'Y position' }
+  checkForm<GroupForm<Point>>({
+    controls: { x, y },
+    rows: [{ keys: ['x', 'y'], label: 'Position' }],
+  })
+  checkForm<GroupForm<Point>>({
+    controls: { x, y },
+    // @ts-expect-error a label stands over a pair, not over one field
+    rows: [{ keys: ['x'], label: 'Position' }, ['y']],
+  })
 })

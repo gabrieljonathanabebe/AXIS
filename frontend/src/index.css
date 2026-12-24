@@ -16,6 +16,7 @@
 @import './shared/ui/primitives/TextInput.css';
 
 @import './style/StylePreview.css';
+@import './charts/appearance/marks/PalettePreview.css';
 
 @import './shared/ui/theme/glass.css';
 @import './shared/ui/theme/utilities.css';

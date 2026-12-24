@@ -63,7 +63,7 @@ export function getShadowsCss(shadows: SurfaceShadow[]): string {
 export const SURFACE_SHADOW_GROUP_FORM: GroupForm<SurfaceShadow> = {
   controls: {
     ...SHADOW_GROUP_FORM.controls,
-    blur: { kind: 'slider', label: 'Blur', max: 64, min: 0, unit: 'px' },
+    blur: { ...SHADOW_GROUP_FORM.controls.blur, max: 64 },
     type: {
       kind: 'segmented',
       label: 'Type',

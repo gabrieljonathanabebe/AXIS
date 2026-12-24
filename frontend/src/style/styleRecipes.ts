@@ -1,3 +1,5 @@
+import { Palette } from 'lucide-react'
+
 import StylePreview from './StylePreview'
 
 import type { RadialShape } from '@/shared/blocks/paint'
@@ -162,6 +164,7 @@ export const STYLE_SECTION_FORM: SectionForm<{ style: StyleRecipe }> = {
       title: 'Style',
     },
   ],
+  icon: Palette,
   key: 'style',
   title: 'Style',
 }

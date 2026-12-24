@@ -369,12 +369,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `fetchChartQuery`  | Funktion | bleibt |      |       | manuell |
 | `fetchPointsQuery` | Funktion | bleibt |      |       | manuell |
 
-**`colorPalettes.ts`** – **bleibt** → Palette „Style“ heißt `null` (S10)<br>Ziel: `charts/appearance/marks/colorPalettes.ts`
+**`colorPalettes.ts`** – **geht auf** in `paletteOptions.ts`: ohne Palette „Style“ (`null`) bleiben nur feste Vorgaben (S10)<br>Ziel: `charts/appearance/marks/paletteOptions.ts`
 
-| Symbol                    | Art      | Urteil | Ziel                         | Stück | Quelle  |
-| ------------------------- | -------- | ------ | ---------------------------- | ----- | ------- |
-| `CategoricalColorPalette` | Typ      | bleibt | Palette „Style“ heißt `null` | S10   | manuell |
-| `getCategoricalPalettes`  | Funktion | bleibt | Palette „Style“ heißt `null` | S10   | manuell |
+| Symbol                    | Art      | Urteil   | Ziel                                     | Stück | Quelle  |
+| ------------------------- | -------- | -------- | ---------------------------------------- | ----- | ------- |
+| `CategoricalColorPalette` | Typ      | entfällt | eine Option ist Name und Farben          | S10   | manuell |
+| `getCategoricalPalettes`  | Funktion | ersetzt  | `PALETTE_OPTIONS` (Konstante, ohne Stil) | S10   | manuell |
 
 **`createChartActions.ts`** – **entfällt** → keine gebundenen Aktionsobjekte (S2)<br>Ziel: keine eigene Datei
 
@@ -527,7 +527,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `PieAppearance`              | Typ, intern | ersetzt   | `MarksAppearance`                                           | S7      | manuell |
 | `ScatterAppearance`          | Typ, intern | ersetzt   | `MarksAppearance`                                           | S7      | manuell |
 | `ScatterSizeRange`           | Typ         | ersetzt   | in `pointShape`                                             | S7      | Tabelle |
-| `ScatterSymbol`              | Typ         | umbenannt | `PointSymbol`                                               | S7      | manuell |
+| `ScatterSymbol`              | Typ         | umbenannt | `ChartSymbol` (`charts/appearance/symbol.ts`)               | S7      | manuell |
 
 **`useChartQuery.ts`** – **geht auf** → in `useChartResult` (S7)<br>Ziel: keine eigene Datei (in `charts/data/useChartResult.ts`)
 
@@ -892,18 +892,18 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `toSideSize`       | Funktion    | entfällt | Length · Thickness direkt | S11   | manuell |
 | `createSizeLayout` | Funktion    | entfällt | Length · Thickness direkt | S11   | manuell |
 
-**`paletteOptions.css`** – **bleibt**<br>Ziel: `charts/appearance/marks/paletteOptions.css`
+**`paletteOptions.css`** – **umbenannt** → zieht mit dem Streifen in `PalettePreview.css`<br>Ziel: `charts/appearance/marks/PalettePreview.css`
 
 **`paletteOptions.test.ts`** – **bleibt**<br>Ziel: `charts/appearance/marks/paletteOptions.test.ts`
 
-**`paletteOptions.tsx`** – **bleibt** → Palette „Style“ heißt `null` (S10)<br>Ziel: `charts/appearance/marks/paletteOptions.tsx`
+**`paletteOptions.tsx`** – **aufgeteilt** → Optionen und Key in `paletteOptions.ts`, der Streifen als Komponente in `PalettePreview.tsx` (Fast Refresh: eine `.tsx` exportiert nur Komponenten); Palette „Style“ heißt `null` (S10)<br>Ziel: `charts/appearance/marks/paletteOptions.ts`, `charts/appearance/marks/PalettePreview.tsx`
 
-| Symbol                | Art      | Urteil | Ziel                         | Stück | Quelle  |
-| --------------------- | -------- | ------ | ---------------------------- | ----- | ------- |
-| `getPaletteOptions`   | Funktion | bleibt | Palette „Style“ heißt `null` | S10   | manuell |
-| `toPaletteName`       | Funktion | bleibt | Palette „Style“ heißt `null` | S10   | manuell |
-| `toPaletteColors`     | Funktion | bleibt | Palette „Style“ heißt `null` | S10   | manuell |
-| `renderPaletteOption` | Funktion | bleibt | Palette „Style“ heißt `null` | S10   | manuell |
+| Symbol                | Art      | Urteil   | Ziel                                            | Stück | Quelle  |
+| --------------------- | -------- | -------- | ----------------------------------------------- | ----- | ------- |
+| `getPaletteOptions`   | Funktion | ersetzt  | `PALETTE_OPTIONS`, Palette „Style“ heißt `null` | S10   | manuell |
+| `toPaletteName`       | Funktion | ersetzt  | `getPaletteKey` (`getKey` des Selects)          | S10   | manuell |
+| `toPaletteColors`     | Funktion | entfällt | der Wert einer Option sind ihre Farben          | S10   | manuell |
+| `renderPaletteOption` | Funktion | ersetzt  | `PalettePreview` (`Preview` des Selects, 6.6)   | S10   | manuell |
 
 ## `charts/format/marks/`
 
@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2552,7 +2552,7 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 | `ChartContent.tsx`           | 9         | `charts/ChartItem.tsx`, `charts/EChartCanvas.tsx` | `ChartContent`                                                                                                                                                                                                                       |
 | `EChart.css`                 | 9         | `charts/EChartCanvas.css`                         |                                                                                                                                                                                                                                      |
 | `EChart.tsx`                 | 9         | `charts/EChartCanvas.tsx`                         | `EChart`, `EChartProps`                                                                                                                                                                                                              |
-| `chartDefinition.ts`         | 7 / 8 / 9 | `charts/chartObject.ts`, `charts/types.ts`        | `Chart`, `ChartAppearance`, `ChartData`, `DEFAULT_CHART_APPEARANCE`, `DEFAULT_CHART_DATA`, `chartDefinition`                                                                                                                         |
+| `chartDefinition.ts`         | 7 / 8 / 9 | `charts/chartObject.ts`, `charts/types.ts`        | `Chart`, `ChartAppearance`, `ChartData`, `ChartFormContext`, `DEFAULT_CHART_APPEARANCE`, `DEFAULT_CHART_DATA`, `chartDefinition`                                                                                                     |
 | `chartIcons.ts`              | 7         | `charts/chartIcons.ts`                            | `BarLabelInside`, `BarLabelTop`, `IconElement`, `PointLabelInside`, `PointLabelRight`, `PointLabelTop`, `SliceLabelInside`, `SliceLabelOutside`                                                                                      |
 | `chartTypeDefinitions.ts`    | 7         | `charts/chartDefinitions.ts`, `charts/types.ts`   | `ChartCoordinates`, `ChartDataMode`, `ChartEncoding`, `ChartMark`, `ChartType`, `ChartTypeDefinition`, `DataLabelPlacement`, `EncodingDefinition`, `EncodingKey`, `TooltipTrigger`, `chartTypeDefinitions`, `getChartTypeDefinition` |
 | `getNumericDomain.ts`        | 9         | `charts/getNumericDomain.ts`                      | `NumericDomain`, `getNumericDomain`                                                                                                                                                                                                  |
@@ -2560,10 +2560,10 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/appearance/axes/`
 
-| Datei           | Slice | aus               | Symbole                                   |
-| --------------- | ----- | ----------------- | ----------------------------------------- |
-| `axis.ts`       | 8     | `charts/types.ts` | `AxisAppearance`, `createAxisSectionForm` |
-| `axisLabels.ts` | 8     | `charts/types.ts` | `AxisLabels`, `createAxisLabelsGroupForm` |
+| Datei           | Slice | aus               | Symbole                                                     |
+| --------------- | ----- | ----------------- | ----------------------------------------------------------- |
+| `axis.ts`       | 8     | `charts/types.ts` | `AxisAppearance`, `createAxisSectionForm`                   |
+| `axisLabels.ts` | 8     | `charts/types.ts` | `AxisLabels`, `createAxisLabelsGroupForm`, `getLabelValues` |
 
 ## `charts/appearance/colorScale/`
 
@@ -2578,33 +2578,36 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/appearance/legend/`
 
-| Datei             | Slice | aus                      | Symbole                                                   |
-| ----------------- | ----- | ------------------------ | --------------------------------------------------------- |
-| `ChartLegend.css` | 9     | `charts/ChartLegend.css` |                                                           |
-| `ChartLegend.tsx` | 9     | `charts/ChartLegend.tsx` | `ChartLegend`, `ChartLegendProps`                         |
-| `legend.ts`       | 8     | `charts/types.ts`        | `LEGEND_SECTION_FORM`, `LegendAppearance`, `LegendSymbol` |
+| Datei             | Slice | aus                      | Symbole                                                                             |
+| ----------------- | ----- | ------------------------ | ----------------------------------------------------------------------------------- |
+| `ChartLegend.css` | 9     | `charts/ChartLegend.css` |                                                                                     |
+| `ChartLegend.tsx` | 9     | `charts/ChartLegend.tsx` | `ChartLegend`, `ChartLegendProps`                                                   |
+| `legend.ts`       | 8     | `charts/types.ts`        | `LEGEND_SECTION_FORM`, `LegendAppearance`, `LegendSymbol`, `getLegendSymbolOptions` |
 
 ## `charts/appearance/marks/`
 
-| Datei                    | Slice | aus                                    | Symbole                                                                        |
-| ------------------------ | ----- | -------------------------------------- | ------------------------------------------------------------------------------ |
-| `barShape.ts`            | 8     | `charts/types.ts`                      | `BAR_SHAPE_GROUP_FORM`, `BarShape`                                             |
-| `colorPalettes.ts`       | 8     | `charts/colorPalettes.ts`              | `CategoricalColorPalette`, `getCategoricalPalettes`                            |
-| `dataColor.ts`           | 8     | `charts/types.ts`                      | `DATA_COLOR_GROUP_FORM`, `DataColor`                                           |
-| `dataLabels.ts`          | 8     | `charts/types.ts`                      | `DATA_LABELS_GROUP_FORM`, `DataLabels`                                         |
-| `lineShape.ts`           | 8     | `charts/types.ts`                      | `LINE_SHAPE_GROUP_FORM`, `LineCurve`, `LineShape`                              |
-| `marks.ts`               | 8     | `charts/types.ts`                      | `MARKS_SECTION_FORM`, `MARK_KEYS`, `MarksAppearance`                           |
-| `paletteOptions.css`     | 8     | `charts/format/paletteOptions.css`     |                                                                                |
-| `paletteOptions.test.ts` | 8     | `charts/format/paletteOptions.test.ts` |                                                                                |
-| `paletteOptions.tsx`     | 8     | `charts/format/paletteOptions.tsx`     | `getPaletteOptions`, `renderPaletteOption`, `toPaletteColors`, `toPaletteName` |
-| `pointShape.ts`          | 8     | `charts/types.ts`                      | `POINT_SHAPE_GROUP_FORM`, `PointShape`, `PointSymbol`                          |
-| `sliceShape.ts`          | 8     | `charts/types.ts`                      | `SLICE_SHAPE_GROUP_FORM`, `SliceShape`                                         |
+| Datei                    | Slice | aus                                                           | Symbole                                                       |
+| ------------------------ | ----- | ------------------------------------------------------------- | ------------------------------------------------------------- |
+| `barShape.ts`            | 8     | `charts/types.ts`                                             | `BAR_SHAPE_GROUP_FORM`, `BarShape`                            |
+| `dataColor.ts`           | 8     | `charts/types.ts`                                             | `DATA_COLOR_GROUP_FORM`, `DataColor`                          |
+| `dataLabels.ts`          | 8     | `charts/types.ts`                                             | `DATA_LABELS_GROUP_FORM`, `DataLabels`, `getPlacementOptions` |
+| `lineShape.ts`           | 8     | `charts/types.ts`                                             | `LINE_SHAPE_GROUP_FORM`, `LineCurve`, `LineShape`             |
+| `marks.ts`               | 8     | `charts/types.ts`                                             | `MARKS_SECTION_FORM`, `MARK_KEYS`, `MarksAppearance`          |
+| `PalettePreview.css`     | 8     | `charts/format/paletteOptions.css`                            |                                                               |
+| `PalettePreview.tsx`     | 8     | `charts/format/paletteOptions.tsx`                            | `PalettePreview`                                              |
+| `paletteOptions.test.ts` | 8     | `charts/format/paletteOptions.test.ts`                        |                                                               |
+| `paletteOptions.ts`      | 8     | `charts/format/paletteOptions.tsx`, `charts/colorPalettes.ts` | `PALETTE_OPTIONS`, `getPaletteKey`                            |
+| `pointShape.ts`          | 8     | `charts/types.ts`                                             | `POINT_SHAPE_GROUP_FORM`, `PointShape`                        |
+| `sliceShape.ts`          | 8     | `charts/types.ts`                                             | `SLICE_SHAPE_GROUP_FORM`, `SliceShape`                        |
 
 ## `charts/appearance/`
 
-| Datei                       | Slice | aus                                                    | Symbole                                             |
-| --------------------------- | ----- | ------------------------------------------------------ | --------------------------------------------------- |
-| `resolveChartAppearance.ts` | 8     | neu: macht jedes `null` aus Typ und Stil zu einem Wert | `ResolvedChartAppearance`, `resolveChartAppearance` |
+| Datei                            | Slice | aus                                                                                          | Symbole                               |
+| -------------------------------- | ----- | -------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `appearanceForms.test.ts`        | 8     | neu: Form-Regeln je Section, Groups je Mark                                                  |                                       |
+| `resolveChartAppearance.test.ts` | 8     | neu: kein `null` aus dem Stil übrig, Auto je Typ, eigene Werte bleiben                       |                                       |
+| `resolveChartAppearance.ts`      | 8     | neu: macht jedes `null` aus Typ und Stil zu einem Wert; gibt `ChartAppearance` zurück (11.5) | `resolveChartAppearance`              |
+| `symbol.ts`                      | 8     | `charts/types.ts` (`ScatterSymbol`); Symbole von Punkten und Legende                         | `CHART_SYMBOL_OPTIONS`, `ChartSymbol` |
 
 ## `charts/appearance/tooltip/`
 
@@ -2616,6 +2619,7 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 | Datei                      | Slice | aus                                                                                | Symbole                                                                                                       |
 | -------------------------- | ----- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `chartFieldSlots.test.ts`  | 8     | neu: Slots je Typ, `fit`, Einstellungen je Slot, `setChartField`                   |                                                                                                               |
 | `chartFieldSlots.ts`       | 8     | `charts/chartDropSlots.ts`, `charts/types.ts`                                      | `getChartFieldSlots`, `setChartField`                                                                         |
 | `chartsApi.ts`             | 7     | `charts/chartsApi.ts`                                                              | `fetchChartQuery`, `fetchPointsQuery`                                                                         |
 | `createChartQuery.test.ts` | 7     | `charts/createChartQuery.test.ts`                                                  |                                                                                                               |
@@ -2813,10 +2817,11 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `shared/`
 
-| Datei         | Slice | aus                  | Symbole  |
-| ------------- | ----- | -------------------- | -------- |
-| `config.ts`   | 1     | `shared/config.ts`   | `LOCALE` |
-| `platform.ts` | 12    | `shared/platform.ts` | `isMac`  |
+| Datei          | Slice | aus                                                                        | Symbole                                                      |
+| -------------- | ----- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `config.ts`    | 1     | `shared/config.ts`                                                         | `LOCALE`                                                     |
+| `pathIcons.ts` | 8     | neu: `createLineIcon` aus `shared/blocks/stroke.ts`, Buchstaben X, Y, W, H | `LetterH`, `LetterW`, `LetterX`, `LetterY`, `createPathIcon` |
+| `platform.ts`  | 12    | `shared/platform.ts`                                                       | `isMac`                                                      |
 
 ## `shared/format/`
 
@@ -2897,35 +2902,36 @@ liegen (313 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `shared/ui/primitives/`
 
-| Datei                | Slice | aus                                       | Symbole                                                                                                                 |
-| -------------------- | ----- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `Button.css`         | 1     | `shared/ui/primitives/Button.css`         |                                                                                                                         |
-| `Button.tsx`         | 1     | `shared/ui/primitives/Button.tsx`         | `Button`, `ButtonContent`, `ButtonKind`, `ButtonOptions`, `ButtonProps`, `ButtonSize`, `ButtonVariant`                  |
-| `Chip.css`           | 1     | `shared/ui/primitives/Chip.css`           |                                                                                                                         |
-| `Chip.tsx`           | 1     | `shared/ui/primitives/Chip.tsx`           | `Chip`, `ChipProps`                                                                                                     |
-| `EditableText.css`   | 1     | `shared/ui/EditableText.css`              |                                                                                                                         |
-| `EditableText.tsx`   | 1     | `shared/ui/EditableText.tsx`              | `EditableText`, `EditableTextProps`                                                                                     |
-| `IconButton.css`     | 1     | `shared/ui/primitives/IconButton.css`     |                                                                                                                         |
-| `IconButton.tsx`     | 1     | `shared/ui/primitives/IconButton.tsx`     | `IconButton`, `IconButtonProps`                                                                                         |
-| `Input.tsx`          | 1     | `shared/ui/primitives/Input.tsx`          | `Input`, `InputMode`, `InputProps`                                                                                      |
-| `NumberInput.css`    | 1     | `shared/ui/primitives/NumberInput.css`    |                                                                                                                         |
-| `NumberInput.tsx`    | 1     | `shared/ui/primitives/NumberInput.tsx`    | `NumberInput`, `NumberInputProps`                                                                                       |
-| `Popover.css`        | 14    | `shared/ui/primitives/Popover.css`        |                                                                                                                         |
-| `Popover.tsx`        | 14    | `shared/ui/primitives/Popover.tsx`        | `Popover`, `PopoverProps`, `PopoverRole`, `PopoverTriggerProps`, `PopoverVariant`                                       |
-| `SelectButton.css`   | 1     | `shared/ui/primitives/SelectButton.css`   |                                                                                                                         |
-| `SelectButton.tsx`   | 1     | `shared/ui/primitives/SelectButton.tsx`   | `SelectButton`, `SelectButtonProps`                                                                                     |
-| `SelectMenu.css`     | 14    | `shared/ui/primitives/SelectMenu.css`     |                                                                                                                         |
-| `SelectMenu.tsx`     | 14    | `shared/ui/primitives/SelectMenu.tsx`     | `SelectMenu`, `SelectMenuProps`                                                                                         |
-| `SwatchButton.css`   | 1     | `shared/ui/primitives/SwatchButton.css`   |                                                                                                                         |
-| `SwatchButton.tsx`   | 1     | `shared/ui/primitives/SwatchButton.tsx`   | `SwatchButton`, `SwatchButtonProps`                                                                                     |
-| `TextInput.css`      | 1     | `shared/ui/primitives/TextInput.css`      |                                                                                                                         |
-| `TextInput.tsx`      | 1     | `shared/ui/primitives/TextInput.tsx`      | `TextInput`, `TextInputProps`, `TextInputVariant`                                                                       |
-| `TreeView.tsx`       | 15    | neu: Baum mit Tastatur (WAI-ARIA Tree)    | `TreeView`                                                                                                              |
-| `inputDraft.test.ts` | 1     | `shared/ui/primitives/inputDraft.test.ts` |                                                                                                                         |
-| `inputDraft.ts`      | 1     | `shared/ui/primitives/inputDraft.ts`      | `DraftKeyAction`, `NumberBounds`, `NumberDraft`, `boundNumber`, `getArrowSteps`, `getDraftKeyAction`, `readNumberDraft` |
-| `optionItem.ts`      | 1     | `shared/optionItem.ts`                    | `OptionItem`                                                                                                            |
-| `popoverContext.ts`  | 1     | `shared/ui/primitives/popoverContext.ts`  | `ClosePopover`                                                                                                          |
-| `useDraftValue.ts`   | 1     | `shared/useDraftValue.ts`                 | `useDraftValue`                                                                                                         |
+| Datei                | Slice | aus                                                             | Symbole                                                                                                                 |
+| -------------------- | ----- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `Button.css`         | 1     | `shared/ui/primitives/Button.css`                               |                                                                                                                         |
+| `Button.tsx`         | 1     | `shared/ui/primitives/Button.tsx`                               | `Button`, `ButtonContent`, `ButtonKind`, `ButtonOptions`, `ButtonProps`, `ButtonSize`, `ButtonVariant`                  |
+| `Chip.css`           | 1     | `shared/ui/primitives/Chip.css`                                 |                                                                                                                         |
+| `Chip.tsx`           | 1     | `shared/ui/primitives/Chip.tsx`                                 | `Chip`, `ChipProps`                                                                                                     |
+| `EditableText.css`   | 1     | `shared/ui/EditableText.css`                                    |                                                                                                                         |
+| `EditableText.tsx`   | 1     | `shared/ui/EditableText.tsx`                                    | `EditableText`, `EditableTextProps`                                                                                     |
+| `IconButton.css`     | 1     | `shared/ui/primitives/IconButton.css`                           |                                                                                                                         |
+| `IconButton.tsx`     | 1     | `shared/ui/primitives/IconButton.tsx`                           | `IconButton`, `IconButtonProps`                                                                                         |
+| `Input.tsx`          | 1     | `shared/ui/primitives/Input.tsx`                                | `Input`, `InputMode`, `InputProps`                                                                                      |
+| `NumberInput.css`    | 1     | `shared/ui/primitives/NumberInput.css`                          |                                                                                                                         |
+| `NumberInput.tsx`    | 1     | `shared/ui/primitives/NumberInput.tsx`                          | `NumberInput`, `NumberInputProps`                                                                                       |
+| `Popover.css`        | 14    | `shared/ui/primitives/Popover.css`                              |                                                                                                                         |
+| `Popover.tsx`        | 14    | `shared/ui/primitives/Popover.tsx`                              | `Popover`, `PopoverProps`, `PopoverRole`, `PopoverTriggerProps`, `PopoverVariant`                                       |
+| `SelectButton.css`   | 1     | `shared/ui/primitives/SelectButton.css`                         |                                                                                                                         |
+| `SelectButton.tsx`   | 1     | `shared/ui/primitives/SelectButton.tsx`                         | `SelectButton`, `SelectButtonProps`                                                                                     |
+| `SelectMenu.css`     | 14    | `shared/ui/primitives/SelectMenu.css`                           |                                                                                                                         |
+| `SelectMenu.tsx`     | 14    | `shared/ui/primitives/SelectMenu.tsx`                           | `SelectMenu`, `SelectMenuProps`                                                                                         |
+| `SwatchButton.css`   | 1     | `shared/ui/primitives/SwatchButton.css`                         |                                                                                                                         |
+| `SwatchButton.tsx`   | 1     | `shared/ui/primitives/SwatchButton.tsx`                         | `SwatchButton`, `SwatchButtonProps`                                                                                     |
+| `TextInput.css`      | 1     | `shared/ui/primitives/TextInput.css`                            |                                                                                                                         |
+| `TextInput.tsx`      | 1     | `shared/ui/primitives/TextInput.tsx`                            | `TextInput`, `TextInputProps`, `TextInputVariant`                                                                       |
+| `TreeView.tsx`       | 15    | neu: Baum mit Tastatur (WAI-ARIA Tree)                          | `TreeView`                                                                                                              |
+| `inputDraft.test.ts` | 1     | `shared/ui/primitives/inputDraft.test.ts`                       |                                                                                                                         |
+| `inputDraft.ts`      | 1     | `shared/ui/primitives/inputDraft.ts`                            | `DraftKeyAction`, `NumberBounds`, `NumberDraft`, `boundNumber`, `getArrowSteps`, `getDraftKeyAction`, `readNumberDraft` |
+| `optionItem.test.ts` | 8     | neu: `createAutoOption`                                         |                                                                                                                         |
+| `optionItem.ts`      | 1     | `shared/optionItem.ts`; `createAutoOption` neu in Slice 8 (6.6) | `OptionItem`, `Primitive`, `createAutoOption`                                                                           |
+| `popoverContext.ts`  | 1     | `shared/ui/primitives/popoverContext.ts`                        | `ClosePopover`                                                                                                          |
+| `useDraftValue.ts`   | 1     | `shared/useDraftValue.ts`                                       | `useDraftValue`                                                                                                         |
 
 ## `shared/ui/theme/`
 

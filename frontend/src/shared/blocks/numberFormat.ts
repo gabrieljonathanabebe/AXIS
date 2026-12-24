@@ -1,3 +1,5 @@
+import { DecimalsArrowRight } from 'lucide-react'
+
 import type { GroupForm } from '@/shared/ui/form/Group'
 import type { OptionItem } from '@/shared/ui/primitives/optionItem'
 
@@ -54,7 +56,13 @@ export const NUMBER_FORMAT_GROUP_FORM: GroupForm<NumberFormat> = {
       label: 'Notation',
       options: NOTATION_OPTIONS,
     },
-    decimals: { kind: 'number', label: 'Decimals', max: 6, min: 0 },
+    decimals: {
+      icon: DecimalsArrowRight,
+      kind: 'number',
+      label: 'Decimals',
+      max: 6,
+      min: 0,
+    },
     prefix: { kind: 'text', label: 'Prefix' },
     suffix: { kind: 'text', label: 'Suffix' },
     type: {

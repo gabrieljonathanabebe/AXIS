@@ -1,4 +1,6 @@
-import { createLucideIcon } from 'lucide-react'
+import { Equal } from 'lucide-react'
+
+import { createPathIcon } from '@/shared/pathIcons'
 
 import type { GroupForm } from '@/shared/ui/form/Group'
 import type { OptionItem } from '@/shared/ui/primitives/optionItem'
@@ -21,30 +23,22 @@ export type Stroke = {
 
 // ===== OPTIONS ===============================================================
 /**
- * Draws the icon of a line style in the look of Lucide; all of them run
- * from edge to edge at the same height, so they read as one row.
- * @param name Name of the icon.
- * @param path Dashes of the line, as an SVG path.
- * @returns The icon.
+ * The line styles with their icons; each runs from edge to edge at the
+ * same height, so they read as one row.
  */
-function createLineIcon(name: string, path: string) {
-  return createLucideIcon(name, [['path', { d: path, key: name }]])
-}
-
-/** The line styles with their icons. */
 export const LINE_STYLE_OPTIONS: OptionItem<LineStyle>[] = [
   {
-    icon: createLineIcon('line-solid', 'M3 12h18'),
+    icon: createPathIcon('line-solid', 'M3 12h18'),
     label: 'Solid',
     value: 'solid',
   },
   {
-    icon: createLineIcon('line-dashed', 'M3 12h4M10 12h4M17 12h4'),
+    icon: createPathIcon('line-dashed', 'M3 12h4M10 12h4M17 12h4'),
     label: 'Dashed',
     value: 'dashed',
   },
   {
-    icon: createLineIcon(
+    icon: createPathIcon(
       'line-dotted',
       'M3 12h.01M9 12h.01M15 12h.01M21 12h.01',
     ),
@@ -63,7 +57,14 @@ export const STROKE_GROUP_FORM: GroupForm<Stroke> = {
       options: LINE_STYLE_OPTIONS,
     },
     paint: { kind: 'paint', label: 'Paint' },
-    width: { kind: 'number', label: 'Width', max: 8, min: 1, unit: 'px' },
+    width: {
+      icon: Equal,
+      kind: 'number',
+      label: 'Width',
+      max: 8,
+      min: 1,
+      unit: 'px',
+    },
   },
   eye: 'visible',
   rows: [['width', 'lineStyle'], ['paint']],

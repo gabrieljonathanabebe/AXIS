@@ -59,6 +59,7 @@ export type ChartTypeDefinition = VisualTypeDefinition & {
   hasHole: boolean
   encodings: EncodingDefinition[]
   dataLabelPlacements: DataLabelPlacement[]
+  dataLabelsOnCreate: boolean
   tooltipTrigger: TooltipTrigger
 }
 
@@ -129,7 +130,8 @@ export const chartTypeDefinitions = {
         supportedRoles: [],
       },
     ],
-    dataLabelPlacements: ['top', 'right', 'inside'],
+    dataLabelPlacements: ['right', 'top', 'inside'],
+    dataLabelsOnCreate: false,
     tooltipTrigger: 'item',
   },
   line: {
@@ -157,6 +159,7 @@ export const chartTypeDefinitions = {
       },
     ],
     dataLabelPlacements: ['top', 'right', 'inside'],
+    dataLabelsOnCreate: false,
     tooltipTrigger: 'axis',
   },
   bar: {
@@ -184,6 +187,7 @@ export const chartTypeDefinitions = {
       },
     ],
     dataLabelPlacements: ['top', 'inside'],
+    dataLabelsOnCreate: false,
     tooltipTrigger: 'axis',
   },
   pie: {
@@ -195,6 +199,7 @@ export const chartTypeDefinitions = {
     hasHole: false,
     encodings: radialEncodings,
     dataLabelPlacements: ['right', 'inside'],
+    dataLabelsOnCreate: true,
     tooltipTrigger: 'item',
   },
   donut: {
@@ -206,6 +211,7 @@ export const chartTypeDefinitions = {
     hasHole: true,
     encodings: radialEncodings,
     dataLabelPlacements: ['right', 'inside'],
+    dataLabelsOnCreate: true,
     tooltipTrigger: 'item',
   },
 } satisfies Record<ChartType, ChartTypeDefinition>

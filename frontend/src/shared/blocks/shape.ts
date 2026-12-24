@@ -1,3 +1,5 @@
+import { SquareRoundCorner } from 'lucide-react'
+
 import type { GroupForm } from '@/shared/ui/form/Group'
 
 /** Outline of a box: the radius of its corners, in pixels. */
@@ -10,6 +12,7 @@ export const DEFAULT_SHAPE: Shape = { borderRadius: 24 }
 export const SHAPE_GROUP_FORM: GroupForm<Shape> = {
   controls: {
     borderRadius: {
+      icon: SquareRoundCorner,
       kind: 'slider',
       label: 'Corner radius',
       max: 32,
