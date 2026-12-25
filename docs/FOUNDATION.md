@@ -323,7 +323,8 @@ type VisualDefinition<
   defaultAppearance: V['appearance'] // style values are null
   // only when a visual is created: an eye by the type (chart: data labels; 2.2)
   createAppearance?: (type: T) => V['appearance']
-  getDefaultTitle: (visual: V, fields: DataField[]) => string
+  resolveData: (visual: V, fields: DataField[]) => D // once per caller, then passed on
+  getDefaultTitle: (data: D) => string
   Content: ComponentType<VisualContentProps<V>>
   sections: SectionForm<Part, FormContext<V, D, T>>[] // Format tab, in this order (6.2);
   // Part: container, title or a key of appearance, each key bound to its part
@@ -394,8 +395,8 @@ function getVisualDefinition(kind: VisualKind): VisualDefinition<Visual>
 createVisual(kind, type, data, place): Visual
 updateVisual(visual, patch): Visual
 copyVisual(source, visuals): Visual
-getVisualTitle(visual, fields): string
-// = visual.title.text ?? definition.getDefaultTitle(visual, fields)
+getVisualTitle(visual, data): string
+// = visual.title.text ?? definition.getDefaultTitle(data)
 ```
 
 ### 4.5 Picker
@@ -710,7 +711,7 @@ type SetupContext<
   T extends VisualTypeDefinition = VisualTypeDefinition,
 > = {
   // what the Setup tab decides
-  data: D // ResolvedChartData, ResolvedCardData
+  data: D // ResolvedChartData, ResolvedCardData; from definition.resolveData
   type: T // ChartTypeDefinition, …
 }
 
@@ -1359,7 +1360,8 @@ type ResolvedChartData = {
   missing: EncodingDefinition[]
 }
 
-// reads only type and data, so a Chart fits as it is (like AnyVisual)
+// reads only type and data, so a Chart fits as it is (like AnyVisual);
+// the chart's resolveData in its blueprint (4.1)
 function resolveChartData(
   chart: { type: ChartType; data: ChartData },
   fields: DataField[],
@@ -1502,19 +1504,33 @@ Schlüssel liest (`BAR_SHAPE_GROUP_FORM`, `LINE_SHAPE_GROUP_FORM` usw.).
 
 ```tsx
 function ChartContent({ visual: chart, onSelectData }) {
-  const data = resolveChartData(chart, fields)
+  const { datasets, selection, style } = use(VisualContext)
+  const dataset = datasets.find(({ id }) => id === chart.data.datasetId)
+  const data = resolveChartData(chart, dataset?.fields ?? [])
   const appearance = resolveChartAppearance(chart, data, style)
-  const result = useChartResult(data, selection)
+  const result = useChartResult(dataset, data, selection)
   const { option, legend } = createEChartOption({
     data,
     appearance,
     result,
+    selection,
     style,
+    animate, // off while the system reduces motion
+    visualId: chart.id, // source of a selection
+    hiddenNames, // legend entries switched off
   })
   return (
     <>
       <ChartLegend entries={legend} appearance={appearance.legend} />
-      <EChart option={option} onSelectData={onSelectData} />
+      <EChart
+        option={option}
+        brush={brush} // { coordRange } | null, only with dataMode 'points'
+        emphasis={emphasis} // legend entry under the pointer
+        isLoading={result.isLoading}
+        onItemClick={selectFromEvent} // raw ECharts events …
+        onBrushEnd={selectFromBrush}
+        onBackgroundClick={() => onSelectData(null)}
+      />
       <ChartColorScale
         appearance={appearance.colorScale}
         data={data}
@@ -1533,13 +1549,31 @@ function ChartContent({ visual: chart, onSelectData }) {
 3. **Option bauen:** reine Funktionen, je Section eine. Den Datenteil
    der Option (`PlotOption`: Serien, Achsen, Farbskala) baut `createPlot`;
    es wählt nach `dataMode` und `coordinates` zwischen
-   `createCartesianPlot`, `createRadialPlot` und `createPointsPlot`.
-   Innerhalb entscheidet `mark`.
-4. **Zeichnen:** dünne Hülle um ECharts, meldet Klicks als
-   Datenauswahl.
+   `createAggregatedCartesianPlot` (Bar, Line),
+   `createAggregatedRadialPlot` (Pie, Donut) und
+   `createPointsCartesianPlot` (Scatter). Innerhalb entscheidet `mark`.
+4. **Zeichnen:** `EChart` ist eine dünne Hülle um ECharts und meldet
+   rohe Ereignisse. `ChartContent` macht daraus mit
+   `createSelectionFromEvent` eine Datenauswahl (gleiche Auswahl
+   noch einmal: `null`) und meldet sie über `onSelectData`.
 
-Die Option-Funktion einer Section liegt in ihrem Ordner, neben ihrer
-`SectionForm` und ihrem Zeichenteil.
+- **Tooltip:** Der Formatter gibt einen DOM-Knoten zurück. Darin
+  zeichnet eine React-Root je Chart mit `flushSync` die Fläche
+  (`SurfaceLayers`) und die Zeilen, bevor ECharts den Knoten misst. Die
+  Root entsteht und vergeht mit der ECharts-Instanz (`unmount()` in
+  `queueMicrotask`). Die Option zeichnet keine eigene Fläche:
+  `padding: 0`, `borderWidth: 0`, `backgroundColor: 'transparent'`,
+  kein Schatten.
+- **Labels außen am Pie:** Sichtbar und außen heißt `position: 'outer'`
+  (nur damit greift `alignTo`), `alignTo: 'labelLine'`,
+  `bleedMargin: 8`, `labelLayout: { hideOverlap: true }`,
+  `minShowLabelAngle: 6` und Radius 55 % statt 68 %. Beim Donut schrumpft
+  der innere Radius im selben Verhältnis mit.
+
+Die Option-Funktionen liegen in `charts/echarts/`, der Datenteil in
+`charts/echarts/plot/`. In `appearance/<section>/` liegen nur Modell,
+Form und eigene React-Teile mit ihren Helfern (`ChartLegend`,
+`ChartColorScale` mit `getColorScaleRange` und `getColorScaleTicks`).
 
 ### 8.6 Was wegfällt
 
@@ -1618,7 +1652,7 @@ type ResolvedCardData = {
   aggregation: Aggregation // 'count' when not a measure
   aggregations: Aggregation[] // all for a measure, else count
 }
-function resolveCardData(card: Card, fields: DataField[]): ResolvedCardData
+function resolveCardData(card: Card, fields: DataField[]): ResolvedCardData // resolveData (4.1)
 
 getFieldSlots: (card, data) => [
   {
@@ -2838,12 +2872,13 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 - **Platz für Labels außen am Pie, mit Slice 9:** Bei kleinem Container
   und Legende rechts schneidet ECharts die Labels ab („…“) oder schiebt
   sie über den Rand, weil der Radius fest 68 % ist. Slice 9 zeichnet
-  das Pie so, dass Labels außen Platz bekommen: kleinerer Radius, wenn
-  sie außen stehen; Labels an den Rand ausgerichtet (`alignTo`,
-  `edgeDistance`); überlappende und die sehr kleiner Stücke ausblenden
-  (`labelLayout.hideOverlap`, `minShowLabelAngle`). Mehr Platz für die
-  Fläche (Slice 18) löst es nicht, weil Charts beliebig klein sein
-  dürfen.
+  das Pie so, dass Labels außen Platz bekommen (8.5): kleinerer Radius,
+  wenn sie außen stehen; Labels an der Linie ausgerichtet
+  (`position: 'outer'`, `alignTo: 'labelLine'`, `bleedMargin`;
+  `edgeDistance` gilt nur bei `alignTo: 'edge'`); überlappende und die
+  sehr kleiner Stücke ausblenden (`labelLayout.hideOverlap`,
+  `minShowLabelAngle`). Mehr Platz für die Fläche (Slice 18) löst es
+  nicht, weil Charts beliebig klein sein dürfen.
 - **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
   (Liste, Profil, Tabelle, Upload, Feldrollen). Das Fundament legt nur
   die Orte seiner Dateien und die Schnittstelle zu den Visuals fest

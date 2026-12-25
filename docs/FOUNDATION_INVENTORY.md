@@ -773,11 +773,11 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ChartContentContext` | Typ | umbenannt | `PlotInput`: `data`, `appearance`, `result`, `selection`, `style` | S7, S11 | manuell |
 | `ChartContentBuilder` | Typ | entfällt  | Auswahl nach Eigenschaften statt Tabelle nach Typnamen            | S7      | manuell |
 
-**`createAggregatedChartContent.ts`** – **umbenannt** → `createCartesianPlot.ts` (S11)<br>Ziel: `charts/echarts/plot/createCartesianPlot.ts`
+**`createAggregatedChartContent.ts`** – **umbenannt** → `createAggregatedCartesianPlot.ts` (S11)<br>Ziel: `charts/echarts/plot/createAggregatedCartesianPlot.ts`
 
-| Symbol                         | Art      | Urteil    | Ziel                  | Stück | Quelle  |
-| ------------------------------ | -------- | --------- | --------------------- | ----- | ------- |
-| `createAggregatedChartContent` | Funktion | umbenannt | `createCartesianPlot` | S11   | manuell |
+| Symbol                         | Art      | Urteil    | Ziel                            | Stück | Quelle  |
+| ------------------------------ | -------- | --------- | ------------------------------- | ----- | ------- |
+| `createAggregatedChartContent` | Funktion | umbenannt | `createAggregatedCartesianPlot` | S11   | manuell |
 
 **`createAggregatedSeriesOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)<br>Ziel: `charts/echarts/plot/createAggregatedSeriesOption.ts`
 
@@ -798,21 +798,21 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `chartContentBuilders` | Konstante, intern | entfällt  | `createPlot` wählt nach `dataMode` und `coordinates` | S7, S11 | manuell |
 | `createChartContent`   | Funktion          | umbenannt | `createPlot`: nach `dataMode` und `coordinates`      | S7, S11 | manuell |
 
-**`createPieChartContent.ts`** – **umbenannt** → `createRadialPlot.ts` (S11)<br>Ziel: `charts/echarts/plot/createRadialPlot.ts`
+**`createPieChartContent.ts`** – **umbenannt** → `createAggregatedRadialPlot.ts` (S11)<br>Ziel: `charts/echarts/plot/createAggregatedRadialPlot.ts`
 
-| Symbol                  | Art      | Urteil    | Ziel               | Stück | Quelle  |
-| ----------------------- | -------- | --------- | ------------------ | ----- | ------- |
-| `createPieChartContent` | Funktion | umbenannt | `createRadialPlot` | S11   | manuell |
+| Symbol                  | Art      | Urteil    | Ziel                         | Stück | Quelle  |
+| ----------------------- | -------- | --------- | ---------------------------- | ----- | ------- |
+| `createPieChartContent` | Funktion | umbenannt | `createAggregatedRadialPlot` | S11   | manuell |
 
-**`createScatterChartContent.ts`** – **umbenannt** → `createPointsPlot.ts` (S11)<br>Ziel: `charts/echarts/plot/createPointsPlot.ts`
+**`createScatterChartContent.ts`** – **umbenannt** → `createPointsCartesianPlot.ts` (S11)<br>Ziel: `charts/echarts/plot/createPointsCartesianPlot.ts`
 
-| Symbol                      | Art         | Urteil    | Ziel                       | Stück | Quelle  |
-| --------------------------- | ----------- | --------- | -------------------------- | ----- | ------- |
-| `ScatterValue`              | Typ, intern | umbenannt | `PointValue`               | S11   | manuell |
-| `ScatterData`               | Typ, intern | umbenannt | `PointsData`               | S11   | manuell |
-| `ScatterSymbolSize`         | Typ, intern | umbenannt | `PointSymbolSize`          | S11   | manuell |
-| `CreateScatterSeriesParams` | Typ, intern | umbenannt | `CreatePointsSeriesParams` | S11   | manuell |
-| `createScatterChartContent` | Funktion    | umbenannt | `createPointsPlot`         | S11   | manuell |
+| Symbol                      | Art         | Urteil    | Ziel                        | Stück | Quelle  |
+| --------------------------- | ----------- | --------- | --------------------------- | ----- | ------- |
+| `ScatterValue`              | Typ, intern | umbenannt | `PointValue`                | S11   | manuell |
+| `ScatterData`               | Typ, intern | umbenannt | `PointsData`                | S11   | manuell |
+| `ScatterSymbolSize`         | Typ, intern | umbenannt | `PointSymbolSize`           | S11   | manuell |
+| `CreateScatterSeriesParams` | Typ, intern | umbenannt | `CreatePointsSeriesParams`  | S11   | manuell |
+| `createScatterChartContent` | Funktion    | umbenannt | `createPointsCartesianPlot` | S11   | manuell |
 
 **`selectionStyle.ts`** – **bleibt**<br>Ziel: `charts/echarts/plot/selectionStyle.ts`
 
@@ -2630,7 +2630,7 @@ liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 | `order.ts`                 | 7     | `charts/data/categoryOrderOptions.ts`, `charts/types.ts`                           | `ChartLimit`, `ChartSort`, `ORDER_GROUP_FORM`, `SORT_OPTIONS`, `getLimitKey`, `getLimitOptions`, `getSortKey` |
 | `resolveChartData.test.ts` | 7     | `charts/getEffectiveCategoryOrder.test.ts`, `charts/getEffectiveTimeGrain.test.ts` |                                                                                                               |
 | `resolveChartData.ts`      | 7     | neu: macht `null` und Felder zu `ResolvedChartData`                                | `ColorMode`, `ResolvedChartData`, `resolveChartData`                                                          |
-| `useChartResult.ts`        | 7     | neu: eine Abfrage je Chart                                                         | `useChartResult`                                                                                              |
+| `useChartResult.ts`        | 7 / 9 | neu: eine Abfrage je Chart; `ChartResult` exportiert für `PlotInput` (Slice 9)     | `ChartResult`, `useChartResult`                                                                               |
 
 ## `charts/echarts/`
 
@@ -2658,16 +2658,16 @@ liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/echarts/plot/`
 
-| Datei                             | Slice | aus                                                      | Symbole                                                                                                                |
-| --------------------------------- | ----- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `createAggregatedSeriesOption.ts` | 9     | `charts/echarts/content/createAggregatedSeriesOption.ts` | `AggregatedSeriesData`, `AggregatedSeriesOption`, `CreateAggregatedSeriesOptionParams`, `createAggregatedSeriesOption` |
-| `createCartesianPlot.ts`          | 9     | `charts/echarts/content/createAggregatedChartContent.ts` | `createCartesianPlot`                                                                                                  |
-| `createPlot.test.ts`              | 9     | `charts/echarts/content/createChartContent.test.ts`      |                                                                                                                        |
-| `createPlot.ts`                   | 9     | `charts/echarts/content/createChartContent.ts`           | `createPlot`                                                                                                           |
-| `createPointsPlot.ts`             | 9     | `charts/echarts/content/createScatterChartContent.ts`    | `CreatePointsSeriesParams`, `PointSymbolSize`, `PointValue`, `PointsData`, `createPointsPlot`                          |
-| `createRadialPlot.ts`             | 9     | `charts/echarts/content/createPieChartContent.ts`        | `createRadialPlot`                                                                                                     |
-| `plotTypes.ts`                    | 9     | `charts/echarts/content/chartContentTypes.ts`            | `PlotInput`, `PlotOption`                                                                                              |
-| `selectionStyle.ts`               | 9     | `charts/echarts/content/selectionStyle.ts`               | `HIGHLIGHT_SERIES_PREFIX`                                                                                              |
+| Datei                              | Slice | aus                                                      | Symbole                                                                                                                |
+| ---------------------------------- | ----- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `createAggregatedCartesianPlot.ts` | 9     | `charts/echarts/content/createAggregatedChartContent.ts` | `createAggregatedCartesianPlot`                                                                                        |
+| `createAggregatedRadialPlot.ts`    | 9     | `charts/echarts/content/createPieChartContent.ts`        | `createAggregatedRadialPlot`                                                                                           |
+| `createAggregatedSeriesOption.ts`  | 9     | `charts/echarts/content/createAggregatedSeriesOption.ts` | `AggregatedSeriesData`, `AggregatedSeriesOption`, `CreateAggregatedSeriesOptionParams`, `createAggregatedSeriesOption` |
+| `createPlot.test.ts`               | 9     | `charts/echarts/content/createChartContent.test.ts`      |                                                                                                                        |
+| `createPlot.ts`                    | 9     | `charts/echarts/content/createChartContent.ts`           | `createPlot`                                                                                                           |
+| `createPointsCartesianPlot.ts`     | 9     | `charts/echarts/content/createScatterChartContent.ts`    | `CreatePointsSeriesParams`, `PointSymbolSize`, `PointValue`, `PointsData`, `createPointsCartesianPlot`                 |
+| `plotTypes.ts`                     | 9     | `charts/echarts/content/chartContentTypes.ts`            | `PlotInput`, `PlotOption`                                                                                              |
+| `selectionStyle.ts`                | 9     | `charts/echarts/content/selectionStyle.ts`               | `HIGHLIGHT_SERIES_PREFIX`                                                                                              |
 
 ## `dashboard/`
 
