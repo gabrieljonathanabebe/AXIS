@@ -142,6 +142,7 @@ describe('createPlot, labels outside a pie', () => {
       position: 'outer',
     })
     expect(series.labelLayout).toEqual({ hideOverlap: true })
+    expect(series.labelLine).toEqual({ length: 6, length2: 6 })
     expect(series.minShowLabelAngle).toBe(6)
   })
 

@@ -18,6 +18,12 @@ const OUTER_RADIUS = { inside: 68, outside: 55 }
 /** Distance of outer labels from the edge of the canvas, in pixels. */
 const LABEL_BLEED_MARGIN = 8
 
+/**
+ * Length of both parts of the line to an outer label, in pixels; short,
+ * so the labels of a small chart keep room for their text.
+ */
+const LABEL_LINE_LENGTH = 6
+
 /** Smallest angle of a slice that still shows its label, in degrees. */
 const MIN_LABEL_ANGLE = 6
 
@@ -25,8 +31,8 @@ const MIN_LABEL_ANGLE = 6
 /**
  * Builds the single series of a pie or donut chart. Every slice takes its
  * palette color and glows in it; fill, border and labels apply to all.
- * Labels outside take room: the pie shrinks, labels line up along their
- * lines, and overlapping labels or those of tiny slices hide. A donut
+ * Labels outside take room: the pie shrinks, labels line up at the end of
+ * short lines, and overlapping labels or those of tiny slices hide. A donut
  * shrinks its hole with it, so the ring keeps its shape.
  * @param input Resolved data and appearance, results and selection.
  * @returns Pie series and legend entries; radial charts have no axes.
@@ -83,6 +89,7 @@ export function createAggregatedRadialPlot(input: PlotInput): PlotOption {
       position: labelsOutside ? 'outer' : 'inside',
     },
     labelLayout: { hideOverlap: true },
+    labelLine: { length: LABEL_LINE_LENGTH, length2: LABEL_LINE_LENGTH },
     minShowLabelAngle: MIN_LABEL_ANGLE,
     percentPrecision: 0,
     radius: data.type.hasHole

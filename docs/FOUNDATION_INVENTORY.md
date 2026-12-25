@@ -2611,9 +2611,11 @@ liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/appearance/tooltip/`
 
-| Datei        | Slice | aus               | Symbole                                     |
-| ------------ | ----- | ----------------- | ------------------------------------------- |
-| `tooltip.ts` | 8     | `charts/types.ts` | `TOOLTIP_SECTION_FORM`, `TooltipAppearance` |
+| Datei              | Slice | aus                                                         | Symbole                                     |
+| ------------------ | ----- | ----------------------------------------------------------- | ------------------------------------------- |
+| `ChartTooltip.css` | 9     | `charts/EChartCanvas.css` (Tooltip-Zeilen)                  |                                             |
+| `ChartTooltip.tsx` | 9     | neu: Fläche (`SurfaceLayers`) und Zeilen des Tooltips (8.5) | `ChartTooltip`                              |
+| `tooltip.ts`       | 8     | `charts/types.ts`                                           | `TOOLTIP_SECTION_FORM`, `TooltipAppearance` |
 
 ## `charts/data/`
 
@@ -2634,27 +2636,29 @@ liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/echarts/`
 
-| Datei                                    | Slice | aus                                                     | Symbole                                                                                                                    |
-| ---------------------------------------- | ----- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `createAxesOptions.ts`                   | 9     | `charts/echarts/createAxesOptions.ts`                   | `AxesOptions`, `CreateAxesOptionsParams`, `createAxesOptions`                                                              |
-| `createAxisLabelFormatter.ts`            | 9     | `charts/echarts/createAxisLabelFormatter.ts`            | `AxisLabelFormatter`, `AxisLabelValue`, `createAxisDateFormatter`, `createAxisLabelFormatter`, `createAxisNumberFormatter` |
-| `createBrushOption.ts`                   | 9     | `charts/echarts/createBrushOption.ts`                   | `createBrushOption`, `syncBrush`                                                                                           |
-| `createColor.ts`                         | 9     | `charts/echarts/resolveColor.ts`                        | `createColor`, `getPaletteColor`                                                                                           |
-| `createContinuousColorVisualMap.test.ts` | 9     | `charts/echarts/createContinuousColorVisualMap.test.ts` |                                                                                                                            |
-| `createContinuousColorVisualMap.ts`      | 9     | `charts/echarts/createContinuousColorVisualMap.ts`      | `CreateContinuousColorVisualMapParams`, `createContinuousColorVisualMap`, `getVisualMapColors`                             |
-| `createEChartOption.ts`                  | 9     | `charts/echarts/createEChartOption.ts`                  | `EChartOptionContext`, `EChartRender`, `createEChartOption`                                                                |
-| `createEffectOption.ts`                  | 9     | `charts/echarts/createEffectOption.ts`                  | `EffectOption`, `createEffectOption`                                                                                       |
-| `createFillOption.ts`                    | 9     | `charts/echarts/createFillOption.ts`                    | `FillOption`, `createFillOption`                                                                                           |
-| `createGridOption.ts`                    | 9     | `charts/echarts/createGridOption.ts`                    | `createGridOption`, `getPlotInsets`                                                                                        |
-| `createLegendOption.ts`                  | 9     | `charts/echarts/createLegendOption.ts`                  | `LegendEntry`, `createLegendOption`                                                                                        |
-| `createPaintColor.test.ts`               | 9     | `charts/echarts/createPaintColor.test.ts`               |                                                                                                                            |
-| `createPaintColor.ts`                    | 9     | `charts/echarts/createPaintColor.ts`                    | `ColorStops`, `PaintColor`, `createPaintColor`                                                                             |
-| `createSelectionFromEvent.ts`            | 9     | `charts/echarts/createSelectionFromEvent.ts`            | `BrushEndEvent`, `createSelectionFromBrush`, `createSelectionFromEvent`                                                    |
-| `createSeriesLabelOption.ts`             | 9     | `charts/echarts/createSeriesLabelOption.ts`             | `LabelParams`, `SeriesLabelOption`, `createLabelNumberFormatter`, `createSeriesLabelOption`                                |
-| `createStrokeStyleOption.ts`             | 9     | `charts/echarts/createStrokeStyleOption.ts`             | `BorderOption`, `StrokeStyleOption`, `createBorderOption`, `createStrokeStyleOption`                                       |
-| `createTextStyleOption.ts`               | 9     | `charts/echarts/createTextStyleOption.ts`               | `TextStyleOption`, `createTextStyleOption`                                                                                 |
-| `createTooltipFormatter.ts`              | 9     | `charts/echarts/createTooltipFormatter.ts`              | `CreateTooltipFormatterParams`, `TooltipFormatter`, `TooltipParam`, `TooltipValue`, `createTooltipFormatter`               |
-| `createTooltipOption.ts`                 | 9     | `charts/echarts/createTooltipOption.ts`                 | `CreateTooltipOptionsParams`, `createTooltipOption`                                                                        |
+| Datei                                    | Slice | aus                                                                                                   | Symbole                                                                                                                                      |
+| ---------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createAxesOptions.ts`                   | 9     | `charts/echarts/createAxesOptions.ts`                                                                 | `AxesOptions`, `CreateAxesOptionsParams`, `createAxesOptions`                                                                                |
+| `createAxisLabelFormatter.ts`            | 9     | `charts/echarts/createAxisLabelFormatter.ts`                                                          | `AxisLabelFormatter`, `AxisLabelValue`, `createAxisDateFormatter`, `createAxisLabelFormatter`, `createAxisNumberFormatter`                   |
+| `createBrushOption.ts`                   | 9     | `charts/echarts/createBrushOption.ts`                                                                 | `createBrushOption`, `syncBrush`                                                                                                             |
+| `createColor.ts`                         | 9     | `charts/echarts/resolveColor.ts`                                                                      | `createColor`, `getPaletteColor`                                                                                                             |
+| `createContinuousColorVisualMap.test.ts` | 9     | `charts/echarts/createContinuousColorVisualMap.test.ts`                                               |                                                                                                                                              |
+| `createContinuousColorVisualMap.ts`      | 9     | `charts/echarts/createContinuousColorVisualMap.ts`                                                    | `CreateContinuousColorVisualMapParams`, `createContinuousColorVisualMap`, `getVisualMapColors`                                               |
+| `createEChartOption.ts`                  | 9     | `charts/echarts/createEChartOption.ts`                                                                | `EChartOptionContext`, `EChartRender`, `createEChartOption`                                                                                  |
+| `createEffectOption.ts`                  | 9     | `charts/echarts/createEffectOption.ts`                                                                | `EffectOption`, `createEffectOption`                                                                                                         |
+| `createFillOption.ts`                    | 9     | `charts/echarts/createFillOption.ts`                                                                  | `FillOption`, `createFillOption`                                                                                                             |
+| `createGridOption.ts`                    | 9     | `charts/echarts/createGridOption.ts`                                                                  | `createGridOption`, `getPlotInsets`                                                                                                          |
+| `createLegendOption.ts`                  | 9     | `charts/echarts/createLegendOption.ts`                                                                | `LegendEntry`, `createLegendOption`                                                                                                          |
+| `createPaintColor.test.ts`               | 9     | `charts/echarts/createPaintColor.test.ts`                                                             |                                                                                                                                              |
+| `createPaintColor.ts`                    | 9     | `charts/echarts/createPaintColor.ts`                                                                  | `ColorStops`, `PaintColor`, `createPaintColor`                                                                                               |
+| `createSelectionFromEvent.test.ts`       | 9     | neu: Kategorie, Zeitraum, Farbkategorie eines Punkts, Bereich aus dem Brush                           |                                                                                                                                              |
+| `createSelectionFromEvent.ts`            | 9     | `charts/echarts/createSelectionFromEvent.ts`                                                          | `BrushEndEvent`, `createSelectionFromBrush`, `createSelectionFromEvent`                                                                      |
+| `createSeriesLabelOption.ts`             | 9     | `charts/echarts/createSeriesLabelOption.ts`                                                           | `LabelParams`, `SeriesLabelOption`, `createLabelNumberFormatter`, `createSeriesLabelOption`                                                  |
+| `createStrokeStyleOption.ts`             | 9     | `charts/echarts/createStrokeStyleOption.ts`                                                           | `BorderOption`, `StrokeStyleOption`, `createBorderOption`, `createStrokeStyleOption`                                                         |
+| `createTextStyleOption.ts`               | 9     | `charts/echarts/createTextStyleOption.ts`                                                             | `TextStyleOption`, `createTextStyleOption`                                                                                                   |
+| `createTooltipFormatter.test.ts`         | 9     | neu: Name und Format der Werte, ausgewählter Teil, Zeilen eines Punkts                                |                                                                                                                                              |
+| `createTooltipFormatter.ts`              | 9     | `charts/echarts/createTooltipFormatter.ts`; liefert den Inhalt als Daten, `ChartTooltip` zeichnet ihn | `CreateTooltipFormatterParams`, `TooltipContent`, `TooltipFormatter`, `TooltipParam`, `TooltipRow`, `TooltipValue`, `createTooltipFormatter` |
+| `createTooltipOption.ts`                 | 9     | `charts/echarts/createTooltipOption.ts`                                                               | `createTooltipOption`                                                                                                                        |
 
 ## `charts/echarts/plot/`
 

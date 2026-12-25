@@ -1568,7 +1568,10 @@ function ChartContent({ visual: chart, onSelectData }) {
   (nur damit greift `alignTo`), `alignTo: 'labelLine'`,
   `bleedMargin: 8`, `labelLayout: { hideOverlap: true }`,
   `minShowLabelAngle: 6` und Radius 55 % statt 68 %. Beim Donut schrumpft
-  der innere Radius im selben Verhältnis mit.
+  der innere Radius im selben Verhältnis mit. Die Linien zu den Labels
+  sind kurz (`labelLine: { length: 6, length2: 6 }`): Mit den
+  Standardlängen schiebt `alignTo` alle Labels so weit nach außen, dass
+  bei 240 × 180 nur „…“ bleibt.
 
 Die Option-Funktionen liegen in `charts/echarts/`, eine je Baustein
 oder Section und unabhängig vom Charttyp (`createFillOption`,
