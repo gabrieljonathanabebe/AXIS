@@ -1570,8 +1570,11 @@ function ChartContent({ visual: chart, onSelectData }) {
   `minShowLabelAngle: 6` und Radius 55 % statt 68 %. Beim Donut schrumpft
   der innere Radius im selben Verhältnis mit.
 
-Die Option-Funktionen liegen in `charts/echarts/`, der Datenteil in
-`charts/echarts/plot/`. In `appearance/<section>/` liegen nur Modell,
+Die Option-Funktionen liegen in `charts/echarts/`, eine je Baustein
+oder Section und unabhängig vom Charttyp (`createFillOption`,
+`createAxesOptions`). Was von `dataMode`, `coordinates` oder `mark`
+abhängt oder Serien baut, liegt in `charts/echarts/plot/` und ruft die
+flachen Funktionen auf. In `appearance/<section>/` liegen nur Modell,
 Form und eigene React-Teile mit ihren Helfern (`ChartLegend`,
 `ChartColorScale` mit `getColorScaleRange` und `getColorScaleTicks`).
 
