@@ -1572,6 +1572,19 @@ function ChartContent({ visual: chart, onSelectData }) {
   sind kurz (`labelLine: { length: 6, length2: 6 }`): Mit den
   Standardlängen schiebt `alignTo` alle Labels so weit nach außen, dass
   bei 240 × 180 nur „…“ bleibt.
+- **Titel im Chart:** Achsentitel und der Titel der Farbskala sind HTML
+  (`charts/appearance/PartTitle.tsx`), ECharts zeichnet keine `name`.
+  Alle Titel übersetzen `Title` mit `getTitleCss` (`shared/blocks/title.ts`)
+  nach CSS: ohne `wrap` eine Zeile mit „…“, mit `wrap` umbrochen, auch
+  in langen Wörtern. Senkrecht liest man von unten nach oben, `start` ist
+  unten. Ein leerer Text, `visible: false` oder eine ausgeblendete Achse
+  zeichnet keinen Titel; radiale Charts haben keine Achsentitel.
+- **Raster des Charts:** Die Achsentitel haben eigene Bereiche neben dem
+  Plot, Legende und Farbskala stehen außen:
+  `'. . top .' 'left y-axis plot right' '. . x-axis .' '. . bottom .'`.
+  Ein umgebrochener Titel schiebt so den Plot, statt über die Labels zu
+  laufen. `BASE_GRID` hält nur noch Platz für die Labels; Achsentitel,
+  Legende und Farbskala richten sich mit `getPlotInsets` am Plot aus.
 
 Die Option-Funktionen liegen in `charts/echarts/`, eine je Baustein
 oder Section und unabhängig vom Charttyp (`createFillOption`,
@@ -2233,14 +2246,14 @@ nach CSS bzw. ECharts).
 | Was                                    | Wirkung                                                                                              |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Auge an `Fill`, `Stroke`, `MarkEffect` | hohle Balken, Kreise, Punkte; Linienchart ohne Linie; Effekt aus                                     |
-| `Title.alignment` überall              | Achsentitel über `nameLocation`, Titel der Farbskala über CSS                                        |
+| `Title.alignment` überall              | über `getTitleCss`, für alle Titel: Achsen, Farbskala, Visual                                        |
 | `TextStyle.color` mit Deckkraft        | Text mit Deckkraft in CSS und ECharts                                                                |
 | `container.spacing.gap`                | Abstand zwischen Titel und Inhalt (heute fest im CSS)                                                |
 | `dashboard.page.spacing.padding`       | Innenrand des Rasters (heute fest im CSS)                                                            |
 | Auge an `AxisLabels`                   | Achsen-Labels ausblenden (`axisLabel.show`)                                                          |
 | `AxisLabels` an der Farbskala          | Drehung und Datumsformat an der Skala                                                                |
 | Datumsfeld auf Farbe bei Scatter       | fortlaufende Skala statt Kategorien                                                                  |
-| Datenlabels                            | starten bei allen Typen aus (heute bei Pie an)                                                       |
+| Datenlabels                            | Pie und Donut starten mit Labels, alle anderen ohne (`dataLabelsOnCreate`)                           |
 | Undo bei Aggregation                   | jeder Wechsel ein eigener Schritt                                                                    |
 | Card: Feld ablegen                     | Aggregation bleibt gespeichert, `count` beim Lesen                                                   |
 | Stilwechsel                            | eigene Werte bleiben (heute überschreibt der Stil alles)                                             |
@@ -2674,7 +2687,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`; `shared/blocks/place.ts`                                                                                                                                                                                                                                                                                                                                                       | 13            | Unit-Tests                                          |
 | 7   | Chart: Modell und Daten | `chartTypeDefinitions`, `ChartData`, `charts/data/` ohne Feld-Slots; `getKey` im Select                                                                                                                                                                                                                                                                                                                                                 | 12            | Unit-Tests                                          |
 | 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`, Icons an `SORT_OPTIONS`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)`, `charts/appearance/symbol.ts`, `createAutoOption` | 24            | Form-Tests, Auflösen                                |
-| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala; das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                                                                           | 39            | Unit-Tests                                          |
+| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala, Titel im Chart (`PartTitle`, `getTitleCss`); das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                              | 46            | Unit-Tests                                          |
 | 10  | Card                    | `cards/`                                                                                                                                                                                                                                                                                                                                                                                                                                | 10            | Form- und Unit-Tests                                |
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                                                                                                                                                                                                                                                                          | 10            | Reducer-Tests                                       |
 | 12  | Schale                  | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                                                                                                                                                                                                                                                                             | 27            | Klickliste                                          |
