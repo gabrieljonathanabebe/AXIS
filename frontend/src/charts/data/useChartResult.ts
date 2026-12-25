@@ -20,7 +20,7 @@ import type { ResolvedChartData } from './resolveChartData'
 type ChartRequest = { datasetId: string; query: ChartQueryRequest }
 
 /** What a chart draws: its groups or its points, and what is highlighted. */
-type ChartResult = {
+export type ChartResult = {
   result: ChartQueryResult | null
   highlight: ChartQueryResult | null
   points: PointsQueryResult | null
