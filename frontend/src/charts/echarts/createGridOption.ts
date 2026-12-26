@@ -3,10 +3,13 @@ import type { ChartCoordinates } from '@/charts/chartTypeDefinitions'
 import type { Side } from '@/shared/blocks/anchor'
 
 // ===== CONSTANTS =============================================================
-/** Room for axis labels and titles on each side of the plot. */
+/**
+ * Room for the axis labels on each side of the plot; the axis titles have
+ * areas of their own next to the canvas.
+ */
 const BASE_GRID = {
-  bottom: 48,
-  left: 64,
+  bottom: 24,
+  left: 44,
   right: 32,
   top: 28,
 } satisfies Record<Side, number>

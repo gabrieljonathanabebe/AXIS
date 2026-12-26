@@ -273,13 +273,13 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`ChartColorScale.tsx`** – **bleibt** → Zeichenteil der Farbskala (S7)<br>Ziel: `charts/appearance/colorScale/ChartColorScale.tsx`
 
-| Symbol                 | Art         | Urteil | Ziel                                | Stück | Quelle  |
-| ---------------------- | ----------- | ------ | ----------------------------------- | ----- | ------- |
-| `ScaleStyle`           | Typ, intern | bleibt |                                     |       | manuell |
-| `ChartColorScaleProps` | Typ, intern | bleibt | neu: `appearance`, `data`, `result` | S7    | manuell |
-| `TicksStyle`           | Typ, intern | bleibt |                                     |       | manuell |
-| `TickStyle`            | Typ, intern | bleibt |                                     |       | manuell |
-| `ChartColorScale`      | Komponente  | bleibt |                                     | S7    | manuell |
+| Symbol                 | Art         | Urteil | Ziel                                                       | Stück | Quelle  |
+| ---------------------- | ----------- | ------ | ---------------------------------------------------------- | ----- | ------- |
+| `ScaleStyle`           | Typ, intern | bleibt |                                                            |       | manuell |
+| `ChartColorScaleProps` | Typ, intern | bleibt | neu: `appearance`, `data`, `plotInsets`, `result`, `scale` | S7    | manuell |
+| `TicksStyle`           | Typ, intern | bleibt |                                                            |       | manuell |
+| `TickStyle`            | Typ, intern | bleibt |                                                            |       | manuell |
+| `ChartColorScale`      | Komponente  | bleibt |                                                            | S7    | manuell |
 
 **`ChartItem.tsx`** – **umbenannt** → `ChartContent.tsx` (S7)<br>Ziel: `charts/ChartContent.tsx`
 
@@ -291,11 +291,11 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`ChartLegend.tsx`** – **bleibt** → Zeichenteil der Legende (S7)<br>Ziel: `charts/appearance/legend/ChartLegend.tsx`
 
-| Symbol             | Art         | Urteil   | Ziel                                       | Stück | Quelle  |
-| ------------------ | ----------- | -------- | ------------------------------------------ | ----- | ------- |
-| `LegendSymbol`     | Typ, intern | zieht um | zu den Chart-Typen (`legend.items.symbol`) | S7    | manuell |
-| `ChartLegendProps` | Typ, intern | bleibt   | neu: `entries`, `appearance`               | S7    | manuell |
-| `ChartLegend`      | Komponente  | bleibt   |                                            | S7    | manuell |
+| Symbol             | Art         | Urteil   | Ziel                                                                                                  | Stück | Quelle  |
+| ------------------ | ----------- | -------- | ----------------------------------------------------------------------------------------------------- | ----- | ------- |
+| `LegendSymbol`     | Typ, intern | zieht um | zu den Chart-Typen (`legend.items.symbol`)                                                            | S7    | manuell |
+| `ChartLegendProps` | Typ, intern | bleibt   | neu: `appearance`, `entries`, `hiddenNames`, `inactiveColor`, `plotInsets`, `onEmphasize`, `onToggle` | S7    | manuell |
+| `ChartLegend`      | Komponente  | bleibt   |                                                                                                       | S7    | manuell |
 
 **`EChartCanvas.css`** – **umbenannt** → `EChart.css` (S7)<br>Ziel: `charts/EChart.css`
 
@@ -2607,6 +2607,7 @@ liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 | `PartTitle.css`                  | 9     | `charts/ChartColorScale.css` (`.chart-color-scale-title`)                                    |                                       |
 | `PartTitle.tsx`                  | 9     | neu: Achsentitel und Titel der Farbskala als HTML (8.5)                                      | `PartTitle`                           |
 | `appearanceForms.test.ts`        | 8     | neu: Form-Regeln je Section, Groups je Mark                                                  |                                       |
+| `getSidePlaceStyle.ts`           | 9     | neu: Platz von Legende und Farbskala an ihrer Seite, am Plot ausgerichtet                    | `getSidePlaceStyle`                   |
 | `resolveChartAppearance.test.ts` | 8     | neu: kein `null` aus dem Stil übrig, Auto je Typ, eigene Werte bleiben                       |                                       |
 | `resolveChartAppearance.ts`      | 8     | neu: macht jedes `null` aus Typ und Stil zu einem Wert; gibt `ChartAppearance` zurück (11.5) | `resolveChartAppearance`              |
 | `symbol.ts`                      | 8     | `charts/types.ts` (`ScatterSymbol`); Symbole von Punkten und Legende                         | `CHART_SYMBOL_OPTIONS`, `ChartSymbol` |

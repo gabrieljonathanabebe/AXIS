@@ -1,4 +1,3 @@
-import { getDefaultAxisTitle } from '@/charts/data/getChartTitle'
 import { createAxisLabelFormatter } from './createAxisLabelFormatter'
 import { createStrokeStyleOption } from './createStrokeStyleOption'
 import { createTextStyleOption } from './createTextStyleOption'
@@ -7,7 +6,6 @@ import type { XAxisComponentOption, YAxisComponentOption } from 'echarts'
 import type { AxisAppearance } from '@/charts/appearance/axes/axis'
 import type { ChartAppearance } from '@/charts/chartDefinition'
 import type { ResolvedChartData } from '@/charts/data/resolveChartData'
-import type { Title } from '@/shared/blocks/title'
 
 // ===== TYPES =================================================================
 type CreateAxesOptionsParams = {
@@ -22,16 +20,6 @@ type AxesOptions = {
 }
 
 // ===== HELPERS ===============================================================
-/**
- * Name ECharts shows at an axis: the own title text, else the field.
- * @param title Title of the axis.
- * @param fallback Name of the field on the axis.
- * @returns The name, or an empty one while the title is hidden.
- */
-function getAxisName(title: Title, fallback: string): string {
-  return title.visible ? (title.text ?? fallback) : ''
-}
-
 /**
  * Shows every n-th category, so about the chosen number of labels stand.
  * @param tickCount Chosen number of labels, or null for ECharts.
@@ -82,7 +70,8 @@ function createSplitLineOption(
 /**
  * Creates both axes of a cartesian chart. An aggregated chart has its
  * categories on X, a chart of points numbers on both axes. Labels, line
- * and gridlines follow their axis: a hidden axis hides them too.
+ * and gridlines follow their axis: a hidden axis hides them too. The
+ * titles are HTML next to the canvas, so the axes have no name.
  * @param params Appearance, categories on X and resolved data.
  * @returns X and Y axis for ECharts.
  */
@@ -111,10 +100,6 @@ export function createAxesOptions({
       data: isCategoryXAxis ? categories : undefined,
       max: xAxis.range.max ?? undefined,
       min: xAxis.range.min ?? undefined,
-      name: getAxisName(xAxis.title, getDefaultAxisTitle(data, 'x')),
-      nameGap: 32,
-      nameLocation: 'middle',
-      nameTextStyle: createTextStyleOption(xAxis.title.textStyle),
       show: xAxis.visible,
       splitLine: createSplitLineOption(xAxis),
       splitNumber: isCategoryXAxis
@@ -135,10 +120,6 @@ export function createAxesOptions({
       },
       max: yAxis.range.max ?? undefined,
       min: yAxis.range.min ?? undefined,
-      name: getAxisName(yAxis.title, getDefaultAxisTitle(data, 'y')),
-      nameGap: 48,
-      nameLocation: 'middle',
-      nameTextStyle: createTextStyleOption(yAxis.title.textStyle),
       show: yAxis.visible,
       splitLine: createSplitLineOption(yAxis),
       splitNumber: yAxis.labels.tickCount ?? undefined,

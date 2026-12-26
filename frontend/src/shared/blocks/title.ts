@@ -1,6 +1,7 @@
 import { ALIGNMENT_OPTIONS } from './alignment'
-import { TEXT_STYLE_GROUP_FORM } from './textStyle'
+import { getTextStyleCss, TEXT_STYLE_GROUP_FORM } from './textStyle'
 
+import type { CSSProperties } from 'react'
 import type { GroupForm } from '@/shared/ui/form/Group'
 import type { Alignment } from './alignment'
 import type { TextStyle } from './textStyle'
@@ -42,6 +43,23 @@ export const DEFAULT_TITLE: Title = {
  */
 export function toTitleText(typed: string): string | null {
   return typed.trim() === '' ? null : typed
+}
+
+/**
+ * Turns a title into CSS for HTML, the same for every title: its text
+ * style and alignment; without wrap one line cut off with "…", with wrap
+ * broken into lines, inside long words too.
+ * @param title Title, e.g. of an axis.
+ * @returns Text style, alignment and wrapping as inline style.
+ */
+export function getTitleCss(title: Title): CSSProperties {
+  return {
+    ...getTextStyleCss(title.textStyle),
+    textAlign: title.alignment,
+    ...(title.wrap
+      ? { overflowWrap: 'anywhere', whiteSpace: 'normal' }
+      : { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }),
+  }
 }
 
 // ===== FORM ==================================================================
