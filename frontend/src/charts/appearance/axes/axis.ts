@@ -48,7 +48,7 @@ const AXIS_RANGE_GROUP_FORM: GroupForm<AxisRange> = {
  */
 export function createAxisSectionForm(
   axis: 'x' | 'y',
-): SectionForm<AxisAppearance, ChartFormContext> {
+): SectionForm<AxisAppearance, ChartFormContext, 'xAxis' | 'yAxis'> {
   const isX = axis === 'x'
   return {
     eye: 'visible',

@@ -7,11 +7,15 @@ import type { BooleanKeyOf, GroupEntry } from './Group'
  * the order they stand in, its icon in the row of parts, and the eye in
  * its head if it has one.
  */
-export type SectionForm<T, TContext extends AnyFormContext = AnyFormContext> = {
+export type SectionForm<
+  T,
+  TContext extends AnyFormContext = AnyFormContext,
+  TKey extends string = string,
+> = {
   eye?: BooleanKeyOf<T>
   groups: GroupEntry<T, TContext>[]
   icon: LucideIcon
-  key: string
+  key: TKey
   title: string
   when?: (setup: TContext['setup']) => boolean
 }

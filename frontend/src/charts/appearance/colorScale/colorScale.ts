@@ -65,7 +65,8 @@ const COLOR_SCALE_SIZE_GROUP_FORM: GroupForm<ColorScaleSize> = {
  */
 export const COLOR_SCALE_SECTION_FORM: SectionForm<
   ColorScaleAppearance,
-  ChartFormContext
+  ChartFormContext,
+  'colorScale'
 > = {
   eye: 'visible',
   groups: [

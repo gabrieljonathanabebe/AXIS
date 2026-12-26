@@ -1,7 +1,25 @@
+import { ChartColumn } from 'lucide-react'
+
+import {
+  AGGREGATION_CONTROL_FORM,
+  MEASURE_AGGREGATION_CONTROL_FORM,
+} from '@/queries/aggregations'
 import { createMarkEffect } from '@/shared/blocks/markEffect'
 import { DEFAULT_NUMBER_FORMAT } from '@/shared/blocks/numberFormat'
 import { createSolidPaint } from '@/shared/blocks/paint'
+import { TIME_GRAIN_CONTROL_FORM } from '@/shared/blocks/timeGrain'
 import { DEFAULT_TITLE } from '@/shared/blocks/title'
+import { createAxisSectionForm } from './appearance/axes/axis'
+import { COLOR_SCALE_SECTION_FORM } from './appearance/colorScale/colorScale'
+import { LEGEND_SECTION_FORM } from './appearance/legend/legend'
+import { MARKS_SECTION_FORM } from './appearance/marks/marks'
+import { TOOLTIP_SECTION_FORM } from './appearance/tooltip/tooltip'
+import ChartContent from './ChartContent'
+import { chartTypeDefinitions } from './chartTypeDefinitions'
+import { getChartFieldSlots, setChartField } from './data/chartFieldSlots'
+import { getDefaultChartTitle } from './data/getChartTitle'
+import { ORDER_GROUP_FORM } from './data/order'
+import { resolveChartData } from './data/resolveChartData'
 
 import type { Aggregation } from '@/queries/aggregations'
 import type { TimeGrain } from '@/shared/api/schema'
@@ -11,6 +29,7 @@ import type { Title } from '@/shared/blocks/title'
 import type {
   FormContext,
   VisualBase,
+  VisualDefinition,
 } from '@/visuals/definition/visualDefinition'
 import type { AxisAppearance } from './appearance/axes/axis'
 import type { AxisLabels } from './appearance/axes/axisLabels'
@@ -205,3 +224,71 @@ export type ChartFormContext = FormContext<
   ResolvedChartData,
   ChartTypeDefinition
 >
+
+// ===== DEFINITION ============================================================
+/** The blueprint of charts, with their resolved data and their types. */
+export type ChartDefinition = VisualDefinition<
+  Chart,
+  ResolvedChartData,
+  ChartTypeDefinition
+>
+
+/**
+ * Look of a new chart: the defaults, with data labels on for the types
+ * that start with them, e.g. a pie shows its shares right away.
+ * @param type Definition of the chart type.
+ * @returns The appearance of the new chart.
+ */
+function createChartAppearance(type: ChartTypeDefinition): ChartAppearance {
+  const { marks } = DEFAULT_CHART_APPEARANCE
+  return {
+    ...DEFAULT_CHART_APPEARANCE,
+    marks: {
+      ...marks,
+      labels: { ...marks.labels, visible: type.dataLabelsOnCreate },
+    },
+  }
+}
+
+/**
+ * Blueprint of a chart (4.1): its types, defaults, content, the sections
+ * of the Format tab and what the Setup tab edits. Container and title
+ * get their sections with the other kinds (8.4).
+ */
+export const chartDefinition: ChartDefinition = {
+  kind: 'chart',
+  label: 'Chart',
+  pluralLabel: 'Charts',
+  icon: ChartColumn,
+  types: chartTypeDefinitions,
+  defaultSize: { height: 14, width: 12 },
+  minSize: { height: 10, width: 6 },
+  defaultData: DEFAULT_CHART_DATA,
+  defaultAppearance: DEFAULT_CHART_APPEARANCE,
+  createAppearance: createChartAppearance,
+  resolveData: resolveChartData,
+  getDefaultTitle: getDefaultChartTitle,
+  Content: ChartContent,
+  sections: [
+    MARKS_SECTION_FORM,
+    createAxisSectionForm('x'),
+    createAxisSectionForm('y'),
+    LEGEND_SECTION_FORM,
+    COLOR_SCALE_SECTION_FORM,
+    TOOLTIP_SECTION_FORM,
+  ],
+  setup: [
+    {
+      form: ORDER_GROUP_FORM,
+      title: 'Order',
+      when: ({ data }) => data.order !== null,
+    },
+  ],
+  slotSettings: {
+    aggregation: AGGREGATION_CONTROL_FORM,
+    colorAggregation: MEASURE_AGGREGATION_CONTROL_FORM,
+    timeGrain: TIME_GRAIN_CONTROL_FORM,
+  },
+  getFieldSlots: getChartFieldSlots,
+  setField: setChartField,
+}
