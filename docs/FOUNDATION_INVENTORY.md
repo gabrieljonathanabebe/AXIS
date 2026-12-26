@@ -273,13 +273,13 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`ChartColorScale.tsx`** – **bleibt** → Zeichenteil der Farbskala (S7)<br>Ziel: `charts/appearance/colorScale/ChartColorScale.tsx`
 
-| Symbol                 | Art         | Urteil | Ziel                                | Stück | Quelle  |
-| ---------------------- | ----------- | ------ | ----------------------------------- | ----- | ------- |
-| `ScaleStyle`           | Typ, intern | bleibt |                                     |       | manuell |
-| `ChartColorScaleProps` | Typ, intern | bleibt | neu: `appearance`, `data`, `result` | S7    | manuell |
-| `TicksStyle`           | Typ, intern | bleibt |                                     |       | manuell |
-| `TickStyle`            | Typ, intern | bleibt |                                     |       | manuell |
-| `ChartColorScale`      | Komponente  | bleibt |                                     | S7    | manuell |
+| Symbol                 | Art         | Urteil | Ziel                                                       | Stück | Quelle  |
+| ---------------------- | ----------- | ------ | ---------------------------------------------------------- | ----- | ------- |
+| `ScaleStyle`           | Typ, intern | bleibt |                                                            |       | manuell |
+| `ChartColorScaleProps` | Typ, intern | bleibt | neu: `appearance`, `data`, `plotInsets`, `result`, `scale` | S7    | manuell |
+| `TicksStyle`           | Typ, intern | bleibt |                                                            |       | manuell |
+| `TickStyle`            | Typ, intern | bleibt |                                                            |       | manuell |
+| `ChartColorScale`      | Komponente  | bleibt |                                                            | S7    | manuell |
 
 **`ChartItem.tsx`** – **umbenannt** → `ChartContent.tsx` (S7)<br>Ziel: `charts/ChartContent.tsx`
 
@@ -291,11 +291,11 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`ChartLegend.tsx`** – **bleibt** → Zeichenteil der Legende (S7)<br>Ziel: `charts/appearance/legend/ChartLegend.tsx`
 
-| Symbol             | Art         | Urteil   | Ziel                                       | Stück | Quelle  |
-| ------------------ | ----------- | -------- | ------------------------------------------ | ----- | ------- |
-| `LegendSymbol`     | Typ, intern | zieht um | zu den Chart-Typen (`legend.items.symbol`) | S7    | manuell |
-| `ChartLegendProps` | Typ, intern | bleibt   | neu: `entries`, `appearance`               | S7    | manuell |
-| `ChartLegend`      | Komponente  | bleibt   |                                            | S7    | manuell |
+| Symbol             | Art         | Urteil   | Ziel                                                                                                  | Stück | Quelle  |
+| ------------------ | ----------- | -------- | ----------------------------------------------------------------------------------------------------- | ----- | ------- |
+| `LegendSymbol`     | Typ, intern | zieht um | zu den Chart-Typen (`legend.items.symbol`)                                                            | S7    | manuell |
+| `ChartLegendProps` | Typ, intern | bleibt   | neu: `appearance`, `entries`, `hiddenNames`, `inactiveColor`, `plotInsets`, `onEmphasize`, `onToggle` | S7    | manuell |
+| `ChartLegend`      | Komponente  | bleibt   |                                                                                                       | S7    | manuell |
 
 **`EChartCanvas.css`** – **umbenannt** → `EChart.css` (S7)<br>Ziel: `charts/EChart.css`
 
@@ -773,11 +773,11 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ChartContentContext` | Typ | umbenannt | `PlotInput`: `data`, `appearance`, `result`, `selection`, `style` | S7, S11 | manuell |
 | `ChartContentBuilder` | Typ | entfällt  | Auswahl nach Eigenschaften statt Tabelle nach Typnamen            | S7      | manuell |
 
-**`createAggregatedChartContent.ts`** – **umbenannt** → `createCartesianPlot.ts` (S11)<br>Ziel: `charts/echarts/plot/createCartesianPlot.ts`
+**`createAggregatedChartContent.ts`** – **umbenannt** → `createAggregatedCartesianPlot.ts` (S11)<br>Ziel: `charts/echarts/plot/createAggregatedCartesianPlot.ts`
 
-| Symbol                         | Art      | Urteil    | Ziel                  | Stück | Quelle  |
-| ------------------------------ | -------- | --------- | --------------------- | ----- | ------- |
-| `createAggregatedChartContent` | Funktion | umbenannt | `createCartesianPlot` | S11   | manuell |
+| Symbol                         | Art      | Urteil    | Ziel                            | Stück | Quelle  |
+| ------------------------------ | -------- | --------- | ------------------------------- | ----- | ------- |
+| `createAggregatedChartContent` | Funktion | umbenannt | `createAggregatedCartesianPlot` | S11   | manuell |
 
 **`createAggregatedSeriesOption.ts`** – **bleibt** → neue Eingaben: aufgelöste Daten und Optik (S7)<br>Ziel: `charts/echarts/plot/createAggregatedSeriesOption.ts`
 
@@ -798,21 +798,21 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `chartContentBuilders` | Konstante, intern | entfällt  | `createPlot` wählt nach `dataMode` und `coordinates` | S7, S11 | manuell |
 | `createChartContent`   | Funktion          | umbenannt | `createPlot`: nach `dataMode` und `coordinates`      | S7, S11 | manuell |
 
-**`createPieChartContent.ts`** – **umbenannt** → `createRadialPlot.ts` (S11)<br>Ziel: `charts/echarts/plot/createRadialPlot.ts`
+**`createPieChartContent.ts`** – **umbenannt** → `createAggregatedRadialPlot.ts` (S11)<br>Ziel: `charts/echarts/plot/createAggregatedRadialPlot.ts`
 
-| Symbol                  | Art      | Urteil    | Ziel               | Stück | Quelle  |
-| ----------------------- | -------- | --------- | ------------------ | ----- | ------- |
-| `createPieChartContent` | Funktion | umbenannt | `createRadialPlot` | S11   | manuell |
+| Symbol                  | Art      | Urteil    | Ziel                         | Stück | Quelle  |
+| ----------------------- | -------- | --------- | ---------------------------- | ----- | ------- |
+| `createPieChartContent` | Funktion | umbenannt | `createAggregatedRadialPlot` | S11   | manuell |
 
-**`createScatterChartContent.ts`** – **umbenannt** → `createPointsPlot.ts` (S11)<br>Ziel: `charts/echarts/plot/createPointsPlot.ts`
+**`createScatterChartContent.ts`** – **umbenannt** → `createPointsCartesianPlot.ts` (S11)<br>Ziel: `charts/echarts/plot/createPointsCartesianPlot.ts`
 
-| Symbol                      | Art         | Urteil    | Ziel                       | Stück | Quelle  |
-| --------------------------- | ----------- | --------- | -------------------------- | ----- | ------- |
-| `ScatterValue`              | Typ, intern | umbenannt | `PointValue`               | S11   | manuell |
-| `ScatterData`               | Typ, intern | umbenannt | `PointsData`               | S11   | manuell |
-| `ScatterSymbolSize`         | Typ, intern | umbenannt | `PointSymbolSize`          | S11   | manuell |
-| `CreateScatterSeriesParams` | Typ, intern | umbenannt | `CreatePointsSeriesParams` | S11   | manuell |
-| `createScatterChartContent` | Funktion    | umbenannt | `createPointsPlot`         | S11   | manuell |
+| Symbol                      | Art         | Urteil    | Ziel                        | Stück | Quelle  |
+| --------------------------- | ----------- | --------- | --------------------------- | ----- | ------- |
+| `ScatterValue`              | Typ, intern | umbenannt | `PointValue`                | S11   | manuell |
+| `ScatterData`               | Typ, intern | umbenannt | `PointsData`                | S11   | manuell |
+| `ScatterSymbolSize`         | Typ, intern | umbenannt | `PointSymbolSize`           | S11   | manuell |
+| `CreateScatterSeriesParams` | Typ, intern | umbenannt | `CreatePointsSeriesParams`  | S11   | manuell |
+| `createScatterChartContent` | Funktion    | umbenannt | `createPointsCartesianPlot` | S11   | manuell |
 
 **`selectionStyle.ts`** – **bleibt**<br>Ziel: `charts/echarts/plot/selectionStyle.ts`
 
@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (340 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2547,16 +2547,18 @@ liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/`
 
-| Datei                        | Slice     | aus                                               | Symbole                                                                                                                                                                                                                              |
-| ---------------------------- | --------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ChartContent.tsx`           | 9         | `charts/ChartItem.tsx`, `charts/EChartCanvas.tsx` | `ChartContent`                                                                                                                                                                                                                       |
-| `EChart.css`                 | 9         | `charts/EChartCanvas.css`                         |                                                                                                                                                                                                                                      |
-| `EChart.tsx`                 | 9         | `charts/EChartCanvas.tsx`                         | `EChart`, `EChartProps`                                                                                                                                                                                                              |
-| `chartDefinition.ts`         | 7 / 8 / 9 | `charts/chartObject.ts`, `charts/types.ts`        | `Chart`, `ChartAppearance`, `ChartData`, `ChartFormContext`, `DEFAULT_CHART_APPEARANCE`, `DEFAULT_CHART_DATA`, `chartDefinition`                                                                                                     |
-| `chartIcons.ts`              | 7         | `charts/chartIcons.ts`                            | `BarLabelInside`, `BarLabelTop`, `IconElement`, `PointLabelInside`, `PointLabelRight`, `PointLabelTop`, `SliceLabelInside`, `SliceLabelOutside`                                                                                      |
-| `chartTypeDefinitions.ts`    | 7         | `charts/chartDefinitions.ts`, `charts/types.ts`   | `ChartCoordinates`, `ChartDataMode`, `ChartEncoding`, `ChartMark`, `ChartType`, `ChartTypeDefinition`, `DataLabelPlacement`, `EncodingDefinition`, `EncodingKey`, `TooltipTrigger`, `chartTypeDefinitions`, `getChartTypeDefinition` |
-| `getNumericDomain.ts`        | 9         | `charts/getNumericDomain.ts`                      | `NumericDomain`, `getNumericDomain`                                                                                                                                                                                                  |
-| `usePrefersReducedMotion.ts` | 9         | `charts/usePrefersReducedMotion.ts`               | `usePrefersReducedMotion`                                                                                                                                                                                                            |
+| Datei                        | Slice     | aus                                                                                                | Symbole                                                                                                                                                                                                                              |
+| ---------------------------- | --------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ChartContent.css`           | 9         | neu: Raster mit eigenen Bereichen für Achsentitel                                                  |                                                                                                                                                                                                                                      |
+| `ChartContent.tsx`           | 9         | `charts/ChartItem.tsx`, `charts/EChartCanvas.tsx`                                                  | `ChartContent`                                                                                                                                                                                                                       |
+| `EChart.css`                 | 9         | `charts/EChartCanvas.css`                                                                          |                                                                                                                                                                                                                                      |
+| `EChart.tsx`                 | 9         | `charts/EChartCanvas.tsx`                                                                          | `EChart`, `EChartEmphasis`, `EChartProps`                                                                                                                                                                                            |
+| `chartDefinition.test.ts`    | 9         | neu: jeder Schlüssel von `data` genau einmal bearbeitet; Labels beim Anlegen nur bei Pie und Donut |                                                                                                                                                                                                                                      |
+| `chartDefinition.ts`         | 7 / 8 / 9 | `charts/chartObject.ts`, `charts/types.ts`                                                         | `Chart`, `ChartAppearance`, `ChartData`, `ChartDefinition`, `ChartFormContext`, `DEFAULT_CHART_APPEARANCE`, `DEFAULT_CHART_DATA`, `chartDefinition`                                                                                  |
+| `chartIcons.ts`              | 7         | `charts/chartIcons.ts`                                                                             | `BarLabelInside`, `BarLabelTop`, `IconElement`, `PointLabelInside`, `PointLabelRight`, `PointLabelTop`, `SliceLabelInside`, `SliceLabelOutside`                                                                                      |
+| `chartTypeDefinitions.ts`    | 7         | `charts/chartDefinitions.ts`, `charts/types.ts`                                                    | `ChartCoordinates`, `ChartDataMode`, `ChartEncoding`, `ChartMark`, `ChartType`, `ChartTypeDefinition`, `DataLabelPlacement`, `EncodingDefinition`, `EncodingKey`, `TooltipTrigger`, `chartTypeDefinitions`, `getChartTypeDefinition` |
+| `getNumericDomain.ts`        | 9         | `charts/getNumericDomain.ts`                                                                       | `NumericDomain`, `getNumericDomain`                                                                                                                                                                                                  |
+| `usePrefersReducedMotion.ts` | 9         | `charts/usePrefersReducedMotion.ts`                                                                | `usePrefersReducedMotion`                                                                                                                                                                                                            |
 
 ## `charts/appearance/axes/`
 
@@ -2602,18 +2604,23 @@ liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/appearance/`
 
-| Datei                            | Slice | aus                                                                                          | Symbole                               |
-| -------------------------------- | ----- | -------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `appearanceForms.test.ts`        | 8     | neu: Form-Regeln je Section, Groups je Mark                                                  |                                       |
-| `resolveChartAppearance.test.ts` | 8     | neu: kein `null` aus dem Stil übrig, Auto je Typ, eigene Werte bleiben                       |                                       |
-| `resolveChartAppearance.ts`      | 8     | neu: macht jedes `null` aus Typ und Stil zu einem Wert; gibt `ChartAppearance` zurück (11.5) | `resolveChartAppearance`              |
-| `symbol.ts`                      | 8     | `charts/types.ts` (`ScatterSymbol`); Symbole von Punkten und Legende                         | `CHART_SYMBOL_OPTIONS`, `ChartSymbol` |
+| Datei                            | Slice | aus                                                                                                   | Symbole                               |
+| -------------------------------- | ----- | ----------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `PartTitle.css`                  | 9     | `charts/ChartColorScale.css` (`.chart-color-scale-title`)                                             |                                       |
+| `PartTitle.tsx`                  | 9     | neu: Achsentitel und Titel der Farbskala als HTML (8.5)                                               | `PartTitle`                           |
+| `appearanceForms.test.ts`        | 8     | neu: Form-Regeln je Section, Groups je Mark                                                           |                                       |
+| `getSidePlaceStyle.ts`           | 9     | neu: Platz von Legende und Farbskala an ihrer Seite; Padding, das auch Achsentitel am Plot ausrichtet | `getPlotPadding`, `getSidePlaceStyle` |
+| `resolveChartAppearance.test.ts` | 8     | neu: kein `null` aus dem Stil übrig, Auto je Typ, eigene Werte bleiben                                |                                       |
+| `resolveChartAppearance.ts`      | 8     | neu: macht jedes `null` aus Typ und Stil zu einem Wert; gibt `ChartAppearance` zurück (11.5)          | `resolveChartAppearance`              |
+| `symbol.ts`                      | 8     | `charts/types.ts` (`ScatterSymbol`); Symbole von Punkten und Legende                                  | `CHART_SYMBOL_OPTIONS`, `ChartSymbol` |
 
 ## `charts/appearance/tooltip/`
 
-| Datei        | Slice | aus               | Symbole                                     |
-| ------------ | ----- | ----------------- | ------------------------------------------- |
-| `tooltip.ts` | 8     | `charts/types.ts` | `TOOLTIP_SECTION_FORM`, `TooltipAppearance` |
+| Datei              | Slice | aus                                                         | Symbole                                     |
+| ------------------ | ----- | ----------------------------------------------------------- | ------------------------------------------- |
+| `ChartTooltip.css` | 9     | `charts/EChartCanvas.css` (Tooltip-Zeilen)                  |                                             |
+| `ChartTooltip.tsx` | 9     | neu: Fläche (`SurfaceLayers`) und Zeilen des Tooltips (8.5) | `ChartTooltip`                              |
+| `tooltip.ts`       | 8     | `charts/types.ts`                                           | `TOOLTIP_SECTION_FORM`, `TooltipAppearance` |
 
 ## `charts/data/`
 
@@ -2630,44 +2637,46 @@ liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 | `order.ts`                 | 7     | `charts/data/categoryOrderOptions.ts`, `charts/types.ts`                           | `ChartLimit`, `ChartSort`, `ORDER_GROUP_FORM`, `SORT_OPTIONS`, `getLimitKey`, `getLimitOptions`, `getSortKey` |
 | `resolveChartData.test.ts` | 7     | `charts/getEffectiveCategoryOrder.test.ts`, `charts/getEffectiveTimeGrain.test.ts` |                                                                                                               |
 | `resolveChartData.ts`      | 7     | neu: macht `null` und Felder zu `ResolvedChartData`                                | `ColorMode`, `ResolvedChartData`, `resolveChartData`                                                          |
-| `useChartResult.ts`        | 7     | neu: eine Abfrage je Chart                                                         | `useChartResult`                                                                                              |
+| `useChartResult.ts`        | 7 / 9 | neu: eine Abfrage je Chart; `ChartResult` exportiert für `PlotInput` (Slice 9)     | `ChartResult`, `useChartResult`                                                                               |
 
 ## `charts/echarts/`
 
-| Datei                                    | Slice | aus                                                     | Symbole                                                                                                                    |
-| ---------------------------------------- | ----- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `createAxesOptions.ts`                   | 9     | `charts/echarts/createAxesOptions.ts`                   | `AxesOptions`, `CreateAxesOptionsParams`, `createAxesOptions`                                                              |
-| `createAxisLabelFormatter.ts`            | 9     | `charts/echarts/createAxisLabelFormatter.ts`            | `AxisLabelFormatter`, `AxisLabelValue`, `createAxisDateFormatter`, `createAxisLabelFormatter`, `createAxisNumberFormatter` |
-| `createBrushOption.ts`                   | 9     | `charts/echarts/createBrushOption.ts`                   | `createBrushOption`, `syncBrush`                                                                                           |
-| `createColor.ts`                         | 9     | `charts/echarts/resolveColor.ts`                        | `createColor`, `getPaletteColor`                                                                                           |
-| `createContinuousColorVisualMap.test.ts` | 9     | `charts/echarts/createContinuousColorVisualMap.test.ts` |                                                                                                                            |
-| `createContinuousColorVisualMap.ts`      | 9     | `charts/echarts/createContinuousColorVisualMap.ts`      | `CreateContinuousColorVisualMapParams`, `createContinuousColorVisualMap`, `getVisualMapColors`                             |
-| `createEChartOption.ts`                  | 9     | `charts/echarts/createEChartOption.ts`                  | `EChartOptionContext`, `EChartRender`, `createEChartOption`                                                                |
-| `createEffectOption.ts`                  | 9     | `charts/echarts/createEffectOption.ts`                  | `EffectOption`, `createEffectOption`                                                                                       |
-| `createFillOption.ts`                    | 9     | `charts/echarts/createFillOption.ts`                    | `FillOption`, `createFillOption`                                                                                           |
-| `createGridOption.ts`                    | 9     | `charts/echarts/createGridOption.ts`                    | `createGridOption`, `getPlotInsets`                                                                                        |
-| `createLegendOption.ts`                  | 9     | `charts/echarts/createLegendOption.ts`                  | `LegendEntry`, `createLegendOption`                                                                                        |
-| `createPaintColor.test.ts`               | 9     | `charts/echarts/createPaintColor.test.ts`               |                                                                                                                            |
-| `createPaintColor.ts`                    | 9     | `charts/echarts/createPaintColor.ts`                    | `ColorStops`, `PaintColor`, `createPaintColor`                                                                             |
-| `createSelectionFromEvent.ts`            | 9     | `charts/echarts/createSelectionFromEvent.ts`            | `BrushEndEvent`, `createSelectionFromBrush`, `createSelectionFromEvent`                                                    |
-| `createSeriesLabelOption.ts`             | 9     | `charts/echarts/createSeriesLabelOption.ts`             | `LabelParams`, `SeriesLabelOption`, `createLabelNumberFormatter`, `createSeriesLabelOption`                                |
-| `createStrokeStyleOption.ts`             | 9     | `charts/echarts/createStrokeStyleOption.ts`             | `BorderOption`, `StrokeStyleOption`, `createBorderOption`, `createStrokeStyleOption`                                       |
-| `createTextStyleOption.ts`               | 9     | `charts/echarts/createTextStyleOption.ts`               | `TextStyleOption`, `createTextStyleOption`                                                                                 |
-| `createTooltipFormatter.ts`              | 9     | `charts/echarts/createTooltipFormatter.ts`              | `CreateTooltipFormatterParams`, `TooltipFormatter`, `TooltipParam`, `TooltipValue`, `createTooltipFormatter`               |
-| `createTooltipOption.ts`                 | 9     | `charts/echarts/createTooltipOption.ts`                 | `CreateTooltipOptionsParams`, `createTooltipOption`                                                                        |
+| Datei                                    | Slice | aus                                                                                                   | Symbole                                                                                                                                      |
+| ---------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createAxesOptions.ts`                   | 9     | `charts/echarts/createAxesOptions.ts`                                                                 | `AxesOptions`, `CreateAxesOptionsParams`, `createAxesOptions`                                                                                |
+| `createAxisLabelFormatter.ts`            | 9     | `charts/echarts/createAxisLabelFormatter.ts`                                                          | `AxisLabelFormatter`, `AxisLabelValue`, `createAxisDateFormatter`, `createAxisLabelFormatter`, `createAxisNumberFormatter`                   |
+| `createBrushOption.ts`                   | 9     | `charts/echarts/createBrushOption.ts`                                                                 | `createBrushOption`, `syncBrush`                                                                                                             |
+| `createColor.ts`                         | 9     | `charts/echarts/resolveColor.ts`                                                                      | `createColor`, `getPaletteColor`                                                                                                             |
+| `createContinuousColorVisualMap.test.ts` | 9     | `charts/echarts/createContinuousColorVisualMap.test.ts`                                               |                                                                                                                                              |
+| `createContinuousColorVisualMap.ts`      | 9     | `charts/echarts/createContinuousColorVisualMap.ts`                                                    | `CreateContinuousColorVisualMapParams`, `createContinuousColorVisualMap`, `getVisualMapColors`                                               |
+| `createEChartOption.ts`                  | 9     | `charts/echarts/createEChartOption.ts`                                                                | `EChartOptionContext`, `EChartRender`, `createEChartOption`                                                                                  |
+| `createEffectOption.ts`                  | 9     | `charts/echarts/createEffectOption.ts`                                                                | `EffectOption`, `createEffectOption`                                                                                                         |
+| `createFillOption.ts`                    | 9     | `charts/echarts/createFillOption.ts`                                                                  | `FillOption`, `createFillOption`                                                                                                             |
+| `createGridOption.ts`                    | 9     | `charts/echarts/createGridOption.ts`                                                                  | `createGridOption`, `getPlotInsets`                                                                                                          |
+| `createLegendOption.ts`                  | 9     | `charts/echarts/createLegendOption.ts`                                                                | `LegendEntry`, `createLegendOption`                                                                                                          |
+| `createPaintColor.test.ts`               | 9     | `charts/echarts/createPaintColor.test.ts`                                                             |                                                                                                                                              |
+| `createPaintColor.ts`                    | 9     | `charts/echarts/createPaintColor.ts`                                                                  | `ColorStops`, `PaintColor`, `createPaintColor`                                                                                               |
+| `createSelectionFromEvent.test.ts`       | 9     | neu: Kategorie, Zeitraum, Farbkategorie eines Punkts, Bereich aus dem Brush                           |                                                                                                                                              |
+| `createSelectionFromEvent.ts`            | 9     | `charts/echarts/createSelectionFromEvent.ts`                                                          | `BrushEndEvent`, `createSelectionFromBrush`, `createSelectionFromEvent`                                                                      |
+| `createSeriesLabelOption.ts`             | 9     | `charts/echarts/createSeriesLabelOption.ts`                                                           | `LabelParams`, `SeriesLabelOption`, `createLabelNumberFormatter`, `createSeriesLabelOption`                                                  |
+| `createStrokeStyleOption.ts`             | 9     | `charts/echarts/createStrokeStyleOption.ts`                                                           | `BorderOption`, `StrokeStyleOption`, `createBorderOption`, `createStrokeStyleOption`                                                         |
+| `createTextStyleOption.ts`               | 9     | `charts/echarts/createTextStyleOption.ts`                                                             | `TextStyleOption`, `createTextStyleOption`                                                                                                   |
+| `createTooltipFormatter.test.ts`         | 9     | neu: Name und Format der Werte, ausgewählter Teil, Zeilen eines Punkts                                |                                                                                                                                              |
+| `createTooltipFormatter.ts`              | 9     | `charts/echarts/createTooltipFormatter.ts`; liefert den Inhalt als Daten, `ChartTooltip` zeichnet ihn | `CreateTooltipFormatterParams`, `TooltipContent`, `TooltipFormatter`, `TooltipParam`, `TooltipRow`, `TooltipValue`, `createTooltipFormatter` |
+| `createTooltipOption.ts`                 | 9     | `charts/echarts/createTooltipOption.ts`                                                               | `createTooltipOption`                                                                                                                        |
 
 ## `charts/echarts/plot/`
 
-| Datei                             | Slice | aus                                                      | Symbole                                                                                                                |
-| --------------------------------- | ----- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `createAggregatedSeriesOption.ts` | 9     | `charts/echarts/content/createAggregatedSeriesOption.ts` | `AggregatedSeriesData`, `AggregatedSeriesOption`, `CreateAggregatedSeriesOptionParams`, `createAggregatedSeriesOption` |
-| `createCartesianPlot.ts`          | 9     | `charts/echarts/content/createAggregatedChartContent.ts` | `createCartesianPlot`                                                                                                  |
-| `createPlot.test.ts`              | 9     | `charts/echarts/content/createChartContent.test.ts`      |                                                                                                                        |
-| `createPlot.ts`                   | 9     | `charts/echarts/content/createChartContent.ts`           | `createPlot`                                                                                                           |
-| `createPointsPlot.ts`             | 9     | `charts/echarts/content/createScatterChartContent.ts`    | `CreatePointsSeriesParams`, `PointSymbolSize`, `PointValue`, `PointsData`, `createPointsPlot`                          |
-| `createRadialPlot.ts`             | 9     | `charts/echarts/content/createPieChartContent.ts`        | `createRadialPlot`                                                                                                     |
-| `plotTypes.ts`                    | 9     | `charts/echarts/content/chartContentTypes.ts`            | `PlotInput`, `PlotOption`                                                                                              |
-| `selectionStyle.ts`               | 9     | `charts/echarts/content/selectionStyle.ts`               | `HIGHLIGHT_SERIES_PREFIX`                                                                                              |
+| Datei                              | Slice | aus                                                      | Symbole                                                                                                                |
+| ---------------------------------- | ----- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `createAggregatedCartesianPlot.ts` | 9     | `charts/echarts/content/createAggregatedChartContent.ts` | `createAggregatedCartesianPlot`                                                                                        |
+| `createAggregatedRadialPlot.ts`    | 9     | `charts/echarts/content/createPieChartContent.ts`        | `createAggregatedRadialPlot`                                                                                           |
+| `createAggregatedSeriesOption.ts`  | 9     | `charts/echarts/content/createAggregatedSeriesOption.ts` | `AggregatedSeriesData`, `AggregatedSeriesOption`, `CreateAggregatedSeriesOptionParams`, `createAggregatedSeriesOption` |
+| `createPlot.test.ts`               | 9     | `charts/echarts/content/createChartContent.test.ts`      |                                                                                                                        |
+| `createPlot.ts`                    | 9     | `charts/echarts/content/createChartContent.ts`           | `createPlot`                                                                                                           |
+| `createPointsCartesianPlot.ts`     | 9     | `charts/echarts/content/createScatterChartContent.ts`    | `CreatePointsSeriesParams`, `PointSymbolSize`, `PointValue`, `PointsData`, `createPointsCartesianPlot`                 |
+| `plotTypes.ts`                     | 9     | `charts/echarts/content/chartContentTypes.ts`            | `PlotInput`, `PlotOption`                                                                                              |
+| `selectionStyle.ts`                | 9     | `charts/echarts/content/selectionStyle.ts`               | `HIGHLIGHT_SERIES_PREFIX`                                                                                              |
 
 ## `dashboard/`
 
@@ -2813,7 +2822,8 @@ liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 | `textStyle.ts`       | 4     | `shared/textStyle.ts`, `shared/ui/groups/fontFaceOptions.ts`                          | `FONT_FACES`, `FontFace`, `TEXT_STYLE_GROUP_FORM`, `TextStyle`, `getTextFaceCss`, `getTextStyleCss`                                                                                                                                                                                                                                                                                                                                                         |
 | `timeGrain.test.ts`  | 4     | `shared/timeGrain.test.ts`                                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `timeGrain.ts`       | 4     | `shared/format/formatDate.ts`, `shared/format/valueFormats.ts`, `shared/timeGrain.ts` | `TIME_GRAIN_CONTROL_FORM`, `TIME_GRAIN_OPTIONS`, `addTimeGrain`, `getPeriodEnd`, `parseDateValue`, `toIsoDate`                                                                                                                                                                                                                                                                                                                                              |
-| `title.ts`           | 4     | `shared/title.ts`                                                                     | `DEFAULT_TITLE`, `TITLE_GROUP_FORM`, `Title`, `toTitleText`                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `title.test.ts`      | 9     | neu: `getTitleCss` mit und ohne `wrap`, Ausrichtung                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `title.ts`           | 4     | `shared/title.ts`; `getTitleCss` aus Slice 9                                          | `DEFAULT_TITLE`, `TITLE_GROUP_FORM`, `Title`, `getTitleCss`, `toTitleText`                                                                                                                                                                                                                                                                                                                                                                                  |
 
 ## `shared/`
 

@@ -9,6 +9,7 @@ import type { NumberFormat } from '@/shared/blocks/numberFormat'
 import type { Spacing } from '@/shared/blocks/spacing'
 import type { Surface } from '@/shared/blocks/surface'
 import type { TextStyle } from '@/shared/blocks/textStyle'
+import type { AnyFormContext } from '@/shared/ui/form/Control'
 import type { SectionForm } from '@/shared/ui/form/Section'
 
 // ===== TYPES =================================================================
@@ -25,7 +26,11 @@ export type TooltipAppearance = Surface & {
 
 // ===== FORM ==================================================================
 /** Edits the tooltip: its box, then its text and number format. */
-export const TOOLTIP_SECTION_FORM: SectionForm<TooltipAppearance> = {
+export const TOOLTIP_SECTION_FORM: SectionForm<
+  TooltipAppearance,
+  AnyFormContext,
+  'tooltip'
+> = {
   eye: 'visible',
   groups: [
     {

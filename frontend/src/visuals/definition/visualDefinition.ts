@@ -45,7 +45,7 @@ export type VisualPatch<V extends AnyVisual> = {
 
 /** Key of a Format section: the container, the title or a part of the look. */
 export type SectionKey<V extends AnyVisual> =
-  'container' | 'title' | keyof V['appearance']
+  'container' | 'title' | (keyof V['appearance'] & string)
 
 // ===== CONTEXT ===============================================================
 /** A type of a kind as a tile in the picker, e.g. Bar with its icon. */
@@ -106,7 +106,7 @@ type SectionValue<V extends AnyVisual, K> = K extends 'container'
 
 /** A section of the Format tab, bound to the part its key names. */
 type VisualSectionForm<V extends AnyVisual, C extends AnyFormContext> = {
-  [K in SectionKey<V>]: SectionForm<SectionValue<V, K>, C> & { key: K }
+  [K in SectionKey<V>]: SectionForm<SectionValue<V, K>, C, K>
 }[SectionKey<V>]
 
 /**
@@ -128,7 +128,8 @@ export type VisualDefinition<
   defaultData: V['data']
   defaultAppearance: V['appearance']
   createAppearance?: (type: T) => V['appearance']
-  getDefaultTitle: (visual: V, fields: DataField[]) => string
+  resolveData: (visual: V, fields: DataField[]) => D
+  getDefaultTitle: (data: D) => string
   Content: ComponentType<VisualContentProps<V>>
   sections: VisualSectionForm<V, FormContext<V, D, T>>[]
   setup: GroupEntry<V['data'], FormContext<V, D, T>>[]

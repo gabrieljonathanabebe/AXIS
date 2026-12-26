@@ -70,7 +70,8 @@ function whenMarkReads(key: keyof MarksAppearance) {
 /** Edits the marks; each mark sees only the groups of its blocks. */
 export const MARKS_SECTION_FORM: SectionForm<
   MarksAppearance,
-  ChartFormContext
+  ChartFormContext,
+  'marks'
 > = {
   groups: [
     {

@@ -323,7 +323,8 @@ type VisualDefinition<
   defaultAppearance: V['appearance'] // style values are null
   // only when a visual is created: an eye by the type (chart: data labels; 2.2)
   createAppearance?: (type: T) => V['appearance']
-  getDefaultTitle: (visual: V, fields: DataField[]) => string
+  resolveData: (visual: V, fields: DataField[]) => D // once per caller, then passed on
+  getDefaultTitle: (data: D) => string
   Content: ComponentType<VisualContentProps<V>>
   sections: SectionForm<Part, FormContext<V, D, T>>[] // Format tab, in this order (6.2);
   // Part: container, title or a key of appearance, each key bound to its part
@@ -394,8 +395,8 @@ function getVisualDefinition(kind: VisualKind): VisualDefinition<Visual>
 createVisual(kind, type, data, place): Visual
 updateVisual(visual, patch): Visual
 copyVisual(source, visuals): Visual
-getVisualTitle(visual, fields): string
-// = visual.title.text ?? definition.getDefaultTitle(visual, fields)
+getVisualTitle(visual, data): string
+// = visual.title.text ?? definition.getDefaultTitle(data)
 ```
 
 ### 4.5 Picker
@@ -653,8 +654,8 @@ type SectionKey<V extends AnyVisual> =
 
 ```ts
 // C: what options and conditions read (FormContext<V> or DashboardContext)
-type SectionForm<T, C> = {
-  key: string // SectionKey<V>; dashboard: 'style' | 'page'
+type SectionForm<T, C, K extends string = string> = {
+  key: K // SectionKey<V>, bound to its part; dashboard: 'style' | 'page'
   title: string // 'Legend'
   icon: LucideIcon // its tab in the row of parts (6.5)
   eye?: BooleanKeyOf<T> // the eye next to the name of the part
@@ -710,7 +711,7 @@ type SetupContext<
   T extends VisualTypeDefinition = VisualTypeDefinition,
 > = {
   // what the Setup tab decides
-  data: D // ResolvedChartData, ResolvedCardData
+  data: D // ResolvedChartData, ResolvedCardData; from definition.resolveData
   type: T // ChartTypeDefinition, …
 }
 
@@ -1359,7 +1360,8 @@ type ResolvedChartData = {
   missing: EncodingDefinition[]
 }
 
-// reads only type and data, so a Chart fits as it is (like AnyVisual)
+// reads only type and data, so a Chart fits as it is (like AnyVisual);
+// the chart's resolveData in its blueprint (4.1)
 function resolveChartData(
   chart: { type: ChartType; data: ChartData },
   fields: DataField[],
@@ -1502,25 +1504,44 @@ Schlüssel liest (`BAR_SHAPE_GROUP_FORM`, `LINE_SHAPE_GROUP_FORM` usw.).
 
 ```tsx
 function ChartContent({ visual: chart, onSelectData }) {
-  const data = resolveChartData(chart, fields)
-  const appearance = resolveChartAppearance(chart, data, style)
-  const result = useChartResult(data, selection)
-  const { option, legend } = createEChartOption({
-    data,
-    appearance,
-    result,
-    style,
-  })
+  const { datasets, selection, style } = use(VisualContext)
+  const dataset = datasets.find(({ id }) => id === chart.data.datasetId)
+  const data = useMemo(() => resolveChartData(chart, dataset?.fields ?? []))
+  const appearance = useMemo(() => resolveChartAppearance(chart, data, style))
+  const result = useChartResult(dataset, data, selection) // stable object
+  const { option, legend, tooltip } = useMemo(() =>
+    createEChartOption({
+      data,
+      appearance,
+      result,
+      selection,
+      style,
+      animate, // off while the system reduces motion
+      visualId: chart.id, // source of a selection
+      hiddenNames, // legend entries switched off
+    }),
+  )
   return (
-    <>
+    <div className="chart-content">
+      {renderAxisTitle('y')}
+      <EChart
+        option={option}
+        brush={brush} // { coordRange } | null, only with dataMode 'points'
+        emphasis={emphasis} // legend entry under the pointer
+        isLoading={result.isLoading}
+        renderTooltip={renderTooltip} // tooltip(params) in ChartTooltip
+        onItemClick={selectFromEvent} // raw ECharts events …
+        onBrushEnd={selectFromBrush}
+        onBackgroundClick={() => onSelectData(null)}
+      />
+      {renderAxisTitle('x')}
       <ChartLegend entries={legend} appearance={appearance.legend} />
-      <EChart option={option} onSelectData={onSelectData} />
       <ChartColorScale
         appearance={appearance.colorScale}
         data={data}
         result={result}
       />
-    </>
+    </div>
   )
 }
 ```
@@ -1533,13 +1554,56 @@ function ChartContent({ visual: chart, onSelectData }) {
 3. **Option bauen:** reine Funktionen, je Section eine. Den Datenteil
    der Option (`PlotOption`: Serien, Achsen, Farbskala) baut `createPlot`;
    es wählt nach `dataMode` und `coordinates` zwischen
-   `createCartesianPlot`, `createRadialPlot` und `createPointsPlot`.
-   Innerhalb entscheidet `mark`.
-4. **Zeichnen:** dünne Hülle um ECharts, meldet Klicks als
-   Datenauswahl.
+   `createAggregatedCartesianPlot` (Bar, Line),
+   `createAggregatedRadialPlot` (Pie, Donut) und
+   `createPointsCartesianPlot` (Scatter). Innerhalb entscheidet `mark`.
+4. **Zeichnen:** `EChart` ist eine dünne Hülle um ECharts und meldet
+   rohe Ereignisse. `ChartContent` macht daraus mit
+   `createSelectionFromEvent` eine Datenauswahl (gleiche Auswahl
+   noch einmal: `null`) und meldet sie über `onSelectData`. Fehlen
+   Felder oder scheitert die Abfrage, zeichnet `ChartContent` statt
+   `EChart` einen leeren Zustand („Drop a field on X and Y“) oder den
+   Fehler („Chart unavailable“).
 
-Die Option-Funktion einer Section liegt in ihrem Ordner, neben ihrer
-`SectionForm` und ihrem Zeichenteil.
+- **Tooltip:** Der Formatter gibt einen DOM-Knoten zurück. Darin
+  zeichnet eine React-Root je Chart mit `flushSync` die Fläche
+  (`SurfaceLayers`) und die Zeilen, bevor ECharts den Knoten misst. Die
+  Root entsteht und vergeht mit der ECharts-Instanz (`unmount()` in
+  `queueMicrotask`). Die Option zeichnet keine eigene Fläche:
+  `padding: 0`, `borderWidth: 0`, `backgroundColor: 'transparent'`,
+  kein Schatten. `EChart` setzt den Formatter selbst, `ChartContent`
+  gibt mit `renderTooltip` nur den Inhalt. Nach `setOption` frischt
+  ECharts einen offenen Tooltip erst in einem Timeout auf, also ruft
+  kein Effekt den Formatter synchron.
+- **Labels außen am Pie:** Sichtbar und außen heißt `position: 'outer'`
+  (nur damit greift `alignTo`), `alignTo: 'labelLine'`,
+  `bleedMargin: 8`, `labelLayout: { hideOverlap: true }`,
+  `minShowLabelAngle: 6` und Radius 55 % statt 68 %. Beim Donut schrumpft
+  der innere Radius im selben Verhältnis mit. Die Linien zu den Labels
+  sind kurz (`labelLine: { length: 6, length2: 6 }`): Mit den
+  Standardlängen schiebt `alignTo` alle Labels so weit nach außen, dass
+  bei 240 × 180 nur „…“ bleibt.
+- **Titel im Chart:** Achsentitel und der Titel der Farbskala sind HTML
+  (`charts/appearance/PartTitle.tsx`), ECharts zeichnet keine `name`.
+  Alle Titel übersetzen `Title` mit `getTitleCss` (`shared/blocks/title.ts`)
+  nach CSS: ohne `wrap` eine Zeile mit „…“, mit `wrap` umbrochen, auch
+  in langen Wörtern. Senkrecht liest man von unten nach oben, `start` ist
+  unten. Ein leerer Text, `visible: false` oder eine ausgeblendete Achse
+  zeichnet keinen Titel; radiale Charts haben keine Achsentitel.
+- **Raster des Charts:** Die Achsentitel haben eigene Bereiche neben dem
+  Plot, Legende und Farbskala stehen außen:
+  `'. . top .' 'left y-axis plot right' '. . x-axis .' '. . bottom .'`.
+  Ein umgebrochener Titel schiebt so den Plot, statt über die Labels zu
+  laufen. `BASE_GRID` hält nur noch Platz für die Labels; Achsentitel,
+  Legende und Farbskala richten sich mit `getPlotInsets` am Plot aus.
+
+Die Option-Funktionen liegen in `charts/echarts/`, eine je Baustein
+oder Section und unabhängig vom Charttyp (`createFillOption`,
+`createAxesOptions`). Was von `dataMode`, `coordinates` oder `mark`
+abhängt oder Serien baut, liegt in `charts/echarts/plot/` und ruft die
+flachen Funktionen auf. In `appearance/<section>/` liegen nur Modell,
+Form und eigene React-Teile mit ihren Helfern (`ChartLegend`,
+`ChartColorScale` mit `getColorScaleRange` und `getColorScaleTicks`).
 
 ### 8.6 Was wegfällt
 
@@ -1618,7 +1682,7 @@ type ResolvedCardData = {
   aggregation: Aggregation // 'count' when not a measure
   aggregations: Aggregation[] // all for a measure, else count
 }
-function resolveCardData(card: Card, fields: DataField[]): ResolvedCardData
+function resolveCardData(card: Card, fields: DataField[]): ResolvedCardData // resolveData (4.1)
 
 getFieldSlots: (card, data) => [
   {
@@ -2193,14 +2257,14 @@ nach CSS bzw. ECharts).
 | Was                                    | Wirkung                                                                                              |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Auge an `Fill`, `Stroke`, `MarkEffect` | hohle Balken, Kreise, Punkte; Linienchart ohne Linie; Effekt aus                                     |
-| `Title.alignment` überall              | Achsentitel über `nameLocation`, Titel der Farbskala über CSS                                        |
+| `Title.alignment` überall              | über `getTitleCss`, für alle Titel: Achsen, Farbskala, Visual                                        |
 | `TextStyle.color` mit Deckkraft        | Text mit Deckkraft in CSS und ECharts                                                                |
 | `container.spacing.gap`                | Abstand zwischen Titel und Inhalt (heute fest im CSS)                                                |
 | `dashboard.page.spacing.padding`       | Innenrand des Rasters (heute fest im CSS)                                                            |
 | Auge an `AxisLabels`                   | Achsen-Labels ausblenden (`axisLabel.show`)                                                          |
 | `AxisLabels` an der Farbskala          | Drehung und Datumsformat an der Skala                                                                |
 | Datumsfeld auf Farbe bei Scatter       | fortlaufende Skala statt Kategorien                                                                  |
-| Datenlabels                            | starten bei allen Typen aus (heute bei Pie an)                                                       |
+| Datenlabels                            | Pie und Donut starten mit Labels, alle anderen ohne (`dataLabelsOnCreate`)                           |
 | Undo bei Aggregation                   | jeder Wechsel ein eigener Schritt                                                                    |
 | Card: Feld ablegen                     | Aggregation bleibt gespeichert, `count` beim Lesen                                                   |
 | Stilwechsel                            | eigene Werte bleiben (heute überschreibt der Stil alles)                                             |
@@ -2634,7 +2698,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`; `shared/blocks/place.ts`                                                                                                                                                                                                                                                                                                                                                       | 13            | Unit-Tests                                          |
 | 7   | Chart: Modell und Daten | `chartTypeDefinitions`, `ChartData`, `charts/data/` ohne Feld-Slots; `getKey` im Select                                                                                                                                                                                                                                                                                                                                                 | 12            | Unit-Tests                                          |
 | 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`, Icons an `SORT_OPTIONS`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)`, `charts/appearance/symbol.ts`, `createAutoOption` | 24            | Form-Tests, Auflösen                                |
-| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala; das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                                                                           | 39            | Unit-Tests                                          |
+| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala, Titel im Chart (`PartTitle`, `getTitleCss`); das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                              | 49            | Unit-Tests                                          |
 | 10  | Card                    | `cards/`                                                                                                                                                                                                                                                                                                                                                                                                                                | 10            | Form- und Unit-Tests                                |
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                                                                                                                                                                                                                                                                          | 10            | Reducer-Tests                                       |
 | 12  | Schale                  | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                                                                                                                                                                                                                                                                             | 27            | Klickliste                                          |
@@ -2693,15 +2757,16 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
 ### 16.4 Klicklisten
 
-| #   | Punkte                                                                                                                                                                                                                   |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces; Panels ein- und ausklappen; hell und dunkel; Undo und Redo per Tastenkürzel ohne Fehler                                                          |
-| 13  | Chart und Card anlegen; verschieben, Größe ändern, kopieren, löschen; Undo und Redo; Titel direkt bearbeiten                                                                                                             |
-| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; `details`-Popover; Page und Stil-Galerie; Stil wechseln |
-| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                     |
-| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                        |
-| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                       |
-| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter                                                    |
+| #   | Punkte                                                                                                                                                                                                                                                            |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 11  | Unit-Test im Reducer: Ein Patch an Container oder Titel lässt `data` und `appearance` dieselben Objekte                                                                                                                                                           |
+| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces; Panels ein- und ausklappen; hell und dunkel; Undo und Redo per Tastenkürzel ohne Fehler                                                                                                   |
+| 13  | Chart und Card anlegen; verschieben, Größe ändern, kopieren, löschen; Undo und Redo; Titel direkt bearbeiten; Tooltip an Bar, Pie und Scatter; Klick auf Balken und freie Fläche; Bereich im Scatter ziehen; Legende aus- und einblenden; Achsentitel mit Umbruch |
+| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; `details`-Popover; Page und Stil-Galerie; Stil wechseln                                          |
+| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                                                              |
+| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                                                                 |
+| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                                                                |
+| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter                                                                                             |
 
 ### 16.5 Was wo gelöscht wird
 
@@ -2835,15 +2900,8 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   Button `shortLabel` mit Icon in gedämpfter Schrift; Tooltip und
   `aria-label` lauten „Auto: …“ (6.6). Die Form liefert das schon über
   `createAutoOption`, das Control baut es.
-- **Platz für Labels außen am Pie, mit Slice 9:** Bei kleinem Container
-  und Legende rechts schneidet ECharts die Labels ab („…“) oder schiebt
-  sie über den Rand, weil der Radius fest 68 % ist. Slice 9 zeichnet
-  das Pie so, dass Labels außen Platz bekommen: kleinerer Radius, wenn
-  sie außen stehen; Labels an den Rand ausgerichtet (`alignTo`,
-  `edgeDistance`); überlappende und die sehr kleiner Stücke ausblenden
-  (`labelLayout.hideOverlap`, `minShowLabelAngle`). Mehr Platz für die
-  Fläche (Slice 18) löst es nicht, weil Charts beliebig klein sein
-  dürfen.
+- **Vorgabe der Farbskala, mit Slice 18:** Der Verlauf `#FE0314` nach
+  `#00FA2E` (aus legacy) ist bei Rot-Grün-Schwäche kaum zu lesen.
 - **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
   (Liste, Profil, Tabelle, Upload, Feldrollen). Das Fundament legt nur
   die Orte seiner Dateien und die Schnittstelle zu den Visuals fest

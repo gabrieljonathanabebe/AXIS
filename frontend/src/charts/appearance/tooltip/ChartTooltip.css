@@ -1,0 +1,41 @@
+/* Tooltip of a chart: heading and lines in a column, spaced by the gap of
+   its spacing. Labels fade the text color, values keep it. */
+.chart-tooltip {
+  display: grid;
+  min-width: 160px;
+  line-height: 1.4;
+}
+
+.chart-tooltip-heading {
+  font-weight: var(--font-weight-semibold);
+}
+
+.chart-tooltip-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.chart-tooltip-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+  color: color-mix(in srgb, currentColor 64%, transparent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart-tooltip-marker {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+}
+
+.chart-tooltip-value {
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+}

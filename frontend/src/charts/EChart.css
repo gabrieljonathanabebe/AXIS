@@ -1,0 +1,7 @@
+/* Canvas of ECharts in the plot area of the chart; it may shrink below
+   its content, ECharts resizes with it. */
+.echart {
+  grid-area: plot;
+  min-width: 0;
+  min-height: 0;
+}

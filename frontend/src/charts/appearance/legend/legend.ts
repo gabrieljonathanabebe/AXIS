@@ -88,7 +88,8 @@ const LEGEND_ITEMS_GROUP_FORM: GroupForm<LegendItems, ChartFormContext> = {
 /** Edits the legend; it shows only while categories color the marks. */
 export const LEGEND_SECTION_FORM: SectionForm<
   LegendAppearance,
-  ChartFormContext
+  ChartFormContext,
+  'legend'
 > = {
   eye: 'visible',
   groups: [

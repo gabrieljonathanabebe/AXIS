@@ -13,7 +13,7 @@ import type { GroupForm } from '@/shared/ui/form/Group'
 
 // ===== TYPES =================================================================
 /** Where labels stand: at an axis or at the color scale. */
-type LabelPlace = 'x' | 'y' | 'color'
+export type LabelPlace = 'x' | 'y' | 'color'
 
 /** What labels show: numbers, dates or the names of categories. */
 type LabelValues = 'number' | 'date' | 'category'
