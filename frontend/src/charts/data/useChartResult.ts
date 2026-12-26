@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+
 import { useQuery } from '@/shared/api/useQuery'
 import { fetchChartQuery, fetchPointsQuery } from './chartsApi'
 import {
@@ -45,7 +47,8 @@ function loadChartQuery({
 /**
  * Loads what a chart draws. Aggregated charts load their groups and, with
  * a selection, the highlighted part; charts of points load their rows.
- * Queries that do not apply stay idle.
+ * Queries that do not apply stay idle. The result stays the same object
+ * while nothing changed, so the option is only built anew on new data.
  * @param dataset Dataset of the chart, or null without one.
  * @param data Resolved data of the chart.
  * @param selection Active selection, or null when nothing is selected.
@@ -85,11 +88,15 @@ export function useChartResult(
         ? { datasetId: dataset.id, fields: pointsQuery.fields }
         : null,
   })
-  return {
-    result: base.result,
-    highlight: highlight.result,
-    points: points.result,
-    isLoading: base.isLoading || (points.isLoading && !points.result),
-    error: base.error ?? points.error,
-  }
+  const isLoading = base.isLoading || (points.isLoading && !points.result)
+  const error = base.error ?? points.error
+  return useMemo(() => {
+    return {
+      result: base.result,
+      highlight: highlight.result,
+      points: points.result,
+      isLoading,
+      error,
+    }
+  }, [base.result, highlight.result, points.result, isLoading, error])
 }

@@ -1,0 +1,39 @@
+/* Areas of a chart: the plot in the middle, the axis titles next to it,
+   legend and color scale outside. A filled area takes its room from the
+   plot, and ECharts resizes with it; a wrapped title pushes the plot
+   instead of running over the labels. */
+.chart-content {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+  grid-template:
+    '. . top .' auto
+    'left y-axis plot right' minmax(0, 1fr)
+    '. . x-axis .' auto
+    '. . bottom .' auto / auto auto minmax(0, 1fr) auto;
+}
+
+/* Area of an axis title; its padding lines the title up with the plot. */
+.chart-axis-title {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chart-axis-title.is-x {
+  grid-area: x-axis;
+}
+
+.chart-axis-title.is-y {
+  grid-area: y-axis;
+}
+
+/* Empty and error states fill the whole chart. */
+.chart-state {
+  display: grid;
+  grid-area: 1 / 1 / -1 / -1;
+  pointer-events: none;
+}

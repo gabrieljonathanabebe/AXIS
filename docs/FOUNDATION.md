@@ -1506,37 +1506,42 @@ Schlüssel liest (`BAR_SHAPE_GROUP_FORM`, `LINE_SHAPE_GROUP_FORM` usw.).
 function ChartContent({ visual: chart, onSelectData }) {
   const { datasets, selection, style } = use(VisualContext)
   const dataset = datasets.find(({ id }) => id === chart.data.datasetId)
-  const data = resolveChartData(chart, dataset?.fields ?? [])
-  const appearance = resolveChartAppearance(chart, data, style)
-  const result = useChartResult(dataset, data, selection)
-  const { option, legend } = createEChartOption({
-    data,
-    appearance,
-    result,
-    selection,
-    style,
-    animate, // off while the system reduces motion
-    visualId: chart.id, // source of a selection
-    hiddenNames, // legend entries switched off
-  })
+  const data = useMemo(() => resolveChartData(chart, dataset?.fields ?? []))
+  const appearance = useMemo(() => resolveChartAppearance(chart, data, style))
+  const result = useChartResult(dataset, data, selection) // stable object
+  const { option, legend, tooltip } = useMemo(() =>
+    createEChartOption({
+      data,
+      appearance,
+      result,
+      selection,
+      style,
+      animate, // off while the system reduces motion
+      visualId: chart.id, // source of a selection
+      hiddenNames, // legend entries switched off
+    }),
+  )
   return (
-    <>
-      <ChartLegend entries={legend} appearance={appearance.legend} />
+    <div className="chart-content">
+      {renderAxisTitle('y')}
       <EChart
         option={option}
         brush={brush} // { coordRange } | null, only with dataMode 'points'
         emphasis={emphasis} // legend entry under the pointer
         isLoading={result.isLoading}
+        renderTooltip={renderTooltip} // tooltip(params) in ChartTooltip
         onItemClick={selectFromEvent} // raw ECharts events …
         onBrushEnd={selectFromBrush}
         onBackgroundClick={() => onSelectData(null)}
       />
+      {renderAxisTitle('x')}
+      <ChartLegend entries={legend} appearance={appearance.legend} />
       <ChartColorScale
         appearance={appearance.colorScale}
         data={data}
         result={result}
       />
-    </>
+    </div>
   )
 }
 ```
@@ -1555,7 +1560,10 @@ function ChartContent({ visual: chart, onSelectData }) {
 4. **Zeichnen:** `EChart` ist eine dünne Hülle um ECharts und meldet
    rohe Ereignisse. `ChartContent` macht daraus mit
    `createSelectionFromEvent` eine Datenauswahl (gleiche Auswahl
-   noch einmal: `null`) und meldet sie über `onSelectData`.
+   noch einmal: `null`) und meldet sie über `onSelectData`. Fehlen
+   Felder oder scheitert die Abfrage, zeichnet `ChartContent` statt
+   `EChart` einen leeren Zustand („Drop a field on X and Y“) oder den
+   Fehler („Chart unavailable“).
 
 - **Tooltip:** Der Formatter gibt einen DOM-Knoten zurück. Darin
   zeichnet eine React-Root je Chart mit `flushSync` die Fläche
@@ -1563,7 +1571,10 @@ function ChartContent({ visual: chart, onSelectData }) {
   Root entsteht und vergeht mit der ECharts-Instanz (`unmount()` in
   `queueMicrotask`). Die Option zeichnet keine eigene Fläche:
   `padding: 0`, `borderWidth: 0`, `backgroundColor: 'transparent'`,
-  kein Schatten.
+  kein Schatten. `EChart` setzt den Formatter selbst, `ChartContent`
+  gibt mit `renderTooltip` nur den Inhalt. Nach `setOption` frischt
+  ECharts einen offenen Tooltip erst in einem Timeout auf, also ruft
+  kein Effekt den Formatter synchron.
 - **Labels außen am Pie:** Sichtbar und außen heißt `position: 'outer'`
   (nur damit greift `alignTo`), `alignTo: 'labelLine'`,
   `bleedMargin: 8`, `labelLayout: { hideOverlap: true }`,
@@ -2687,7 +2698,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 6   | Daten und Vertrag       | Kern von `datasets/`, `queries/`, `visuals/definition/`; `shared/blocks/place.ts`                                                                                                                                                                                                                                                                                                                                                       | 13            | Unit-Tests                                          |
 | 7   | Chart: Modell und Daten | `chartTypeDefinitions`, `ChartData`, `charts/data/` ohne Feld-Slots; `getKey` im Select                                                                                                                                                                                                                                                                                                                                                 | 12            | Unit-Tests                                          |
 | 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`, Icons an `SORT_OPTIONS`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)`, `charts/appearance/symbol.ts`, `createAutoOption` | 24            | Form-Tests, Auflösen                                |
-| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala, Titel im Chart (`PartTitle`, `getTitleCss`); das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                              | 47            | Unit-Tests                                          |
+| 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala, Titel im Chart (`PartTitle`, `getTitleCss`); das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                              | 48            | Unit-Tests                                          |
 | 10  | Card                    | `cards/`                                                                                                                                                                                                                                                                                                                                                                                                                                | 10            | Form- und Unit-Tests                                |
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                                                                                                                                                                                                                                                                          | 10            | Reducer-Tests                                       |
 | 12  | Schale                  | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                                                                                                                                                                                                                                                                             | 27            | Klickliste                                          |
