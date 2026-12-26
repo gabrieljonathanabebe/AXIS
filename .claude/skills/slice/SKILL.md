@@ -35,7 +35,8 @@ weitermachen. Wenn nein: Schritt 1.
 1. Lies nach `docs/FOUNDATION.md` 16.3 nur, was der Slice braucht, und
    vergleiche es mit dem Code.
 2. Schreib in die PR-Beschreibung: Gelesenes, Lücken, offene Fragen mit
-   Optionen und Empfehlung, den Plan in Blöcken.
+   Optionen und Empfehlung, den Plan als Checkliste: ein Punkt je Block,
+   nummeriert `$0.1`, `$0.2` …
 3. **Stopp.** Sag dem Nutzer die PR-Nummer. Er meldet sie dem
    Orchestrator.
 
@@ -49,10 +50,14 @@ unklar oder widerspricht es dem Code, frag nach, bevor du loslegst.
 ## 4. Umsetzen
 
 1. Was den Plan ändert, kommt zuerst: `docs/FOUNDATION.md` und Inventar,
-   eigener Commit.
-2. Dann Block für Block nach §18, Code und Tests zusammen.
-3. Nach jedem Block der Checkpoint nach §16 als Befehl für den Nutzer.
-4. Neue Fragen: „Recommended“ entscheidet der Nutzer selbst. In die
+   eigener Commit. Die Checkliste in der PR-Beschreibung passt dazu.
+2. Zeig vor dem ersten Block den ganzen Plan im Chat: `$0.1`, `$0.2` …
+   mit Namen und je zwei bis vier Stichpunkten, was entsteht.
+3. Dann Block für Block nach §18, Code und Tests zusammen.
+4. Nach jedem Block der Checkpoint nach §16 als Befehl für den Nutzer.
+   Ist er grün: in der Checkliste abhaken und im Chat melden: „Block x
+   von n fertig, als Nächstes `$0.y`: <Name>“.
+5. Neue Fragen: „Recommended“ entscheidet der Nutzer selbst. In die
    PR-Beschreibung und zum Orchestrator gehört eine Frage nur, wenn sich
    das Modell ändert, eine Regel oder Ausnahme dazukommt oder die
    Empfehlung dem Plan widerspricht.
