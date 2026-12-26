@@ -2757,15 +2757,16 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
 ### 16.4 Klicklisten
 
-| #   | Punkte                                                                                                                                                                                                                   |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces; Panels ein- und ausklappen; hell und dunkel; Undo und Redo per Tastenkürzel ohne Fehler                                                          |
-| 13  | Chart und Card anlegen; verschieben, Größe ändern, kopieren, löschen; Undo und Redo; Titel direkt bearbeiten                                                                                                             |
-| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; `details`-Popover; Page und Stil-Galerie; Stil wechseln |
-| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                     |
-| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                        |
-| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                       |
-| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter                                                    |
+| #   | Punkte                                                                                                                                                                                                                                                            |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 11  | Unit-Test im Reducer: Ein Patch an Container oder Titel lässt `data` und `appearance` dieselben Objekte                                                                                                                                                           |
+| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces; Panels ein- und ausklappen; hell und dunkel; Undo und Redo per Tastenkürzel ohne Fehler                                                                                                   |
+| 13  | Chart und Card anlegen; verschieben, Größe ändern, kopieren, löschen; Undo und Redo; Titel direkt bearbeiten; Tooltip an Bar, Pie und Scatter; Klick auf Balken und freie Fläche; Bereich im Scatter ziehen; Legende aus- und einblenden; Achsentitel mit Umbruch |
+| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; `details`-Popover; Page und Stil-Galerie; Stil wechseln                                          |
+| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                                                              |
+| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                                                                 |
+| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                                                                |
+| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter                                                                                             |
 
 ### 16.5 Was wo gelöscht wird
 
@@ -2899,16 +2900,8 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   Button `shortLabel` mit Icon in gedämpfter Schrift; Tooltip und
   `aria-label` lauten „Auto: …“ (6.6). Die Form liefert das schon über
   `createAutoOption`, das Control baut es.
-- **Platz für Labels außen am Pie, mit Slice 9:** Bei kleinem Container
-  und Legende rechts schneidet ECharts die Labels ab („…“) oder schiebt
-  sie über den Rand, weil der Radius fest 68 % ist. Slice 9 zeichnet
-  das Pie so, dass Labels außen Platz bekommen (8.5): kleinerer Radius,
-  wenn sie außen stehen; Labels an der Linie ausgerichtet
-  (`position: 'outer'`, `alignTo: 'labelLine'`, `bleedMargin`;
-  `edgeDistance` gilt nur bei `alignTo: 'edge'`); überlappende und die
-  sehr kleiner Stücke ausblenden (`labelLayout.hideOverlap`,
-  `minShowLabelAngle`). Mehr Platz für die Fläche (Slice 18) löst es
-  nicht, weil Charts beliebig klein sein dürfen.
+- **Vorgabe der Farbskala, mit Slice 18:** Der Verlauf `#FE0314` nach
+  `#00FA2E` (aus legacy) ist bei Rot-Grün-Schwäche kaum zu lesen.
 - **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
   (Liste, Profil, Tabelle, Upload, Feldrollen). Das Fundament legt nur
   die Orte seiner Dateien und die Schnittstelle zu den Visuals fest
