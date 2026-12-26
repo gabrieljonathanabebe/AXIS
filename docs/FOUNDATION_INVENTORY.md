@@ -2603,15 +2603,15 @@ liegen (319 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/appearance/`
 
-| Datei                            | Slice | aus                                                                                          | Symbole                               |
-| -------------------------------- | ----- | -------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `PartTitle.css`                  | 9     | `charts/ChartColorScale.css` (`.chart-color-scale-title`)                                    |                                       |
-| `PartTitle.tsx`                  | 9     | neu: Achsentitel und Titel der Farbskala als HTML (8.5)                                      | `PartTitle`                           |
-| `appearanceForms.test.ts`        | 8     | neu: Form-Regeln je Section, Groups je Mark                                                  |                                       |
-| `getSidePlaceStyle.ts`           | 9     | neu: Platz von Legende und Farbskala an ihrer Seite, am Plot ausgerichtet                    | `getSidePlaceStyle`                   |
-| `resolveChartAppearance.test.ts` | 8     | neu: kein `null` aus dem Stil übrig, Auto je Typ, eigene Werte bleiben                       |                                       |
-| `resolveChartAppearance.ts`      | 8     | neu: macht jedes `null` aus Typ und Stil zu einem Wert; gibt `ChartAppearance` zurück (11.5) | `resolveChartAppearance`              |
-| `symbol.ts`                      | 8     | `charts/types.ts` (`ScatterSymbol`); Symbole von Punkten und Legende                         | `CHART_SYMBOL_OPTIONS`, `ChartSymbol` |
+| Datei                            | Slice | aus                                                                                                   | Symbole                               |
+| -------------------------------- | ----- | ----------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `PartTitle.css`                  | 9     | `charts/ChartColorScale.css` (`.chart-color-scale-title`)                                             |                                       |
+| `PartTitle.tsx`                  | 9     | neu: Achsentitel und Titel der Farbskala als HTML (8.5)                                               | `PartTitle`                           |
+| `appearanceForms.test.ts`        | 8     | neu: Form-Regeln je Section, Groups je Mark                                                           |                                       |
+| `getSidePlaceStyle.ts`           | 9     | neu: Platz von Legende und Farbskala an ihrer Seite; Padding, das auch Achsentitel am Plot ausrichtet | `getPlotPadding`, `getSidePlaceStyle` |
+| `resolveChartAppearance.test.ts` | 8     | neu: kein `null` aus dem Stil übrig, Auto je Typ, eigene Werte bleiben                                |                                       |
+| `resolveChartAppearance.ts`      | 8     | neu: macht jedes `null` aus Typ und Stil zu einem Wert; gibt `ChartAppearance` zurück (11.5)          | `resolveChartAppearance`              |
+| `symbol.ts`                      | 8     | `charts/types.ts` (`ScatterSymbol`); Symbole von Punkten und Legende                                  | `CHART_SYMBOL_OPTIONS`, `ChartSymbol` |
 
 ## `charts/appearance/tooltip/`
 

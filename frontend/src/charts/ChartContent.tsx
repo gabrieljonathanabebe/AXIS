@@ -2,6 +2,7 @@ import { TriangleAlert } from 'lucide-react'
 import { use, useMemo, useState } from 'react'
 
 import ChartColorScale from '@/charts/appearance/colorScale/ChartColorScale'
+import { getPlotPadding } from '@/charts/appearance/getSidePlaceStyle'
 import ChartLegend from '@/charts/appearance/legend/ChartLegend'
 import PartTitle from '@/charts/appearance/PartTitle'
 import { resolveChartAppearance } from '@/charts/appearance/resolveChartAppearance'
@@ -24,6 +25,7 @@ import EChart from './EChart'
 
 import type { ECElementEvent } from 'echarts'
 import type { ReactNode } from 'react'
+import type { Orientation } from '@/shared/blocks/anchor'
 import type { VisualContentProps } from '@/visuals/definition/visualDefinition'
 import type { Chart } from './chartDefinition'
 import type { EChartEmphasis } from './EChart'
@@ -176,18 +178,14 @@ function ChartContent({
     if (data.type.coordinates === 'radial' || !axis.visible) {
       return null
     }
-    const isX = place === 'x'
+    const orientation: Orientation = place === 'x' ? 'horizontal' : 'vertical'
     return (
       <div
         className={`chart-axis-title is-${place}`}
-        style={
-          isX
-            ? { paddingLeft: plotInsets.left, paddingRight: plotInsets.right }
-            : { paddingBottom: plotInsets.bottom, paddingTop: plotInsets.top }
-        }
+        style={getPlotPadding(orientation, plotInsets)}
       >
         <PartTitle
-          orientation={isX ? 'horizontal' : 'vertical'}
+          orientation={orientation}
           text={axis.title.text ?? getDefaultAxisTitle(data, place)}
           title={axis.title}
         />
