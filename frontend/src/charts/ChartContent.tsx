@@ -59,14 +59,18 @@ function ChartContent({
     throw new Error('ChartContent needs a VisualContext around it.')
   }
   const { datasets, selection, style } = environment
-  const dataset = datasets.find(({ id }) => id === chart.data.datasetId) ?? null
+  // Only the parts the chart reads: a moved or resized chart keeps its
+  // data and appearance, so nothing is built anew.
+  const { appearance: storedAppearance, data: storedData, id, type } = chart
+  const dataset =
+    datasets.find((candidate) => candidate.id === storedData.datasetId) ?? null
   const data = useMemo(
-    () => resolveChartData(chart, dataset?.fields ?? []),
-    [chart, dataset],
+    () => resolveChartData({ data: storedData, type }, dataset?.fields ?? []),
+    [dataset, storedData, type],
   )
   const appearance = useMemo(
-    () => resolveChartAppearance(chart, data, style),
-    [chart, data, style],
+    () => resolveChartAppearance({ appearance: storedAppearance }, data, style),
+    [data, storedAppearance, style],
   )
   const result = useChartResult(dataset, data, selection)
   const animate = !usePrefersReducedMotion()
@@ -84,21 +88,12 @@ function ChartContent({
       result,
       selection,
       style,
-      visualId: chart.id,
+      visualId: id,
     })
-  }, [
-    animate,
-    appearance,
-    chart.id,
-    data,
-    hiddenNames,
-    result,
-    selection,
-    style,
-  ])
+  }, [animate, appearance, data, hiddenNames, id, result, selection, style])
   const brush = useMemo(
-    () => createChartBrush(data, selection, chart.id),
-    [chart.id, data, selection],
+    () => createChartBrush(data, selection, id),
+    [data, id, selection],
   )
   const plotInsets = getPlotInsets(data.type.coordinates)
   const TypeIcon = data.type.icon
@@ -141,7 +136,7 @@ function ChartContent({
    * @param event Click event of ECharts.
    */
   function selectFromItem(event: ECElementEvent): void {
-    const next = createSelectionFromEvent(event, data, chart.id)
+    const next = createSelectionFromEvent(event, data, id)
     if (next) {
       onSelectData(isSameSelection(selection, next) ? null : next)
     }
@@ -152,7 +147,7 @@ function ChartContent({
    * @param event Brush end event of ECharts.
    */
   function selectFromBrush(event: unknown): void {
-    onSelectData(createSelectionFromBrush(event, data, chart.id))
+    onSelectData(createSelectionFromBrush(event, data, id))
   }
 
   /**
