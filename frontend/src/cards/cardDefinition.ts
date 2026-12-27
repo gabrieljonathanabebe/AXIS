@@ -1,5 +1,8 @@
 import { RectangleHorizontal } from 'lucide-react'
 
+import { DEFAULT_NUMBER_FORMAT } from '@/shared/blocks/numberFormat'
+import { DEFAULT_TITLE } from '@/shared/blocks/title'
+
 import type { Aggregation } from '@/queries/aggregations'
 import type {
   VisualBase,
@@ -38,8 +41,28 @@ export const DEFAULT_CARD_DATA: CardData = {
 }
 
 // ===== APPEARANCE ============================================================
-/** How a card looks, one part per section of the Format tab. */
+/**
+ * How a card looks, one part per section of the Format tab. Colors that
+ * are null come from the style when read (`resolveCardAppearance`).
+ */
 export type CardAppearance = { value: CardValue }
+
+/** Look of a new card: a large, short number and a quiet line below. */
+export const DEFAULT_CARD_APPEARANCE: CardAppearance = {
+  value: {
+    alignment: 'start',
+    caption: {
+      ...DEFAULT_TITLE,
+      textStyle: { ...DEFAULT_TITLE.textStyle, fontSize: 13 },
+    },
+    numberFormat: { ...DEFAULT_NUMBER_FORMAT, compact: true },
+    textStyle: {
+      color: { hex: null, opacity: 1 },
+      fontFace: 'bold',
+      fontSize: 40,
+    },
+  },
+}
 
 // ===== CARD ==================================================================
 /** A card: its type, what it reads and how it looks (2.1). */

@@ -7,6 +7,9 @@ import type { NumberFormat } from '@/shared/blocks/numberFormat'
 export type NumberFormatter = (value: number) => string
 
 // ===== CONSTANTS =============================================================
+/** Smallest amount that compact notation shortens, e.g. 1200 → "1.2K". */
+const COMPACT_START = 1000
+
 const compactNumberFormat = new Intl.NumberFormat(LOCALE, {
   notation: 'compact',
 })
@@ -70,13 +73,22 @@ function getIntlOptions({
 /**
  * Formatter for a number format, e.g. the one chosen for an axis. Auto
  * formats like number; places with their own default resolve it first.
+ * Compact starts at 1,000: below, Intl would round 78.104 to 78, so small
+ * numbers keep the plain notation.
  * @param format Number format of a value.
  * @returns Function that turns a value into its text, with prefix and suffix.
  */
 export function createNumberFormatter(format: NumberFormat): NumberFormatter {
   const intlFormat = new Intl.NumberFormat(LOCALE, getIntlOptions(format))
-  return (value) =>
-    `${format.prefix}${intlFormat.format(value)}${format.suffix}`
+  const smallFormat = new Intl.NumberFormat(
+    LOCALE,
+    getIntlOptions({ ...format, compact: false }),
+  )
+  return (value) => {
+    const { format: toText } =
+      Math.abs(value) < COMPACT_START ? smallFormat : intlFormat
+    return `${format.prefix}${toText(value)}${format.suffix}`
+  }
 }
 
 /**
