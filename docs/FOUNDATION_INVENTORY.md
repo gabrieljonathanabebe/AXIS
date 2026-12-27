@@ -102,7 +102,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | ------ | ---------- | ------ | ---- | ----- | ------- |
 | `App`  | Komponente | bleibt |      |       | manuell |
 
-**`CommandButton.tsx`** – **bleibt**<br>Ziel: `app/CommandButton.tsx`
+**`CommandButton.tsx`** – **zieht um** → `editor/` nutzt die Befehle (10.6)<br>Ziel: `editor/commands/CommandButton.tsx`
 
 | Symbol               | Art         | Urteil | Ziel | Stück | Quelle  |
 | -------------------- | ----------- | ------ | ---- | ----- | ------- |
@@ -119,21 +119,21 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `NavigationRailItem`  | Typ, intern | bleibt |      |       | manuell |
 | `NavigationRail`      | Komponente  | bleibt |      |       | manuell |
 
-**`TopBar.css`** – **bleibt**<br>Ziel: `app/TopBar.css`
+**`TopBar.css`** – **entfällt** → keine `TopBar` (10.6)
 
-**`TopBar.tsx`** – **bleibt** → nutzt `useDocumentTheme` aus `app/` (S10)<br>Ziel: `app/TopBar.tsx`
+**`TopBar.tsx`** – **geht auf** → Marke und Theme-Schalter in der `NavigationRail` (10.6)<br>Ziel: `app/NavigationRail.tsx`
 
-| Symbol   | Art        | Urteil | Ziel | Stück | Quelle  |
-| -------- | ---------- | ------ | ---- | ----- | ------- |
-| `TopBar` | Komponente | bleibt |      |       | manuell |
+| Symbol   | Art        | Urteil   | Ziel             | Stück | Quelle  |
+| -------- | ---------- | -------- | ---------------- | ----- | ------- |
+| `TopBar` | Komponente | geht auf | `NavigationRail` |       | manuell |
 
-**`formatShortcut.ts`** – **bleibt**<br>Ziel: `app/formatShortcut.ts`
+**`formatShortcut.ts`** – **zieht um** → `editor/` nutzt die Befehle (10.6)<br>Ziel: `editor/commands/formatShortcut.ts`
 
 | Symbol           | Art      | Urteil | Ziel | Stück | Quelle  |
 | ---------------- | -------- | ------ | ---- | ----- | ------- |
 | `formatShortcut` | Funktion | bleibt |      |       | manuell |
 
-**`types.ts`** – **aufgeteilt** → kein `types.ts`: Befehle in `commands.ts`, `WorkspaceId` in `NavigationRail.tsx` (S6, S9, S11)<br>Ziel: `app/commands.ts`, `app/NavigationRail.tsx`
+**`types.ts`** – **aufgeteilt** → kein `types.ts`: Befehle in `commands.ts`, `WorkspaceId` in `NavigationRail.tsx` (S6, S9, S11)<br>Ziel: `editor/commands/commands.ts`, `app/NavigationRail.tsx`
 
 | Symbol               | Art         | Urteil    | Ziel                                                                                                                        | Stück       | Quelle  |
 | -------------------- | ----------- | --------- | --------------------------------------------------------------------------------------------------------------------------- | ----------- | ------- |
@@ -144,20 +144,20 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `WorkspaceCommands`  | Typ         | umbenannt | `EditorCommands`                                                                                                            | S11         | manuell |
 | `WorkspaceView`      | Typ         | umbenannt | `WorkspaceId`: `'dashboards' \| 'datasets'`                                                                                 | S9, S11     | manuell |
 
-**`useCommandShortcuts.ts`** – **bleibt**<br>Ziel: `app/useCommandShortcuts.ts`
+**`useCommandShortcuts.ts`** – **zieht um** → `editor/` nutzt die Befehle (10.6)<br>Ziel: `editor/commands/useCommandShortcuts.ts`
 
 | Symbol                | Art  | Urteil | Ziel | Stück | Quelle  |
 | --------------------- | ---- | ------ | ---- | ----- | ------- |
 | `useCommandShortcuts` | Hook | bleibt |      |       | manuell |
 
-**`useWorkspaceCommands.ts`** – **umbenannt** → `useEditorCommands.ts` (S11)<br>Ziel: `app/useEditorCommands.ts`
+**`useWorkspaceCommands.ts`** – **umbenannt** → `useEditorCommands.ts` in `editor/commands/` (10.6, S11)<br>Ziel: `editor/commands/useEditorCommands.ts`
 
 | Symbol                       | Art         | Urteil    | Ziel                      | Stück | Quelle  |
 | ---------------------------- | ----------- | --------- | ------------------------- | ----- | ------- |
 | `UseWorkspaceCommandsParams` | Typ, intern | umbenannt | `UseEditorCommandsParams` | S11   | manuell |
 | `useWorkspaceCommands`       | Hook        | umbenannt | `useEditorCommands`       | S11   | manuell |
 
-**`useWorkspaceLayout.ts`** – **bleibt** → eingeklappte Panels des Dashboards-Workspace (10.6) (S9)<br>Ziel: `app/useWorkspaceLayout.ts`
+**`useWorkspaceLayout.ts`** – **zieht um** → eingeklappte Panels des Dashboards-Workspace (10.6) (S9)<br>Ziel: `editor/useWorkspaceLayout.ts`
 
 | Symbol                      | Art         | Urteil    | Ziel                                             | Stück | Quelle  |
 | --------------------------- | ----------- | --------- | ------------------------------------------------ | ----- | ------- |
@@ -535,7 +535,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | --------------- | ---- | ------- | --------------------------------------------- | ----- | ------- |
 | `useChartQuery` | Hook | ersetzt | `useChartResult` (ein Hook für alle Abfragen) | S7    | manuell |
 
-**`useDocumentTheme.ts`** – **zieht um** → nach `app/` (nur noch `TopBar`; Charts folgen dem Stil) (S10)<br>Ziel: `app/useDocumentTheme.ts`
+**`useDocumentTheme.ts`** – **zieht um** → nach `app/` (nur noch `NavigationRail`; Charts folgen dem Stil) (S10)<br>Ziel: `app/useDocumentTheme.ts`
 
 | Symbol             | Art  | Urteil   | Ziel        | Stück | Quelle  |
 | ------------------ | ---- | -------- | ----------- | ----- | ------- |
@@ -2353,11 +2353,11 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`CanvasPanel.tsx`** – **zieht um** → nach `editor/` (S11)<br>Ziel: `editor/CanvasPanel.tsx`
 
-| Symbol               | Art         | Urteil   | Ziel                                                           | Stück  | Quelle  |
-| -------------------- | ----------- | -------- | -------------------------------------------------------------- | ------ | ------- |
-| `CanvasPanelProps`   | Typ, intern | bleibt   |                                                                |        | manuell |
-| `DashboardPageStyle` | Typ, intern | entfällt | `styleToTokens` und `resolvePage`                              | S10    | manuell |
-| `CanvasPanel`        | Komponente  | bleibt   | Arbeitsfläche: Toolbar und die Page mit Namen, ohne Ask-Leiste | S6, S9 | manuell |
+| Symbol               | Art         | Urteil   | Ziel                                                             | Stück  | Quelle  |
+| -------------------- | ----------- | -------- | ---------------------------------------------------------------- | ------ | ------- |
+| `CanvasPanelProps`   | Typ, intern | bleibt   |                                                                  |        | manuell |
+| `DashboardPageStyle` | Typ, intern | entfällt | `styleToTokens` und `resolvePage`                                | S10    | manuell |
+| `CanvasPanel`        | Komponente  | bleibt   | Arbeitsfläche: nur die Page; Toolbar und Name in `EditorToolbar` | S6, S9 | manuell |
 
 **`ChartGrid.tsx`** – **umbenannt** → `editor/DashboardGrid.tsx` (S6, S11)<br>Ziel: `editor/DashboardGrid.tsx`
 
@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (340 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (343 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2491,21 +2491,13 @@ liegen (340 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `app/`
 
-| Datei                    | Slice | aus                                      | Symbole                                                                                 |
-| ------------------------ | ----- | ---------------------------------------- | --------------------------------------------------------------------------------------- |
-| `App.css`                | 12    | `app/App.css`                            |                                                                                         |
-| `App.tsx`                | 12    | `app/App.tsx`                            | `App`                                                                                   |
-| `CommandButton.tsx`      | 12    | `app/CommandButton.tsx`                  | `CommandButton`, `CommandButtonProps`                                                   |
-| `NavigationRail.css`     | 12    | `app/NavigationRail.css`                 |                                                                                         |
-| `NavigationRail.tsx`     | 12    | `app/types.ts`, `app/NavigationRail.tsx` | `NavigationRail`, `NavigationRailItem`, `NavigationRailProps`, `WorkspaceId`            |
-| `TopBar.css`             | 12    | `app/TopBar.css`                         |                                                                                         |
-| `TopBar.tsx`             | 12    | `app/TopBar.tsx`                         | `TopBar`                                                                                |
-| `commands.ts`            | 12    | `app/types.ts`                           | `CommandScope`, `CommandShortcut`, `EditorCommand`, `EditorCommandId`, `EditorCommands` |
-| `formatShortcut.ts`      | 12    | `app/formatShortcut.ts`                  | `formatShortcut`                                                                        |
-| `useCommandShortcuts.ts` | 12    | `app/useCommandShortcuts.ts`             | `useCommandShortcuts`                                                                   |
-| `useDocumentTheme.ts`    | 12    | `charts/useDocumentTheme.ts`             | `useDocumentTheme`                                                                      |
-| `useEditorCommands.ts`   | 12    | `app/useWorkspaceCommands.ts`            | `UseEditorCommandsParams`, `useEditorCommands`                                          |
-| `useWorkspaceLayout.ts`  | 12    | `app/useWorkspaceLayout.ts`              | `UseWorkspaceLayoutResult`, `useWorkspaceLayout`                                        |
+| Datei                 | Slice | aus                                      | Symbole                                                                      |
+| --------------------- | ----- | ---------------------------------------- | ---------------------------------------------------------------------------- |
+| `App.css`             | 12    | `app/App.css`                            |                                                                              |
+| `App.tsx`             | 12    | `app/App.tsx`                            | `App`                                                                        |
+| `NavigationRail.css`  | 12    | `app/NavigationRail.css`                 |                                                                              |
+| `NavigationRail.tsx`  | 12    | `app/types.ts`, `app/NavigationRail.tsx` | `NavigationRail`, `NavigationRailItem`, `NavigationRailProps`, `WorkspaceId` |
+| `useDocumentTheme.ts` | 12    | `charts/useDocumentTheme.ts`             | `useDocumentTheme`                                                           |
 
 ## `app/workspaces/`
 
@@ -2747,6 +2739,7 @@ liegen (340 Dateien). Jedes Symbol steht in genau einer Datei.
 | `DashboardFormat.tsx`   | 14      | `workspace/DashboardFormatPanel.tsx`                  | `DashboardFormat`, `DashboardFormatProps`                                                                     |
 | `DashboardGrid.tsx`     | 13      | `workspace/ChartGrid.tsx`                             | `DashboardGrid`, `DashboardGridProps`, `PlacePreview`                                                         |
 | `EditorDnd.tsx`         | 13 / 15 | `workspace/types.ts`, `workspace/useWorkspaceDnd.ts`  | `DragPayload`, `DropTarget`, `EditorDnd`                                                                      |
+| `EditorToolbar.tsx`     | 12 / 13 | neu: aus `workspace/CanvasPanel.tsx` (Kopf)           | `EditorToolbar`, `EditorToolbarProps`                                                                         |
 | `FieldDragOverlay.css`  | 15      | `workspace/DragPreviewOverlay.css`                    |                                                                                                               |
 | `FieldDragOverlay.tsx`  | 15      | `workspace/DragPreviewOverlay.tsx`                    | `FieldDragOverlay`, `FieldDragOverlayProps`                                                                   |
 | `GridItem.css`          | 13      | `styles/canvas/ChartItem.css`                         |                                                                                                               |
@@ -2755,6 +2748,8 @@ liegen (340 Dateien). Jedes Symbol steht in genau einer Datei.
 | `InspectorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `InspectorPanel`, `InspectorPanelProps`                                                                       |
 | `NavigatorPanel.css`    | 12      | `workspace/BuildPanel.css`                            |                                                                                                               |
 | `NavigatorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `NavigatorPanel`, `NavigatorPanelProps`                                                                       |
+| `Tabs.css`              | 12      | neu                                                   |                                                                                                               |
+| `Tabs.tsx`              | 12      | neu                                                   | `TabItem`, `Tabs`, `TabsProps`                                                                                |
 | `VisualHandles.tsx`     | 13      | `objects/ObjectFrame.tsx`                             | `VisualHandles`, `VisualHandlesProps`                                                                         |
 | `VisualToolbar.tsx`     | 13      | `objects/ObjectFrame.tsx`                             | `VisualToolbar`, `VisualToolbarProps`                                                                         |
 | `editorHistory.test.ts` | 12      | `workspace/workspaceHistory.test.ts`                  |                                                                                                               |
@@ -2762,6 +2757,17 @@ liegen (340 Dateien). Jedes Symbol steht in genau einer Datei.
 | `editorReducer.test.ts` | 12      | `workspace/workspaceReducer.test.ts`                  |                                                                                                               |
 | `editorReducer.ts`      | 12      | `workspace/types.ts`, `workspace/workspaceReducer.ts` | `EditorAction`, `EditorState`, `editorReducer`, `initialEditorState`                                          |
 | `useEditor.tsx`         | 12      | `workspace/useChartWorkspace.ts`                      | `EditorProvider`, `useEditor`                                                                                 |
+| `useWorkspaceLayout.ts` | 12      | `app/useWorkspaceLayout.ts`                           | `UseWorkspaceLayoutResult`, `useWorkspaceLayout`                                                              |
+
+## `editor/commands/`
+
+| Datei                    | Slice | aus                           | Symbole                                                                                 |
+| ------------------------ | ----- | ----------------------------- | --------------------------------------------------------------------------------------- |
+| `CommandButton.tsx`      | 12    | `app/CommandButton.tsx`       | `CommandButton`, `CommandButtonProps`                                                   |
+| `commands.ts`            | 12    | `app/types.ts`                | `CommandScope`, `CommandShortcut`, `EditorCommand`, `EditorCommandId`, `EditorCommands` |
+| `formatShortcut.ts`      | 12    | `app/formatShortcut.ts`       | `formatShortcut`                                                                        |
+| `useCommandShortcuts.ts` | 12    | `app/useCommandShortcuts.ts`  | `useCommandShortcuts`                                                                   |
+| `useEditorCommands.ts`   | 12    | `app/useWorkspaceCommands.ts` | `UseEditorCommandsParams`, `useEditorCommands`                                          |
 
 ## `(src)/`
 
@@ -2891,6 +2897,8 @@ liegen (340 Dateien). Jedes Symbol steht in genau einer Datei.
 | `Surface.css`       | 5     | `shared/ui/display/Surface.css`                           |                                                                                              |
 | `SurfaceBorder.tsx` | 5     | `shared/ui/display/SurfaceBorder.tsx`                     | `SurfaceBorder`, `SurfaceBorderProps`, `SurfaceBorderStyle`                                  |
 | `SurfaceLayers.tsx` | 5     | `shared/ui/display/SurfaceLayers.tsx`                     | `SurfaceLayers`, `SurfaceLayersProps`                                                        |
+| `Toolbar.css`       | 12    | neu                                                       |                                                                                              |
+| `Toolbar.tsx`       | 12    | neu: links, Mitte, rechts                                 | `Toolbar`, `ToolbarProps`                                                                    |
 
 ## `shared/ui/form/`
 

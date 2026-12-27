@@ -365,7 +365,7 @@ const cardTypeDefinitions = {
 ```
 
 - Fehlt ein Eintrag, meldet TypeScript einen Fehler.
-- Die Einträge sind die Kacheln im Picker. Das Hinzufügen-Label wird
+- Die Einträge sind die Knöpfe im Picker. Das Hinzufügen-Label wird
   abgeleitet („Add Bar chart“).
 - `chartDefinition` = Bauplan der Art, `chartTypeDefinitions` = ihre
   Typen, `getChartTypeDefinition(type)`.
@@ -401,7 +401,8 @@ getVisualTitle(visual, data): string
 
 ### 4.5 Picker
 
-Ein Abschnitt je Art (`pluralLabel`, `icon`), eine Kachel je Typ.
+Ein Abschnitt je Art (`pluralLabel`, `icon`), ein `IconButton` je Typ,
+der Name als Tooltip (10.1).
 
 ### 4.6 Eine neue Art hinzufügen
 
@@ -1172,7 +1173,7 @@ liegt deshalb in `style/`, unter dem Dashboard.
 ### 7.1 Aufbau
 
 ```text
-CanvasPanel                 editor/      toolbar, the page with its name
+CanvasPanel                 editor/      the page, with no title row
 └─ DashboardGrid            editor/      grid, drag preview, empty click
    └─ GridItem              editor/      place in the grid, activate, keys
       ├─ VisualView         visuals/     what viewers see
@@ -1187,6 +1188,10 @@ FieldDragOverlay            editor/      the FieldChip under the pointer
   dient später unverändert für eine Ansicht ohne Bearbeitung und für den
   Bild-Export.
 - Bearbeiten liegt in `editor/`.
+- Die Page hat keine Titelzeile, Visuals reichen bis ganz oben. Der
+  Name des Dashboards steht in der `EditorToolbar` (10.6).
+- Die Page füllt den Raum zwischen den Panels, ohne Rahmen, Rundung und
+  Schatten; Kante und Schatten kommen erst mit einer festen Seitengröße.
 - `FieldChip` (in `datasets/`) ist eine Komponente für die Feldliste
   und für `FieldDragOverlay`.
 
@@ -1924,7 +1929,6 @@ App           DatasetsProvider   beide Workspaces brauchen Datensätze
 const [workspace, setWorkspace] = useState<WorkspaceId>('dashboards')
 <DatasetsProvider>
   <div className="app">
-    <TopBar />
     <NavigationRail active={workspace} onChange={setWorkspace} />
     <Activity mode={workspace === 'dashboards' ? 'visible' : 'hidden'}>
       <ErrorBoundary><EditorProvider><DashboardsWorkspace /></EditorProvider></ErrorBoundary>
@@ -1941,6 +1945,7 @@ const commands = useEditorCommands(layout)   // undo, delete, panels
 useCommandShortcuts(commands)
 <EditorDnd>
   <main className="dashboards-workspace" data-inspector={layout.inspector}>
+    <EditorToolbar commands={commands} />
     <NavigatorPanel /> <CanvasPanel commands={commands} /> <InspectorPanel />
   </main>
 </EditorDnd>
@@ -1956,8 +1961,29 @@ useCommandShortcuts(commands)
   Controls; er sitzt im `InspectorPanel`.
 - **`EditorDnd`** in `editor/` hält `DndContext`, Sensoren, das Ablegen
   und das Overlay; nur der Dashboards-Workspace nutzt ihn.
-- **Layout:** ein CSS-Grid mit benannten Bereichen (top, rail,
-  workspace); eingeklappte Panels als Data-Attribut.
+- **Die `NavigationRail` ist die oberste Ebene:** oben das Kurzzeichen,
+  dann die Workspaces, unten der Theme-Schalter. Eine `TopBar` gibt es
+  nicht.
+- **Jeder Workspace hat seine eigene Toolbar** über die ganze Breite. Den
+  Rahmen (links, Mitte, rechts) gibt `Toolbar` in `shared/ui/display/`.
+  Darin steht nur, was für das ganze Dokument gilt; Duplizieren und
+  Löschen bleiben am Visual.
+  - `EditorToolbar` (`editor/`): Navigator ein/aus, ＋ Insert, Undo, Redo ·
+    Name des Dashboards, direkt editierbar · Inspector ein/aus.
+  - Datasets: Liste ein/aus, Upload · Dateiname · Suche.
+- **Einklapp-Knöpfe stehen in der Toolbar**, nicht im Panel: Sie bleiben
+  sichtbar und an derselben Stelle, wenn das Panel zu ist. Ein
+  eingeklapptes Panel ist ganz weg, ohne Rest-Streifen.
+- **`Tabs`** in `editor/` für Data | Ask und Setup | Format: Sie sehen
+  aus wie ein `SegmentedControl`, wechseln aber die Ansicht und halten
+  keinen Wert.
+- **Befehle liegen in `editor/commands/`** (`commands.ts`,
+  `CommandButton`, `useEditorCommands`, `useCommandShortcuts`), nicht in
+  `app/`: `EditorToolbar` und `VisualToolbar` nutzen sie, und `editor/`
+  darf `app/` nicht importieren. `useWorkspaceLayout` liegt deshalb auch
+  in `editor/`.
+- **Layout:** ein CSS-Grid mit benannten Bereichen (rail, workspace);
+  eingeklappte Panels als Data-Attribut.
 - **Zustand der Schale:** der aktive Workspace als `useState` in `App`,
   `WorkspaceId` bei der `NavigationRail`; `useWorkspaceLayout` regelt nur
   die Panels des Dashboards-Workspace.
@@ -1969,6 +1995,9 @@ useCommandShortcuts(commands)
 | `DndContext` um die ganze App                            | `EditorDnd` im Dashboards-Workspace |
 | `useWorkspaceDnd`                                        | `EditorDnd`                         |
 | Workspaces mit dem Attribut `hidden`                     | `<Activity>`                        |
+| `TopBar` mit Marke und Theme-Schalter                    | beides in der `NavigationRail`      |
+| Undo, Redo und Einklappen im Kopf des `CanvasPanel`      | `EditorToolbar`                     |
+| Name des Dashboards als Titelzeile der Page              | in der `EditorToolbar`              |
 | Wrapper `app-body`, Klassen als zusammengesetzter String | ein Grid, Data-Attribute            |
 | Datensätze als Props aus `App`                           | `DatasetsProvider`, `useDatasets()` |
 
@@ -2287,9 +2316,10 @@ allgemeinen Ordnerregeln und die Prüfungen stehen in `DEVELOPMENT.md`
 
 ```text
 src/
-  app/                Schale: App, NavigationRail, TopBar, Befehle
+  app/                Schale: App, NavigationRail
     workspaces/       DashboardsWorkspace, DatasetsWorkspace: setzen Teile zusammen
   editor/             Bearbeiten: Sitzung (aktiv, Datenauswahl, Undo), Canvas,
+                      EditorToolbar, Befehle (commands/),
                       NavigatorPanel, InspectorPanel, DashboardFormat, Drag-and-drop
   ai/                 Ask Cevyn: Tab Assistant, useAssistant, API, AssistantActions
   dashboard/          das Dokument: Dashboard, DashboardPage, Aktionen, Reducer,
@@ -2398,7 +2428,7 @@ src/
 - **Jede Datei des Zielbilds mit ihren Symbolen** steht im Anhang des
   Inventars („Zielbild“). Die Probe von Schritt 4 läuft per Skript: Jedes
   bleibende und jedes neue Symbol hat genau eine Datei, jede Datei liegt
-  im Baum, kein Symbol liegt in zwei Dateien (718 Symbole).
+  im Baum, kein Symbol liegt in zwei Dateien (754 Symbole).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
@@ -2701,13 +2731,13 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala, Titel im Chart (`PartTitle`, `getTitleCss`); das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                              | 49            | Unit-Tests                                          |
 | 10  | Card                    | `cards/`                                                                                                                                                                                                                                                                                                                                                                                                                                | 10            | Form- und Unit-Tests                                |
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                                                                                                                                                                                                                                                                          | 10            | Reducer-Tests                                       |
-| 12  | Schale                  | `app/` nach 10.6 (`Activity`, `ErrorBoundary`), Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                                                                                                                                                                                                                                                                             | 27            | Klickliste                                          |
-| 13  | Canvas                  | Raster, `GridItem`, Griffe, Toolbar, `VisualView`, `VisualTitle`, Picker, `EditorDnd` zum Verschieben                                                                                                                                                                                                                                                                                                                                   | 13            | Klickliste                                          |
+| 12  | Schale                  | `app/` nach 10.6 und Zielbild #132 (`Activity`, `ErrorBoundary`, Rail als oberste Ebene), `Toolbar`, `EditorToolbar` mit Undo, Redo und Einklapp-Knöpfen, `Tabs`, `editor/commands/`, Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                                                                                                                                       | 30            | Klickliste                                          |
+| 13  | Canvas                  | Raster, `GridItem`, Griffe, `VisualToolbar`, `VisualView`, `VisualTitle`, Page ohne Titelzeile und Rahmen (7.1); in der `EditorToolbar` „＋ Insert“ mit Picker und der Name des Dashboards; `EditorDnd` zum Verschieben                                                                                                                                                                                                                 | 13            | Klickliste                                          |
 | 14  | Format-Panel            | Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat`                                                                                                                                                                                                                                                      | 23            | Klickliste                                          |
 | 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`)                                                                                                                                                                                                                                                                                                                                                          | 11            | Klickliste                                          |
 | 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, `DatasetsWorkspace`                                                                                                                                                                                                                                                                                                                                                                                 | 32            | Klickliste                                          |
 | 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht                                                                                                                                                                                                                                                                | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
-| 18  | Design                  | Grundlagen und Canvas-Dichte (bisher ROADMAP 3.15): Tokens für Schrift, Rundung, Abstände, Flächentöne; Plot-Ränder nach Bedarf; Seite ohne Rahmen bei „Auto“; #33, #37, #44                                                                                                                                                                                                                                                            | –             | Klickliste, vorher und nachher gemessen             |
+| 18  | Design                  | Grundlagen und Canvas-Dichte nach Zielbild #132: Tokens für Schrift, Rundung, Abstände, Flächentöne; Plot-Ränder nach Bedarf; #33, #37, #44                                                                                                                                                                                                                                                                                             | –             | Klickliste, vorher und nachher gemessen             |
 | 19  | Neue Smoke-Suite        | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder                                                                                                                                                                                                                                                                                                                                                                          | –             | die Suite selbst                                    |
 | 20  | Docs Schritt 2          | 15.5, Schritt 2                                                                                                                                                                                                                                                                                                                                                                                                                         | –             | Lesen                                               |
 
@@ -2757,16 +2787,16 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
 ### 16.4 Klicklisten
 
-| #   | Punkte                                                                                                                                                                                                                                                            |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 11  | Unit-Test im Reducer: Ein Patch an Container oder Titel lässt `data` und `appearance` dieselben Objekte                                                                                                                                                           |
-| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces; Panels ein- und ausklappen; hell und dunkel; Undo und Redo per Tastenkürzel ohne Fehler                                                                                                   |
-| 13  | Chart und Card anlegen; verschieben, Größe ändern, kopieren, löschen; Undo und Redo; Titel direkt bearbeiten; Tooltip an Bar, Pie und Scatter; Klick auf Balken und freie Fläche; Bereich im Scatter ziehen; Legende aus- und einblenden; Achsentitel mit Umbruch |
-| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; `details`-Popover; Page und Stil-Galerie; Stil wechseln                                          |
-| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                                                              |
-| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                                                                 |
-| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                                                                |
-| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter                                                                                             |
+| #   | Punkte                                                                                                                                                                                                                                                                                                                                                                                              |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 11  | Unit-Test im Reducer: Ein Patch an Container oder Titel lässt `data` und `appearance` dieselben Objekte                                                                                                                                                                                                                                                                                             |
+| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces, jeder mit eigener Toolbar; Panels über die Toolbar ein- und ausklappen, ohne Rest-Streifen; Theme-Schalter in der Rail, hell und dunkel; Tabs per Pfeiltasten; Undo und Redo per Tastenkürzel ohne Fehler                                                                                                                   |
+| 13  | Chart und Card über „＋ Insert“ anlegen, Tooltip nennt den Typ; Dashboard-Name in der Toolbar ändern; Page füllt den Raum, auch mit eingeklappten Panels; verschieben, Größe ändern, kopieren, löschen; Undo und Redo; Titel direkt bearbeiten; Tooltip an Bar, Pie und Scatter; Klick auf Balken und freie Fläche; Bereich im Scatter ziehen; Legende aus- und einblenden; Achsentitel mit Umbruch |
+| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; `details`-Popover; Page und Stil-Galerie; Stil wechseln                                                                                                                                                                            |
+| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                                                                                                                                                                                                |
+| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                                                                                                                                                                                                   |
+| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                                                                                                                                                                                                  |
+| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter                                                                                                                                                                                                                               |
 
 ### 16.5 Was wo gelöscht wird
 
