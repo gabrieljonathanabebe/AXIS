@@ -1118,7 +1118,7 @@ liegt deshalb in `style/`, unter dem Dashboard.
   Alignment       [Left | Center | Right]               breit: Icon und Label
   Text            Font · Size / Color                   Size 16–96 px
   Number format   Format / Decimals · Notation / Prefix · Suffix
-  Selection label 👁  Alignment · Wrap / Font · Size / Color
+  Caption 👁       TITLE_GROUP_FORM: Text / Alignment · Wrap / Font · Size / Color
 ```
 
 - **Color** ist eine Group (`marks.color`, `DataColor`). Ihre drei
@@ -1659,25 +1659,30 @@ type CardValue = {
   alignment: Alignment // the value does not wrap
   textStyle: TextStyle
   numberFormat: NumberFormat
-  selectionLabel: SelectionLabel // a group of the section Value
-}
-
-type SelectionLabel = {
-  visible: boolean
-  alignment: Alignment
-  wrap: boolean // long text: wrap, else cut with …
-  textStyle: TextStyle
+  caption: Title // the line below the value, a group of the section Value
 }
 ```
 
 - Teile im Panel: Container, Title, Value (6.7).
-- **Ausrichtung jetzt** (Stück 11): Wert und Auswahl-Label haben je
-  eine Ausrichtung, das Label wie der Titel dazu `wrap`. Beides nutzt
-  vorhandene Bausteine (`Alignment`, Segmented).
-- **Selection label bleibt eine Group von Value** (Section-Test, 6.4).
-  Mehr Felder ändern daran nichts. Erst ein Teil mit eigenem Auge oder
-  ＋ (z. B. ein Hintergrund) macht es zur Section, dann mit Migration
-  über `Dashboard.version`.
+- **Caption** ist die Zeile unter dem Wert und sagt, was die Zahl ist. Sie
+  ist ein `Title`: eigener Text, oder `null` für den Standard aus den
+  Daten. `TITLE_GROUP_FORM` und `getTitleCss` gelten auch hier; einen
+  eigenen Typ, eine eigene Form und eine Wahl zwischen Modi gibt es nicht.
+- **Eine aktive Auswahl steht immer davor**, auch vor eigenem Text: Sonst
+  wäre die Zahl gefiltert, ohne dass man es sieht. Die Reihenfolge ist
+  die des Tooltips; ein Bereich heißt nur „Filtered“.
+
+  | `caption.text`      | ohne Auswahl      | mit Auswahl                 |
+  | ------------------- | ----------------- | --------------------------- |
+  | `null`              | Sum of revenue    | Germany · Sum of revenue    |
+  | „Excluding returns“ | Excluding returns | Germany · Excluding returns |
+
+- **Titel und Caption sagen nicht dasselbe:** Der Standard-Titel der Card
+  ist nur der Feldname („revenue“, ohne Feld „Rows“), die Caption nennt
+  die Aggregation („Sum of revenue“, ohne Feld „Count of rows“).
+- **Die Caption bleibt eine Group von Value** (Section-Test, 6.4). Erst
+  ein Teil mit eigenem Auge oder ＋ (z. B. ein Hintergrund) macht sie zur
+  Section, dann mit Migration über `Dashboard.version`.
 
 ### 9.2 Auflösen, Slot, Zeichnen
 
@@ -1711,18 +1716,18 @@ style)` löst die Farben aus dem Stil auf (Stück 10); vom Typ hängt
 
 ### 9.3 Was wegfällt
 
-| Heute                                                                                | Neu                                                                   |
-| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| `CardInstance`, `CardTemplate`, `CardSpec`, `CardDataSpec`, `CardAppearanceSpec`     | `Card`, `CardData`, `CardAppearance`                                  |
-| `value` und `selectionLabel` als zwei Elemente                                       | Section `value` mit Group `selectionLabel`                            |
-| `Omit<TextStyle, 'textAlign'>`                                                       | `TextStyle`                                                           |
-| `CardFormatElement`, `CardAction`, `CardActions`, `createCardActions`, `cardReducer` | entfallen                                                             |
-| `dropCardField` (schreibt Aggregation um)                                            | `setField`                                                            |
-| `getCardAggregations`                                                                | `resolveCardData`                                                     |
-| `createCardInstance`                                                                 | `defaultData`, `defaultAppearance`                                    |
-| `numberFormat.style === 'auto'`                                                      | `numberFormat.type === null`                                          |
-| `CardItem.tsx`, `CardValueElement`, `CardSelectionGroup`                             | `CardContent.tsx`, `VALUE_SECTION_FORM`, `SELECTION_LABEL_GROUP_FORM` |
-| `getCardTitle.ts`                                                                    | `getDefaultTitle` im Bauplan                                          |
+| Heute                                                                                | Neu                                                         |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `CardInstance`, `CardTemplate`, `CardSpec`, `CardDataSpec`, `CardAppearanceSpec`     | `Card`, `CardData`, `CardAppearance`                        |
+| `value` und `selectionLabel` als zwei Elemente                                       | Section `value` mit Group `caption`                         |
+| `Omit<TextStyle, 'textAlign'>`                                                       | `TextStyle`                                                 |
+| `CardFormatElement`, `CardAction`, `CardActions`, `createCardActions`, `cardReducer` | entfallen                                                   |
+| `dropCardField` (schreibt Aggregation um)                                            | `setField`                                                  |
+| `getCardAggregations`                                                                | `resolveCardData`                                           |
+| `createCardInstance`                                                                 | `defaultData`, `defaultAppearance`                          |
+| `numberFormat.style === 'auto'`                                                      | `numberFormat.type === null`                                |
+| `CardItem.tsx`, `CardValueElement`, `CardSelectionGroup`                             | `CardContent.tsx`, `VALUE_SECTION_FORM`, `TITLE_GROUP_FORM` |
+| `getCardTitle.ts`                                                                    | `getDefaultTitle` im Bauplan                                |
 
 ## 10. Stück 9: Panels und Ask Cevyn
 
@@ -2283,30 +2288,30 @@ function styleToTokens(style: ResolvedStyle): CSSProperties
 Jede neue Wirkung wird an genau einer Stelle umgesetzt (im Umrechner
 nach CSS bzw. ECharts).
 
-| Was                                    | Wirkung                                                                                              |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Auge an `Fill`, `Stroke`, `MarkEffect` | hohle Balken, Kreise, Punkte; Linienchart ohne Linie; Effekt aus                                     |
-| `Title.alignment` überall              | über `getTitleCss`, für alle Titel: Achsen, Farbskala, Visual                                        |
-| `TextStyle.color` mit Deckkraft        | Text mit Deckkraft in CSS und ECharts                                                                |
-| `container.spacing.gap`                | Abstand zwischen Titel und Inhalt (heute fest im CSS)                                                |
-| `dashboard.page.spacing.padding`       | Innenrand des Rasters (heute fest im CSS)                                                            |
-| Auge an `AxisLabels`                   | Achsen-Labels ausblenden (`axisLabel.show`)                                                          |
-| `AxisLabels` an der Farbskala          | Drehung und Datumsformat an der Skala                                                                |
-| Datumsfeld auf Farbe bei Scatter       | fortlaufende Skala statt Kategorien                                                                  |
-| Datenlabels                            | Pie und Donut starten mit Labels, alle anderen ohne (`dataLabelsOnCreate`)                           |
-| Undo bei Aggregation                   | jeder Wechsel ein eigener Schritt                                                                    |
-| Card: Feld ablegen                     | Aggregation bleibt gespeichert, `count` beim Lesen                                                   |
-| Stilwechsel                            | eigene Werte bleiben (heute überschreibt der Stil alles)                                             |
-| Tooltip                                | Fläche wie der Container, mit Körnung und Verlaufsrand; eigene Werte bleiben beim Stilwechsel        |
-| Controls auf der Dashboard-Seite       | folgen dem Stil über `styleToTokens`                                                                 |
-| Format-Panel                           | ein kleines Label über jedem Feld; Präfix/Suffix und Länge/Dicke der Farbskala direkt in einer Zeile |
-| Legende                                | Symbol und Größe der Einträge sind im Panel einstellbar (heute nur im Modell)                        |
-| Setup                                  | jeder Feld-Slot eine breite Zeile mit Label                                                          |
-| Achsen                                 | Min · Max (`range`) im Panel einstellbar (heute nur im Modell)                                       |
-| Tooltip                                | keine Verzögerung mehr im Modell (war immer 0)                                                       |
-| Format-Panel                           | was das Setup ausschließt, fehlt; was ein Wert ausschließt, ist gedämpft                             |
-| Card                                   | Ausrichtung von Wert und Auswahl-Label; langes Label bricht um oder wird mit … gekürzt               |
-| Setup                                  | Aggregation und Zeitraster unter ihrem Slot; der Kopf „Fields“ zeigt den Datensatz                   |
+| Was                                    | Wirkung                                                                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auge an `Fill`, `Stroke`, `MarkEffect` | hohle Balken, Kreise, Punkte; Linienchart ohne Linie; Effekt aus                                                                            |
+| `Title.alignment` überall              | über `getTitleCss`, für alle Titel: Achsen, Farbskala, Visual                                                                               |
+| `TextStyle.color` mit Deckkraft        | Text mit Deckkraft in CSS und ECharts                                                                                                       |
+| `container.spacing.gap`                | Abstand zwischen Titel und Inhalt (heute fest im CSS)                                                                                       |
+| `dashboard.page.spacing.padding`       | Innenrand des Rasters (heute fest im CSS)                                                                                                   |
+| Auge an `AxisLabels`                   | Achsen-Labels ausblenden (`axisLabel.show`)                                                                                                 |
+| `AxisLabels` an der Farbskala          | Drehung und Datumsformat an der Skala                                                                                                       |
+| Datumsfeld auf Farbe bei Scatter       | fortlaufende Skala statt Kategorien                                                                                                         |
+| Datenlabels                            | Pie und Donut starten mit Labels, alle anderen ohne (`dataLabelsOnCreate`)                                                                  |
+| Undo bei Aggregation                   | jeder Wechsel ein eigener Schritt                                                                                                           |
+| Card: Feld ablegen                     | Aggregation bleibt gespeichert, `count` beim Lesen                                                                                          |
+| Stilwechsel                            | eigene Werte bleiben (heute überschreibt der Stil alles)                                                                                    |
+| Tooltip                                | Fläche wie der Container, mit Körnung und Verlaufsrand; eigene Werte bleiben beim Stilwechsel                                               |
+| Controls auf der Dashboard-Seite       | folgen dem Stil über `styleToTokens`                                                                                                        |
+| Format-Panel                           | ein kleines Label über jedem Feld; Präfix/Suffix und Länge/Dicke der Farbskala direkt in einer Zeile                                        |
+| Legende                                | Symbol und Größe der Einträge sind im Panel einstellbar (heute nur im Modell)                                                               |
+| Setup                                  | jeder Feld-Slot eine breite Zeile mit Label                                                                                                 |
+| Achsen                                 | Min · Max (`range`) im Panel einstellbar (heute nur im Modell)                                                                              |
+| Tooltip                                | keine Verzögerung mehr im Modell (war immer 0)                                                                                              |
+| Format-Panel                           | was das Setup ausschließt, fehlt; was ein Wert ausschließt, ist gedämpft                                                                    |
+| Card                                   | Zeile unter dem Wert nennt die Aggregation oder einen eigenen Text, davor die Auswahl; Titel ohne Aggregation; beide Zeilen mit Ausrichtung |
+| Setup                                  | Aggregation und Zeitraster unter ihrem Slot; der Kopf „Fields“ zeigt den Datensatz                                                          |
 
 ## 13. Wo was liegt
 
@@ -2428,7 +2433,7 @@ src/
 - **Jede Datei des Zielbilds mit ihren Symbolen** steht im Anhang des
   Inventars („Zielbild“). Die Probe von Schritt 4 läuft per Skript: Jedes
   bleibende und jedes neue Symbol hat genau eine Datei, jede Datei liegt
-  im Baum, kein Symbol liegt in zwei Dateien (754 Symbole).
+  im Baum, kein Symbol liegt in zwei Dateien (753 Symbole).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
