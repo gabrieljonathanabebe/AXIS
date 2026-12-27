@@ -1,3 +1,6 @@
+import { fillColor } from '@/shared/blocks/color'
+import { fillTextStyle } from '@/shared/blocks/textStyle'
+import { fillTitle } from '@/shared/blocks/title'
 import { resolveSurface } from '@/style/resolveSurface'
 
 import type { Chart, ChartAppearance } from '@/charts/chartDefinition'
@@ -8,11 +11,8 @@ import type {
 } from '@/charts/chartTypeDefinitions'
 import type { ResolvedChartData } from '@/charts/data/resolveChartData'
 import type { Anchor } from '@/shared/blocks/anchor'
-import type { Color } from '@/shared/blocks/color'
 import type { Paint } from '@/shared/blocks/paint'
 import type { Stroke } from '@/shared/blocks/stroke'
-import type { TextStyle } from '@/shared/blocks/textStyle'
-import type { Title } from '@/shared/blocks/title'
 import type { ResolvedStyle } from '@/style/resolveStyle'
 import type { StyleColors } from '@/style/styleRecipes'
 import type { AxisAppearance } from './axes/axis'
@@ -43,16 +43,6 @@ const LEGEND_SYMBOLS: Record<
 
 // ===== HELPERS ===============================================================
 /**
- * Gives a color without hex the color of its place; its own color stays.
- * @param color Color as stored.
- * @param hex Color of the place, e.g. the muted text of the style.
- * @returns The color with a hex value.
- */
-function fillColor(color: Color, hex: string): Color {
-  return { ...color, hex: color.hex ?? hex }
-}
-
-/**
  * Gives a paint the color of its place where it has none, also in the
  * stops of a gradient.
  * @param paint Paint as stored.
@@ -77,26 +67,6 @@ function fillPaint(paint: Paint, hex: string): Paint {
  */
 function fillStroke(stroke: Stroke, hex: string): Stroke {
   return { ...stroke, paint: fillPaint(stroke.paint, hex) }
-}
-
-/**
- * Gives a text the color of its place, e.g. a legend entry.
- * @param textStyle Text as stored.
- * @param hex Color of the place.
- * @returns The text with its color.
- */
-function fillTextStyle(textStyle: TextStyle, hex: string): TextStyle {
-  return { ...textStyle, color: fillColor(textStyle.color, hex) }
-}
-
-/**
- * Gives a title the color of its place, e.g. that of an axis.
- * @param title Title as stored.
- * @param hex Color of the place.
- * @returns The title with its color.
- */
-function fillTitle(title: Title, hex: string): Title {
-  return { ...title, textStyle: fillTextStyle(title.textStyle, hex) }
 }
 
 /**

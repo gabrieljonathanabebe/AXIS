@@ -22,6 +22,16 @@ export function normalizeHex(value: string): string {
 }
 
 /**
+ * Gives a color without hex the color of its place; its own color stays.
+ * @param color Color as stored.
+ * @param hex Color of the place, e.g. the muted text of the style.
+ * @returns The color with a hex value.
+ */
+export function fillColor(color: Color, hex: string): Color {
+  return { ...color, hex: color.hex ?? hex }
+}
+
+/**
  * Reads the red, green and blue channel of a hex color, e.g. `#F80` or
  * `#FF8800` → 255, 136 and 0.
  * @param hex Hex color, short or long, with or without `#`.
