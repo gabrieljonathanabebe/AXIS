@@ -174,12 +174,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | ------------- | ---------- | ------ | ------------------------ | ----- | ------- |
 | `CardContent` | Komponente | bleibt | auflösen, abfragen, HTML | S8    | manuell |
 
-**`CardSelectionGroup.tsx`** – **ersetzt** → `SELECTION_LABEL_GROUP_FORM` (Daten) (S8, S11)<br>Ziel: keine eigene Datei (`SELECTION_LABEL_GROUP_FORM` in `cards/appearance/value/value.ts`)
+**`CardSelectionGroup.tsx`** – **ersetzt** → `TITLE_GROUP_FORM` für die Caption (S8, S11)<br>Ziel: keine eigene Datei (`TITLE_GROUP_FORM` in `shared/blocks/title.ts`)
 
-| Symbol                    | Art         | Urteil   | Ziel                         | Stück | Quelle  |
-| ------------------------- | ----------- | -------- | ---------------------------- | ----- | ------- |
-| `CardSelectionGroupProps` | Typ, intern | entfällt | `Group` verdrahtet           | S11   | manuell |
-| `CardSelectionGroup`      | Komponente  | ersetzt  | `SELECTION_LABEL_GROUP_FORM` | S11   | manuell |
+| Symbol                    | Art         | Urteil   | Ziel               | Stück | Quelle  |
+| ------------------------- | ----------- | -------- | ------------------ | ----- | ------- |
+| `CardSelectionGroupProps` | Typ, intern | entfällt | `Group` verdrahtet | S11   | manuell |
+| `CardSelectionGroup`      | Komponente  | ersetzt  | `TITLE_GROUP_FORM` | S11   | manuell |
 
 **`CardValueElement.tsx`** – **ersetzt** → `VALUE_SECTION_FORM` (Daten) (S8, S11)<br>Ziel: keine eigene Datei (`VALUE_SECTION_FORM` in `cards/appearance/value/value.ts`)
 
@@ -240,7 +240,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | --------------------- | -------- | ------- | ---------------------------------------------- | ----- | ------- |
 | `getCardAggregations` | Funktion | ersetzt | `getAggregations` in `queries/aggregations.ts` | S7    | Tabelle |
 
-**`getCardTitle.ts`** – **bleibt** → Eingabe `ResolvedCardData` (S8)<br>Ziel: `cards/data/getCardTitle.ts`
+**`getCardTitle.ts`** – **bleibt** → Eingabe `ResolvedCardData`, Titel nur der Feldname; neu dazu `getDefaultCardCaption` (9.1, S8)<br>Ziel: `cards/data/getCardTitle.ts`
 
 | Symbol                | Art      | Urteil | Ziel                         | Stück  | Quelle  |
 | --------------------- | -------- | ------ | ---------------------------- | ------ | ------- |
@@ -248,18 +248,18 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`types.ts`** – **aufgeteilt** → kein `types.ts`: `Card`, `CardData`, `CardAppearance` in `cardDefinition.ts`, `CardValue` in `appearance/value/value.ts` (S8, S11)<br>Ziel: `cards/cardDefinition.ts`, `cards/appearance/value/value.ts`
 
-| Symbol                         | Art         | Urteil    | Ziel                                        | Stück   | Quelle  |
-| ------------------------------ | ----------- | --------- | ------------------------------------------- | ------- | ------- |
-| `CardInstance`                 | Typ         | ersetzt   | `Card`                                      | S1      | manuell |
-| `CardTemplate`                 | Typ         | entfällt  | entfallen                                   | S1      | Tabelle |
-| `CardSpec`                     | Typ         | ersetzt   | die Teile stehen oben                       | S1      | Tabelle |
-| `CardDataSpec`                 | Typ         | umbenannt | `CardData`                                  | S8      | manuell |
-| `CardAppearanceSpec`           | Typ, intern | umbenannt | `CardAppearance`                            | S8      | manuell |
-| `CardSelectionLabelAppearance` | Typ         | umbenannt | `SelectionLabel` (Group im Element `value`) | S8, S11 | manuell |
-| `CardValueAppearance`          | Typ         | umbenannt | `CardValue`                                 | S8      | manuell |
-| `CardFormatElement`            | Typ         | ersetzt   | `SectionKey<V>`                             | S5      | Tabelle |
-| `CardAction`                   | Typ         | ersetzt   | `visual/update`                             | S2      | Tabelle |
-| `CardActions`                  | Typ         | entfällt  | entfallen                                   | S2      | Tabelle |
+| Symbol                         | Art         | Urteil    | Ziel                            | Stück   | Quelle  |
+| ------------------------------ | ----------- | --------- | ------------------------------- | ------- | ------- |
+| `CardInstance`                 | Typ         | ersetzt   | `Card`                          | S1      | manuell |
+| `CardTemplate`                 | Typ         | entfällt  | entfallen                       | S1      | Tabelle |
+| `CardSpec`                     | Typ         | ersetzt   | die Teile stehen oben           | S1      | Tabelle |
+| `CardDataSpec`                 | Typ         | umbenannt | `CardData`                      | S8      | manuell |
+| `CardAppearanceSpec`           | Typ, intern | umbenannt | `CardAppearance`                | S8      | manuell |
+| `CardSelectionLabelAppearance` | Typ         | ersetzt   | `Title` als `CardValue.caption` | S8, S11 | manuell |
+| `CardValueAppearance`          | Typ         | umbenannt | `CardValue`                     | S8      | manuell |
+| `CardFormatElement`            | Typ         | ersetzt   | `SectionKey<V>`                 | S5      | Tabelle |
+| `CardAction`                   | Typ         | ersetzt   | `visual/update`                 | S2      | Tabelle |
+| `CardActions`                  | Typ         | entfällt  | entfallen                       | S2      | Tabelle |
 
 **`useCardQuery.ts`** – **umbenannt** → `useCardResult.ts` (S8, S11)<br>Ziel: `cards/data/useCardResult.ts`
 
@@ -2523,19 +2523,19 @@ liegen (343 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `cards/appearance/value/`
 
-| Datei      | Slice | aus              | Symbole                                                                           |
-| ---------- | ----- | ---------------- | --------------------------------------------------------------------------------- |
-| `value.ts` | 10    | `cards/types.ts` | `CardValue`, `SELECTION_LABEL_GROUP_FORM`, `SelectionLabel`, `VALUE_SECTION_FORM` |
+| Datei      | Slice | aus              | Symbole                           |
+| ---------- | ----- | ---------------- | --------------------------------- |
+| `value.ts` | 10    | `cards/types.ts` | `CardValue`, `VALUE_SECTION_FORM` |
 
 ## `cards/data/`
 
-| Datei                | Slice | aus                                             | Symbole                               |
-| -------------------- | ----- | ----------------------------------------------- | ------------------------------------- |
-| `cardFieldSlots.ts`  | 10    | `cards/cardDropSlots.ts`                        | `getCardFieldSlots`, `setCardField`   |
-| `cardsApi.ts`        | 10    | `cards/cardsApi.ts`                             | `fetchCardQuery`                      |
-| `getCardTitle.ts`    | 10    | `cards/getCardTitle.ts`                         | `getDefaultCardTitle`                 |
-| `resolveCardData.ts` | 10    | neu: `ResolvedCardData`, erlaubte Aggregationen | `ResolvedCardData`, `resolveCardData` |
-| `useCardResult.ts`   | 10    | `cards/useCardQuery.ts`                         | `useCardResult`                       |
+| Datei                | Slice | aus                                             | Symbole                                        |
+| -------------------- | ----- | ----------------------------------------------- | ---------------------------------------------- |
+| `cardFieldSlots.ts`  | 10    | `cards/cardDropSlots.ts`                        | `getCardFieldSlots`, `setCardField`            |
+| `cardsApi.ts`        | 10    | `cards/cardsApi.ts`                             | `fetchCardQuery`                               |
+| `getCardTitle.ts`    | 10    | `cards/getCardTitle.ts`                         | `getDefaultCardCaption`, `getDefaultCardTitle` |
+| `resolveCardData.ts` | 10    | neu: `ResolvedCardData`, erlaubte Aggregationen | `ResolvedCardData`, `resolveCardData`          |
+| `useCardResult.ts`   | 10    | `cards/useCardQuery.ts`                         | `useCardResult`                                |
 
 ## `charts/`
 
