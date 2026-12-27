@@ -1680,6 +1680,17 @@ type CardValue = {
 - **Titel und Caption sagen nicht dasselbe:** Der Standard-Titel der Card
   ist nur der Feldname („revenue“, ohne Feld „Rows“), die Caption nennt
   die Aggregation („Sum of revenue“, ohne Feld „Count of rows“).
+- **Text der Caption:** `getCardCaption(text, data, selection)` setzt die
+  Auswahl davor, auch „Filtered“; `getDefaultCardCaption` liefert nur den
+  Standard. Beide stehen in `getCardTitle.ts`.
+- **Platz der Caption:** Solange sie sichtbar ist, behält sie mindestens
+  eine Zeile, damit der Wert nicht springt. Nur mit `wrap` (Vorgabe aus)
+  kann eine lange Auswahl eine zweite erzeugen.
+- **Vorgaben:** `aggregation` ist `sum`, wie beim Chart: `setField` fasst
+  sie nicht an, mit `count` hieße eine Kennzahl nach dem Ablegen „Count of
+  revenue“. Ohne Feld und für Kategorien gilt beim Auflösen `count`.
+  `numberFormat.compact` ist `true`, wie an den Labels der Farbskala;
+  Dezimalen, Präfix, Suffix und Notation wirken auch auf Auto.
 - **Die Caption bleibt eine Group von Value** (Section-Test, 6.4). Erst
   ein Teil mit eigenem Auge oder ＋ (z. B. ein Hintergrund) macht sie zur
   Section, dann mit Migration über `Dashboard.version`.
@@ -1699,7 +1710,7 @@ getFieldSlots: (card, data) => [
     key: 'field',
     label: 'Value',
     fieldName: card.data.field,
-    fit,
+    fit, // measure: recommended, anything else: supported (it can be counted)
     settings: data.aggregations.length > 1 ? ['aggregation'] : [],
   },
 ]
@@ -1708,9 +1719,13 @@ setField: (card, _slot, field) => ({ data: { field: field?.name ?? null } }) // 
 
 - `setField` setzt nur das Feld; `count` entsteht beim Auflösen.
 - Zeichnen: auflösen, abfragen (`useCardResult`, wie `useChartResult`),
-  HTML. `resolveCardAppearance(card,
-style)` löst die Farben aus dem Stil auf (Stück 10); vom Typ hängt
-  nichts ab.
+  HTML. `resolveCardAppearance(card, style)` löst die Farben aus dem Stil
+  auf (Stück 10); vom Typ hängt nichts ab.
+- **Umgebung:** `useVisualEnvironment(datasetId)` (`visuals/definition/`)
+  liest den `VisualContext` und liefert `{ dataset, selection, style }`,
+  für Chart und Card. Ohne Context wirft er einen Fehler.
+- **Zustände:** Scheitert die Abfrage, zeigt die Card „Card unavailable“
+  wie der Chart. Ohne Datensatz oder ohne Wert steht „–“.
 - Mehrzeilige Karten: jetzt kein Listenmodell. Kommt die Funktion,
   wird sie über `Dashboard.version` migriert.
 
@@ -1725,9 +1740,9 @@ style)` löst die Farben aus dem Stil auf (Stück 10); vom Typ hängt
 | `dropCardField` (schreibt Aggregation um)                                            | `setField`                                                  |
 | `getCardAggregations`                                                                | `resolveCardData`                                           |
 | `createCardInstance`                                                                 | `defaultData`, `defaultAppearance`                          |
-| `numberFormat.style === 'auto'`                                                      | `numberFormat.type === null`                                |
+| `numberFormat.style === 'auto'` heißt kompakt                                        | `compact: true` in `DEFAULT_CARD_APPEARANCE`                |
 | `CardItem.tsx`, `CardValueElement`, `CardSelectionGroup`                             | `CardContent.tsx`, `VALUE_SECTION_FORM`, `TITLE_GROUP_FORM` |
-| `getCardTitle.ts`                                                                    | `getDefaultTitle` im Bauplan                                |
+| `getCardTitle.ts`                                                                    | `getDefaultTitle` im Bauplan, dazu `getCardCaption`         |
 
 ## 10. Stück 9: Panels und Ask Cevyn
 
@@ -2139,10 +2154,15 @@ function createContainer(place: Place): VisualContainer
 | `resolveCardAppearance(card, style)`         | Textfarben                                                          | `cards/appearance/resolveCardAppearance.ts`   |
 
 - Welche Stilfarbe an welche Stelle gehört, zieht 1:1 aus den heutigen
-  `create…`-Funktionen in die Resolver.
+  `create…`-Funktionen in die Resolver. Ausnahme: Die Caption der Card
+  nimmt `textMuted` statt `accent`, weil sie jetzt dauerhaft die Zahl
+  erklärt und nicht mehr nur eine Auswahl nennt.
+- Eine Farbe ohne `hex` füllen `fillColor`, `fillTextStyle` und
+  `fillTitle`, je Funktion bei ihrem Baustein in `shared/blocks/`.
 - Aufgelöste Werte haben denselben Typ wie gespeicherte. Nach dem
   Auflösen ist kein `null` aus dem Stil übrig. Ein Test je Resolver
-  prüft das mit einem frisch angelegten Visual.
+  prüft das mit einem frisch angelegten Visual und `getNullPaths`
+  (`style/getNullPaths.ts`, nur für Tests).
 - Bleibende `null` haben eine feste Bedeutung beim Zeichnen: `hex` an
   Fill, Line und Area der Marks heißt Datenfarbe, `range` und `tickCount` überlässt ECharts,
   `limit` heißt alle, `points` heißt „nur bei wenigen Punkten“ (hängt
@@ -2312,6 +2332,7 @@ nach CSS bzw. ECharts).
 | Format-Panel                           | was das Setup ausschließt, fehlt; was ein Wert ausschließt, ist gedämpft                                                                    |
 | Card                                   | Zeile unter dem Wert nennt die Aggregation oder einen eigenen Text, davor die Auswahl; Titel ohne Aggregation; beide Zeilen mit Ausrichtung |
 | Setup                                  | Aggregation und Zeitraster unter ihrem Slot; der Kopf „Fields“ zeigt den Datensatz                                                          |
+| Kompakte Zahlen                        | erst ab einem Betrag von 1.000: 78.104 bleibt 78.1 statt 78, mit USD $78.10; auch an der Farbskala                                          |
 
 ## 13. Wo was liegt
 
@@ -2337,7 +2358,8 @@ src/
   charts/  cards/     die Arten, innen wie das Modell (siehe unten)
   visuals/definition/ was eine Art umsetzt: VisualDefinition, VisualBase,
                       VisualContainer, FieldSlot, FormContext,
-                      VisualContentProps, VisualContext
+                      VisualContentProps, VisualContext,
+                      useVisualEnvironment
   datasets/           Datensätze: Typen, API, Felder und Rollen, DatasetsProvider,
                       DatasetTree, FieldChip, DataProfile
     table/            die Datentabelle zum Erkunden, kein Visual; geplant
@@ -2433,7 +2455,7 @@ src/
 - **Jede Datei des Zielbilds mit ihren Symbolen** steht im Anhang des
   Inventars („Zielbild“). Die Probe von Schritt 4 läuft per Skript: Jedes
   bleibende und jedes neue Symbol hat genau eine Datei, jede Datei liegt
-  im Baum, kein Symbol liegt in zwei Dateien (753 Symbole).
+  im Baum, kein Symbol liegt in zwei Dateien (759 Symbole).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
@@ -2734,7 +2756,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 7   | Chart: Modell und Daten | `chartTypeDefinitions`, `ChartData`, `charts/data/` ohne Feld-Slots; `getKey` im Select                                                                                                                                                                                                                                                                                                                                                 | 12            | Unit-Tests                                          |
 | 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`, Icons an `SORT_OPTIONS`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)`, `charts/appearance/symbol.ts`, `createAutoOption` | 24            | Form-Tests, Auflösen                                |
 | 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala, Titel im Chart (`PartTitle`, `getTitleCss`); das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                              | 49            | Unit-Tests                                          |
-| 10  | Card                    | `cards/`                                                                                                                                                                                                                                                                                                                                                                                                                                | 10            | Form- und Unit-Tests                                |
+| 10  | Card                    | `cards/`; Gemeinsames von Chart und Card eine Schicht tiefer (`fill…`, `getNullPaths`, `useVisualEnvironment`)                                                                                                                                                                                                                                                                                                                          | 17            | Form- und Unit-Tests                                |
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                                                                                                                                                                                                                                                                          | 10            | Reducer-Tests                                       |
 | 12  | Schale                  | `app/` nach 10.6 und Zielbild #132 (`Activity`, `ErrorBoundary`, Rail als oberste Ebene), `Toolbar`, `EditorToolbar` mit Undo, Redo und Einklapp-Knöpfen, `Tabs`, `editor/commands/`, Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                                                                                                                                       | 30            | Klickliste                                          |
 | 13  | Canvas                  | Raster, `GridItem`, Griffe, `VisualToolbar`, `VisualView`, `VisualTitle`, Page ohne Titelzeile und Rahmen (7.1); in der `EditorToolbar` „＋ Insert“ mit Picker und der Name des Dashboards; `EditorDnd` zum Verschieben                                                                                                                                                                                                                 | 13            | Klickliste                                          |
@@ -2925,6 +2947,11 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   keine `datasetId`). Slice 7 legt nur `datasetId` in `ChartData` an;
   „anderer Datensatz → `invalid`“ und der Wechsel auf einem leeren
   Visual kommen mit dem Ziehen von Feldern und ändern dann den Vertrag.
+- **Datenauswahl aus einem anderen Datensatz, mit Slice 15:** Chart und
+  Card schicken die Filter der Auswahl mit; fehlt ein Feld in ihrem
+  Datensatz, lehnt das Backend ab. Der Chart verschweigt das, die Card
+  zeigte „Card unavailable“. Eine solche Auswahl soll auf das Visual
+  nicht wirken: kein Fehler und keine Auswahl in der Caption.
 - **Auto im `PaintControl` und im `AnchorControl`, mit Slice 14:** Ob
   `[■ Auto · 100 %]` der Regel aus 6.6 folgt (geltender Wert gedämpft,
   das Wort Auto nur im Menü), entscheidet Slice 14, wenn das Control
