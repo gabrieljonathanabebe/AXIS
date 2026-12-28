@@ -19,7 +19,8 @@ ein Alpha-Release für einen kleinen Kreis von Testern.
 werden nach `FOUNDATION.md` neu aufgebaut, das alte Frontend läuft
 daneben weiter. Reihenfolge und Inhalt der Slices: `FOUNDATION.md` 16.2.
 
-Aktueller Slice: **10, Card** (geplant): `cards/`.
+Aktueller Slice: **11, Visual und Dashboard** (geplant): Registry,
+`visual.ts`, Container, Titel, `place` und `dashboard/`.
 
 ## Danach: Alpha
 
