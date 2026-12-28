@@ -12,7 +12,7 @@ export type Fill = { paint: Paint; visible: boolean }
 
 // ===== CONSTANTS =============================================================
 /** Paint the plus adds on top of a list: a light veil over those below. */
-const NEW_PAINT: Paint = { hex: '#FFFFFF', kind: 'solid', opacity: 0.1 }
+export const NEW_PAINT: Paint = { hex: '#FFFFFF', kind: 'solid', opacity: 0.1 }
 
 // ===== FUNCTIONS =============================================================
 /**

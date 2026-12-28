@@ -22,7 +22,7 @@ import type { ResolvedCardData } from './data/resolveCardData'
 /** Every type of card; for now one that shows a single number. */
 export type CardType = 'singleValue'
 
-/** The types of cards with name and icon, each a tile in the picker. */
+/** The types of cards with name and icon, each a button in the picker. */
 export const cardTypeDefinitions = {
   singleValue: { icon: RectangleHorizontal, label: 'Single value' },
 } satisfies Record<CardType, VisualTypeDefinition>
@@ -93,8 +93,8 @@ export const cardDefinition: VisualDefinition<Card, ResolvedCardData> = {
   pluralLabel: 'Cards',
   icon: RectangleHorizontal,
   types: cardTypeDefinitions,
-  defaultSize: { height: 7, width: 6 },
-  minSize: { height: 5, width: 4 },
+  defaultSize: { height: 21, width: 15 },
+  minSize: { height: 15, width: 10 },
   defaultData: DEFAULT_CARD_DATA,
   defaultAppearance: DEFAULT_CARD_APPEARANCE,
   resolveData: resolveCardData,
