@@ -10,7 +10,7 @@ import type { SemanticRole } from '@/datasets/types'
 import type { VisualTypeDefinition } from '@/visuals/definition/visualDefinition'
 
 // ===== TYPES =================================================================
-/** A type of chart: one tile in the picker, swappable in the type switcher. */
+/** A type of chart: a button in the picker, swappable in the type switcher. */
 export type ChartType = 'scatter' | 'line' | 'bar' | 'pie' | 'donut'
 
 /** The fields a chart shows, by name; one color channel for all types. */

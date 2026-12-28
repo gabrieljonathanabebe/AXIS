@@ -48,7 +48,7 @@ export type SectionKey<V extends AnyVisual> =
   'container' | 'title' | (keyof V['appearance'] & string)
 
 // ===== CONTEXT ===============================================================
-/** A type of a kind as a tile in the picker, e.g. Bar with its icon. */
+/** A type of a kind as a button in the picker, e.g. Bar with its icon. */
 export type VisualTypeDefinition = { icon: LucideIcon; label: string }
 
 /**
