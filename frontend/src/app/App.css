@@ -1,0 +1,7 @@
+/* The rail on the left, the open workspace in the rest of the window. */
+.app {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+}

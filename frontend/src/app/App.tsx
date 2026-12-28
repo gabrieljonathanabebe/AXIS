@@ -1,12 +1,38 @@
-import EmptyState from '@/shared/ui/display/EmptyState'
+import { Activity, useState } from 'react'
 
-/** Placeholder of the new frontend until its shell exists. */
+import { DatasetsProvider } from '@/datasets/DatasetsProvider'
+import ErrorBoundary from '@/shared/ui/display/ErrorBoundary'
+import NavigationRail from './NavigationRail'
+import DashboardsWorkspace from './workspaces/DashboardsWorkspace'
+import DatasetsWorkspace from './workspaces/DatasetsWorkspace'
+
+import type { WorkspaceId } from './NavigationRail'
+
+/**
+ * Puts the app together: the rail and one workspace at a time. The hidden
+ * workspace keeps its state, while its effects and shortcuts rest.
+ */
 function App() {
+  const [workspace, setWorkspace] = useState<WorkspaceId>('dashboards')
   return (
-    <EmptyState
-      description="The new frontend is built here, step by step."
-      title="New frontend"
-    />
+    <DatasetsProvider>
+      <div className="app">
+        <NavigationRail
+          activeWorkspace={workspace}
+          onWorkspaceChange={setWorkspace}
+        />
+        <Activity mode={workspace === 'dashboards' ? 'visible' : 'hidden'}>
+          <ErrorBoundary>
+            <DashboardsWorkspace />
+          </ErrorBoundary>
+        </Activity>
+        <Activity mode={workspace === 'datasets' ? 'visible' : 'hidden'}>
+          <ErrorBoundary>
+            <DatasetsWorkspace />
+          </ErrorBoundary>
+        </Activity>
+      </div>
+    </DatasetsProvider>
   )
 }
 

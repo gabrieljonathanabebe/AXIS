@@ -1,0 +1,28 @@
+/* Equal columns left and right keep the center in the middle. */
+.toolbar {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  height: 44px;
+  padding-inline: var(--space-2);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.toolbar-start,
+.toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.toolbar-end {
+  justify-content: flex-end;
+}
+
+.toolbar-center {
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
