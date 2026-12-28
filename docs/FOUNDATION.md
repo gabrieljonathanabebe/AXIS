@@ -1036,7 +1036,7 @@ liegt deshalb in `style/`, unter dem Dashboard.
 
 - **Grenzen des Containers** kommen aus `getPlaceBounds` und hängen vom
   Wert ab: X höchstens Spalten − Breite, Breite höchstens Spalten − X,
-  Mindestgröße aus dem Bauplan (`minSize`: Chart 6 × 10, Card 4 × 5).
+  Mindestgröße aus dem Bauplan (`minSize`, 7.2).
 - **Titel:** Size 11–20 px.
 
 **Dashboard ohne aktives Visual:**
@@ -1198,7 +1198,8 @@ FieldDragOverlay            editor/      the FieldChip under the pointer
 ### 7.2 Platz im Raster
 
 ```ts
-// visuals/place.ts, DASHBOARD_GRID: 24 columns × 16 px rows
+// visuals/place.ts
+const DASHBOARD_GRID = { columns: 60, rowHeight: 8 } // was 24 × 16 px
 findFreePlace(visuals: Visual[], size: Size): Place
 movePlace(place: Place, delta: Position): Place
 resizePlace(place: Place, delta: Position, edges: ResizeEdges,
@@ -1209,6 +1210,24 @@ findNeighborVisualId(visuals: Visual[], id: string): string | null
 
 Die Rechnungen liegen in `visuals/`, weil `createVisual` und
 `copyVisual` sie brauchen.
+
+- **Feiner als heute:** Bei einer Page von 870 px ist ein Schritt rund
+  15 px breit (heute 36) und 8 px hoch (heute 24). 60 Spalten lassen sich
+  durch 2, 3, 4, 5 und 6 teilen, auch für fünf gleich breite Cards. Ein
+  Raster bleibt es: Kanten treffen sich, und die Breite folgt der Page.
+- **Der Abstand steckt nicht im Raster:** Das CSS-Grid hat kein `gap`.
+  Jedes `GridItem` hält auf jeder Seite die Hälfte von
+  `page.spacing.gap` ein, das Raster gleicht sie am Rand mit negativem
+  `margin` aus; `page.spacing.padding` gilt damit genau. Ein größerer
+  Abstand macht Visuals nicht höher als ihren Platz und das Raster nicht
+  breiter als die Page.
+- **Größen im Bauplan** (Breite × Höhe) wachsen mit, Spalten mal 2,5 und
+  Zeilen mal 3. Beim Abstand von 8 px bleiben sie auf den Pixel gleich:
+
+  | Art   | `defaultSize`     | `minSize`        |
+  | ----- | ----------------- | ---------------- |
+  | Chart | 30 × 42 (12 × 14) | 15 × 30 (6 × 10) |
+  | Card  | 15 × 21 (6 × 7)   | 10 × 15 (4 × 5)  |
 
 ### 7.3 Inhalt
 
@@ -2314,6 +2333,7 @@ nach CSS bzw. ECharts).
 | `Title.alignment` überall              | über `getTitleCss`, für alle Titel: Achsen, Farbskala, Visual                                                                               |
 | `TextStyle.color` mit Deckkraft        | Text mit Deckkraft in CSS und ECharts                                                                                                       |
 | `container.spacing.gap`                | Abstand zwischen Titel und Inhalt (heute fest im CSS)                                                                                       |
+| Raster des Dashboards                  | 60 Spalten und Zeilen von 8 px statt 24 und 16 px; der Abstand liegt am Visual, nicht im Raster (7.2)                                       |
 | `dashboard.page.spacing.padding`       | Innenrand des Rasters (heute fest im CSS)                                                                                                   |
 | Auge an `AxisLabels`                   | Achsen-Labels ausblenden (`axisLabel.show`)                                                                                                 |
 | `AxisLabels` an der Farbskala          | Drehung und Datumsformat an der Skala                                                                                                       |
@@ -2757,7 +2777,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`, Icons an `SORT_OPTIONS`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)`, `charts/appearance/symbol.ts`, `createAutoOption` | 24            | Form-Tests, Auflösen                                |
 | 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala, Titel im Chart (`PartTitle`, `getTitleCss`); das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                              | 49            | Unit-Tests                                          |
 | 10  | Card                    | `cards/`; Gemeinsames von Chart und Card eine Schicht tiefer (`fill…`, `getNullPaths`, `useVisualEnvironment`)                                                                                                                                                                                                                                                                                                                          | 17            | Form- und Unit-Tests                                |
-| 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place`, `dashboard/`                                                                                                                                                                                                                                                                                                                                                                          | 10            | Reducer-Tests                                       |
+| 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place` mit dem feineren Raster und den Größen aus 7.2, `dashboard/`                                                                                                                                                                                                                                                                                                                           | 10            | Reducer-Tests                                       |
 | 12  | Schale                  | `app/` nach 10.6 und Zielbild #132 (`Activity`, `ErrorBoundary`, Rail als oberste Ebene), `Toolbar`, `EditorToolbar` mit Undo, Redo und Einklapp-Knöpfen, `Tabs`, `editor/commands/`, Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                                                                                                                                       | 30            | Klickliste                                          |
 | 13  | Canvas                  | Raster, `GridItem`, Griffe, `VisualToolbar`, `VisualView`, `VisualTitle`, Page ohne Titelzeile und Rahmen (7.1); in der `EditorToolbar` „＋ Insert“ mit Picker und der Name des Dashboards; `EditorDnd` zum Verschieben                                                                                                                                                                                                                 | 13            | Klickliste                                          |
 | 14  | Format-Panel            | Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat`                                                                                                                                                                                                                                                      | 23            | Klickliste                                          |
@@ -2814,16 +2834,16 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
 ### 16.4 Klicklisten
 
-| #   | Punkte                                                                                                                                                                                                                                                                                                                                                                                              |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 11  | Unit-Test im Reducer: Ein Patch an Container oder Titel lässt `data` und `appearance` dieselben Objekte                                                                                                                                                                                                                                                                                             |
-| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces, jeder mit eigener Toolbar; Panels über die Toolbar ein- und ausklappen, ohne Rest-Streifen; Theme-Schalter in der Rail, hell und dunkel; Tabs per Pfeiltasten; Undo und Redo per Tastenkürzel ohne Fehler                                                                                                                   |
-| 13  | Chart und Card über „＋ Insert“ anlegen, Tooltip nennt den Typ; Dashboard-Name in der Toolbar ändern; Page füllt den Raum, auch mit eingeklappten Panels; verschieben, Größe ändern, kopieren, löschen; Undo und Redo; Titel direkt bearbeiten; Tooltip an Bar, Pie und Scatter; Klick auf Balken und freie Fläche; Bereich im Scatter ziehen; Legende aus- und einblenden; Achsentitel mit Umbruch |
-| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; `details`-Popover; Page und Stil-Galerie; Stil wechseln; ansehen: Groups mit nur einem Feld, z. B. Alignment der Card und Corner radius (6.6)                                                                                      |
-| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                                                                                                                                                                                                |
-| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                                                                                                                                                                                                   |
-| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                                                                                                                                                                                                  |
-| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter                                                                                                                                                                                                                               |
+| #   | Punkte                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 11  | Unit-Test im Reducer: Ein Patch an Container oder Titel lässt `data` und `appearance` dieselben Objekte; `place`: fünf Cards zu je 12 Spalten passen in eine Zeile                                                                                                                                                                                                                                                                                                                                                         |
+| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces, jeder mit eigener Toolbar; Panels über die Toolbar ein- und ausklappen, ohne Rest-Streifen; Theme-Schalter in der Rail, hell und dunkel; Tabs per Pfeiltasten; Undo und Redo per Tastenkürzel ohne Fehler                                                                                                                                                                                                                                          |
+| 13  | Chart und Card über „＋ Insert“ anlegen, Tooltip nennt den Typ; Dashboard-Name in der Toolbar ändern; Page füllt den Raum, auch mit eingeklappten Panels; verschieben, Größe ändern, kopieren, löschen; ansehen: Schritt des Rasters beim Ziehen und mit den Pfeiltasten; größerer Abstand lässt Raster und Page gleich breit; Undo und Redo; Titel direkt bearbeiten; Tooltip an Bar, Pie und Scatter; Klick auf Balken und freie Fläche; Bereich im Scatter ziehen; Legende aus- und einblenden; Achsentitel mit Umbruch |
+| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; `details`-Popover; Page und Stil-Galerie; Stil wechseln; ansehen: Groups mit nur einem Feld, z. B. Alignment der Card und Corner radius (6.6)                                                                                                                                                                                                             |
+| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                                                                                                                                                                                                                                                                                                                       |
+| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter                                                                                                                                                                                                                                                                                                                                                      |
 
 ### 16.5 Was wo gelöscht wird
 
@@ -2895,38 +2915,39 @@ Was beim Planen auffällt, aber nicht in den Umbau gehört. Beim Merge
 wird jede Zeile ein Issue mit dem Label `idea`. Beim Planen aller
 Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 
-| Idee                                                                                              | Woher                        |
-| ------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Formatieren per Klick auf den Canvas (meldet seinen `SectionKey`)                                 | Stück 6                      |
-| Knopf „Calculated field“ im Tab Data                                                              | Stück 9                      |
-| Titel der Legende (Text, Schrift) als eigene Group                                                | Stück 11                     |
-| Präsentationsmodus und Export der Page (`DashboardView`)                                          | Stück 11                     |
-| Radius je Ecke                                                                                    | Stück 11, Corner radius      |
-| Router: eine URL je Workspace und Dokument, sobald es eine Liste der Dashboards gibt (Persistenz) | Stück 13, Schale (10.6)      |
-| Schriftart wählbar (heute nur die Schrift des Themes)                                             | Stück 11, Text               |
-| Negative Zahlen in Rot oder in Klammern                                                           | Stück 11, Number format      |
-| „Spread“ beim Schatten                                                                            | Stück 11, Shadow             |
-| Untertitel unter dem Titel                                                                        | Stück 11, Title              |
-| Trennlinie zwischen Titel und Inhalt                                                              | Stück 11, Container          |
-| Bild als Füllung (eine weitere Art von `Paint`)                                                   | Stück 11, Container und Page |
-| Seitenformat (16:9, A4) für Export und Präsentation                                               | Stück 11, Page               |
-| Inhalt der Datenlabels wählbar (Name, Wert, Anteil); ein Kreis zeigt heute nur den Namen          | Stück 11, Marks              |
-| Farbe je Kategorie einzeln ändern (nach Kategoriewert, nicht nach Reihenfolge)                    | Stück 11, Marks              |
-| Mitte einer Farbskala (divergierend)                                                              | Stück 11, Marks              |
-| Abstand und runde Ecken bei Kreissegmenten                                                        | Stück 11, Marks              |
-| Stufenlinie (neuer Wert von `LineCurve`); Symbol und Größe der Linienpunkte                       | Stück 11, Marks              |
-| Logarithmische und umgekehrte Achse                                                               | Stück 11, Achsen             |
-| Referenzlinien (Konstante, Mittelwert) als eigene Section                                         | Stück 11, Chart              |
-| Hintergrund für Datenlabels; macht die Labels zur Section, Migration über `Dashboard.version`     | Stück 11, Marks              |
-| Verzögerung des Tooltips einstellbar                                                              | Stück 11, Tooltip            |
-| Vergleichswert in der Card (Vorperiode, Ziel, Trendpfeil)                                         | Stück 11, Card               |
-| Sparkline in der Card                                                                             | Stück 11, Card               |
-| Filter je Visual im Setup                                                                         | Stück 11, Setup              |
-| Sortieren nach einem anderen Feld                                                                 | Stück 11, Setup              |
-| Stil anpassen (Akzent, Fläche, Material, Hintergrund) als eigener Stil                            | Stück 11, Style              |
-| Eigene Stile speichern und in anderen Dashboards nutzen                                           | Stück 11, Style              |
-| Stil als Datei exportieren und importieren (wie Themes in Power BI)                               | Stück 11, Style              |
-| „Alles auf den Stil zurücksetzen“: jeder eigene Wert wieder Auto                                  | Stück 11, Style              |
+| Idee                                                                                                                                      | Woher                        |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Formatieren per Klick auf den Canvas (meldet seinen `SectionKey`)                                                                         | Stück 6                      |
+| Knopf „Calculated field“ im Tab Data                                                                                                      | Stück 9                      |
+| Titel der Legende (Text, Schrift) als eigene Group                                                                                        | Stück 11                     |
+| Präsentationsmodus und Export der Page (`DashboardView`)                                                                                  | Stück 11                     |
+| Radius je Ecke                                                                                                                            | Stück 11, Corner radius      |
+| Router: eine URL je Workspace und Dokument, sobald es eine Liste der Dashboards gibt (Persistenz)                                         | Stück 13, Schale (10.6)      |
+| Schriftart wählbar (heute nur die Schrift des Themes)                                                                                     | Stück 11, Text               |
+| Negative Zahlen in Rot oder in Klammern                                                                                                   | Stück 11, Number format      |
+| „Spread“ beim Schatten                                                                                                                    | Stück 11, Shadow             |
+| Untertitel unter dem Titel                                                                                                                | Stück 11, Title              |
+| Trennlinie zwischen Titel und Inhalt                                                                                                      | Stück 11, Container          |
+| Bild als Füllung (eine weitere Art von `Paint`)                                                                                           | Stück 11, Container und Page |
+| Seitenformat (16:9, A4) für Export und Präsentation                                                                                       | Stück 11, Page               |
+| Inhalt der Datenlabels wählbar (Name, Wert, Anteil); ein Kreis zeigt heute nur den Namen                                                  | Stück 11, Marks              |
+| Farbe je Kategorie einzeln ändern (nach Kategoriewert, nicht nach Reihenfolge)                                                            | Stück 11, Marks              |
+| Mitte einer Farbskala (divergierend)                                                                                                      | Stück 11, Marks              |
+| Abstand und runde Ecken bei Kreissegmenten                                                                                                | Stück 11, Marks              |
+| Stufenlinie (neuer Wert von `LineCurve`); Symbol und Größe der Linienpunkte                                                               | Stück 11, Marks              |
+| Logarithmische und umgekehrte Achse                                                                                                       | Stück 11, Achsen             |
+| Referenzlinien (Konstante, Mittelwert) als eigene Section                                                                                 | Stück 11, Chart              |
+| Hintergrund für Datenlabels; macht die Labels zur Section, Migration über `Dashboard.version`                                             | Stück 11, Marks              |
+| Verzögerung des Tooltips einstellbar                                                                                                      | Stück 11, Tooltip            |
+| Vergleichswert in der Card (Vorperiode, Ziel, Trendpfeil)                                                                                 | Stück 11, Card               |
+| Hilfslinien beim Ziehen, die an Kanten anderer Visuals einrasten                                                                          | Stück 6, Raster (7.2)        |
+| Trend in der Card (Linie oder Balken) als eigene Section mit Auge, dazu ein zweiter Feld-Slot für ein Datum; der Typ bleibt `singleValue` | Stück 11, Card               |
+| Filter je Visual im Setup                                                                                                                 | Stück 11, Setup              |
+| Sortieren nach einem anderen Feld                                                                                                         | Stück 11, Setup              |
+| Stil anpassen (Akzent, Fläche, Material, Hintergrund) als eigener Stil                                                                    | Stück 11, Style              |
+| Eigene Stile speichern und in anderen Dashboards nutzen                                                                                   | Stück 11, Style              |
+| Stil als Datei exportieren und importieren (wie Themes in Power BI)                                                                       | Stück 11, Style              |
+| „Alles auf den Stil zurücksetzen“: jeder eigene Wert wieder Auto                                                                          | Stück 11, Style              |
 
 ## 18. Offen
 
@@ -2952,6 +2973,9 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   Datensatz, lehnt das Backend ab. Der Chart verschweigt das, die Card
   zeigte „Card unavailable“. Eine solche Auswahl soll auf das Visual
   nicht wirken: kein Fehler und keine Auswahl in der Caption.
+- **Gespeichertes Feld fehlt im Datensatz, mit Slice 15:** Der Chart sagt,
+  was fehlt; die Card zählt dann die Zeilen („Count of rows“), obwohl ein
+  Feld gewählt ist. Sie soll es ebenso sagen.
 - **Auto im `PaintControl` und im `AnchorControl`, mit Slice 14:** Ob
   `[■ Auto · 100 %]` der Regel aus 6.6 folgt (geltender Wert gedämpft,
   das Wort Auto nur im Menü), entscheidet Slice 14, wenn das Control
