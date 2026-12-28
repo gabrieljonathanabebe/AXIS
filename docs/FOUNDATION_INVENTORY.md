@@ -135,14 +135,14 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`types.ts`** – **aufgeteilt** → kein `types.ts`: Befehle in `commands.ts`, `WorkspaceId` in `NavigationRail.tsx` (S6, S9, S11)<br>Ziel: `editor/commands/commands.ts`, `app/NavigationRail.tsx`
 
-| Symbol               | Art         | Urteil    | Ziel                                                                                                                        | Stück       | Quelle  |
-| -------------------- | ----------- | --------- | --------------------------------------------------------------------------------------------------------------------------- | ----------- | ------- |
-| `CommandScope`       | Typ, intern | bleibt    | `'global' \| 'visual'`                                                                                                      | S11         | manuell |
-| `CommandShortcut`    | Typ         | bleibt    |                                                                                                                             |             | manuell |
-| `WorkspaceCommandId` | Typ, intern | umbenannt | `EditorCommandId`: `visual.delete`, `visual.duplicate`, `visual.format`, `layout.toggleNavigator`, `layout.toggleInspector` | S6, S9, S11 | manuell |
-| `WorkspaceCommand`   | Typ         | umbenannt | `EditorCommand`                                                                                                             | S11         | manuell |
-| `WorkspaceCommands`  | Typ         | umbenannt | `EditorCommands`                                                                                                            | S11         | manuell |
-| `WorkspaceView`      | Typ         | umbenannt | `WorkspaceId`: `'dashboards' \| 'datasets'`                                                                                 | S9, S11     | manuell |
+| Symbol               | Art         | Urteil    | Ziel                                                                                                                                                                              | Stück       | Quelle  |
+| -------------------- | ----------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------- |
+| `CommandScope`       | Typ, intern | bleibt    | `'global' \| 'visual'`                                                                                                                                                            | S11         | manuell |
+| `CommandShortcut`    | Typ         | bleibt    |                                                                                                                                                                                   |             | manuell |
+| `WorkspaceCommandId` | Typ, intern | umbenannt | `EditorCommandId`: `visual.delete`, `visual.duplicate`, `visual.format` (Slice 13); `history.undo`, `history.redo`, `layout.toggleNavigator`, `layout.toggleInspector` (Slice 12) | S6, S9, S11 | manuell |
+| `WorkspaceCommand`   | Typ         | umbenannt | `EditorCommand`                                                                                                                                                                   | S11         | manuell |
+| `WorkspaceCommands`  | Typ         | umbenannt | `EditorCommands`                                                                                                                                                                  | S11         | manuell |
+| `WorkspaceView`      | Typ         | umbenannt | `WorkspaceId`: `'dashboards' \| 'datasets'`                                                                                                                                       | S9, S11     | manuell |
 
 **`useCommandShortcuts.ts`** – **zieht um** → `editor/` nutzt die Befehle (10.6)<br>Ziel: `editor/commands/useCommandShortcuts.ts`
 
@@ -2340,7 +2340,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `workspace/`
 
-**`BuildPanel.css`** – **aufgeteilt** → wie `BuildPanel.tsx` (S9)<br>Ziel: `editor/NavigatorPanel.css`, `editor/InspectorPanel.css`
+**`BuildPanel.css`** – **aufgeteilt** → wie `BuildPanel.tsx` (S9)<br>Ziel: keine eigene Datei; den Rahmen stylt `shared/ui/display/Panel.css`, die Inhalte ihre Komponenten
 
 **`BuildPanel.tsx`** – **aufgeteilt** → `NavigatorPanel` (editor/) mit `DatasetTree` (datasets/), `VisualPicker`, `InspectorPanel` (S9)<br>Ziel: `editor/NavigatorPanel.tsx`, `editor/InspectorPanel.tsx`
 
@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (355 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (356 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2501,11 +2501,12 @@ liegen (355 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `app/workspaces/`
 
-| Datei                     | Slice | aus                                             | Symbole                                       |
-| ------------------------- | ----- | ----------------------------------------------- | --------------------------------------------- |
-| `DashboardsWorkspace.tsx` | 12    | neu: Navigator, Canvas, Inspector aus `editor/` | `DashboardsWorkspace`                         |
-| `DatasetsWorkspace.css`   | 16    | `datasets/DataPanel.css`                        |                                               |
-| `DatasetsWorkspace.tsx`   | 16    | `datasets/DataPanel.tsx`                        | `DatasetsWorkspace`, `DatasetsWorkspaceProps` |
+| Datei                     | Slice   | aus                                                  | Symbole                                       |
+| ------------------------- | ------- | ---------------------------------------------------- | --------------------------------------------- |
+| `DashboardsWorkspace.css` | 12      | neu: Toolbar oben, darunter Panels und Canvas (10.6) |                                               |
+| `DashboardsWorkspace.tsx` | 12      | neu: Navigator, Canvas, Inspector aus `editor/`      | `DashboardsWorkspace`                         |
+| `DatasetsWorkspace.css`   | 16      | `datasets/DataPanel.css`                             |                                               |
+| `DatasetsWorkspace.tsx`   | 12 / 16 | `datasets/DataPanel.tsx`                             | `DatasetsWorkspace`, `DatasetsWorkspaceProps` |
 
 ## `cards/`
 
@@ -2750,9 +2751,7 @@ liegen (355 Dateien). Jedes Symbol steht in genau einer Datei.
 | `FieldDragOverlay.tsx`  | 15      | `workspace/DragPreviewOverlay.tsx`                    | `FieldDragOverlay`, `FieldDragOverlayProps`                                                                   |
 | `GridItem.css`          | 13      | `styles/canvas/ChartItem.css`                         |                                                                                                               |
 | `GridItem.tsx`          | 13      | `objects/ObjectFrame.tsx`                             | `GridItem`, `GridItemProps`                                                                                   |
-| `InspectorPanel.css`    | 12      | `workspace/BuildPanel.css`                            |                                                                                                               |
 | `InspectorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `InspectorPanel`, `InspectorPanelProps`                                                                       |
-| `NavigatorPanel.css`    | 12      | `workspace/BuildPanel.css`                            |                                                                                                               |
 | `NavigatorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `NavigatorPanel`, `NavigatorPanelProps`                                                                       |
 | `Tabs.css`              | 12      | neu                                                   |                                                                                                               |
 | `Tabs.tsx`              | 12      | neu                                                   | `TabItem`, `Tabs`, `TabsProps`                                                                                |
@@ -2767,13 +2766,13 @@ liegen (355 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `editor/commands/`
 
-| Datei                    | Slice | aus                           | Symbole                                                                                 |
-| ------------------------ | ----- | ----------------------------- | --------------------------------------------------------------------------------------- |
-| `CommandButton.tsx`      | 12    | `app/CommandButton.tsx`       | `CommandButton`, `CommandButtonProps`                                                   |
-| `commands.ts`            | 12    | `app/types.ts`                | `CommandScope`, `CommandShortcut`, `EditorCommand`, `EditorCommandId`, `EditorCommands` |
-| `formatShortcut.ts`      | 12    | `app/formatShortcut.ts`       | `formatShortcut`                                                                        |
-| `useCommandShortcuts.ts` | 12    | `app/useCommandShortcuts.ts`  | `useCommandShortcuts`                                                                   |
-| `useEditorCommands.ts`   | 12    | `app/useWorkspaceCommands.ts` | `UseEditorCommandsParams`, `useEditorCommands`                                          |
+| Datei                    | Slice   | aus                           | Symbole                                                                                 |
+| ------------------------ | ------- | ----------------------------- | --------------------------------------------------------------------------------------- |
+| `CommandButton.tsx`      | 12      | `app/CommandButton.tsx`       | `CommandButton`, `CommandButtonProps`                                                   |
+| `commands.ts`            | 12 / 13 | `app/types.ts`                | `CommandScope`, `CommandShortcut`, `EditorCommand`, `EditorCommandId`, `EditorCommands` |
+| `formatShortcut.ts`      | 12      | `app/formatShortcut.ts`       | `formatShortcut`                                                                        |
+| `useCommandShortcuts.ts` | 12      | `app/useCommandShortcuts.ts`  | `useCommandShortcuts`                                                                   |
+| `useEditorCommands.ts`   | 12 / 13 | `app/useWorkspaceCommands.ts` | `UseEditorCommandsParams`, `useEditorCommands`                                          |
 
 ## `(src)/`
 
@@ -2891,22 +2890,24 @@ liegen (355 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `shared/ui/display/`
 
-| Datei               | Slice | aus                                                       | Symbole                                                                                      |
-| ------------------- | ----- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `EmptyState.css`    | 1     | `shared/ui/display/EmptyState.css`                        |                                                                                              |
-| `EmptyState.tsx`    | 1     | `shared/ui/display/EmptyState.tsx`                        | `EmptyState`, `EmptyStateIconVariant`, `EmptyStateProps`, `EmptyStateSize`, `EmptyStateTone` |
-| `ErrorBoundary.tsx` | 12    | neu: fängt Renderfehler je Workspace und je Visual (10.6) | `ErrorBoundary`                                                                              |
-| `IconBadge.css`     | 1     | `shared/ui/display/IconBadge.css`                         |                                                                                              |
-| `IconBadge.tsx`     | 1     | `shared/ui/display/IconBadge.tsx`                         | `IconBadge`, `IconBadgeProps`                                                                |
-| `OptionLabel.css`   | 1     | `shared/ui/display/OptionLabel.css`                       |                                                                                              |
-| `OptionLabel.tsx`   | 1     | `shared/ui/display/OptionLabel.tsx`                       | `OptionLabel`, `OptionLabelProps`                                                            |
-| `Panel.css`         | 12    | `shared/ui/containers/Panel.css`                          |                                                                                              |
-| `Panel.tsx`         | 12    | `shared/ui/containers/Panel.tsx`                          | `Panel`, `PanelProps`, `PanelSide`                                                           |
-| `Surface.css`       | 5     | `shared/ui/display/Surface.css`                           |                                                                                              |
-| `SurfaceBorder.tsx` | 5     | `shared/ui/display/SurfaceBorder.tsx`                     | `SurfaceBorder`, `SurfaceBorderProps`, `SurfaceBorderStyle`                                  |
-| `SurfaceLayers.tsx` | 5     | `shared/ui/display/SurfaceLayers.tsx`                     | `SurfaceLayers`, `SurfaceLayersProps`                                                        |
-| `Toolbar.css`       | 12    | neu                                                       |                                                                                              |
-| `Toolbar.tsx`       | 12    | neu: links, Mitte, rechts                                 | `Toolbar`, `ToolbarProps`                                                                    |
+| Datei                     | Slice | aus                                                                  | Symbole                                                                                      |
+| ------------------------- | ----- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `EmptyState.css`          | 1     | `shared/ui/display/EmptyState.css`                                   |                                                                                              |
+| `EmptyState.tsx`          | 1     | `shared/ui/display/EmptyState.tsx`                                   | `EmptyState`, `EmptyStateIconVariant`, `EmptyStateProps`, `EmptyStateSize`, `EmptyStateTone` |
+| `ErrorBoundary.tsx`       | 12    | neu: fängt Renderfehler je Workspace und je Visual (10.6)            | `ErrorBoundary`                                                                              |
+| `IconBadge.css`           | 1     | `shared/ui/display/IconBadge.css`                                    |                                                                                              |
+| `IconBadge.tsx`           | 1     | `shared/ui/display/IconBadge.tsx`                                    | `IconBadge`, `IconBadgeProps`                                                                |
+| `OptionLabel.css`         | 1     | `shared/ui/display/OptionLabel.css`                                  |                                                                                              |
+| `OptionLabel.tsx`         | 1     | `shared/ui/display/OptionLabel.tsx`                                  | `OptionLabel`, `OptionLabelProps`                                                            |
+| `Panel.css`               | 12    | `shared/ui/containers/Panel.css`                                     |                                                                                              |
+| `Panel.tsx`               | 12    | `shared/ui/containers/Panel.tsx`                                     | `Panel`, `PanelProps`, `PanelSide`                                                           |
+| `Surface.css`             | 5     | `shared/ui/display/Surface.css`                                      |                                                                                              |
+| `SurfaceBorder.tsx`       | 5     | `shared/ui/display/SurfaceBorder.tsx`                                | `SurfaceBorder`, `SurfaceBorderProps`, `SurfaceBorderStyle`                                  |
+| `SurfaceLayers.tsx`       | 5     | `shared/ui/display/SurfaceLayers.tsx`                                | `SurfaceLayers`, `SurfaceLayersProps`                                                        |
+| `getResizeCursor.test.ts` | 12    | neu                                                                  |                                                                                              |
+| `getResizeCursor.ts`      | 12    | neu: Mauszeiger eines Griffs, an der Grenze nur eine Richtung (10.6) | `getResizeCursor`                                                                            |
+| `Toolbar.css`             | 12    | neu                                                                  |                                                                                              |
+| `Toolbar.tsx`             | 12    | neu: links, Mitte, rechts                                            | `Toolbar`, `ToolbarProps`                                                                    |
 
 ## `shared/ui/form/`
 
