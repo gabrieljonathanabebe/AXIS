@@ -1,3 +1,4 @@
+import { Blocks, Paintbrush } from 'lucide-react'
 import { useState } from 'react'
 
 import EmptyState from '@/shared/ui/display/EmptyState'
@@ -22,6 +23,7 @@ const TABS: TabItem<InspectorTab>[] = [
         title="Setup"
       />
     ),
+    icon: Blocks,
     label: 'Setup',
     value: 'setup',
   },
@@ -33,6 +35,7 @@ const TABS: TabItem<InspectorTab>[] = [
         title="Format"
       />
     ),
+    icon: Paintbrush,
     label: 'Format',
     value: 'format',
   },

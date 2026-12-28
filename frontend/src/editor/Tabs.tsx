@@ -2,12 +2,14 @@ import { Activity, useId, useRef } from 'react'
 
 import Button from '@/shared/ui/primitives/Button'
 
+import type { LucideIcon } from 'lucide-react'
 import type { KeyboardEvent, ReactNode } from 'react'
 
 // ===== TYPES =================================================================
-/** One view behind a tab. */
+/** One view behind a tab; the icon only decorates the label. */
 export type TabItem<TValue extends string> = {
   content: ReactNode
+  icon: LucideIcon
   label: string
   value: TValue
 }
@@ -74,11 +76,13 @@ function Tabs<TValue extends string>({
               id={`${id}-${item.value}-tab`}
               isActive={isSelected}
               role="tab"
+              size="sm"
               tabIndex={isSelected ? 0 : -1}
               variant="ghost"
               onClick={() => onValueChange(item.value)}
               key={item.value}
             >
+              <item.icon size={14} />
               {item.label}
             </Button>
           )

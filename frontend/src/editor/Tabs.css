@@ -5,27 +5,35 @@
   min-height: 0;
 }
 
-/* Looks like a segmented control: equal tabs in one pill. */
+/* Head of the panel: equal tabs over a line. No track behind them, that
+   is the look of a segmented control, which changes a value. */
 .tabs-list {
   flex: none;
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  margin: var(--space-2) var(--space-3);
-  padding: 2px;
-  background: var(--color-surface-default);
-  border-radius: var(--radius-pill);
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
 .tabs-tab {
-  height: var(--control-height-xs);
+  color: var(--color-text-secondary);
   font-family: inherit;
-  font-size: var(--font-size-xs);
+}
+
+.tabs-tab:hover:where(:not(.is-active)) {
+  background: var(--color-surface-hover);
+}
+
+.tabs-tab:focus-visible {
+  outline: var(--border-width-thick) solid var(--color-border-accent);
 }
 
 .tabs-panel {
   flex: 1;
   min-height: 0;
+  padding: var(--space-2);
   overflow-y: auto;
   overscroll-behavior: contain;
 }

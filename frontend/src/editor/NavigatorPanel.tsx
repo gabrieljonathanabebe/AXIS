@@ -1,3 +1,4 @@
+import { Sparkles, Table2 } from 'lucide-react'
 import { useState } from 'react'
 
 import EmptyState from '@/shared/ui/display/EmptyState'
@@ -22,6 +23,7 @@ const TABS: TabItem<NavigatorTab>[] = [
         title="Data"
       />
     ),
+    icon: Table2,
     label: 'Data',
     value: 'data',
   },
@@ -33,6 +35,7 @@ const TABS: TabItem<NavigatorTab>[] = [
         title="Ask"
       />
     ),
+    icon: Sparkles,
     label: 'Ask',
     value: 'ask',
   },
