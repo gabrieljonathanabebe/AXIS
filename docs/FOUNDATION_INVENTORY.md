@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (350 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (355 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2677,13 +2677,14 @@ liegen (350 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `dashboard/`
 
-| Datei                      | Slice | aus                                                      | Symbole                                             |
-| -------------------------- | ----- | -------------------------------------------------------- | --------------------------------------------------- |
-| `dashboard.ts`             | 11    | `workspace/types.ts`                                     | `Dashboard`, `DashboardContext`, `createDashboard`  |
-| `dashboardReducer.test.ts` | 11    | `workspace/workspaceReducer.test.ts`                     |                                                     |
-| `dashboardReducer.ts`      | 11    | `workspace/types.ts`, `workspace/workspaceReducer.ts`    | `DashboardAction`, `dashboardReducer`               |
-| `migrations.ts`            | 11    | neu: baut ältere `Dashboard.version` beim Laden um       | `DASHBOARD_VERSION`, `migrateDashboard`             |
-| `page.ts`                  | 11    | neu: `DashboardPage`, `PAGE_SECTION_FORM`, `resolvePage` | `DashboardPage`, `PAGE_SECTION_FORM`, `resolvePage` |
+| Datei                      | Slice      | aus                                                      | Symbole                                              |
+| -------------------------- | ---------- | -------------------------------------------------------- | ---------------------------------------------------- |
+| `dashboard.ts`             | 11         | `workspace/types.ts`                                     | `Dashboard`, `DashboardContext`, `DEFAULT_DASHBOARD` |
+| `dashboardReducer.test.ts` | 11         | `workspace/workspaceReducer.test.ts`                     |                                                      |
+| `dashboardReducer.ts`      | 11         | `workspace/types.ts`, `workspace/workspaceReducer.ts`    | `DashboardAction`, `dashboardReducer`                |
+| `migrations.ts`            | Persistenz | neu: baut ältere `Dashboard.version` beim Laden um       | `DASHBOARD_VERSION`, `migrateDashboard`              |
+| `page.test.ts`             | 11         | neu: Form der Page, kein `null` übrig (11.5)             |                                                      |
+| `page.ts`                  | 11         | neu: `DashboardPage`, `PAGE_SECTION_FORM`, `resolvePage` | `DashboardPage`, `PAGE_SECTION_FORM`, `resolvePage`  |
 
 ## `datasets/`
 
@@ -2812,7 +2813,7 @@ liegen (350 Dateien). Jedes Symbol steht in genau einer Datei.
 | `blockForms.test.ts` | 4     | neu                                                                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `color.ts`           | 3     | `shared/colorValue.ts`                                                                | `Color`, `fillColor`, `getColorCss`, `getColorKey`, `mixColors`, `normalizeHex`                                                                                                                                                                                                                                                                                                                                                                             |
 | `dateFormat.ts`      | 4     | `shared/format/valueFormats.ts`                                                       | `DATE_PRESETS_BY_GRAIN`, `DATE_PRESET_LABELS`, `DateFormat`, `DatePreset`, `createDateFormatControlForm`                                                                                                                                                                                                                                                                                                                                                    |
-| `fill.ts`            | 4     | `shared/fill.ts`                                                                      | `FILL_GROUP_FORM`, `Fill`, `addPaint`, `getPaintsCss`                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `fill.ts`            | 4     | `shared/fill.ts`                                                                      | `FILL_GROUP_FORM`, `Fill`, `NEW_PAINT`, `addPaint`, `getPaintsCss`                                                                                                                                                                                                                                                                                                                                                                                          |
 | `markEffect.test.ts` | 4     | neu                                                                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `markEffect.ts`      | 4     | `shared/effect.ts`                                                                    | `MARK_EFFECT_GROUP_FORM`, `MarkEffect`, `createMarkEffect`                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `material.ts`        | 4     | `shared/effect.ts`, `shared/surface.ts`                                               | `DEFAULT_GRAIN`, `Grain`, `MATERIAL_GROUP_FORM`, `Material`                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -2838,11 +2839,13 @@ liegen (350 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `shared/`
 
-| Datei          | Slice | aus                                                                        | Symbole                                                      |
-| -------------- | ----- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `config.ts`    | 1     | `shared/config.ts`                                                         | `LOCALE`                                                     |
-| `pathIcons.ts` | 8     | neu: `createLineIcon` aus `shared/blocks/stroke.ts`, Buchstaben X, Y, W, H | `LetterH`, `LetterW`, `LetterX`, `LetterY`, `createPathIcon` |
-| `platform.ts`  | 12    | `shared/platform.ts`                                                       | `isMac`                                                      |
+| Datei                | Slice | aus                                                                        | Symbole                                                      |
+| -------------------- | ----- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `config.ts`          | 1     | `shared/config.ts`                                                         | `LOCALE`                                                     |
+| `mergePatch.test.ts` | 11    | neu                                                                        |                                                              |
+| `mergePatch.ts`      | 11    | neu: gleicher Inhalt gibt dasselbe Objekt (3.3)                            | `mergePatch`                                                 |
+| `pathIcons.ts`       | 8     | neu: `createLineIcon` aus `shared/blocks/stroke.ts`, Buchstaben X, Y, W, H | `LetterH`, `LetterW`, `LetterX`, `LetterY`, `createPathIcon` |
+| `platform.ts`        | 12    | `shared/platform.ts`                                                       | `isMac`                                                      |
 
 ## `shared/format/`
 
@@ -2985,23 +2988,25 @@ liegen (350 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `visuals/`
 
-| Datei                  | Slice | aus                                                     | Symbole                                                                                                                                                               |
-| ---------------------- | ----- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FieldControl.tsx`     | 15    | neu: ein Feld-Slot                                      | `FieldControl`, `FieldControlProps`                                                                                                                                   |
-| `FieldDropOverlay.css` | 15    | `objects/ObjectDropOverlay.css`                         |                                                                                                                                                                       |
-| `FieldDropOverlay.tsx` | 15    | `objects/ObjectDropOverlay.tsx`                         | `FieldDropBoxProps`, `FieldDropOverlay`, `FieldDropOverlayProps`                                                                                                      |
-| `VisualFormat.tsx`     | 14    | neu: Format-Tab: Sections aus dem Bauplan               | `VisualFormat`, `VisualFormatProps`                                                                                                                                   |
-| `VisualPicker.css`     | 13    | `objects/ObjectPicker.css`                              |                                                                                                                                                                       |
-| `VisualPicker.tsx`     | 13    | `objects/ObjectPicker.tsx`                              | `VisualPicker`, `VisualPickerProps`                                                                                                                                   |
-| `VisualSetup.tsx`      | 15    | neu: Setup-Tab: Feld-Slots, ihre Einstellungen, `setup` | `VisualSetup`, `VisualSetupProps`                                                                                                                                     |
-| `VisualTitle.tsx`      | 13    | `objects/ObjectTitle.tsx`                               | `VisualTitle`, `VisualTitleProps`                                                                                                                                     |
-| `VisualView.css`       | 13    | `styles/canvas/ChartItem.css`                           |                                                                                                                                                                       |
-| `VisualView.tsx`       | 13    | `objects/ObjectFrame.tsx`                               | `VisualView`, `VisualViewProps`                                                                                                                                       |
-| `container.ts`         | 11    | `objects/object.ts`                                     | `CONTAINER_SECTION_FORM`, `createContainer`, `resolveContainer`                                                                                                       |
-| `place.ts`             | 11    | `workspace/chartLayout.ts`                              | `DASHBOARD_GRID`, `PlaceBounds`, `PlaceMode`, `ResizeDirection`, `ResizeEdges`, `findFreePlace`, `findNeighborVisualId`, `getPlaceBounds`, `movePlace`, `resizePlace` |
-| `registry.ts`          | 11    | `objects/objectRegistry.ts`                             | `getVisualDefinition`, `visualDefinitions`                                                                                                                            |
-| `titleSection.ts`      | 11    | neu: `TITLE_SECTION_FORM`                               | `TITLE_SECTION_FORM`, `resolveTitle`                                                                                                                                  |
-| `visual.ts`            | 11    | `objects/object.ts`                                     | `Visual`, `VisualData`, `VisualKind`, `copyVisual`, `createVisual`, `findVisual`, `getVisualTitle`, `updateVisual`                                                    |
+| Datei                  | Slice | aus                                                                                                 | Symbole                                                                                                                                                               |
+| ---------------------- | ----- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FieldControl.tsx`     | 15    | neu: ein Feld-Slot                                                                                  | `FieldControl`, `FieldControlProps`                                                                                                                                   |
+| `FieldDropOverlay.css` | 15    | `objects/ObjectDropOverlay.css`                                                                     |                                                                                                                                                                       |
+| `FieldDropOverlay.tsx` | 15    | `objects/ObjectDropOverlay.tsx`                                                                     | `FieldDropBoxProps`, `FieldDropOverlay`, `FieldDropOverlayProps`                                                                                                      |
+| `VisualFormat.tsx`     | 14    | neu: Format-Tab: Sections aus dem Bauplan                                                           | `VisualFormat`, `VisualFormatProps`                                                                                                                                   |
+| `VisualPicker.css`     | 13    | `objects/ObjectPicker.css`                                                                          |                                                                                                                                                                       |
+| `VisualPicker.tsx`     | 13    | `objects/ObjectPicker.tsx`                                                                          | `VisualPicker`, `VisualPickerProps`                                                                                                                                   |
+| `VisualSetup.tsx`      | 15    | neu: Setup-Tab: Feld-Slots, ihre Einstellungen, `setup`                                             | `VisualSetup`, `VisualSetupProps`                                                                                                                                     |
+| `VisualTitle.tsx`      | 13    | `objects/ObjectTitle.tsx`                                                                           | `VisualTitle`, `VisualTitleProps`                                                                                                                                     |
+| `VisualView.css`       | 13    | `styles/canvas/ChartItem.css`                                                                       |                                                                                                                                                                       |
+| `VisualView.tsx`       | 13    | `objects/ObjectFrame.tsx`                                                                           | `VisualView`, `VisualViewProps`                                                                                                                                       |
+| `container.ts`         | 11    | `objects/object.ts`                                                                                 | `CONTAINER_SECTION_FORM`, `createContainer`, `resolveContainer`                                                                                                       |
+| `place.test.ts`        | 11    | neu: fünf Cards in einer Zeile, Grenzen beim Verschieben und Ziehen                                 |                                                                                                                                                                       |
+| `place.ts`             | 11    | `workspace/chartLayout.ts`                                                                          | `DASHBOARD_GRID`, `PlaceBounds`, `PlaceMode`, `ResizeDirection`, `ResizeEdges`, `findFreePlace`, `findNeighborVisualId`, `getPlaceBounds`, `movePlace`, `resizePlace` |
+| `registry.ts`          | 11    | `objects/objectRegistry.ts`                                                                         | `getVisualDefinition`, `visualDefinitions`                                                                                                                            |
+| `titleSection.ts`      | 11    | neu: `TITLE_SECTION_FORM`                                                                           | `TITLE_SECTION_FORM`, `resolveTitle`                                                                                                                                  |
+| `visual.test.ts`       | 11    | neu: Anlegen, Ändern, Kopieren; Formen und Auflösen von Container und Titel; Typ-Tests der Registry |                                                                                                                                                                       |
+| `visual.ts`            | 11    | `objects/object.ts`                                                                                 | `Visual`, `VisualData`, `VisualKind`, `copyVisual`, `createVisual`, `findVisual`, `getVisualTitle`, `updateVisual`                                                    |
 
 ## `visuals/definition/`
 

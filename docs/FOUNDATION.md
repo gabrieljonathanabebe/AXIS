@@ -189,7 +189,10 @@ type DashboardPage = {
   sehen nur die Page.
 - Gespeichert wird `dashboard`, sonst nichts. Spätere Änderungen am
   Modell bekommen je eine Migration, die alte Versionen beim Laden
-  umbaut.
+  umbaut. `dashboard/migrations.ts` entsteht mit der Persistenz; bis
+  dahin gibt es nur `version: 1`.
+- Ein neues Dashboard ist die Konstante `DEFAULT_DASHBOARD`, weil es
+  keine Eingabe hat (2.2).
 - **aktiv** = wird bearbeitet; **selection** = Datenauswahl
   (Cross-Filter). `selection.sourceVisualId` statt `sourceChartId`.
 
@@ -245,7 +248,15 @@ function copyVisual(source: Visual, visuals: Visual[]): Visual
   Dokument; `editorReducer` ruft ihn und regelt danach die Sitzung (das
   neue Visual wird aktiv …). Ask Cevyn erzeugt nur `DashboardAction`.
 - Ändert sich nichts, bleibt der Zustand derselbe (kein leerer
-  Undo-Schritt).
+  Undo-Schritt). Das regelt eine Stelle, `mergePatch(value, patch)` in
+  `shared/mergePatch.ts`; `updateVisual` und `dashboard/update` nutzen
+  sie, kein Absender prüft selbst:
+  - Verglichen wird je Schlüssel der Inhalt, denn Patches ersetzen ganze
+    Teile. Ist er gleich, bleibt das alte Objekt stehen; so ruhen auch
+    `useMemo` und Abfragen.
+  - Ändert sich kein Schlüssel, kommt `value` selbst zurück.
+  - Die Reihenfolge der Schlüssel zählt nicht; ein Schlüssel mit
+    `undefined` und ein fehlender Schlüssel sind verschieden.
 - Kopieren ist `copyVisual` plus `visual/add`; es gibt einen Weg zum
   Hinzufügen.
 - Hinzufügen macht das neue Visual aktiv. Entfernen macht den Nachbarn
@@ -316,7 +327,7 @@ type VisualDefinition<
   label: string // 'Chart'
   pluralLabel: string // 'Charts' (picker section)
   icon: LucideIcon // picker section
-  types: Record<V['type'], T> // one tile each
+  types: Record<V['type'], T> // one button each in the picker
   defaultSize: Size
   minSize: Size
   defaultData: V['data']
@@ -376,18 +387,21 @@ const cardTypeDefinitions = {
 const visualDefinitions = {
   chart: chartDefinition,
   card: cardDefinition,
-} satisfies {
-  [K in VisualKind]: VisualDefinition<Extract<Visual, { kind: K }>>
-}
+} satisfies { [K in VisualKind]: { kind: K } }
 
 function getVisualDefinition(kind: VisualKind): VisualDefinition<Visual>
 ```
 
 - Allgemeiner Code fragt nur die Registry; Code einer Art importiert
   ihren eigenen Bauplan direkt.
-- `getVisualDefinition` wandelt an genau einer Stelle um (TypeScript
-  kann `visual.kind` und Bauplan nicht verbinden, „korrelierte Unions“).
-  Sonst gibt es keine Typumwandlung.
+- Jeder Bauplan prüft sich an seinem eigenen Typ (`ChartDefinition`); die
+  Registry prüft nur, dass jede Art da ist und unter ihrem Schlüssel
+  steht.
+- Umgewandelt wird an genau zwei Stellen, beide in `visuals/`:
+  `getVisualDefinition` (Art und Bauplan) und `createVisual` (die Teile
+  des neuen Visuals). TypeScript kann sie nicht verbinden („korrelierte
+  Unions“); ein Kommentar sagt das je Stelle. `createVisual` ist über die
+  Art generisch, `createVisual('card', 'bar', …)` bleibt ein Typfehler.
 
 ### 4.4 Allgemeine Funktionen
 
@@ -408,7 +422,7 @@ der Name als Tooltip (10.1).
 
 1. Typen der Art: `XData`, `XAppearance`, `XType`, `X`.
 2. `xTypeDefinitions` (`satisfies Record<XType, …>`) und
-   `xDefinition` (`satisfies VisualDefinition<X>`).
+   `xDefinition: VisualDefinition<X, ResolvedXData>`.
 3. Je eine Zeile in `type Visual = …` und in `visualDefinitions`.
 
 Fehlt ein Schritt, meldet TypeScript einen Fehler.
@@ -777,7 +791,8 @@ type DashboardContext = {
 - **`SURFACE_GROUP_ENTRIES`** (Corner radius, Material, Border, Shadows) teilen
   sich Container, Legende und Tooltip.
 - `CONTAINER_SECTION_FORM` und `TITLE_SECTION_FORM` sind für alle Arten gleich
-  und liegen in `visuals/`.
+  und liegen in `visuals/`. Im Bauplan stehen sie nicht, weil eine Art aus
+  `visuals/` nur den Vertrag importiert; `VisualFormat` stellt sie voran.
 - Abweichungen je Stelle (andere Grenzen) stehen in `limits` des
   Eintrags, nicht in einer eigenen Group. Grenzen, die vom Wert
   abhängen (X höchstens Spalten − Breite), sind eine Funktion.
@@ -2369,7 +2384,7 @@ src/
                       NavigatorPanel, InspectorPanel, DashboardFormat, Drag-and-drop
   ai/                 Ask Cevyn: Tab Assistant, useAssistant, API, AssistantActions
   dashboard/          das Dokument: Dashboard, DashboardPage, Aktionen, Reducer,
-                      Migrationen, PAGE_SECTION_FORM, resolvePage
+                      PAGE_SECTION_FORM, resolvePage; Migrationen mit der Persistenz
   visuals/            was alle Visuals teilen: Registry, Visual (= Chart | Card),
                       createVisual, updateVisual, copyVisual, VisualView,
                       VisualTitle, VisualSetup, VisualFormat, VisualPicker,
@@ -2389,6 +2404,7 @@ src/
                       StylePreview, STYLE_SECTION_FORM, styleToTokens
   shared/
     pathIcons.ts      createPathIcon, Buchstaben-Icons; unterste Schicht, auch für blocks/
+    mergePatch.ts     Patch in einen Wert mischen; gleicher Inhalt = dasselbe Objekt
     blocks/           je Baustein eine Datei: Typ, Standard, Optionen,
                       CSS-Umrechner und seine Beschreibung (STROKE_GROUP_FORM)
     format/           Werte als Text: formatNumber, formatDate
@@ -2475,7 +2491,7 @@ src/
 - **Jede Datei des Zielbilds mit ihren Symbolen** steht im Anhang des
   Inventars („Zielbild“). Die Probe von Schritt 4 läuft per Skript: Jedes
   bleibende und jedes neue Symbol hat genau eine Datei, jede Datei liegt
-  im Baum, kein Symbol liegt in zwei Dateien (759 Symbole).
+  im Baum, kein Symbol liegt in zwei Dateien (761 Symbole).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
@@ -2777,7 +2793,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 8   | Chart: Optik            | vorab die Grammatik (6.5, 6.6): `icon` an Zahlenfeld, Regler und Section, Zeile mit Label; Formen von Position, Size, Shadow, Effekt und Stil nachziehen, `shared/pathIcons.ts`, Icons an `SORT_OPTIONS`; dann `charts/appearance/`: Typen, Formen, Auflösen; `Chart`, `ChartAppearance`, `ChartFormContext`, `dataLabelsOnCreate`, `chartFieldSlots`, `getFieldSlots(visual, data)`, `charts/appearance/symbol.ts`, `createAutoOption` | 24            | Form-Tests, Auflösen                                |
 | 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala, Titel im Chart (`PartTitle`, `getTitleCss`); das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                              | 49            | Unit-Tests                                          |
 | 10  | Card                    | `cards/`; Gemeinsames von Chart und Card eine Schicht tiefer (`fill…`, `getNullPaths`, `useVisualEnvironment`)                                                                                                                                                                                                                                                                                                                          | 17            | Form- und Unit-Tests                                |
-| 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place` mit dem feineren Raster und den Größen aus 7.2, `dashboard/`                                                                                                                                                                                                                                                                                                                           | 10            | Reducer-Tests                                       |
+| 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place` mit dem feineren Raster und den Größen aus 7.2, `dashboard/`, `shared/mergePatch.ts`                                                                                                                                                                                                                                                                                                   | 14            | Reducer-Tests                                       |
 | 12  | Schale                  | `app/` nach 10.6 und Zielbild #132 (`Activity`, `ErrorBoundary`, Rail als oberste Ebene), `Toolbar`, `EditorToolbar` mit Undo, Redo und Einklapp-Knöpfen, `Tabs`, `editor/commands/`, Editor-Zustand und Undo, Navigator und Inspector als Rahmen                                                                                                                                                                                       | 30            | Klickliste                                          |
 | 13  | Canvas                  | Raster, `GridItem`, Griffe, `VisualToolbar`, `VisualView`, `VisualTitle`, Page ohne Titelzeile und Rahmen (7.1); in der `EditorToolbar` „＋ Insert“ mit Picker und der Name des Dashboards; `EditorDnd` zum Verschieben                                                                                                                                                                                                                 | 13            | Klickliste                                          |
 | 14  | Format-Panel            | Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat`                                                                                                                                                                                                                                                      | 23            | Klickliste                                          |
@@ -2986,6 +3002,11 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   Button `shortLabel` mit Icon in gedämpfter Schrift; Tooltip und
   `aria-label` lauten „Auto: …“ (6.6). Die Form liefert das schon über
   `createAutoOption`, das Control baut es.
+- **Neuer Eintrag einer Liste, mit Slice 14:** Ein neuer Paint der Page
+  steht oben (`addPaint`), die Form einer Liste sagt aber nur, was
+  `createItem` liefert, nicht wo es steht. Slice 14 legt das mit dem
+  `ListControl` fest; danach entfällt `addPaint`, das bis dahin keinen
+  Nutzer hat.
 - **Vorgabe der Farbskala, mit Slice 18:** Der Verlauf `#FE0314` nach
   `#00FA2E` (aus legacy) ist bei Rot-Grün-Schwäche kaum zu lesen.
 - **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
