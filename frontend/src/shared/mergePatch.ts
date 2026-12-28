@@ -12,8 +12,11 @@ function isObject(value: unknown): value is Record<string, unknown> {
  * @returns True if everything inside is the same.
  */
 function hasSameContent(first: unknown, second: unknown): boolean {
+  if (Object.is(first, second)) {
+    return true
+  }
   if (!isObject(first) || !isObject(second)) {
-    return Object.is(first, second)
+    return false
   }
   const keys = Object.keys(first)
   return (
