@@ -68,13 +68,17 @@ export function useScrub({
   }
 
   /**
-   * Starts a drag with the main button and keeps the pointer.
+   * Starts a drag with the main button and keeps the pointer. Without the
+   * default action Safari selects no text on the way; the focus it would
+   * also have set is set here.
    * @param event Pointer down on the handle.
    */
-  function handlePointerDown(event: PointerEvent<HTMLButtonElement>): void {
+  function handlePointerDown(event: PointerEvent<HTMLElement>): void {
     if (event.button !== 0) {
       return
     }
+    event.preventDefault()
+    event.currentTarget.focus({ focusVisible: false })
     event.currentTarget.setPointerCapture(event.pointerId)
     dragState.current = {
       lastValue: startValue,
@@ -88,7 +92,7 @@ export function useScrub({
    * Turns the distance into a value; an unchanged value is skipped.
    * @param event Pointer move while dragging.
    */
-  function handlePointerMove(event: PointerEvent<HTMLButtonElement>): void {
+  function handlePointerMove(event: PointerEvent<HTMLElement>): void {
     const drag = dragState.current
     if (!drag || drag.pointerId !== event.pointerId) {
       return
