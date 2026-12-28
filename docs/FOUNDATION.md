@@ -2002,14 +2002,11 @@ const layout = useWorkspaceLayout()          // width and collapse of the panels
 const commands = useEditorCommands(layout)   // undo, delete, panels
 useCommandShortcuts(commands)
 <EditorDnd>
-  <main className="dashboards-workspace">
-    <EditorToolbar commands={commands} />
-    <div className="dashboards-workspace-body">
-      <NavigatorPanel layout={layout.navigator} />
-      <CanvasPanel commands={commands} />
-      <InspectorPanel layout={layout.inspector} />
-    </div>
-  </main>
+  <Workspace toolbar={<EditorToolbar commands={commands} />}>
+    <NavigatorPanel layout={layout.navigator} />
+    <CanvasPanel commands={commands} />
+    <InspectorPanel layout={layout.inspector} />
+  </Workspace>
 </EditorDnd>
 ```
 
@@ -2065,10 +2062,10 @@ useCommandShortcuts(commands)
   `app/`: `EditorToolbar` und `VisualToolbar` nutzen sie, und `editor/`
   darf `app/` nicht importieren. `useWorkspaceLayout` liegt deshalb auch
   in `editor/`.
-- **Layout:** in `App` ein CSS-Grid mit benannten Bereichen (rail,
-  workspace). Im Dashboards-Workspace steht unter der Toolbar eine
-  Flex-Zeile: Jedes Panel bringt seine Breite mit, der Canvas nimmt den
-  Rest.
+- **Layout:** in `App` ein CSS-Grid aus Rail und Workspace. Den Rahmen
+  beider Workspaces gibt `Workspace` (`app/workspaces/`): oben die Toolbar,
+  darunter eine Flex-Zeile. Jedes Panel bringt seine Breite mit, der Inhalt
+  nimmt den Rest.
 - **Zustand der Schale:** der aktive Workspace als `useState` in `App`,
   `WorkspaceId` bei der `NavigationRail`; `useWorkspaceLayout` regelt nur
   die Panels des Dashboards-Workspace (Breite, eingeklappt).
@@ -2522,7 +2519,7 @@ src/
 - **Jede Datei des Zielbilds mit ihren Symbolen** steht im Anhang des
   Inventars („Zielbild“). Die Probe von Schritt 4 läuft per Skript: Jedes
   bleibende und jedes neue Symbol hat genau eine Datei, jede Datei liegt
-  im Baum, kein Symbol liegt in zwei Dateien (762 Symbole).
+  im Baum, kein Symbol liegt in zwei Dateien (764 Symbole).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
@@ -2825,7 +2822,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 9   | Chart: Zeichnen         | `charts/echarts/`, `ChartContent`, `EChart`, Legende, Farbskala, Titel im Chart (`PartTitle`, `getTitleCss`); das Objekt `chartDefinition`                                                                                                                                                                                                                                                                                              | 49            | Unit-Tests                                          |
 | 10  | Card                    | `cards/`; Gemeinsames von Chart und Card eine Schicht tiefer (`fill…`, `getNullPaths`, `useVisualEnvironment`)                                                                                                                                                                                                                                                                                                                          | 17            | Form- und Unit-Tests                                |
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place` mit dem feineren Raster und den Größen aus 7.2, `dashboard/`, `shared/mergePatch.ts`                                                                                                                                                                                                                                                                                                   | 14            | Reducer-Tests                                       |
-| 12  | Schale                  | `app/` nach 10.6 und Zielbild #132 (`Activity`, `ErrorBoundary`, Rail als oberste Ebene), `Toolbar`, `EditorToolbar` mit Undo, Redo, Einklapp-Knöpfen und dem Namen des Dashboards, `Tabs`, `editor/commands/` (Verlauf und Panels), Editor-Zustand und Undo, Navigator und Inspector als Rahmen mit ziehbarer Breite, `DatasetsWorkspace` als Rahmen mit Toolbar                                                                       | 32            | Klickliste                                          |
+| 12  | Schale                  | `app/` nach 10.6 und Zielbild #132 (`Activity`, `ErrorBoundary`, Rail als oberste Ebene), `Toolbar`, `EditorToolbar` mit Undo, Redo, Einklapp-Knöpfen und dem Namen des Dashboards, `Tabs`, `editor/commands/` (Verlauf und Panels), Editor-Zustand und Undo, Navigator und Inspector als Rahmen mit ziehbarer Breite, `DatasetsWorkspace` als Rahmen mit Toolbar                                                                       | 33            | Klickliste                                          |
 | 13  | Canvas                  | Raster, `GridItem`, Griffe, `VisualToolbar`, `VisualView`, `VisualTitle`, Page ohne Titelzeile und Rahmen (7.1); in der `EditorToolbar` „＋ Insert“ mit Picker; die Befehle am Visual (löschen, duplizieren, formatieren); `EditorDnd` zum Verschieben                                                                                                                                                                                  | 13            | Klickliste                                          |
 | 14  | Format-Panel            | Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat`                                                                                                                                                                                                                                                      | 23            | Klickliste                                          |
 | 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`)                                                                                                                                                                                                                                                                                                                                                          | 11            | Klickliste                                          |

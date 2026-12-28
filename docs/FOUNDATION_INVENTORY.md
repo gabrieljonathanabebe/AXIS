@@ -152,10 +152,10 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`useWorkspaceCommands.ts`** – **umbenannt** → `useEditorCommands.ts` in `editor/commands/` (10.6, S11)<br>Ziel: `editor/commands/useEditorCommands.ts`
 
-| Symbol                       | Art         | Urteil    | Ziel                      | Stück | Quelle  |
-| ---------------------------- | ----------- | --------- | ------------------------- | ----- | ------- |
-| `UseWorkspaceCommandsParams` | Typ, intern | umbenannt | `UseEditorCommandsParams` | S11   | manuell |
-| `useWorkspaceCommands`       | Hook        | umbenannt | `useEditorCommands`       | S11   | manuell |
+| Symbol                       | Art         | Urteil    | Ziel                                                      | Stück | Quelle  |
+| ---------------------------- | ----------- | --------- | --------------------------------------------------------- | ----- | ------- |
+| `UseWorkspaceCommandsParams` | Typ, intern | entfällt  | der Hook bekommt nur das Layout, den Rest aus `useEditor` | S11   | manuell |
+| `useWorkspaceCommands`       | Hook        | umbenannt | `useEditorCommands`                                       | S11   | manuell |
 
 **`useWorkspaceLayout.ts`** – **zieht um** → eingeklappte Panels des Dashboards-Workspace (10.6) (S9)<br>Ziel: `editor/useWorkspaceLayout.ts`
 
@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (356 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (357 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2501,12 +2501,13 @@ liegen (356 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `app/workspaces/`
 
-| Datei                     | Slice   | aus                                                  | Symbole                                       |
-| ------------------------- | ------- | ---------------------------------------------------- | --------------------------------------------- |
-| `DashboardsWorkspace.css` | 12      | neu: Toolbar oben, darunter Panels und Canvas (10.6) |                                               |
-| `DashboardsWorkspace.tsx` | 12      | neu: Navigator, Canvas, Inspector aus `editor/`      | `DashboardsWorkspace`                         |
-| `DatasetsWorkspace.css`   | 16      | `datasets/DataPanel.css`                             |                                               |
-| `DatasetsWorkspace.tsx`   | 12 / 16 | `datasets/DataPanel.tsx`                             | `DatasetsWorkspace`, `DatasetsWorkspaceProps` |
+| Datei                     | Slice   | aus                                                           | Symbole                                       |
+| ------------------------- | ------- | ------------------------------------------------------------- | --------------------------------------------- |
+| `DashboardsWorkspace.tsx` | 12      | neu: Navigator, Canvas, Inspector aus `editor/`               | `DashboardsWorkspace`                         |
+| `DatasetsWorkspace.css`   | 16      | `datasets/DataPanel.css`                                      |                                               |
+| `DatasetsWorkspace.tsx`   | 12 / 16 | `datasets/DataPanel.tsx`                                      | `DatasetsWorkspace`, `DatasetsWorkspaceProps` |
+| `Workspace.css`           | 12      | neu                                                           |                                               |
+| `Workspace.tsx`           | 12      | neu: Rahmen beider Workspaces, Toolbar über dem Inhalt (10.6) | `Workspace`, `WorkspaceProps`                 |
 
 ## `cards/`
 
@@ -2772,7 +2773,7 @@ liegen (356 Dateien). Jedes Symbol steht in genau einer Datei.
 | `commands.ts`            | 12 / 13 | `app/types.ts`                | `CommandScope`, `CommandShortcut`, `EditorCommand`, `EditorCommandId`, `EditorCommands` |
 | `formatShortcut.ts`      | 12      | `app/formatShortcut.ts`       | `formatShortcut`                                                                        |
 | `useCommandShortcuts.ts` | 12      | `app/useCommandShortcuts.ts`  | `useCommandShortcuts`                                                                   |
-| `useEditorCommands.ts`   | 12 / 13 | `app/useWorkspaceCommands.ts` | `UseEditorCommandsParams`, `useEditorCommands`                                          |
+| `useEditorCommands.ts`   | 12 / 13 | `app/useWorkspaceCommands.ts` | `useEditorCommands`                                                                     |
 
 ## `(src)/`
 
@@ -2900,7 +2901,7 @@ liegen (356 Dateien). Jedes Symbol steht in genau einer Datei.
 | `OptionLabel.css`         | 1     | `shared/ui/display/OptionLabel.css`                                  |                                                                                              |
 | `OptionLabel.tsx`         | 1     | `shared/ui/display/OptionLabel.tsx`                                  | `OptionLabel`, `OptionLabelProps`                                                            |
 | `Panel.css`               | 12    | `shared/ui/containers/Panel.css`                                     |                                                                                              |
-| `Panel.tsx`               | 12    | `shared/ui/containers/Panel.tsx`                                     | `Panel`, `PanelProps`, `PanelSide`                                                           |
+| `Panel.tsx`               | 12    | `shared/ui/containers/Panel.tsx`                                     | `Panel`, `PanelLayout`, `PanelProps`, `PanelSide`                                            |
 | `Surface.css`             | 5     | `shared/ui/display/Surface.css`                                      |                                                                                              |
 | `SurfaceBorder.tsx`       | 5     | `shared/ui/display/SurfaceBorder.tsx`                                | `SurfaceBorder`, `SurfaceBorderProps`, `SurfaceBorderStyle`                                  |
 | `SurfaceLayers.tsx`       | 5     | `shared/ui/display/SurfaceLayers.tsx`                                | `SurfaceLayers`, `SurfaceLayersProps`                                                        |
