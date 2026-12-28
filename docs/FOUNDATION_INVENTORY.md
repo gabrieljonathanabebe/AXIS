@@ -2423,7 +2423,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `DragPayload`            | Typ         | bleibt    | neue Form                                  | S6      | manuell |
 | `ActiveDrag`             | Typ         | entfällt  | Alias ohne Mehrwert: `DragPayload \| null` |         | manuell |
 
-**`useChartWorkspace.ts`** – **umbenannt** → `editor/useEditor.tsx` mit Context und `EditorProvider` (S2, S11)<br>Ziel: `editor/useEditor.tsx`
+**`useChartWorkspace.ts`** – **umbenannt** → `editor/useEditor.ts` mit Context und `editor/EditorProvider.tsx`; Hook und Provider getrennt (react-refresh) (S2, S11)<br>Ziel: `editor/EditorProvider.tsx`, `editor/useEditor.ts`
 
 | Symbol                    | Art               | Urteil   | Ziel                                       | Stück   | Quelle  |
 | ------------------------- | ----------------- | -------- | ------------------------------------------ | ------- | ------- |
@@ -2448,12 +2448,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `COALESCE_WINDOW_MS`      | Konstante, intern | bleibt    |                                                             | S2    | manuell |
 | `HISTORY_LIMIT`           | Konstante, intern | bleibt    |                                                             | S2    | manuell |
 | `initialWorkspaceHistory` | Konstante         | umbenannt | `initialEditorHistory`                                      | S11   | manuell |
-| `isUndoableAction`        | Funktion, intern  | bleibt    |                                                             | S2    | manuell |
+| `isUndoableAction`        | Funktion, intern  | entfällt  | ein Schritt entsteht, wenn sich `dashboard` ändert          | S2    | manuell |
 | `getCoalesceKey`          | Funktion, intern  | bleibt    | eine Regel: `container`, `title`, `appearance`, `dashboard` | S2    | manuell |
 | `createSnapshot`          | Funktion, intern  | bleibt    |                                                             | S2    | manuell |
 | `restoreSnapshot`         | Funktion, intern  | bleibt    |                                                             | S2    | manuell |
-| `applyAction`             | Funktion, intern  | bleibt    |                                                             | S2    | manuell |
-| `applyBatch`              | Funktion, intern  | bleibt    |                                                             | S2    | manuell |
+| `applyAction`             | Funktion, intern  | ersetzt   | `applyActions`                                              | S2    | manuell |
+| `applyBatch`              | Funktion, intern  | ersetzt   | `applyActions`                                              | S2    | manuell |
 | `undo`                    | Funktion, intern  | bleibt    |                                                             | S2    | manuell |
 | `redo`                    | Funktion, intern  | bleibt    |                                                             | S2    | manuell |
 | `workspaceHistoryReducer` | Funktion          | umbenannt | `editorHistoryReducer`                                      | S11   | manuell |
@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (357 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2747,6 +2747,7 @@ liegen (357 Dateien). Jedes Symbol steht in genau einer Datei.
 | `DashboardFormat.tsx`   | 14      | `workspace/DashboardFormatPanel.tsx`                  | `DashboardFormat`, `DashboardFormatProps`                                                                     |
 | `DashboardGrid.tsx`     | 13      | `workspace/ChartGrid.tsx`                             | `DashboardGrid`, `DashboardGridProps`, `PlacePreview`                                                         |
 | `EditorDnd.tsx`         | 13 / 15 | `workspace/types.ts`, `workspace/useWorkspaceDnd.ts`  | `DragPayload`, `DropTarget`, `EditorDnd`                                                                      |
+| `EditorProvider.tsx`    | 12      | `workspace/useChartWorkspace.ts`                      | `EditorProvider`                                                                                              |
 | `EditorToolbar.tsx`     | 12 / 13 | neu: aus `workspace/CanvasPanel.tsx` (Kopf)           | `EditorToolbar`, `EditorToolbarProps`                                                                         |
 | `FieldDragOverlay.css`  | 15      | `workspace/DragPreviewOverlay.css`                    |                                                                                                               |
 | `FieldDragOverlay.tsx`  | 15      | `workspace/DragPreviewOverlay.tsx`                    | `FieldDragOverlay`, `FieldDragOverlayProps`                                                                   |
@@ -2762,7 +2763,7 @@ liegen (357 Dateien). Jedes Symbol steht in genau einer Datei.
 | `editorHistory.ts`      | 12      | `workspace/workspaceHistory.ts`                       | `EditorHistoryAction`, `EditorHistoryState`, `EditorSnapshot`, `editorHistoryReducer`, `initialEditorHistory` |
 | `editorReducer.test.ts` | 12      | `workspace/workspaceReducer.test.ts`                  |                                                                                                               |
 | `editorReducer.ts`      | 12      | `workspace/types.ts`, `workspace/workspaceReducer.ts` | `EditorAction`, `EditorState`, `editorReducer`, `initialEditorState`                                          |
-| `useEditor.tsx`         | 12      | `workspace/useChartWorkspace.ts`                      | `EditorProvider`, `useEditor`                                                                                 |
+| `useEditor.ts`          | 12      | `workspace/useChartWorkspace.ts`                      | `EditorContext`, `UseEditorResult`, `useEditor`                                                               |
 | `useWorkspaceLayout.ts` | 12      | `app/useWorkspaceLayout.ts`                           | `UseWorkspaceLayoutResult`, `useWorkspaceLayout`                                                              |
 
 ## `editor/commands/`
