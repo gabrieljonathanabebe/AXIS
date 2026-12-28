@@ -3,6 +3,7 @@
   "entry": [
     "src/cards/**/*.{ts,tsx}",
     "src/charts/**/*.{ts,tsx}",
+    "src/dashboard/*.{ts,tsx}",
     "src/datasets/*.{ts,tsx}",
     "src/queries/**/*.{ts,tsx}",
     "src/shared/blocks/*.{ts,tsx}",
