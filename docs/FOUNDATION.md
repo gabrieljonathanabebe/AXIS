@@ -2035,7 +2035,8 @@ useCommandShortcuts(commands)
     ist ein Undo-Schritt; ein leerer Name behält den alten.
   - Datasets: Liste ein/aus, Upload · Dateiname · Suche.
 - **Einklapp-Knöpfe stehen in der Toolbar**, nicht im Panel: Sie bleiben
-  sichtbar und an derselben Stelle, wenn das Panel zu ist. Ein
+  sichtbar und an derselben Stelle, wenn das Panel zu ist. Sie sind nie
+  hinterlegt; der Tooltip sagt, was der Klick tut („Hide navigator“). Ein
   eingeklapptes Panel ist ganz weg, ohne Rest-Streifen. Es ist versteckt
   (`<Activity>`), nicht abgebaut, und behält Breite und Zustand.
 - **Panelbreite:** Navigator und Inspector sind ziehbar, 228–360 px;
