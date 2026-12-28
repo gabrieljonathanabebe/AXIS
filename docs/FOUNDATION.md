@@ -2055,9 +2055,18 @@ useCommandShortcuts(commands)
     Visuals folgen ihr ab Slice 13.
   - Die Breite liegt in `useWorkspaceLayout`, nicht im Dashboard: kein
     Undo-Schritt, nicht gespeichert, sie gilt für die Sitzung.
-- **`Tabs`** in `editor/` für Data | Ask und Setup | Format: Sie sehen
-  aus wie ein `SegmentedControl`, wechseln aber die Ansicht und halten
-  keinen Wert. Der verdeckte Tab bleibt in `<Activity>` erhalten.
+- **`Tabs`** in `editor/` für Data | Ask und Setup | Format sind der Kopf
+  des Panels: gleich breit, darunter eine 1-px-Linie über die ganze
+  Breite. Nur der aktive Tab hat eine Fläche, eine Schiene dahinter gibt
+  es nicht. So unterscheiden sie sich vom `SegmentedControl`: Tabs wechseln
+  die Ansicht, ein `SegmentedControl` ändert einen Wert.
+  - Jeder Tab hat links vom Label ein Icon (14 px): Data `Table2`, Ask
+    `Sparkles` (Platzhalter bis zum eigenen Zeichen, #132), Setup `Blocks`,
+    Format `Paintbrush`. Das Label bleibt sichtbar.
+  - Der verdeckte Tab bleibt in `<Activity>` erhalten.
+- **Flächen der Schale:** Rail, Toolbar und Panels tragen `--color-panel`,
+  Page und Visuals bekommen ihren Ton aus dem Stil. Die Panels haben
+  innen auf allen Seiten 8 px Abstand (`--space-2`).
 - **Befehle liegen in `editor/commands/`** (`commands.ts`,
   `CommandButton`, `useEditorCommands`, `useCommandShortcuts`), nicht in
   `app/`: `EditorToolbar` und `VisualToolbar` nutzen sie, und `editor/`
@@ -2829,7 +2838,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`)                                                                                                                                                                                                                                                                                                                                                          | 11            | Klickliste                                          |
 | 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, Inhalt des `DatasetsWorkspace`                                                                                                                                                                                                                                                                                                                                                                      | 31            | Klickliste                                          |
 | 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht                                                                                                                                                                                                                                                                | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
-| 18  | Design                  | Grundlagen und Canvas-Dichte nach Zielbild #132: Tokens für Schrift, Rundung, Abstände, Flächentöne; Plot-Ränder nach Bedarf; #33, #37, #44                                                                                                                                                                                                                                                                                             | –             | Klickliste, vorher und nachher gemessen             |
+| 18  | Design                  | Grundlagen und Canvas-Dichte nach Zielbild #132: Tokens für Schrift, Rundung, Abstände, Flächentöne (auch der Feinschliff von `--color-panel`); Plot-Ränder nach Bedarf; #33, #37, #44                                                                                                                                                                                                                                                  | –             | Klickliste, vorher und nachher gemessen             |
 | 19  | Neue Smoke-Suite        | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder                                                                                                                                                                                                                                                                                                                                                                          | –             | die Suite selbst                                    |
 | 20  | Docs Schritt 2          | 15.5, Schritt 2                                                                                                                                                                                                                                                                                                                                                                                                                         | –             | Lesen                                               |
 
