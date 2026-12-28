@@ -2064,9 +2064,12 @@ useCommandShortcuts(commands)
     `Sparkles` (Platzhalter bis zum eigenen Zeichen, #132), Setup `Blocks`,
     Format `Paintbrush`. Das Label bleibt sichtbar.
   - Der verdeckte Tab bleibt in `<Activity>` erhalten.
-- **Flächen der Schale:** Rail, Toolbar und Panels tragen `--color-panel`,
-  Page und Visuals bekommen ihren Ton aus dem Stil. Die Panels haben
-  innen auf allen Seiten 8 px Abstand (`--space-2`).
+- **Flächen der Schale:** `--color-background` ist der Grundton von Rail,
+  Toolbar und Panels. Page und Visuals bekommen ihren Ton aus dem Stil;
+  innerhalb der Page setzt `styleToTokens` `--color-background` auf ihre
+  Farbe. Das neue Frontend hat seine eigenen Farben, die alten Werte
+  liegen als Kopie von `themes.css` in `legacy/`. Die Panels haben innen
+  auf allen Seiten 8 px Abstand (`--space-2`).
 - **Befehle liegen in `editor/commands/`** (`commands.ts`,
   `CommandButton`, `useEditorCommands`, `useCommandShortcuts`), nicht in
   `app/`: `EditorToolbar` und `VisualToolbar` nutzen sie, und `editor/`
@@ -2838,7 +2841,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`)                                                                                                                                                                                                                                                                                                                                                          | 11            | Klickliste                                          |
 | 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, Inhalt des `DatasetsWorkspace`                                                                                                                                                                                                                                                                                                                                                                      | 31            | Klickliste                                          |
 | 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht                                                                                                                                                                                                                                                                | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
-| 18  | Design                  | Grundlagen und Canvas-Dichte nach Zielbild #132: Tokens für Schrift, Rundung, Abstände, Flächentöne (auch der Feinschliff von `--color-panel`); Plot-Ränder nach Bedarf; #33, #37, #44                                                                                                                                                                                                                                                  | –             | Klickliste, vorher und nachher gemessen             |
+| 18  | Design                  | Grundlagen und Canvas-Dichte nach Zielbild #132: Tokens für Schrift, Rundung, Abstände, Flächentöne (auch der Feinschliff von `--color-background`); Plot-Ränder nach Bedarf; #33, #37, #44                                                                                                                                                                                                                                             | –             | Klickliste, vorher und nachher gemessen             |
 | 19  | Neue Smoke-Suite        | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder                                                                                                                                                                                                                                                                                                                                                                          | –             | die Suite selbst                                    |
 | 20  | Docs Schritt 2          | 15.5, Schritt 2                                                                                                                                                                                                                                                                                                                                                                                                                         | –             | Lesen                                               |
 
@@ -2861,8 +2864,10 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
   wie heute; `OptionItem` kann das noch nicht.
 - Ask Cevyn kommt in Slice 17: Das Backend kann nicht ohne Wegwerf-Code
   beide Wortschätze bedienen.
-- Design kommt nach dem Umschalten, weil Tokens das geteilte Theme
-  ändern und die alte Suite rot würde; und vor der neuen Suite, damit
+- Design kommt nach dem Umschalten, weil beide Frontends sich `tokens.css`
+  (Schrift, Abstände, Rundung) und die CSS der Bausteine teilen und die
+  alte Suite sonst rot würde. Für die Farben gilt das nicht mehr, sie sind
+  seit Slice 12 getrennt. Design kommt vor der neuen Suite, damit
   Referenzbilder und `DESIGN_SYSTEM.md` nur einmal entstehen.
 - Slice 1 zieht nur Dateien an ihren Zielort, die sich laut Inventar gar
   nicht ändern und nur Unverändertes importieren (Theme-CSS, Primitives,
@@ -3047,6 +3052,16 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   Nutzer hat.
 - **Vorgabe der Farbskala, mit Slice 18:** Der Verlauf `#FE0314` nach
   `#00FA2E` (aus legacy) ist bei Rot-Grün-Schwäche kaum zu lesen.
+- **Schwebende Flächen, mit Slice 13:** `--color-surface-overlay` und
+  `--color-background-subtle` (Ersatz ohne Transparenz) sind im dunklen
+  Theme dunkler als die Schale. Was schwebt, soll heller wirken als der
+  Grund. Anpassen, sobald das Popover von „＋ Insert“ zu sehen ist.
+- **Anteile in `styleToTokens`, mit Slice 13:** Dort stehen 14, 10 und 7 %
+  für aktiv, Hover und Fläche, in der dunklen Schale 10, 7 und 5 %. Am
+  Titel eines Visuals prüfen, ob beides zusammenpasst.
+- **Textfarbe von Daylight, mit Slice 13:** Der Stil nutzt `#101828`, die
+  helle Schale das weichere `#27303f`. Am echten Chart prüfen, ob die
+  Texte im Visual daneben zu hart wirken.
 - **Laufende Anfragen in `<Activity>`, mit Slice 16 und 17:** Ein
   verstecktes `<Activity>` räumt seine Effects auf. Bricht ein Effect dabei
   eine Anfrage ab, endet sie beim Wechsel des Tabs oder Workspace und beim
