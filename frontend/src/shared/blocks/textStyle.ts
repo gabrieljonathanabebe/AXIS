@@ -1,6 +1,6 @@
 import { ALargeSmall } from 'lucide-react'
 
-import { getColorCss } from './color'
+import { fillColor, getColorCss } from './color'
 
 import type { CSSProperties } from 'react'
 import type { GroupForm } from '@/shared/ui/form/Group'
@@ -71,6 +71,16 @@ export function getTextStyleCss(textStyle: TextStyle): CSSProperties {
     fontSize: textStyle.fontSize,
     ...getTextFaceCss(textStyle.fontFace),
   }
+}
+
+/**
+ * Gives a text the color of its place, e.g. a legend entry.
+ * @param textStyle Text as stored.
+ * @param hex Color of the place.
+ * @returns The text with its color.
+ */
+export function fillTextStyle(textStyle: TextStyle, hex: string): TextStyle {
+  return { ...textStyle, color: fillColor(textStyle.color, hex) }
 }
 
 // ===== FORM ==================================================================

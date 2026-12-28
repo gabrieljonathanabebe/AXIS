@@ -1,5 +1,5 @@
 import { TriangleAlert } from 'lucide-react'
-import { use, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import ChartColorScale from '@/charts/appearance/colorScale/ChartColorScale'
 import { getPlotPadding } from '@/charts/appearance/getSidePlaceStyle'
@@ -20,7 +20,7 @@ import {
 import { usePrefersReducedMotion } from '@/charts/usePrefersReducedMotion'
 import { isSameSelection } from '@/queries/selection/dataSelection'
 import EmptyState from '@/shared/ui/display/EmptyState'
-import { VisualContext } from '@/visuals/definition/VisualContext'
+import { useVisualEnvironment } from '@/visuals/definition/useVisualEnvironment'
 import EChart from './EChart'
 
 import type { ECElementEvent } from 'echarts'
@@ -54,16 +54,12 @@ function ChartContent({
   onSelectData,
 }: VisualContentProps<Chart>) {
   // ===== CONSTANTS ===========================================================
-  const environment = use(VisualContext)
-  if (!environment) {
-    throw new Error('ChartContent needs a VisualContext around it.')
-  }
-  const { datasets, selection, style } = environment
   // Only the parts the chart reads: a moved or resized chart keeps its
   // data and appearance, so nothing is built anew.
   const { appearance: storedAppearance, data: storedData, id, type } = chart
-  const dataset =
-    datasets.find((candidate) => candidate.id === storedData.datasetId) ?? null
+  const { dataset, selection, style } = useVisualEnvironment(
+    storedData.datasetId,
+  )
   const data = useMemo(
     () => resolveChartData({ data: storedData, type }, dataset?.fields ?? []),
     [dataset, storedData, type],

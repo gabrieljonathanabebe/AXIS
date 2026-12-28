@@ -29,6 +29,19 @@ test('keeps the chosen decimals, also when compact', () => {
   expect(format(1234, { compact: true, decimals: 2 })).toBe('1.23K')
 })
 
+test.each([
+  [78.104, {}, '78.1'],
+  [78.104, { type: 'USD' }, '$78.10'],
+  [4.27, {}, '4.27'],
+  [999.6, {}, '999.6'],
+  [-78.104, {}, '-78.1'],
+  [78.104, { decimals: 0 }, '78'],
+  [1200, {}, '1.2K'],
+  [-1200, {}, '-1.2K'],
+] as const)('is compact only from 1,000: %d %j', (value, changes, text) => {
+  expect(format(value, { ...changes, compact: true })).toBe(text)
+})
+
 test('ignores the compact notation for a percentage', () => {
   expect(format(0.125, { compact: true, type: 'percent' })).toBe('12.5%')
 })

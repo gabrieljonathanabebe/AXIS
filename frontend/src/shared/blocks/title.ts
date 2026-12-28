@@ -1,5 +1,9 @@
 import { ALIGNMENT_OPTIONS } from './alignment'
-import { getTextStyleCss, TEXT_STYLE_GROUP_FORM } from './textStyle'
+import {
+  fillTextStyle,
+  getTextStyleCss,
+  TEXT_STYLE_GROUP_FORM,
+} from './textStyle'
 
 import type { CSSProperties } from 'react'
 import type { GroupForm } from '@/shared/ui/form/Group'
@@ -60,6 +64,16 @@ export function getTitleCss(title: Title): CSSProperties {
       ? { overflowWrap: 'anywhere', whiteSpace: 'normal' }
       : { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }),
   }
+}
+
+/**
+ * Gives a title the color of its place, e.g. that of an axis.
+ * @param title Title as stored.
+ * @param hex Color of the place.
+ * @returns The title with its color.
+ */
+export function fillTitle(title: Title, hex: string): Title {
+  return { ...title, textStyle: fillTextStyle(title.textStyle, hex) }
 }
 
 // ===== FORM ==================================================================

@@ -6,6 +6,7 @@ import {
 } from '@/charts/chartDefinition'
 import { chartTypeDefinitions } from '@/charts/chartTypeDefinitions'
 import { resolveChartData } from '@/charts/data/resolveChartData'
+import { getNullPaths } from '@/style/getNullPaths'
 import { resolveStyle } from '@/style/resolveStyle'
 import { GRAPHITE, STYLE_RECIPES } from '@/style/styleRecipes'
 import { resolveChartAppearance } from './resolveChartAppearance'
@@ -53,24 +54,6 @@ const KEPT_NULLS = [
 ]
 
 // ===== HELPERS ===============================================================
-/**
- * Lists where a value holds null, e.g. "xAxis.range.max".
- * @param value Value to search, a block or a list.
- * @param path Path of the value itself.
- * @returns The paths of all null inside.
- */
-function getNullPaths(value: unknown, path = ''): string[] {
-  if (value === null) {
-    return [path]
-  }
-  if (typeof value !== 'object') {
-    return []
-  }
-  return Object.entries(value).flatMap(([key, item]) => {
-    return getNullPaths(item, path === '' ? key : `${path}.${key}`)
-  })
-}
-
 /**
  * Resolves the look of a chart of one type in one style.
  * @param type Type of the chart.

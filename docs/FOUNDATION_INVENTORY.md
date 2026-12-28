@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (343 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (350 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2509,33 +2509,38 @@ liegen (343 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `cards/`
 
-| Datei               | Slice | aus                                     | Symbole                                                                                                                                   |
-| ------------------- | ----- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `CardContent.css`   | 10    | `cards/CardItem.css`                    |                                                                                                                                           |
-| `CardContent.tsx`   | 10    | `cards/CardItem.tsx`                    | `CardContent`                                                                                                                             |
-| `cardDefinition.ts` | 10    | `cards/cardObject.ts`, `cards/types.ts` | `Card`, `CardAppearance`, `CardData`, `CardType`, `DEFAULT_CARD_APPEARANCE`, `DEFAULT_CARD_DATA`, `cardDefinition`, `cardTypeDefinitions` |
+| Datei                    | Slice | aus                                                                   | Symbole                                                                                                                                   |
+| ------------------------ | ----- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `CardContent.css`        | 10    | `cards/CardItem.css`                                                  |                                                                                                                                           |
+| `CardContent.tsx`        | 10    | `cards/CardItem.tsx`                                                  | `CardContent`                                                                                                                             |
+| `cardDefinition.test.ts` | 10    | neu: jeder Schlüssel von `data` genau einmal, Sections in Reihenfolge |                                                                                                                                           |
+| `cardDefinition.ts`      | 10    | `cards/cardObject.ts`, `cards/types.ts`                               | `Card`, `CardAppearance`, `CardData`, `CardType`, `DEFAULT_CARD_APPEARANCE`, `DEFAULT_CARD_DATA`, `cardDefinition`, `cardTypeDefinitions` |
 
 ## `cards/appearance/`
 
-| Datei                      | Slice | aus                               | Symbole                 |
-| -------------------------- | ----- | --------------------------------- | ----------------------- |
-| `resolveCardAppearance.ts` | 10    | neu: Farben der Card aus dem Stil | `resolveCardAppearance` |
+| Datei                           | Slice | aus                                                        | Symbole                 |
+| ------------------------------- | ----- | ---------------------------------------------------------- | ----------------------- |
+| `resolveCardAppearance.test.ts` | 10    | neu: kein `null` aus dem Stil übrig, eigene Farben bleiben |                         |
+| `resolveCardAppearance.ts`      | 10    | neu: Farben der Card aus dem Stil                          | `resolveCardAppearance` |
 
 ## `cards/appearance/value/`
 
-| Datei      | Slice | aus              | Symbole                           |
-| ---------- | ----- | ---------------- | --------------------------------- |
-| `value.ts` | 10    | `cards/types.ts` | `CardValue`, `VALUE_SECTION_FORM` |
+| Datei           | Slice | aus                         | Symbole                           |
+| --------------- | ----- | --------------------------- | --------------------------------- |
+| `value.test.ts` | 10    | neu: Form der Section Value |                                   |
+| `value.ts`      | 10    | `cards/types.ts`            | `CardValue`, `VALUE_SECTION_FORM` |
 
 ## `cards/data/`
 
-| Datei                | Slice | aus                                             | Symbole                                        |
-| -------------------- | ----- | ----------------------------------------------- | ---------------------------------------------- |
-| `cardFieldSlots.ts`  | 10    | `cards/cardDropSlots.ts`                        | `getCardFieldSlots`, `setCardField`            |
-| `cardsApi.ts`        | 10    | `cards/cardsApi.ts`                             | `fetchCardQuery`                               |
-| `getCardTitle.ts`    | 10    | `cards/getCardTitle.ts`                         | `getDefaultCardCaption`, `getDefaultCardTitle` |
-| `resolveCardData.ts` | 10    | neu: `ResolvedCardData`, erlaubte Aggregationen | `ResolvedCardData`, `resolveCardData`          |
-| `useCardResult.ts`   | 10    | `cards/useCardQuery.ts`                         | `useCardResult`                                |
+| Datei                    | Slice | aus                                             | Symbole                                                          |
+| ------------------------ | ----- | ----------------------------------------------- | ---------------------------------------------------------------- |
+| `cardFieldSlots.test.ts` | 10    | neu                                             |                                                                  |
+| `cardFieldSlots.ts`      | 10    | `cards/cardDropSlots.ts`                        | `getCardFieldSlots`, `setCardField`                              |
+| `cardsApi.ts`            | 10    | `cards/cardsApi.ts`                             | `fetchCardQuery`                                                 |
+| `getCardTitle.test.ts`   | 10    | neu: Texte aus 9.1, „Filtered“, Card ohne Feld  |                                                                  |
+| `getCardTitle.ts`        | 10    | `cards/getCardTitle.ts`                         | `getCardCaption`, `getDefaultCardCaption`, `getDefaultCardTitle` |
+| `resolveCardData.ts`     | 10    | neu: `ResolvedCardData`, erlaubte Aggregationen | `ResolvedCardData`, `resolveCardData`                            |
+| `useCardResult.ts`       | 10    | `cards/useCardQuery.ts`                         | `useCardResult`                                                  |
 
 ## `charts/`
 
@@ -2805,7 +2810,7 @@ liegen (343 Dateien). Jedes Symbol steht in genau einer Datei.
 | `alignment.ts`       | 3 / 4 | `shared/alignment.ts`, `shared/ui/groups/alignmentOptions.ts`                         | `ALIGNMENT_LABELS`, `ALIGNMENT_OPTIONS`, `Alignment`                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `anchor.ts`          | 3 / 4 | `shared/position.ts`                                                                  | `ANCHOR_CONTROL_FORM`, `Anchor`, `Orientation`, `Side`, `getAnchorLabel`, `getSideOrientation`, `isSide`                                                                                                                                                                                                                                                                                                                                                    |
 | `blockForms.test.ts` | 4     | neu                                                                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `color.ts`           | 3     | `shared/colorValue.ts`                                                                | `Color`, `getColorCss`, `getColorKey`, `mixColors`, `normalizeHex`                                                                                                                                                                                                                                                                                                                                                                                          |
+| `color.ts`           | 3     | `shared/colorValue.ts`                                                                | `Color`, `fillColor`, `getColorCss`, `getColorKey`, `mixColors`, `normalizeHex`                                                                                                                                                                                                                                                                                                                                                                             |
 | `dateFormat.ts`      | 4     | `shared/format/valueFormats.ts`                                                       | `DATE_PRESETS_BY_GRAIN`, `DATE_PRESET_LABELS`, `DateFormat`, `DatePreset`, `createDateFormatControlForm`                                                                                                                                                                                                                                                                                                                                                    |
 | `fill.ts`            | 4     | `shared/fill.ts`                                                                      | `FILL_GROUP_FORM`, `Fill`, `addPaint`, `getPaintsCss`                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `markEffect.test.ts` | 4     | neu                                                                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -2825,11 +2830,11 @@ liegen (343 Dateien). Jedes Symbol steht in genau einer Datei.
 | `surface.ts`         | 4     | `shared/surface.ts`                                                                   | `SURFACE_GROUP_ENTRIES`, `Surface`, `SurfaceStyle`, `getSurfaceStyle`                                                                                                                                                                                                                                                                                                                                                                                       |
 | `surfaceShadow.ts`   | 4     | `shared/effect.ts`, `shared/surface.ts`                                               | `DEFAULT_INNER_SHADOW`, `SURFACE_SHADOW_GROUP_FORM`, `SURFACE_SHADOW_OPTIONS`, `SurfaceShadow`, `createSurfaceShadow`, `getShadowsCss`                                                                                                                                                                                                                                                                                                                      |
 | `textStyle.test.ts`  | 4     | `shared/ui/groups/fontFaceOptions.test.ts`                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `textStyle.ts`       | 4     | `shared/textStyle.ts`, `shared/ui/groups/fontFaceOptions.ts`                          | `FONT_FACES`, `FontFace`, `TEXT_STYLE_GROUP_FORM`, `TextStyle`, `getTextFaceCss`, `getTextStyleCss`                                                                                                                                                                                                                                                                                                                                                         |
+| `textStyle.ts`       | 4     | `shared/textStyle.ts`, `shared/ui/groups/fontFaceOptions.ts`                          | `FONT_FACES`, `FontFace`, `TEXT_STYLE_GROUP_FORM`, `TextStyle`, `fillTextStyle`, `getTextFaceCss`, `getTextStyleCss`                                                                                                                                                                                                                                                                                                                                        |
 | `timeGrain.test.ts`  | 4     | `shared/timeGrain.test.ts`                                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `timeGrain.ts`       | 4     | `shared/format/formatDate.ts`, `shared/format/valueFormats.ts`, `shared/timeGrain.ts` | `TIME_GRAIN_CONTROL_FORM`, `TIME_GRAIN_OPTIONS`, `addTimeGrain`, `getPeriodEnd`, `parseDateValue`, `toIsoDate`                                                                                                                                                                                                                                                                                                                                              |
 | `title.test.ts`      | 9     | neu: `getTitleCss` mit und ohne `wrap`, Ausrichtung                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `title.ts`           | 4     | `shared/title.ts`; `getTitleCss` aus Slice 9                                          | `DEFAULT_TITLE`, `TITLE_GROUP_FORM`, `Title`, `getTitleCss`, `toTitleText`                                                                                                                                                                                                                                                                                                                                                                                  |
+| `title.ts`           | 4     | `shared/title.ts`; `getTitleCss` aus Slice 9                                          | `DEFAULT_TITLE`, `TITLE_GROUP_FORM`, `Title`, `fillTitle`, `getTitleCss`, `toTitleText`                                                                                                                                                                                                                                                                                                                                                                     |
 
 ## `shared/`
 
@@ -2963,19 +2968,20 @@ liegen (343 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `style/`
 
-| Datei                    | Slice | aus                                                                  | Symbole                                                                                                    |
-| ------------------------ | ----- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `StylePreview.css`       | 5     | `dashboardStyle/StyleGallery.css`                                    |                                                                                                            |
-| `StylePreview.tsx`       | 5     | `dashboardStyle/StyleGallery.tsx`                                    | `PreviewContainerProps`, `StylePreview`, `StylePreviewProps`, `StylePreviewStyle`                          |
-| `resolveStyle.ts`        | 5     | `dashboardStyle/types.ts`, `dashboardStyle/resolveStyle.ts`          | `ResolvedStyle`, `resolveStyle`                                                                            |
-| `resolveSurface.test.ts` | 5     | neu: kein `null` übrig (11.5)                                        |                                                                                                            |
-| `resolveSurface.ts`      | 5     | neu: Fläche je Stelle aus dem Stil (`material`, `border`, `shadows`) | `resolveSurface`                                                                                           |
-| `styleColorPresets.ts`   | 5     | `dashboardStyle/styleColorPresets.ts`                                | `createStyleColorPresets`                                                                                  |
-| `styleRecipes.test.ts`   | 5     | neu: Form und Kontext der Stil-Section                               |                                                                                                            |
-| `styleRecipes.ts`        | 5     | `dashboardStyle/types.ts`, `dashboardStyle/styleRecipes.ts`          | `ColorScheme`, `GRAPHITE`, `PageGlow`, `STYLE_RECIPES`, `STYLE_SECTION_FORM`, `StyleColors`, `StyleRecipe` |
-| `styleSurfaces.ts`       | 5     | `dashboardStyle/types.ts`, `dashboardStyle/materials.ts`             | `MaterialPreset`, `StyleSurface`, `SurfacePlace`, `createStyleSurfaces`                                    |
-| `styleToTokens.test.ts`  | 5     | neu                                                                  |                                                                                                            |
-| `styleToTokens.ts`       | 5     | neu: CSS-Variablen aus dem Stil für alles auf der Page               | `styleToTokens`                                                                                            |
+| Datei                    | Slice | aus                                                                        | Symbole                                                                                                    |
+| ------------------------ | ----- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `StylePreview.css`       | 5     | `dashboardStyle/StyleGallery.css`                                          |                                                                                                            |
+| `StylePreview.tsx`       | 5     | `dashboardStyle/StyleGallery.tsx`                                          | `PreviewContainerProps`, `StylePreview`, `StylePreviewProps`, `StylePreviewStyle`                          |
+| `getNullPaths.ts`        | 10    | `resolveChartAppearance.test.ts`: Helfer für die Tests der Resolver (11.5) | `getNullPaths`                                                                                             |
+| `resolveStyle.ts`        | 5     | `dashboardStyle/types.ts`, `dashboardStyle/resolveStyle.ts`                | `ResolvedStyle`, `resolveStyle`                                                                            |
+| `resolveSurface.test.ts` | 5     | neu: kein `null` übrig (11.5)                                              |                                                                                                            |
+| `resolveSurface.ts`      | 5     | neu: Fläche je Stelle aus dem Stil (`material`, `border`, `shadows`)       | `resolveSurface`                                                                                           |
+| `styleColorPresets.ts`   | 5     | `dashboardStyle/styleColorPresets.ts`                                      | `createStyleColorPresets`                                                                                  |
+| `styleRecipes.test.ts`   | 5     | neu: Form und Kontext der Stil-Section                                     |                                                                                                            |
+| `styleRecipes.ts`        | 5     | `dashboardStyle/types.ts`, `dashboardStyle/styleRecipes.ts`                | `ColorScheme`, `GRAPHITE`, `PageGlow`, `STYLE_RECIPES`, `STYLE_SECTION_FORM`, `StyleColors`, `StyleRecipe` |
+| `styleSurfaces.ts`       | 5     | `dashboardStyle/types.ts`, `dashboardStyle/materials.ts`                   | `MaterialPreset`, `StyleSurface`, `SurfacePlace`, `createStyleSurfaces`                                    |
+| `styleToTokens.test.ts`  | 5     | neu                                                                        |                                                                                                            |
+| `styleToTokens.ts`       | 5     | neu: CSS-Variablen aus dem Stil für alles auf der Page                     | `styleToTokens`                                                                                            |
 
 ## `visuals/`
 
@@ -2999,7 +3005,8 @@ liegen (343 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `visuals/definition/`
 
-| Datei                 | Slice | aus                                                          | Symbole                                                                                                                                                                                 |
-| --------------------- | ----- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VisualContext.tsx`   | 6     | neu: Umgebung für den Inhalt: Datensätze, Stil, Datenauswahl | `VisualContext`                                                                                                                                                                         |
-| `visualDefinition.ts` | 6     | `objects/object.ts`                                          | `AnyVisual`, `FieldSlot`, `FormContext`, `SectionKey`, `SetupContext`, `VisualBase`, `VisualContainer`, `VisualContentProps`, `VisualDefinition`, `VisualPatch`, `VisualTypeDefinition` |
+| Datei                     | Slice | aus                                                                         | Symbole                                                                                                                                                                                 |
+| ------------------------- | ----- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VisualContext.tsx`       | 6     | neu: Umgebung für den Inhalt: Datensätze, Stil, Datenauswahl                | `VisualContext`                                                                                                                                                                         |
+| `useVisualEnvironment.ts` | 10    | neu: Datensatz, Datenauswahl und Stil eines Visuals aus dem `VisualContext` | `useVisualEnvironment`                                                                                                                                                                  |
+| `visualDefinition.ts`     | 6     | `objects/object.ts`                                                         | `AnyVisual`, `FieldSlot`, `FormContext`, `SectionKey`, `SetupContext`, `VisualBase`, `VisualContainer`, `VisualContentProps`, `VisualDefinition`, `VisualPatch`, `VisualTypeDefinition` |
