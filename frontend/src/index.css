@@ -20,6 +20,7 @@
 @import './style/StylePreview.css';
 @import './charts/appearance/marks/PalettePreview.css';
 
+@import './editor/Tabs.css';
 @import './app/App.css';
 @import './app/NavigationRail.css';
 @import './app/workspaces/Workspace.css';

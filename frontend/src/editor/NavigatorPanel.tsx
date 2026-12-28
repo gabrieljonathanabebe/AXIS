@@ -1,19 +1,50 @@
+import { useState } from 'react'
+
 import EmptyState from '@/shared/ui/display/EmptyState'
 import Panel from '@/shared/ui/display/Panel'
+import Tabs from './Tabs'
 
 import type { PanelLayout } from '@/shared/ui/display/Panel'
+import type { TabItem } from './Tabs'
+
+// ===== TYPES =================================================================
+type NavigatorTab = 'ask' | 'data'
 
 type NavigatorPanelProps = { layout: PanelLayout }
 
-/** Left panel: where the data comes from, and the assistant. */
-function NavigatorPanel({ layout }: NavigatorPanelProps) {
-  return (
-    <Panel label="Navigator" layout={layout} side="start">
+// ===== CONSTANTS =============================================================
+const TABS: TabItem<NavigatorTab>[] = [
+  {
+    content: (
       <EmptyState
         description="Datasets and their fields will appear here."
         size="sm"
         title="Data"
       />
+    ),
+    label: 'Data',
+    value: 'data',
+  },
+  {
+    content: (
+      <EmptyState
+        description="Questions to your data will appear here."
+        size="sm"
+        title="Ask"
+      />
+    ),
+    label: 'Ask',
+    value: 'ask',
+  },
+]
+
+// ===== COMPONENT =============================================================
+/** Left panel: where the data comes from, and the assistant. */
+function NavigatorPanel({ layout }: NavigatorPanelProps) {
+  const [tab, setTab] = useState<NavigatorTab>('data')
+  return (
+    <Panel label="Navigator" layout={layout} side="start">
+      <Tabs items={TABS} label="Navigator" value={tab} onValueChange={setTab} />
     </Panel>
   )
 }
