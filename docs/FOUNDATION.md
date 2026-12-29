@@ -2532,7 +2532,7 @@ src/
 - **Jede Datei des Zielbilds mit ihren Symbolen** steht im Anhang des
   Inventars („Zielbild“). Die Probe von Schritt 4 läuft per Skript: Jedes
   bleibende und jedes neue Symbol hat genau eine Datei, jede Datei liegt
-  im Baum, kein Symbol liegt in zwei Dateien (766 Symbole).
+  im Baum, kein Symbol liegt in zwei Dateien (773 Symbole).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie

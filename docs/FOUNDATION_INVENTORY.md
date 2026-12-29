@@ -2497,7 +2497,7 @@ liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 | `App.tsx`             | 12    | `app/App.tsx`                            | `App`                                                                        |
 | `NavigationRail.css`  | 12    | `app/NavigationRail.css`                 |                                                                              |
 | `NavigationRail.tsx`  | 12    | `app/types.ts`, `app/NavigationRail.tsx` | `NavigationRail`, `NavigationRailItem`, `NavigationRailProps`, `WorkspaceId` |
-| `useDocumentTheme.ts` | 12    | `charts/useDocumentTheme.ts`             | `useDocumentTheme`                                                           |
+| `useDocumentTheme.ts` | 12    | `charts/useDocumentTheme.ts`             | `DocumentTheme`, `useDocumentTheme`                                          |
 
 ## `app/workspaces/`
 
@@ -2740,31 +2740,31 @@ liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `editor/`
 
-| Datei                   | Slice   | aus                                                   | Symbole                                                                                                       |
-| ----------------------- | ------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `CanvasPanel.css`       | 13      | `workspace/CanvasPanel.css`                           |                                                                                                               |
-| `CanvasPanel.tsx`       | 13      | `workspace/CanvasPanel.tsx`                           | `CanvasPanel`, `CanvasPanelProps`                                                                             |
-| `DashboardFormat.tsx`   | 14      | `workspace/DashboardFormatPanel.tsx`                  | `DashboardFormat`, `DashboardFormatProps`                                                                     |
-| `DashboardGrid.tsx`     | 13      | `workspace/ChartGrid.tsx`                             | `DashboardGrid`, `DashboardGridProps`, `PlacePreview`                                                         |
-| `EditorDnd.tsx`         | 13 / 15 | `workspace/types.ts`, `workspace/useWorkspaceDnd.ts`  | `DragPayload`, `DropTarget`, `EditorDnd`                                                                      |
-| `EditorProvider.tsx`    | 12      | `workspace/useChartWorkspace.ts`                      | `EditorProvider`                                                                                              |
-| `EditorToolbar.tsx`     | 12 / 13 | neu: aus `workspace/CanvasPanel.tsx` (Kopf)           | `EditorToolbar`, `EditorToolbarProps`                                                                         |
-| `FieldDragOverlay.css`  | 15      | `workspace/DragPreviewOverlay.css`                    |                                                                                                               |
-| `FieldDragOverlay.tsx`  | 15      | `workspace/DragPreviewOverlay.tsx`                    | `FieldDragOverlay`, `FieldDragOverlayProps`                                                                   |
-| `GridItem.css`          | 13      | `styles/canvas/ChartItem.css`                         |                                                                                                               |
-| `GridItem.tsx`          | 13      | `objects/ObjectFrame.tsx`                             | `GridItem`, `GridItemProps`                                                                                   |
-| `InspectorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `InspectorPanel`, `InspectorPanelProps`                                                                       |
-| `NavigatorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `NavigatorPanel`, `NavigatorPanelProps`                                                                       |
-| `Tabs.css`              | 12      | neu                                                   |                                                                                                               |
-| `Tabs.tsx`              | 12      | neu                                                   | `TabItem`, `Tabs`, `TabsProps`                                                                                |
-| `VisualHandles.tsx`     | 13      | `objects/ObjectFrame.tsx`                             | `VisualHandles`, `VisualHandlesProps`                                                                         |
-| `VisualToolbar.tsx`     | 13      | `objects/ObjectFrame.tsx`                             | `VisualToolbar`, `VisualToolbarProps`                                                                         |
-| `editorHistory.test.ts` | 12      | `workspace/workspaceHistory.test.ts`                  |                                                                                                               |
-| `editorHistory.ts`      | 12      | `workspace/workspaceHistory.ts`                       | `EditorHistoryAction`, `EditorHistoryState`, `EditorSnapshot`, `editorHistoryReducer`, `initialEditorHistory` |
-| `editorReducer.test.ts` | 12      | `workspace/workspaceReducer.test.ts`                  |                                                                                                               |
-| `editorReducer.ts`      | 12      | `workspace/types.ts`, `workspace/workspaceReducer.ts` | `EditorAction`, `EditorState`, `editorReducer`, `initialEditorState`                                          |
-| `useEditor.ts`          | 12      | `workspace/useChartWorkspace.ts`                      | `EditorContext`, `UseEditorResult`, `useEditor`                                                               |
-| `useWorkspaceLayout.ts` | 12      | `app/useWorkspaceLayout.ts`                           | `UseWorkspaceLayoutResult`, `useWorkspaceLayout`                                                              |
+| Datei                   | Slice   | aus                                                   | Symbole                                                                                                                    |
+| ----------------------- | ------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `CanvasPanel.css`       | 13      | `workspace/CanvasPanel.css`                           |                                                                                                                            |
+| `CanvasPanel.tsx`       | 13      | `workspace/CanvasPanel.tsx`                           | `CanvasPanel`, `CanvasPanelProps`                                                                                          |
+| `DashboardFormat.tsx`   | 14      | `workspace/DashboardFormatPanel.tsx`                  | `DashboardFormat`, `DashboardFormatProps`                                                                                  |
+| `DashboardGrid.tsx`     | 13      | `workspace/ChartGrid.tsx`                             | `DashboardGrid`, `DashboardGridProps`, `PlacePreview`                                                                      |
+| `EditorDnd.tsx`         | 13 / 15 | `workspace/types.ts`, `workspace/useWorkspaceDnd.ts`  | `DragPayload`, `DropTarget`, `EditorDnd`                                                                                   |
+| `EditorProvider.tsx`    | 12      | `workspace/useChartWorkspace.ts`                      | `EditorProvider`                                                                                                           |
+| `EditorToolbar.tsx`     | 12 / 13 | neu: aus `workspace/CanvasPanel.tsx` (Kopf)           | `EditorToolbar`, `EditorToolbarProps`                                                                                      |
+| `FieldDragOverlay.css`  | 15      | `workspace/DragPreviewOverlay.css`                    |                                                                                                                            |
+| `FieldDragOverlay.tsx`  | 15      | `workspace/DragPreviewOverlay.tsx`                    | `FieldDragOverlay`, `FieldDragOverlayProps`                                                                                |
+| `GridItem.css`          | 13      | `styles/canvas/ChartItem.css`                         |                                                                                                                            |
+| `GridItem.tsx`          | 13      | `objects/ObjectFrame.tsx`                             | `GridItem`, `GridItemProps`                                                                                                |
+| `InspectorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `InspectorPanel`, `InspectorPanelProps`, `InspectorTab`                                                                    |
+| `NavigatorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `NavigatorPanel`, `NavigatorPanelProps`, `NavigatorTab`                                                                    |
+| `Tabs.css`              | 12      | neu                                                   |                                                                                                                            |
+| `Tabs.tsx`              | 12      | neu                                                   | `TabItem`, `Tabs`, `TabsProps`                                                                                             |
+| `VisualHandles.tsx`     | 13      | `objects/ObjectFrame.tsx`                             | `VisualHandles`, `VisualHandlesProps`                                                                                      |
+| `VisualToolbar.tsx`     | 13      | `objects/ObjectFrame.tsx`                             | `VisualToolbar`, `VisualToolbarProps`                                                                                      |
+| `editorHistory.test.ts` | 12      | `workspace/workspaceHistory.test.ts`                  |                                                                                                                            |
+| `editorHistory.ts`      | 12      | `workspace/workspaceHistory.ts`                       | `EditorHistoryAction`, `EditorHistoryState`, `EditorSnapshot`, `QuickEdit`, `editorHistoryReducer`, `initialEditorHistory` |
+| `editorReducer.test.ts` | 12      | `workspace/workspaceReducer.test.ts`                  |                                                                                                                            |
+| `editorReducer.ts`      | 12      | `workspace/types.ts`, `workspace/workspaceReducer.ts` | `EditorAction`, `EditorState`, `editorReducer`, `initialEditorState`                                                       |
+| `useEditor.ts`          | 12      | `workspace/useChartWorkspace.ts`                      | `EditorContext`, `UseEditorResult`, `useEditor`                                                                            |
+| `useWorkspaceLayout.ts` | 12      | `app/useWorkspaceLayout.ts`                           | `UseWorkspaceLayoutResult`, `useWorkspaceLayout`                                                                           |
 
 ## `editor/commands/`
 
@@ -2896,7 +2896,7 @@ liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 | ------------------------- | ----- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `EmptyState.css`          | 1     | `shared/ui/display/EmptyState.css`                                   |                                                                                              |
 | `EmptyState.tsx`          | 1     | `shared/ui/display/EmptyState.tsx`                                   | `EmptyState`, `EmptyStateIconVariant`, `EmptyStateProps`, `EmptyStateSize`, `EmptyStateTone` |
-| `ErrorBoundary.tsx`       | 12    | neu: fängt Renderfehler je Workspace und je Visual (10.6)            | `ErrorBoundary`                                                                              |
+| `ErrorBoundary.tsx`       | 12    | neu: fängt Renderfehler je Workspace und je Visual (10.6)            | `ErrorBoundary`, `ErrorBoundaryProps`, `ErrorBoundaryState`                                  |
 | `IconBadge.css`           | 1     | `shared/ui/display/IconBadge.css`                                    |                                                                                              |
 | `IconBadge.tsx`           | 1     | `shared/ui/display/IconBadge.tsx`                                    | `IconBadge`, `IconBadgeProps`                                                                |
 | `OptionLabel.css`         | 1     | `shared/ui/display/OptionLabel.css`                                  |                                                                                              |
@@ -2907,7 +2907,7 @@ liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 | `SurfaceBorder.tsx`       | 5     | `shared/ui/display/SurfaceBorder.tsx`                                | `SurfaceBorder`, `SurfaceBorderProps`, `SurfaceBorderStyle`                                  |
 | `SurfaceLayers.tsx`       | 5     | `shared/ui/display/SurfaceLayers.tsx`                                | `SurfaceLayers`, `SurfaceLayersProps`                                                        |
 | `getResizeCursor.test.ts` | 12    | neu                                                                  |                                                                                              |
-| `getResizeCursor.ts`      | 12    | neu: Mauszeiger eines Griffs, an der Grenze nur eine Richtung (10.6) | `getResizeCursor`                                                                            |
+| `getResizeCursor.ts`      | 12    | neu: Mauszeiger eines Griffs, an der Grenze nur eine Richtung (10.6) | `ResizeRoom`, `getResizeCursor`                                                              |
 | `Toolbar.css`             | 12    | neu                                                                  |                                                                                              |
 | `Toolbar.tsx`             | 12    | neu: links, Mitte, rechts                                            | `Toolbar`, `ToolbarProps`                                                                    |
 
