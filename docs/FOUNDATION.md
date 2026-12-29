@@ -1317,15 +1317,18 @@ type DragPayload =
 - Verschieben und Größe: Vorschau lokal im Raster, beim Loslassen ein
   `visual/update`.
 - **Ohne Griff:** Ein Visual lässt sich überall anfassen. Ab 5 px Bewegung
-  ist es Ziehen, darunter ein Klick (`PointerSensor` mit `distance: 5`).
+  ist es Ziehen, darunter ein Klick (`MouseSensor` mit `distance: 5`).
   Nach dem Ziehen kommt kein Klick im Chart an. Ausnahmen:
   - Kanten und Ecken des aktiven Visuals ändern die Größe.
   - Ein Textfeld markiert Text.
   - Beim Scatter gehört die ganze Zeichenfläche von ECharts dem Chart,
     samt Achsenbeschriftung: Dort wählt Ziehen einen Bereich. Verschieben
     geht über Titel, Achsentitel, Legende, Farbskala und Innenrand. Das
-    ergibt sich von selbst, weil ECharts dort `preventDefault` aufruft und
-    dnd-kit das Ereignis dann überspringt.
+    ergibt sich von selbst: ECharts ruft dort bei `mousedown`
+    `preventDefault` auf, und der `MouseSensor` überspringt solche
+    Ereignisse. Der `PointerSensor` käme mit `pointerdown` davor.
+- Rechtsklick und Ctrl-Klick beginnen weder Ziehen noch Bereichsauswahl.
+- Am oberen und unteren Rand scrollt die Page beim Ziehen mit.
 - Wer ein inaktives Visual zieht, aktiviert es dabei.
 - **Mauszeiger der Griffe:** beide Richtungen, an der Grenze nur die
   mögliche, auch an Ecken und beim Ziehen (`getResizeCursor`, 10.6).
