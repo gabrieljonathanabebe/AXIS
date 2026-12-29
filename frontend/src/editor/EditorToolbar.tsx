@@ -1,6 +1,10 @@
+import { Plus } from 'lucide-react'
+
 import Toolbar from '@/shared/ui/display/Toolbar'
 import EditableText from '@/shared/ui/primitives/EditableText'
+import IconButton from '@/shared/ui/primitives/IconButton'
 import CommandButton from './commands/CommandButton'
+import InsertVisual from './InsertVisual'
 import { useEditor } from './useEditor'
 
 import type { EditorCommands } from './commands/commands'
@@ -34,6 +38,18 @@ function EditorToolbar({ commands }: EditorToolbarProps) {
         <>
           <CommandButton command={commands['layout.toggleNavigator']} />
           <span className="toolbar-divider" />
+          <InsertVisual
+            renderTrigger={(triggerProps) => (
+              <IconButton
+                {...triggerProps}
+                label="Insert visual"
+                size="sm"
+                variant="ghost"
+              >
+                <Plus size={16} />
+              </IconButton>
+            )}
+          />
           <CommandButton command={commands['history.undo']} />
           <CommandButton command={commands['history.redo']} />
         </>

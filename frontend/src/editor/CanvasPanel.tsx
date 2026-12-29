@@ -1,14 +1,16 @@
-import { LayoutDashboard } from 'lucide-react'
+import { LayoutDashboard, Plus } from 'lucide-react'
 import { useMemo } from 'react'
 
 import { resolvePage } from '@/dashboard/page'
 import { useDatasets } from '@/datasets/useDatasets'
 import { getPaintsCss } from '@/shared/blocks/fill'
 import EmptyState from '@/shared/ui/display/EmptyState'
+import Button from '@/shared/ui/primitives/Button'
 import { resolveStyle } from '@/style/resolveStyle'
 import { styleToTokens } from '@/style/styleToTokens'
 import { VisualContext } from '@/visuals/definition/VisualContext'
 import DashboardGrid from './DashboardGrid'
+import InsertVisual from './InsertVisual'
 import { useEditor } from './useEditor'
 
 import type { CSSProperties } from 'react'
@@ -46,7 +48,18 @@ function CanvasPanel() {
           <DashboardGrid />
         ) : (
           <EmptyState
-            description="Charts and cards will appear here."
+            action={
+              <InsertVisual
+                placement="bottom"
+                renderTrigger={(triggerProps) => (
+                  <Button {...triggerProps} size="sm">
+                    <Plus size={16} />
+                    Insert visual
+                  </Button>
+                )}
+              />
+            }
+            description="Add a chart or a card to start."
             icon={<LayoutDashboard />}
             iconVariant="illustration"
             title="This page is empty"

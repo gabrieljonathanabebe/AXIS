@@ -1,0 +1,17 @@
+.visual-picker {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.visual-picker-title {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.visual-picker-types {
+  display: grid;
+  grid-template-columns: repeat(5, max-content);
+  gap: var(--space-1);
+}

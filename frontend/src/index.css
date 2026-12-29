@@ -11,6 +11,7 @@
 @import './shared/ui/primitives/IconButton.css';
 @import './shared/ui/primitives/NumberInput.css';
 @import './shared/ui/display/OptionLabel.css';
+@import './shared/ui/primitives/Popover.css';
 @import './shared/ui/primitives/SelectButton.css';
 @import './shared/ui/display/Surface.css';
 @import './shared/ui/primitives/TextInput.css';
@@ -20,6 +21,7 @@
 @import './style/StylePreview.css';
 @import './charts/appearance/marks/PalettePreview.css';
 @import './visuals/VisualView.css';
+@import './visuals/VisualPicker.css';
 
 @import './editor/CanvasPanel.css';
 @import './editor/DashboardGrid.css';
