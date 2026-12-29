@@ -1,9 +1,8 @@
 import { DASHBOARD_GRID } from '@/visuals/place'
-import VisualView from '@/visuals/VisualView'
 import GridItem from './GridItem'
 import { useEditor } from './useEditor'
 
-import type { CSSProperties } from 'react'
+import type { CSSProperties, PointerEvent } from 'react'
 
 // ===== CONSTANTS =============================================================
 const GRID_STYLE: CSSProperties = {
@@ -12,20 +11,28 @@ const GRID_STYLE: CSSProperties = {
 }
 
 // ===== COMPONENT =============================================================
-/** Lays out the visuals of the dashboard on the grid of the page. */
+/**
+ * Lays out the visuals of the dashboard on the grid of the page. A press
+ * on free space leaves the active visual.
+ */
 function DashboardGrid() {
   const { dispatch, state } = useEditor()
+
+  /** Leaves the active visual when the grid itself is pressed. */
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>): void {
+    if (event.target === event.currentTarget) {
+      dispatch({ type: 'activeVisual/set', id: null })
+    }
+  }
+
   return (
-    <div className="dashboard-grid" style={GRID_STYLE}>
+    <div
+      className="dashboard-grid"
+      style={GRID_STYLE}
+      onPointerDown={handlePointerDown}
+    >
       {state.dashboard.visuals.map((visual) => (
-        <GridItem key={visual.id} place={visual.container}>
-          <VisualView
-            visual={visual}
-            onSelectData={(selection) => {
-              dispatch({ type: 'selection/set', selection })
-            }}
-          />
-        </GridItem>
+        <GridItem key={visual.id} place={visual.container} visual={visual} />
       ))}
     </div>
   )

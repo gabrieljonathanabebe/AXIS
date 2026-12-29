@@ -4,6 +4,7 @@ import { useState } from 'react'
 import EmptyState from '@/shared/ui/display/EmptyState'
 import Panel from '@/shared/ui/display/Panel'
 import Tabs from './Tabs'
+import { useEditor } from './useEditor'
 
 import type { PanelLayout } from '@/shared/ui/display/Panel'
 import type { TabItem } from './Tabs'
@@ -14,7 +15,7 @@ type InspectorTab = 'format' | 'setup'
 type InspectorPanelProps = { layout: PanelLayout }
 
 // ===== CONSTANTS =============================================================
-const TABS: TabItem<InspectorTab>[] = [
+const VISUAL_TABS: TabItem<InspectorTab>[] = [
   {
     content: (
       <EmptyState
@@ -30,7 +31,7 @@ const TABS: TabItem<InspectorTab>[] = [
   {
     content: (
       <EmptyState
-        description="The look of the visual will appear here."
+        description="The look of the visual or the dashboard will appear here."
         size="sm"
         title="Format"
       />
@@ -41,13 +42,26 @@ const TABS: TabItem<InspectorTab>[] = [
   },
 ]
 
+/** A dashboard has no data of its own, only a look. */
+const DASHBOARD_TABS = VISUAL_TABS.filter(({ value }) => value === 'format')
+
 // ===== COMPONENT =============================================================
-/** Right panel: data and look of the active visual. */
+/**
+ * Right panel: data and look of the active visual, or the look of the
+ * dashboard while none is active. The open tab stays for the next visual.
+ */
 function InspectorPanel({ layout }: InspectorPanelProps) {
+  const { activeVisualId } = useEditor().state
   const [tab, setTab] = useState<InspectorTab>('setup')
+  const isDashboard = activeVisualId === null
   return (
     <Panel label="Inspector" layout={layout} side="end">
-      <Tabs items={TABS} label="Inspector" value={tab} onValueChange={setTab} />
+      <Tabs
+        items={isDashboard ? DASHBOARD_TABS : VISUAL_TABS}
+        label="Inspector"
+        value={isDashboard ? 'format' : tab}
+        onValueChange={setTab}
+      />
     </Panel>
   )
 }

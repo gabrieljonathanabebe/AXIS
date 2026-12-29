@@ -3,7 +3,7 @@
 .toolbar {
   flex: none;
   display: grid;
-  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  grid-template-columns: 1fr minmax(0, 240px) 1fr;
   align-items: center;
   gap: var(--space-4);
   height: 44px;
@@ -34,9 +34,5 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   text-align: center;
-}
-
-/* An editable name is as high as the buttons beside it. */
-.toolbar-center > * {
-  height: var(--control-height-sm);
+  white-space: nowrap;
 }

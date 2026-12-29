@@ -11,9 +11,12 @@ import VisualTitle from './VisualTitle'
 import type { SurfaceStyle } from '@/shared/blocks/surface'
 import type { VisualContentProps } from './definition/visualDefinition'
 import type { Visual } from './visual'
+import type { TitleEditing } from './VisualTitle'
 
 // ===== TYPES =================================================================
-type VisualViewProps = VisualContentProps<Visual>
+type VisualViewProps = VisualContentProps<Visual> & {
+  titleEditing?: TitleEditing
+}
 
 /** Look of the surface, and the room inside it. */
 type VisualViewStyle = SurfaceStyle &
@@ -22,11 +25,12 @@ type VisualViewStyle = SurfaceStyle &
 // ===== COMPONENT =============================================================
 /**
  * A visual as viewers see it: its surface, its title and the content of
- * its kind. It knows nothing of editing. A content that fails to draw
- * shows a message and leaves the other visuals alone.
- * @param props The visual and the callback for a data selection.
+ * its kind. A content that fails to draw shows a message and leaves the
+ * other visuals alone.
+ * @param props The visual and the callback for a data selection; only an
+ *   editor passes `titleEditing`.
  */
-function VisualView({ visual, onSelectData }: VisualViewProps) {
+function VisualView({ titleEditing, visual, onSelectData }: VisualViewProps) {
   const { dataset, style } = useVisualEnvironment(visual.data.datasetId)
   const { Content, resolveData } = getVisualDefinition(visual.kind)
   const container = resolveContainer(visual.container, style)
@@ -40,6 +44,7 @@ function VisualView({ visual, onSelectData }: VisualViewProps) {
     <div className="visual surface" style={viewStyle}>
       <SurfaceLayers surface={container}>
         <VisualTitle
+          editing={titleEditing}
           text={getVisualTitle(visual, data)}
           title={resolveTitle(visual.title, style)}
         />

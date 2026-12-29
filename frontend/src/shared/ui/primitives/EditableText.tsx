@@ -1,47 +1,49 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import TextInput from '@/shared/ui/primitives/TextInput'
 
-import type { PointerEvent } from 'react'
-
+// ===== TYPES =================================================================
 type EditableTextProps = {
+  isReady?: boolean
   label: string
-  value: string
   placeholder: string
-  className?: string
-  'data-format-element'?: string
+  value: string
   onCommit: (value: string) => void
-  onPointerEnter?: (event: PointerEvent<HTMLButtonElement>) => void
-  onPointerLeave?: (event: PointerEvent<HTMLButtonElement>) => void
+  onEditingChange?: (isEditing: boolean) => void
 }
 
+// ===== COMPONENT =============================================================
 /**
- * Shows a text that turns into an input on a double click.
- * `data-format-element` marks it as a part of its object that the format
- * focus frames.
+ * Shows a text that turns into an input on a click. While it is not ready
+ * a click does nothing here, e.g. the one that activates a visual; only
+ * the next one edits its title.
+ * @param props Label, text, what an empty one shows, and the callbacks.
  */
 function EditableText({
+  isReady = true,
   label,
-  value,
   placeholder,
-  className = '',
-  'data-format-element': formatElement,
+  value,
   onCommit,
-  onPointerEnter,
-  onPointerLeave,
+  onEditingChange,
 }: EditableTextProps) {
+  const wasReadyRef = useRef(false)
   const [isEditing, setIsEditing] = useState(false)
+
+  /** Starts or ends the edit and tells the parent. */
+  function changeEditing(nextIsEditing: boolean): void {
+    setIsEditing(nextIsEditing)
+    onEditingChange?.(nextIsEditing)
+  }
 
   if (isEditing) {
     return (
       <TextInput
-        className={className}
-        data-format-element={formatElement}
         label={label}
         placeholder={placeholder}
         value={value}
         variant="inline"
-        onClose={() => setIsEditing(false)}
+        onClose={() => changeEditing(false)}
         onValueChange={onCommit}
       />
     )
@@ -49,18 +51,18 @@ function EditableText({
 
   return (
     <button
-      className={`editable-text ${className}`}
-      data-format-element={formatElement}
-      type="button"
       aria-label={`Edit ${label.toLowerCase()}`}
+      className={`editable-text ${isReady ? 'is-ready' : ''}`}
+      type="button"
       onClick={(event) => {
-        if (event.detail === 0) {
-          setIsEditing(true)
+        const isFromKeyboard = event.detail === 0
+        if (isFromKeyboard || wasReadyRef.current) {
+          changeEditing(true)
         }
       }}
-      onDoubleClick={() => setIsEditing(true)}
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={onPointerLeave}
+      onPointerDown={() => {
+        wasReadyRef.current = isReady
+      }}
     >
       {value.trim() || placeholder}
     </button>

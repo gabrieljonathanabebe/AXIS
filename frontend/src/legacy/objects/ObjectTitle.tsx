@@ -1,6 +1,6 @@
 import { getTextStyleCss } from '@/legacy/shared/textStyle'
 import { toTitleText } from '@/legacy/shared/title'
-import EditableText from '@/shared/ui/primitives/EditableText'
+import EditableText from '@/legacy/shared/ui/primitives/EditableText'
 import { getObjectFormatHintProps } from './elementRect'
 import { getObjectDefinition } from './objectRegistry'
 
