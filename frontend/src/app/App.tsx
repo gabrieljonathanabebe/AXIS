@@ -1,6 +1,7 @@
 import { Activity, useState } from 'react'
 
 import { DatasetsProvider } from '@/datasets/DatasetsProvider'
+import { EditorProvider } from '@/editor/EditorProvider'
 import ErrorBoundary from '@/shared/ui/display/ErrorBoundary'
 import NavigationRail from './NavigationRail'
 import DashboardsWorkspace from './workspaces/DashboardsWorkspace'
@@ -22,9 +23,11 @@ function App() {
           onWorkspaceChange={setWorkspace}
         />
         <Activity mode={workspace === 'dashboards' ? 'visible' : 'hidden'}>
-          <ErrorBoundary>
-            <DashboardsWorkspace />
-          </ErrorBoundary>
+          <EditorProvider>
+            <ErrorBoundary>
+              <DashboardsWorkspace />
+            </ErrorBoundary>
+          </EditorProvider>
         </Activity>
         <Activity mode={workspace === 'datasets' ? 'visible' : 'hidden'}>
           <ErrorBoundary>
