@@ -9,6 +9,7 @@ type EmptyStateSize = 'md' | 'sm'
 type EmptyStateTone = 'neutral' | 'danger'
 
 export type EmptyStateProps = {
+  action?: ReactNode
   description?: string
   icon?: ReactNode
   iconVariant?: EmptyStateIconVariant
@@ -19,6 +20,7 @@ export type EmptyStateProps = {
 }
 
 function EmptyState({
+  action,
   description,
   icon,
   iconVariant = 'badge',
@@ -55,6 +57,7 @@ function EmptyState({
       {description ? (
         <span className="empty-state-description">{description}</span>
       ) : null}
+      {action}
     </div>
   )
 }

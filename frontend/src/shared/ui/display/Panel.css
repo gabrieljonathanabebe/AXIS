@@ -1,0 +1,46 @@
+.panel {
+  --panel-line: var(--border-width-thin) solid var(--color-border-subtle);
+
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel[data-side='start'] {
+  border-right: var(--panel-line);
+}
+
+.panel[data-side='end'] {
+  border-left: var(--panel-line);
+}
+
+/* Lies over the line of the panel, wider than it, so it is easy to hit. */
+.panel-handle {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: var(--space-2);
+  touch-action: none;
+  user-select: none;
+  transition: background var(--transition-fast);
+}
+
+.panel[data-side='start'] > .panel-handle {
+  right: calc(-1 * var(--space-1));
+}
+
+.panel[data-side='end'] > .panel-handle {
+  left: calc(-1 * var(--space-1));
+}
+
+.panel-handle:hover,
+.panel-handle:active {
+  background: var(--color-surface-active);
+}
+
+.panel-handle:focus-visible {
+  background: var(--color-border-accent);
+  outline: none;
+}

@@ -1,5 +1,5 @@
 @import '../shared/ui/theme/tokens.css';
-@import '../shared/ui/theme/themes.css';
+@import './styles/themes.css';
 @import '../shared/ui/theme/base.css';
 
 @import '../shared/ui/primitives/Button.css';
