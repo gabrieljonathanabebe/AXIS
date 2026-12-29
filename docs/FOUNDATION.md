@@ -1353,6 +1353,10 @@ scrollt ins Bild; beim Öffnen eines Dashboards springt nichts (#27, #28).
   Toolbar braucht immer nur einen Klick. Gleiche Schrift, gleiche Stelle,
   nichts springt: Beim Hovern und beim Bearbeiten steht derselbe Rahmen um
   das Feld, der Hintergrund bleibt durchsichtig.
+- **Farbe:** Was zum Bearbeiten gehört, ist in jedem Stil blau
+  (`--color-selection`, 11.9): die Markierung des aktiven Visuals, der
+  Rahmen beim Bearbeiten von Titel und Name, die Griffe. Der Akzent des
+  Stils bleibt für Inhalt, auch für die Bereichsauswahl im Scatter.
 
 ### 7.7 Was wegfällt
 
@@ -2370,6 +2374,9 @@ function styleToTokens(style: ResolvedStyle): CSSProperties
   `--color-surface-overlay` ist die Füllung des Tooltips,
   `--color-background` und `--color-text-inverse` sind die Grundfarbe der
   Page.
+- `--color-selection` folgt nur dem `scheme` des Stils, nicht seinem
+  Akzent: `#7cb8ff` auf dunklem, `#0a6fd0` auf hellem Grund. Für die
+  Schale setzt `themes.css` dieselben Werte je Theme der App.
 - Controls lesen nur diese Tokens. Ein Control sieht damit im Panel aus
   wie die App und auf der Seite wie der Stil (verschachteltes Theming
   wie bei Radix Themes).
