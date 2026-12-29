@@ -6,7 +6,7 @@ import type { GroupForm } from '@/shared/ui/form/Group'
 export type Shape = { borderRadius: number }
 
 /** Shape of a new container; it does not come from the style. */
-export const DEFAULT_SHAPE: Shape = { borderRadius: 24 }
+export const DEFAULT_SHAPE: Shape = { borderRadius: 8 }
 
 /** Edits a shape on one wide slider. */
 export const SHAPE_GROUP_FORM: GroupForm<Shape> = {

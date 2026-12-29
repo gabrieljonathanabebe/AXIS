@@ -1,0 +1,21 @@
+/* The page takes the room the panels leave and scrolls downwards; its
+   background stays in place. The scrollbar always keeps its room and
+   lies in the padding on the right, so both sides look the same and no
+   visual changes its width when the page starts to scroll. */
+.canvas-panel {
+  flex: 1;
+  min-width: 0;
+  padding: var(--page-padding);
+  padding-right: max(var(--page-padding) - var(--scrollbar-size), 0px);
+  overflow: hidden scroll;
+  overscroll-behavior: contain;
+}
+
+/* Firefox lays its own thin scrollbar over the content on macOS, so the
+   padding on the right stays whole. */
+@supports (-moz-appearance: none) {
+  .canvas-panel {
+    padding-right: var(--page-padding);
+    overflow-y: auto;
+  }
+}

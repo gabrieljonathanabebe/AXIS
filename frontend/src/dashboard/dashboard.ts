@@ -33,6 +33,6 @@ export const DEFAULT_DASHBOARD: Dashboard = {
   name: 'Untitled dashboard',
   datasetIds: [],
   style: GRAPHITE,
-  page: { background: null, spacing: { gap: 8, padding: 16 } },
+  page: { background: null, spacing: { gap: 8, padding: 8 } },
   visuals: [],
 }

@@ -19,7 +19,11 @@
 
 @import './style/StylePreview.css';
 @import './charts/appearance/marks/PalettePreview.css';
+@import './visuals/VisualView.css';
 
+@import './editor/CanvasPanel.css';
+@import './editor/DashboardGrid.css';
+@import './editor/GridItem.css';
 @import './editor/Tabs.css';
 @import './app/App.css';
 @import './app/NavigationRail.css';

@@ -1,0 +1,6 @@
+/* The gap belongs to the visuals, not to the grid: the margin takes back
+   what they keep at the edge, so the padding of the page holds exactly. */
+.dashboard-grid {
+  display: grid;
+  margin: calc(var(--page-gap) / -2);
+}

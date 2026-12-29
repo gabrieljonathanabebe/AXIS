@@ -1,0 +1,6 @@
+/* Half the gap on each side: two neighbors make a whole one. */
+.grid-item {
+  min-width: 0;
+  min-height: 0;
+  padding: calc(var(--page-gap) / 2);
+}
