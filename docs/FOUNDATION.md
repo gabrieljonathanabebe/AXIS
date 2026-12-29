@@ -2898,6 +2898,10 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
   `DEFAULT_CHART_APPEARANCE`, Slice 9 das Objekt
   mit `Content`. Bis dahin nimmt `resolveChartData` nur `type` und
   `data` (8.3).
+- Aus Slice 18 vorgezogen nach Slice 13: Ein neues Visual hat 8 px
+  Rundung (`DEFAULT_SHAPE`) und 8 px Innenrand (`DEFAULT_SPACING`). Rundung
+  und Innenrand hängen nicht voneinander ab; bei 8 px Innenrand schneidet
+  auch die größte Rundung (32 px) keinen Text ab.
 - Aus Slice 4 offen: In Slice 13 den Abstand zwischen Titel und Inhalt
   ansehen (`DEFAULT_SPACING.gap`, 4 px ist ein Startwert). In Slice 14
   entscheiden, ob die Schriftauswahl jede Option in ihrem Schnitt zeigt
