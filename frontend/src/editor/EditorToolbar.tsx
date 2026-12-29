@@ -1,4 +1,5 @@
 import Toolbar from '@/shared/ui/display/Toolbar'
+import EditableText from '@/shared/ui/primitives/EditableText'
 import CommandButton from './commands/CommandButton'
 import { useEditor } from './useEditor'
 
@@ -8,12 +9,35 @@ type EditorToolbarProps = { commands: EditorCommands }
 
 /** Toolbar of the Dashboards workspace: what concerns the whole dashboard. */
 function EditorToolbar({ commands }: EditorToolbarProps) {
-  const { state } = useEditor()
+  const { dispatch, state } = useEditor()
+  const { name } = state.dashboard
+
+  /** Renames the dashboard; an empty name keeps the old one. */
+  function handleNameCommit(nextName: string): void {
+    if (nextName) {
+      dispatch({ type: 'dashboard/update', patch: { name: nextName } })
+    }
+  }
+
   return (
     <Toolbar
-      center={state.dashboard.name}
+      center={
+        <EditableText
+          label="Dashboard name"
+          placeholder="Untitled dashboard"
+          value={name}
+          onCommit={handleNameCommit}
+        />
+      }
       end={<CommandButton command={commands['layout.toggleInspector']} />}
-      start={<CommandButton command={commands['layout.toggleNavigator']} />}
+      start={
+        <>
+          <CommandButton command={commands['layout.toggleNavigator']} />
+          <span className="toolbar-divider" />
+          <CommandButton command={commands['history.undo']} />
+          <CommandButton command={commands['history.redo']} />
+        </>
+      }
     />
   )
 }

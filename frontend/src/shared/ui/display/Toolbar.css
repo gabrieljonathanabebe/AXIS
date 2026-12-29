@@ -1,8 +1,9 @@
-/* Equal columns left and right keep the center in the middle. */
+/* Equal columns left and right keep the center in the middle; a long name
+   is cut before it covers the buttons. */
 .toolbar {
   flex: none;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
   align-items: center;
   gap: var(--space-4);
   height: 44px;
@@ -21,8 +22,22 @@
   justify-content: flex-end;
 }
 
+/* Between groups of buttons that belong together. */
+.toolbar-divider {
+  width: var(--border-width-thin);
+  height: 16px;
+  margin-inline: var(--space-1);
+  background: var(--color-border-subtle);
+}
+
 .toolbar-center {
   min-width: 0;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+/* An editable name is as high as the buttons beside it. */
+.toolbar-center > * {
+  height: var(--control-height-sm);
 }

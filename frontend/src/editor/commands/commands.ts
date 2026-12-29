@@ -8,7 +8,11 @@ export type CommandShortcut = {
 }
 
 /** Everything that runs by button and by shortcut. */
-type EditorCommandId = 'layout.toggleInspector' | 'layout.toggleNavigator'
+type EditorCommandId =
+  | 'history.redo'
+  | 'history.undo'
+  | 'layout.toggleInspector'
+  | 'layout.toggleNavigator'
 
 /** One command; `label` says what it does now, e.g. "Hide navigator". */
 export type EditorCommand = {
