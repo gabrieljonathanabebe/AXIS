@@ -1634,7 +1634,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`EditableText.css`** – **zieht um** → nach `primitives/` (S11); ab Slice 13 eigene Fassung, die alte liegt bis Slice 17 als Kopie in `legacy/`<br>Ziel: `shared/ui/primitives/EditableText.css`
 
-**`EditableText.tsx`** – **zieht um** → nach `primitives/`: Titel und Name direkt bearbeiten (S11)<br>Ziel: `shared/ui/primitives/EditableText.tsx`
+**`EditableText.tsx`** – **zieht um** → nach `primitives/`: Titel und Name mit einem Klick bearbeiten (S11); ab Slice 13 eigene Fassung, die alte mit Doppelklick liegt bis Slice 17 als Kopie in `legacy/`<br>Ziel: `shared/ui/primitives/EditableText.tsx`
 
 | Symbol              | Art         | Urteil | Ziel | Stück | Quelle  |
 | ------------------- | ----------- | ------ | ---- | ----- | ------- |

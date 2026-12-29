@@ -1348,8 +1348,11 @@ scrollt ins Bild; beim Öffnen eines Dashboards springt nichts (#27, #28).
 - **Fokus:** Nach Delete liegt er auf dem Nachbarn, nach Duplicate auf der
   Kopie, auch wenn der Befehl aus dem Menü kam. Beide Kürzel gelten nur
   mit Fokus im Canvas (`CommandScope`).
-- **Titel bearbeiten:** gleiche Schrift, gleiche Stelle, nichts springt;
-  nur eine feine Linie zeigt das Eingabefeld.
+- **Titel bearbeiten:** Ein Klick auf den Titel des aktiven Visuals genügt;
+  der erste Klick auf ein inaktives aktiviert es nur. Der Name in der
+  Toolbar braucht immer nur einen Klick. Gleiche Schrift, gleiche Stelle,
+  nichts springt: Beim Hovern und beim Bearbeiten steht derselbe Rahmen um
+  das Feld, der Hintergrund bleibt durchsichtig.
 
 ### 7.7 Was wegfällt
 
