@@ -31,6 +31,7 @@
   --color-accent: #178bff;
   --color-accent-hover: #178bff;
   --color-accent-soft: rgba(79, 156, 255, 0.18);
+  --color-selection: #7cb8ff;
 
   --color-danger: #ff6370;
   --color-danger-soft: rgba(255, 99, 112, 0.16);
@@ -93,6 +94,7 @@
   --color-accent: #087fe7;
   --color-accent-hover: #006fce;
   --color-accent-soft: rgba(8, 127, 231, 0.14);
+  --color-selection: #0a6fd0;
 
   --color-danger: #d62839;
   --color-danger-soft: rgba(214, 40, 57, 0.12);

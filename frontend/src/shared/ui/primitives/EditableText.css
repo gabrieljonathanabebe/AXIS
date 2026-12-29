@@ -35,5 +35,5 @@
 
 .editable-text:focus-visible,
 .editable-text-input {
-  outline-color: var(--color-accent);
+  outline-color: var(--color-selection);
 }

@@ -20,6 +20,7 @@ export type ResolvedStyle = {
   dimmedOpacity: number
   page: Paint[]
   palette: string[]
+  scheme: ColorScheme
   surfaces: Record<SurfacePlace, StyleSurface>
 }
 
@@ -95,6 +96,7 @@ export function resolveStyle(recipe: StyleRecipe): ResolvedStyle {
       createSolidPaint({ hex: page.base, opacity: 1 }),
     ],
     palette: DATA_PALETTES[scheme],
+    scheme,
     surfaces: createStyleSurfaces(recipe, colors),
   }
 }

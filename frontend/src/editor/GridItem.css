@@ -13,5 +13,5 @@
 }
 
 .grid-item.is-active {
-  outline-color: var(--color-accent);
+  outline-color: var(--color-selection);
 }
