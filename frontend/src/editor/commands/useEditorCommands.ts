@@ -1,6 +1,7 @@
-import { PanelLeft, PanelRight, Redo2, Undo2 } from 'lucide-react'
+import { Copy, PanelLeft, PanelRight, Redo2, Trash2, Undo2 } from 'lucide-react'
 
 import { useEditor } from '@/editor/useEditor'
+import { copyVisual, findVisual } from '@/visuals/visual'
 
 import type { UseWorkspaceLayoutResult } from '@/editor/useWorkspaceLayout'
 import type { EditorCommands } from './commands'
@@ -14,13 +15,16 @@ export function useEditorCommands(
   layout: UseWorkspaceLayoutResult,
 ): EditorCommands {
   const { inspector, navigator } = layout
-  const { canRedo, canUndo, redo, undo } = useEditor()
+  const { canRedo, canUndo, dispatch, redo, state, undo } = useEditor()
+  const { visuals } = state.dashboard
+  const visual = findVisual(visuals, state.activeVisualId)
   return {
     'history.redo': {
       icon: Redo2,
       isEnabled: canRedo,
       label: 'Redo',
       run: redo,
+      scope: 'global',
       shortcuts: [
         { key: 'z', mod: true, shift: true },
         { key: 'y', mod: true },
@@ -31,6 +35,7 @@ export function useEditorCommands(
       isEnabled: canUndo,
       label: 'Undo',
       run: undo,
+      scope: 'global',
       shortcuts: [{ key: 'z', mod: true }],
     },
     'layout.toggleInspector': {
@@ -38,6 +43,7 @@ export function useEditorCommands(
       isEnabled: true,
       label: inspector.isCollapsed ? 'Show inspector' : 'Hide inspector',
       run: inspector.toggle,
+      scope: 'global',
       shortcuts: [{ key: 'b', mod: true, shift: true }],
     },
     'layout.toggleNavigator': {
@@ -45,7 +51,32 @@ export function useEditorCommands(
       isEnabled: true,
       label: navigator.isCollapsed ? 'Show navigator' : 'Hide navigator',
       run: navigator.toggle,
+      scope: 'global',
       shortcuts: [{ key: 'b', mod: true }],
+    },
+    'visual.delete': {
+      icon: Trash2,
+      isEnabled: visual !== null,
+      label: 'Delete',
+      run: () => {
+        if (visual) {
+          dispatch({ type: 'visual/remove', id: visual.id })
+        }
+      },
+      scope: 'visual',
+      shortcuts: [{ key: 'backspace' }, { key: 'delete' }],
+    },
+    'visual.duplicate': {
+      icon: Copy,
+      isEnabled: visual !== null,
+      label: 'Duplicate',
+      run: () => {
+        if (visual) {
+          dispatch({ type: 'visual/add', visual: copyVisual(visual, visuals) })
+        }
+      },
+      scope: 'visual',
+      shortcuts: [{ key: 'd', mod: true }],
     },
   }
 }

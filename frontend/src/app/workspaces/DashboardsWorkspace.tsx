@@ -17,7 +17,7 @@ function DashboardsWorkspace() {
     <EditorDnd>
       <Workspace toolbar={<EditorToolbar commands={commands} />}>
         <NavigatorPanel layout={layout.navigator} />
-        <CanvasPanel />
+        <CanvasPanel commands={commands} />
         <InspectorPanel layout={layout.inspector} />
       </Workspace>
     </EditorDnd>

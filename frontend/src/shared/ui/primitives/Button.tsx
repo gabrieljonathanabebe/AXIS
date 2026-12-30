@@ -11,8 +11,8 @@ type ButtonContent =
       'aria-label': string
     }
 
-/** Shape and look of a button, e.g. a pill with text or a tile. */
-type ButtonKind = 'chip' | 'icon' | 'swatch' | 'text' | 'tile'
+/** Shape and look of a button, e.g. a pill with text or a line of a menu. */
+type ButtonKind = 'chip' | 'icon' | 'row' | 'swatch' | 'text' | 'tile'
 
 export type ButtonSize = 'xs' | 'sm' | 'md'
 
@@ -37,6 +37,7 @@ type ButtonProps = ButtonContent &
 const KIND_CLASSES = {
   chip: 'chip',
   icon: 'icon-button pill',
+  row: 'row-button',
   swatch: 'button swatch-button pill',
   text: 'button pill',
   tile: 'tile is-interactive',

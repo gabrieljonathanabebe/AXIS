@@ -14,16 +14,20 @@ import InsertVisual from './InsertVisual'
 import { useEditor } from './useEditor'
 
 import type { CSSProperties } from 'react'
+import type { EditorCommands } from './commands/commands'
 
 // ===== TYPES =================================================================
+type CanvasPanelProps = { commands: EditorCommands }
+
 type PageStyle = CSSProperties & Record<'--page-gap' | '--page-padding', string>
 
 // ===== COMPONENT =============================================================
 /**
  * The page between the panels, in the style of the dashboard. It gives the
  * visuals what they read around them: datasets, style and data selection.
+ * @param props The commands, for the menu of a visual.
  */
-function CanvasPanel() {
+function CanvasPanel({ commands }: CanvasPanelProps) {
   const { dashboard, selection } = useEditor().state
   const { datasets } = useDatasets()
   const style = useMemo(() => resolveStyle(dashboard.style), [dashboard.style])
@@ -45,7 +49,7 @@ function CanvasPanel() {
     <section aria-label="Canvas" className="canvas-panel" style={pageStyle}>
       <VisualContext value={environment}>
         {dashboard.visuals.length > 0 ? (
-          <DashboardGrid />
+          <DashboardGrid commands={commands} />
         ) : (
           <EmptyState
             action={

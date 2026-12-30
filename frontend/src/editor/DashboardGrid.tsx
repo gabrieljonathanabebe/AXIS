@@ -12,9 +12,12 @@ import { useEditor } from './useEditor'
 import type { DragMoveEvent } from '@dnd-kit/core'
 import type { CSSProperties, PointerEvent } from 'react'
 import type { Place } from '@/shared/blocks/place'
+import type { EditorCommands } from './commands/commands'
 import type { DragPayload } from './EditorDnd'
 
 // ===== TYPES =================================================================
+type DashboardGridProps = { commands: EditorCommands }
+
 /** A drag under way: the place the visual gets on release, and the cursor. */
 type PlacePreview = { cursor: string; id: string; place: Place }
 
@@ -29,8 +32,9 @@ const GRID_STYLE: CSSProperties = {
  * Lays out the visuals of the dashboard on the grid of the page. A drag
  * shows the new place at once and saves it on release, as one undo step. A
  * press on free space leaves the active visual.
+ * @param props The commands, for the menu of a visual.
  */
-function DashboardGrid() {
+function DashboardGrid({ commands }: DashboardGridProps) {
   const { dispatch, state } = useEditor()
   const { visuals } = state.dashboard
   const [preview, setPreview] = useState<PlacePreview | null>(null)
@@ -104,6 +108,7 @@ function DashboardGrid() {
         const isDragged = preview?.id === visual.id
         return (
           <GridItem
+            commands={commands}
             isDragged={isDragged}
             key={visual.id}
             place={isDragged ? preview.place : visual.container}

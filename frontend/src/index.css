@@ -9,6 +9,7 @@
 @import './shared/ui/display/EmptyState.css';
 @import './shared/ui/display/IconBadge.css';
 @import './shared/ui/primitives/IconButton.css';
+@import './shared/ui/primitives/Menu.css';
 @import './shared/ui/primitives/NumberInput.css';
 @import './shared/ui/display/OptionLabel.css';
 @import './shared/ui/primitives/Popover.css';
@@ -27,6 +28,7 @@
 @import './editor/DashboardGrid.css';
 @import './editor/GridItem.css';
 @import './editor/VisualHandles.css';
+@import './editor/VisualMenu.css';
 @import './editor/Tabs.css';
 @import './app/App.css';
 @import './app/NavigationRail.css';

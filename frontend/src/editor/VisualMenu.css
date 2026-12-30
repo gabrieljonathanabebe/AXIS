@@ -1,0 +1,7 @@
+/* Floats over the page and its neighbors, below any popover. */
+.visual-menu {
+  z-index: 50;
+  background: var(--color-surface-overlay);
+  border: none;
+  box-shadow: var(--shadow-sm);
+}

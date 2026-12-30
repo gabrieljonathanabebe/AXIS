@@ -1,16 +1,11 @@
 import { useEffect, useEffectEvent } from 'react'
 
+import { findCanvas } from '@/editor/findCanvas'
+import { isEditableTarget } from './isEditableTarget'
+
 import type { CommandShortcut, EditorCommands } from './commands'
 
 // ===== HELPERS ===============================================================
-/** Whether a key press belongs to a text the user is typing. */
-function isEditableTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || target.matches('input, select, textarea'))
-  )
-}
-
 /** Whether exactly the keys of a shortcut are pressed. */
 function matchesShortcut(
   event: KeyboardEvent,
@@ -27,8 +22,9 @@ function matchesShortcut(
 
 // ===== HOOK ==================================================================
 /**
- * Runs commands by keyboard, anywhere but in a text field. In a hidden
- * workspace the shortcuts rest.
+ * Runs commands by keyboard, anywhere but in a text field; those for a
+ * visual only with the focus on the canvas. In a hidden workspace the
+ * shortcuts rest.
  * @param commands Commands of the editor.
  */
 export function useCommandShortcuts(commands: EditorCommands): void {
@@ -36,8 +32,12 @@ export function useCommandShortcuts(commands: EditorCommands): void {
     if (event.defaultPrevented || isEditableTarget(event.target)) {
       return
     }
-    const command = Object.values(commands).find(({ shortcuts }) => {
-      return shortcuts.some((shortcut) => matchesShortcut(event, shortcut))
+    const isOnCanvas = findCanvas(event.target) !== null
+    const command = Object.values(commands).find(({ scope, shortcuts }) => {
+      return (
+        (scope === 'global' || isOnCanvas) &&
+        shortcuts.some((shortcut) => matchesShortcut(event, shortcut))
+      )
     })
     if (command?.isEnabled) {
       event.preventDefault()

@@ -6,6 +6,8 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 
+import { findCanvas } from './findCanvas'
+
 import type { ReactNode } from 'react'
 import type { PlaceMode } from '@/visuals/place'
 
@@ -37,7 +39,7 @@ const AUTO_SCROLL = {
 const MEASURING = {
   draggable: {
     measure: (element: HTMLElement) => {
-      return getClientRect(element.closest('.canvas-panel') ?? element)
+      return getClientRect(findCanvas(element) ?? element)
     },
   },
 }
