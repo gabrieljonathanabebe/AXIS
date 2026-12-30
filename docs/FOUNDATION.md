@@ -1352,7 +1352,9 @@ scrollt ins Bild; beim Öffnen eines Dashboards springt nichts (#27, #28).
   `EditorCommand`. Vorerst nur Duplicate und Delete.
 - **Fokus:** Nach Delete liegt er auf dem Nachbarn, nach Duplicate auf der
   Kopie, auch wenn der Befehl aus dem Menü kam. Beide Kürzel gelten nur
-  mit Fokus im Canvas (`CommandScope`).
+  mit Fokus im Canvas (`CommandScope`). Schließt sich das Menü ohne
+  Aktion per Escape, geht der Fokus zum Visual zurück. Tab lässt den
+  ⋯-Knopf aus, per Tastatur gibt es die Kürzel.
 - **Titel bearbeiten:** Ein Klick auf den Titel des aktiven Visuals genügt;
   der erste Klick auf ein inaktives aktiviert es nur. Der Name in der
   Toolbar braucht immer nur einen Klick. Gleiche Schrift, gleiche Stelle,
