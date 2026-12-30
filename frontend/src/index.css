@@ -26,6 +26,7 @@
 @import './editor/CanvasPanel.css';
 @import './editor/DashboardGrid.css';
 @import './editor/GridItem.css';
+@import './editor/VisualHandles.css';
 @import './editor/Tabs.css';
 @import './app/App.css';
 @import './app/NavigationRail.css';

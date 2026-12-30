@@ -3,7 +3,8 @@
    lies in the padding on the right, so both sides look the same and no
    visual changes its width when the page starts to scroll. It is slimmer
    here: what it leaves of the padding shows the frame of the active
-   visual, which lies outside of it. */
+   visual, which lies outside of it. The browser must not scroll along with
+   a visual that is dragged downwards. */
 .canvas-panel {
   --scrollbar-size: 6px;
 
@@ -12,6 +13,7 @@
   padding: var(--page-padding);
   padding-right: max(var(--page-padding) - var(--scrollbar-size), 0px);
   overflow: hidden scroll;
+  overflow-anchor: none;
   overscroll-behavior: contain;
 }
 

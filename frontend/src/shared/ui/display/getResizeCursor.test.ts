@@ -2,10 +2,23 @@ import { expect, test } from 'vitest'
 
 import { getResizeCursor } from './getResizeCursor'
 
-test.each([
-  ['both ways', { left: true, right: true }, 'ew-resize'],
-  ['only to the right', { left: false, right: true }, 'e-resize'],
-  ['only to the left', { left: true, right: false }, 'w-resize'],
-])('shows that a handle moves %s', (_room, room, cursor) => {
-  expect(getResizeCursor(room)).toBe(cursor)
+import type { ResizeDirection } from './getResizeCursor'
+
+test.each<[ResizeDirection, string, string, string]>([
+  ['e', 'ew-resize', 'e-resize', 'w-resize'],
+  ['n', 'ns-resize', 'n-resize', 's-resize'],
+  ['sw', 'nesw-resize', 'sw-resize', 'ne-resize'],
+])('shows where the handle %s can go', (direction, both, outwards, inwards) => {
+  expect(getResizeCursor(direction, { canGrow: true, canShrink: true })).toBe(
+    both,
+  )
+  expect(getResizeCursor(direction, { canGrow: true, canShrink: false })).toBe(
+    outwards,
+  )
+  expect(getResizeCursor(direction, { canGrow: false, canShrink: true })).toBe(
+    inwards,
+  )
+  expect(getResizeCursor(direction, { canGrow: false, canShrink: false })).toBe(
+    'default',
+  )
 })

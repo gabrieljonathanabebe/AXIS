@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest'
 
 import {
+  dragPlace,
   findFreePlace,
   findNeighborVisualId,
   getPlaceBounds,
+  getResizeRoom,
   movePlace,
   resizePlace,
 } from './place'
@@ -87,6 +89,34 @@ test('resizes a place at the edges that move', () => {
   expect(resizePlace(PLACE, { x: 99, y: 99 }, leftTop, MIN_SIZE)).toEqual({
     position: { x: 30, y: 15 },
     size: MIN_SIZE,
+  })
+})
+
+test('drags a whole place, or the edges of one handle', () => {
+  const delta = { x: 2, y: 3 }
+  expect(dragPlace(PLACE, 'move', delta, MIN_SIZE)).toEqual({
+    position: { x: 22, y: 13 },
+    size: { height: 20, width: 20 },
+  })
+  expect(dragPlace(PLACE, 'ne', delta, MIN_SIZE)).toEqual({
+    position: { x: 20, y: 13 },
+    size: { height: 17, width: 22 },
+  })
+})
+
+test('knows where a handle can still go', () => {
+  const smallest: Place = { position: { x: 0, y: 0 }, size: MIN_SIZE }
+  expect(getResizeRoom(PLACE, 'se', MIN_SIZE)).toEqual({
+    canGrow: true,
+    canShrink: true,
+  })
+  expect(getResizeRoom(smallest, 'e', MIN_SIZE)).toEqual({
+    canGrow: true,
+    canShrink: false,
+  })
+  expect(getResizeRoom(smallest, 'nw', MIN_SIZE)).toEqual({
+    canGrow: false,
+    canShrink: false,
   })
 })
 

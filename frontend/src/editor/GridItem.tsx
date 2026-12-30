@@ -1,18 +1,26 @@
-import { useEffect, useRef } from 'react'
+import { useDraggable } from '@dnd-kit/core'
+import { useEffect } from 'react'
 
 import { movePlace, resizePlace } from '@/visuals/place'
 import { getVisualDefinition } from '@/visuals/registry'
 import VisualView from '@/visuals/VisualView'
 import { useEditor } from './useEditor'
+import VisualHandles from './VisualHandles'
 
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
+import type {
+  CSSProperties,
+  KeyboardEvent,
+  MouseEvent,
+  PointerEvent,
+} from 'react'
 import type { Place } from '@/shared/blocks/place'
 import type { Position } from '@/shared/blocks/position'
 import type { ResizeEdges } from '@/visuals/place'
 import type { Visual } from '@/visuals/visual'
+import type { DragPayload } from './EditorDnd'
 
 // ===== TYPES =================================================================
-type GridItemProps = { place: Place; visual: Visual }
+type GridItemProps = { isDragged: boolean; place: Place; visual: Visual }
 
 // ===== CONSTANTS =============================================================
 /** Cells an arrow key moves a visual, or its corner with Shift. */
@@ -45,15 +53,22 @@ function getGridArea({ position, size }: Place): CSSProperties {
  * A visual on the grid, ready to edit. Focus and activation go together:
  * a press or Tab focuses it and so makes it active, and one that becomes
  * active in another way, e.g. a new one, takes the focus and scrolls into
- * view. While a dashboard opens none is active, so nothing moves.
- * @param props The visual and its place, during a drag the new one.
+ * view. While a dashboard opens none is active, so nothing moves. It can
+ * be dragged anywhere but in a text field or where a chart selects a range.
+ * @param props The visual, its place, during a drag the new one, and
+ *   whether it is dragged.
  */
-function GridItem({ place, visual }: GridItemProps) {
-  const itemRef = useRef<HTMLDivElement | null>(null)
+function GridItem({ isDragged, place, visual }: GridItemProps) {
   const { dispatch, state } = useEditor()
   const { container, id } = visual
   const { minSize, types } = getVisualDefinition(visual.kind)
   const isActive = state.activeVisualId === id
+  const payload: DragPayload = { id, mode: 'move' }
+  const {
+    listeners,
+    node: itemRef,
+    setNodeRef,
+  } = useDraggable({ data: payload, id })
 
   useEffect(() => {
     const item = itemRef.current
@@ -61,7 +76,7 @@ function GridItem({ place, visual }: GridItemProps) {
       item.focus({ preventScroll: true })
       item.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     }
-  }, [isActive])
+  }, [isActive, itemRef])
 
   /** Focuses the visual, unless the focus already is on a part of it. */
   function handlePointerDown(event: PointerEvent<HTMLDivElement>): void {
@@ -71,11 +86,26 @@ function GridItem({ place, visual }: GridItemProps) {
   }
 
   /**
+   * Keeps a press that opens a menu, right or with Ctrl on a Mac, from
+   * starting a drag or the range selection of a chart.
+   * @param event Press on the visual, before any part of it sees it.
+   */
+  function handleMouseDownCapture(event: MouseEvent): void {
+    if (event.button !== 0 || event.ctrlKey) {
+      event.stopPropagation()
+    }
+  }
+
+  /**
    * Arrow keys move the visual, with Shift they resize it. Escape first
-   * clears the data selection, then leaves the visual.
+   * clears the data selection, then leaves the visual. During a drag the
+   * keys rest, and Escape only ends the drag.
    * @param event Key press on the visual or a part of it.
    */
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (isDragged) {
+      return
+    }
     const delta = ARROW_KEY_DELTAS[event.key]
     if (delta) {
       event.preventDefault()
@@ -104,15 +134,17 @@ function GridItem({ place, visual }: GridItemProps) {
     <div
       aria-label={types[visual.type].label}
       className={`grid-item ${isActive ? 'is-active' : ''}`}
-      ref={itemRef}
+      ref={setNodeRef}
       role="group"
       style={{
         ...getGridArea(place),
         borderRadius: container.shape.borderRadius,
       }}
       tabIndex={0}
+      {...listeners}
       onFocus={() => dispatch({ type: 'activeVisual/set', id })}
       onKeyDown={handleKeyDown}
+      onMouseDownCapture={handleMouseDownCapture}
       onPointerDown={handlePointerDown}
     >
       <VisualView
@@ -128,6 +160,9 @@ function GridItem({ place, visual }: GridItemProps) {
           dispatch({ type: 'selection/set', selection })
         }}
       />
+      {isActive ? (
+        <VisualHandles id={id} minSize={minSize} place={place} />
+      ) : null}
     </div>
   )
 }

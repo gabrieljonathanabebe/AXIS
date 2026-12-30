@@ -1,0 +1,59 @@
+/* The edges lie half inside and half outside of the visual, easier to hit
+   than the thin frame they follow. */
+.visual-handle {
+  --handle-size: var(--space-2);
+  --handle-offset: calc(var(--handle-size) / -2);
+
+  position: absolute;
+  touch-action: none;
+}
+
+.visual-handle.is-n,
+.visual-handle.is-s {
+  inset-inline: 0;
+  height: var(--handle-size);
+}
+
+.visual-handle.is-e,
+.visual-handle.is-w {
+  inset-block: 0;
+  width: var(--handle-size);
+}
+
+/* The corners stand inside the frame, so the edge of the page cuts none. */
+.visual-handle.is-ne,
+.visual-handle.is-se,
+.visual-handle.is-sw,
+.visual-handle.is-nw {
+  --handle-offset: calc(-1 * var(--border-width-medium));
+
+  width: var(--handle-size);
+  height: var(--handle-size);
+  background: var(--color-control-handle);
+  border: var(--border-width-thin) solid var(--color-selection);
+  border-radius: var(--border-width-medium);
+}
+
+.visual-handle.is-n,
+.visual-handle.is-ne,
+.visual-handle.is-nw {
+  top: var(--handle-offset);
+}
+
+.visual-handle.is-e,
+.visual-handle.is-ne,
+.visual-handle.is-se {
+  right: var(--handle-offset);
+}
+
+.visual-handle.is-s,
+.visual-handle.is-se,
+.visual-handle.is-sw {
+  bottom: var(--handle-offset);
+}
+
+.visual-handle.is-w,
+.visual-handle.is-sw,
+.visual-handle.is-nw {
+  left: var(--handle-offset);
+}

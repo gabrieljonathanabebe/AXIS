@@ -44,6 +44,7 @@ function EditableText({
         value={value}
         variant="inline"
         onClose={() => changeEditing(false)}
+        onMouseDown={(event) => event.stopPropagation()}
         onValueChange={onCommit}
       />
     )

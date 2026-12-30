@@ -7,3 +7,11 @@
   min-height: calc(100% + var(--page-gap));
   margin: calc(var(--page-gap) / -2);
 }
+
+/* Covers the window during a drag: the cursor stays the same wherever the
+   pointer is, and no chart shows a tooltip on the way. */
+.drag-cover {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+}

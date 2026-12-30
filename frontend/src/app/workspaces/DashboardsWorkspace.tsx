@@ -1,6 +1,7 @@
 import CanvasPanel from '@/editor/CanvasPanel'
 import { useCommandShortcuts } from '@/editor/commands/useCommandShortcuts'
 import { useEditorCommands } from '@/editor/commands/useEditorCommands'
+import EditorDnd from '@/editor/EditorDnd'
 import EditorToolbar from '@/editor/EditorToolbar'
 import InspectorPanel from '@/editor/InspectorPanel'
 import NavigatorPanel from '@/editor/NavigatorPanel'
@@ -13,11 +14,13 @@ function DashboardsWorkspace() {
   const commands = useEditorCommands(layout)
   useCommandShortcuts(commands)
   return (
-    <Workspace toolbar={<EditorToolbar commands={commands} />}>
-      <NavigatorPanel layout={layout.navigator} />
-      <CanvasPanel />
-      <InspectorPanel layout={layout.inspector} />
-    </Workspace>
+    <EditorDnd>
+      <Workspace toolbar={<EditorToolbar commands={commands} />}>
+        <NavigatorPanel layout={layout.navigator} />
+        <CanvasPanel />
+        <InspectorPanel layout={layout.inspector} />
+      </Workspace>
+    </EditorDnd>
   )
 }
 
