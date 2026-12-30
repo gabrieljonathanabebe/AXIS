@@ -2234,7 +2234,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`base.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)<br>Ziel: `shared/ui/theme/base.css`
 
-**`glass.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)<br>Ziel: `shared/ui/theme/glass.css`
+**`glass.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems); nach Slice 13 nutzt sie nur noch `legacy/`, gelöscht mit Slice 17 (S11)<br>Ziel: `shared/ui/theme/glass.css`
 
 **`themes.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)<br>Ziel: `shared/ui/theme/themes.css`
 
