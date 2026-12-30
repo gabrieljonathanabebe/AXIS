@@ -2,11 +2,11 @@
    background stays in place. The scrollbar always keeps its room and
    lies in the padding on the right, so both sides look the same and no
    visual changes its width when the page starts to scroll. It is slimmer
-   here: what it leaves of the padding shows the frame of the active
-   visual, which lies outside of it. The browser must not scroll along with
-   a visual that is dragged downwards. */
+   here: what it leaves of the padding shows the frame and the handles of
+   the active visual, which stand out of it. The browser must not scroll
+   along with a visual that is dragged downwards. */
 .canvas-panel {
-  --scrollbar-size: 6px;
+  --scrollbar-size: 4px;
 
   flex: 1;
   min-width: 0;
@@ -19,7 +19,7 @@
 
 /* As wide to look at as in every other scrolling area. */
 .canvas-panel::-webkit-scrollbar-thumb {
-  border-width: var(--border-width-thin);
+  border-width: 0;
 }
 
 /* Firefox lays its own thin scrollbar over the content on macOS, so the

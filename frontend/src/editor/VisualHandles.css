@@ -1,5 +1,5 @@
-/* The edges lie half inside and half outside of the visual, easier to hit
-   than the thin frame they follow. */
+/* All handles lie half inside and half outside of the visual, on the frame
+   they belong to; the edges are easier to hit than its thin line. */
 .visual-handle {
   --handle-size: var(--space-2);
   --handle-offset: calc(var(--handle-size) / -2);
@@ -20,13 +20,10 @@
   width: var(--handle-size);
 }
 
-/* The corners stand inside the frame, so the edge of the page cuts none. */
 .visual-handle.is-ne,
 .visual-handle.is-se,
 .visual-handle.is-sw,
 .visual-handle.is-nw {
-  --handle-offset: calc(-1 * var(--border-width-medium));
-
   width: var(--handle-size);
   height: var(--handle-size);
   background: var(--color-control-handle);

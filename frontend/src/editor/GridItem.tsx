@@ -138,7 +138,7 @@ function GridItem({ isDragged, place, visual }: GridItemProps) {
       role="group"
       style={{
         ...getGridArea(place),
-        borderRadius: container.shape.borderRadius,
+        borderRadius: isActive ? 0 : container.shape.borderRadius,
       }}
       tabIndex={0}
       {...listeners}

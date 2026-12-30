@@ -109,7 +109,7 @@ function Popover({
             returnFocus={false}
           >
             <div
-              className="popover glass glass-thick"
+              className="popover"
               ref={setFloating}
               style={floatingStyles}
               {...getFloatingProps({ 'aria-label': label })}

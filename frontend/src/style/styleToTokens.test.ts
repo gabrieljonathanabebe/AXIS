@@ -9,7 +9,7 @@ test.each(STYLE_RECIPES)('takes the colors of the style: $name', (recipe) => {
   expect(styleToTokens(style)).toMatchObject({
     '--color-accent': recipe.accent,
     '--color-background': recipe.page.base,
-    '--color-selection': recipe.scheme === 'dark' ? '#7CB8FF' : '#0A6FD0',
+    '--color-selection': recipe.scheme === 'dark' ? '#4C9DFF' : '#0A6FD0',
     '--color-text-inverse': recipe.page.base,
     '--color-text-primary': style.colors.text,
   })

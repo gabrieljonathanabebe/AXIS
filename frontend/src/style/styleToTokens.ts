@@ -16,7 +16,7 @@ type StyleTokens = CSSProperties & Record<`--color-${string}`, string>
  * themes of the app hold the same two values.
  */
 const SELECTION_COLORS: Record<ColorScheme, string> = {
-  dark: '#7CB8FF',
+  dark: '#4C9DFF',
   light: '#0A6FD0',
 }
 
