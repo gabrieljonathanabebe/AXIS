@@ -1362,7 +1362,8 @@ scrollt ins Bild; beim Öffnen eines Dashboards springt nichts (#27, #28).
   das Feld, der Hintergrund bleibt durchsichtig.
 - **Farbe:** Was zum Bearbeiten gehört, ist in jedem Stil blau
   (`--color-selection`, 11.9): die Markierung des aktiven Visuals, der
-  Rahmen beim Bearbeiten von Titel und Name, die Griffe. Der Akzent des
+  Rahmen beim Bearbeiten von Titel und Name, die Griffe. Unter dem
+  Mauszeiger trägt ein Visual denselben Rahmen mit 50 %. Der Akzent des
   Stils bleibt für Inhalt, auch für die Bereichsauswahl im Scatter.
 
 ### 7.7 Was wegfällt
@@ -1690,6 +1691,8 @@ function ChartContent({ visual: chart, onSelectData }) {
   Ein umgebrochener Titel schiebt so den Plot, statt über die Labels zu
   laufen. `BASE_GRID` hält nur noch Platz für die Labels; Achsentitel,
   Legende und Farbskala richten sich mit `getPlotInsets` am Plot aus.
+  Oben sind das 12 px; stehen Datenlabels über den Marks, kommt ihre
+  Schriftgröße dazu, denn ein Balken kann bis ans Ende der Achse reichen.
 
 Die Option-Funktionen liegen in `charts/echarts/`, eine je Baustein
 oder Section und unabhängig vom Charttyp (`createFillOption`,
@@ -1772,6 +1775,8 @@ type CardValue = {
 - **Text der Caption:** `getCardCaption(text, data, selection)` setzt die
   Auswahl davor, auch „Filtered“; `getDefaultCardCaption` liefert nur den
   Standard. Beide stehen in `getCardTitle.ts`.
+- **Wert und Caption stehen oben**, direkt unter dem Titel. Eine höhere
+  Card bekommt den Platz unten, der Abstand zum Titel bleibt gleich.
 - **Platz der Caption:** Solange sie sichtbar ist, behält sie mindestens
   eine Zeile, damit der Wert nicht springt. Nur mit `wrap` (Vorgabe aus)
   kann eine lange Auswahl eine zweite erzeugen.
@@ -2131,6 +2136,9 @@ useCommandShortcuts(commands)
   weicher Schatten (`--shadow-sm`). Kein Verlauf, kein `backdrop-filter`;
   Glas gibt es nur als Material eines Visuals (11.3). Der ⋯-Knopf und sein
   Menü tragen die Farben der App, nicht die des Stils (11.9).
+- **Gewicht der Knöpfe:** Leisten nutzen `ghost`, einzelne wichtige
+  Aktionen `accent`. So trägt der ⋯-Knopf Fläche, Rand und Icon in Blau
+  statt des grauen Randes; das gilt vorläufig bis Slice 18.
 - **Befehle liegen in `editor/commands/`** (`commands.ts`,
   `CommandButton`, `useEditorCommands`, `useCommandShortcuts`), nicht in
   `app/`: `EditorToolbar` und `VisualMenu` nutzen sie, und `editor/`
@@ -2596,7 +2604,7 @@ src/
 - **Jede Datei des Zielbilds mit ihren Symbolen** steht im Anhang des
   Inventars („Zielbild“). Die Probe von Schritt 4 läuft per Skript: Jedes
   bleibende und jedes neue Symbol hat genau eine Datei, jede Datei liegt
-  im Baum, kein Symbol liegt in zwei Dateien (777 Symbole).
+  im Baum, kein Symbol liegt in zwei Dateien (785 Symbole).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
@@ -2930,10 +2938,14 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
   auch die größte Rundung (32 px) keinen Text ab.
   Der Rand der Page ist gleich dem Abstand der Visuals (8 px,
   `DEFAULT_DASHBOARD`); die Scrollleiste liegt darin.
-- Aus Slice 4 offen: In Slice 13 den Abstand zwischen Titel und Inhalt
-  ansehen (`DEFAULT_SPACING.gap`, 4 px ist ein Startwert). In Slice 14
-  entscheiden, ob die Schriftauswahl jede Option in ihrem Schnitt zeigt
-  wie heute; `OptionItem` kann das noch nicht.
+  Der Titel hat 13 px, die Caption der Card 12 px, ihr Wert ist
+  `semibold`. Der Text der Stile ist weicher: `#DFE3EA` auf dunklem,
+  `#27303F` auf hellem Grund.
+- Der Abstand zwischen Titel und Inhalt bleibt bei 4 px
+  (`DEFAULT_SPACING.gap`), in Slice 13 angesehen.
+- Aus Slice 4 offen: In Slice 14 entscheiden, ob die Schriftauswahl jede
+  Option in ihrem Schnitt zeigt wie heute; `OptionItem` kann das noch
+  nicht.
 - Ask Cevyn kommt in Slice 17: Das Backend kann nicht ohne Wegwerf-Code
   beide Wortschätze bedienen.
 - Design kommt nach dem Umschalten, weil beide Frontends sich `tokens.css`
@@ -3137,9 +3149,9 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   Linie stellenweise unter 2,5 : 1).
 - **Rechter Rand im Plot, mit Slice 18:** heute fest 32 px, künftig nur so
   breit wie nötig; der Donut soll seinen Platz besser nutzen.
-- **Anteile in `styleToTokens`, mit Slice 13:** Dort stehen 14, 10 und 7 %
-  für aktiv, Hover und Fläche, in der dunklen Schale 10, 7 und 5 %. Am
-  Titel eines Visuals prüfen, ob beides zusammenpasst.
+- **Alle Stile und das Blau der Auswahl, mit Slice 18:** Die fünf Stile
+  werden gemeinsam durchgesehen. Das Blau des aktiven Visuals und des
+  ⋯-Knopfs (7.6, 10.6) ist bis dahin vorläufig und kann wegfallen.
 - **Laufende Anfragen in `<Activity>`, mit Slice 16 und 17:** Ein
   verstecktes `<Activity>` räumt seine Effects auf. Bricht ein Effect dabei
   eine Anfrage ab, endet sie beim Wechsel des Tabs oder Workspace und beim
