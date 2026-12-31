@@ -19,9 +19,8 @@ ein Alpha-Release für einen kleinen Kreis von Testern.
 werden nach `FOUNDATION.md` neu aufgebaut, das alte Frontend läuft
 daneben weiter. Reihenfolge und Inhalt der Slices: `FOUNDATION.md` 16.2.
 
-Aktueller Slice: **13, Canvas** (geplant): Page und Raster, Visuals
-anlegen, verschieben und in der Größe ändern, die Toolbar am Visual und
-seine Befehle.
+Aktueller Slice: **14, Format-Panel** (geplant): die Teile eines Visuals
+und des Dashboards wählen und ihre Werte ändern, mit allen Controls.
 
 ## Danach: Alpha
 
