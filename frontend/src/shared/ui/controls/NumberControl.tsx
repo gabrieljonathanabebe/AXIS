@@ -5,6 +5,7 @@ import { getShownNumber, NUMBER_UNITS, toStoredNumber } from './numberUnits'
 import { useScrub } from './useScrub'
 
 import type { LucideIcon } from 'lucide-react'
+import type { ControlProps } from '@/shared/ui/form/Control'
 import type { NumberBounds } from '@/shared/ui/primitives/inputDraft'
 import type { NumberUnit } from './numberUnits'
 
@@ -19,12 +20,6 @@ export type NumberControlForm = NumberBounds & {
   unit?: NumberUnit
 }
 
-type NumberControlProps = {
-  form: NumberControlForm & { label: string }
-  value: number
-  onChange: (value: number) => void
-}
-
 // ===== CONSTANTS =============================================================
 /** Way of the pointer for one step, in pixels. */
 const PIXELS_PER_STEP = 6
@@ -35,20 +30,29 @@ const PIXELS_PER_STEP = 6
  * value, typing and the arrow keys go to the number. The field shows the
  * value in its unit, e.g. a stored 0.4 as 40 %; a degree without an icon
  * shows an arrow turned by the angle.
- * @param props Form with label, bounds and unit, stored value and handler.
+ * @param props Form with label, bounds and unit, value and handler.
  */
-function NumberControl({ form, value, onChange }: NumberControlProps) {
+function NumberControl({
+  form,
+  resolved,
+  value: ownValue,
+  onChange,
+}: ControlProps<NumberControlForm, number>) {
+  const value = ownValue ?? resolved
   const { icon: Icon, label, unit } = form
   const { max, min, step } = form
   const shown = getShownNumber(value, { max, min, step }, unit)
   const spec = unit ? NUMBER_UNITS[unit] : null
 
   /**
-   * Hands on a shown number as stored, e.g. 40 % → 0.4.
+   * Hands on a changed number as stored, e.g. 40 % → 0.4. Leaving the
+   * field without a change hands on nothing, so Auto stays Auto.
    * @param shownValue Number as the field shows it.
    */
   function handleValueChange(shownValue: number): void {
-    onChange(toStoredNumber(shownValue, unit))
+    if (shownValue !== shown.value) {
+      onChange(toStoredNumber(shownValue, unit))
+    }
   }
 
   const scrubHandlers = useScrub({
@@ -69,7 +73,7 @@ function NumberControl({ form, value, onChange }: NumberControlProps) {
         {Icon ? (
           <Icon size={14} />
         ) : (
-          (spec?.renderIcon?.(value) ?? <GripVertical size={14} />)
+          (spec?.renderIcon?.(value ?? 0) ?? <GripVertical size={14} />)
         )}
       </span>
       <NumberInput

@@ -1,7 +1,14 @@
+import { createParts, getBlock } from './createParts'
+import { useFormEnvironment } from './formEnvironment'
+import FormHead from './FormHead'
+import { getShownRows } from './getShownRows'
+import Row from './Row'
+
 import type { SegmentedControlForm } from '@/shared/ui/controls/SegmentedControl'
 import type { NumberBounds } from '@/shared/ui/primitives/inputDraft'
-import type { AnyFormContext, ControlForm } from './Control'
-import type { RowForm } from './Row'
+import type { AnyControlForm, AnyFormContext, ControlForm } from './Control'
+import type { GroupSource } from './getShownRows'
+import type { AnyRow, RowForm } from './Row'
 
 // ===== KEYS ==================================================================
 /** Keys of a block that hold yes or no, e.g. `visible` for the eye. */
@@ -158,3 +165,66 @@ type KeysGroupEntry<T, TContext extends AnyFormContext> = GroupEntryBase<
 /** One group of a section and what is special about it there. */
 export type GroupEntry<T, TContext extends AnyFormContext = AnyFormContext> =
   BlockGroupEntry<T, TContext, BlockKeyOf<T>> | KeysGroupEntry<T, TContext>
+
+// ===== ANY GROUP =============================================================
+/** What the components read of any group, with or without variants. */
+export type AnyGroupForm = {
+  by?: string
+  controls?: Record<string, AnyControlForm | undefined>
+  eye?: string
+  rows?: AnyRow[]
+  switch?: AnyControlForm & { options: { value: unknown }[] }
+  variants?: Record<string, AnyGroupForm>
+  createVariant?(kind: unknown, previous: unknown): unknown
+}
+
+/** Bounds by key; those of an inner block stand under its key. */
+export type AnyLimits = Partial<Record<string, object>>
+
+// ===== COMPONENT =============================================================
+type GroupProps = GroupSource & { title?: string }
+
+/**
+ * One block of a section: its head with the eye and the rows of its form.
+ * A hidden block shows only its head. If the group has just one control,
+ * the head is its label. A kind without a component is not drawn yet.
+ * @param props Block with its form, bounds and context; without a title
+ *   the rows stand alone, e.g. in a section of one block.
+ */
+function Group({ title, ...source }: GroupProps) {
+  const environment = useFormEnvironment()
+  const { form, part } = source
+  const isOff = form.eye !== undefined && !getBlock(part)[form.eye]
+  const rows = getShownRows(source)
+  const hasLabels = !title || rows.length > 1 || rows[0]?.controls.length > 1
+  const drawnRows = rows
+    .map(({ controls, label }) => ({
+      controls: controls.filter(
+        ({ form }) => form.kind in environment.controls,
+      ),
+      label,
+    }))
+    .filter(({ controls }) => controls.length > 0)
+
+  if (drawnRows.length === 0) {
+    return null
+  }
+  return (
+    <div className={isOff ? 'group is-off' : 'group'}>
+      {title ? (
+        <FormHead
+          eye={form.eye ? createParts(part)(form.eye) : undefined}
+          level="group"
+          title={title}
+        />
+      ) : null}
+      {isOff
+        ? null
+        : drawnRows.map((row) => (
+            <Row hasLabels={hasLabels} row={row} key={row.controls[0].key} />
+          ))}
+    </div>
+  )
+}
+
+export default Group

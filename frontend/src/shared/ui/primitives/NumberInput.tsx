@@ -52,7 +52,8 @@ function NumberInput({
   }
 
   /**
-   * Steps with the arrow keys from the value, or from min when auto.
+   * Steps with the arrow keys from what the field shows, also from a
+   * number that is typed but not taken yet, or from min when auto.
    * @param event Key press in the field.
    */
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
@@ -61,7 +62,9 @@ function NumberInput({
       return
     }
     event.preventDefault()
-    onValueChange(boundNumber((value ?? min ?? 0) + steps * step, bounds))
+    const read = readNumberDraft(event.currentTarget.value, false)
+    const start = read.kind === 'number' ? read.value : (value ?? min ?? 0)
+    onValueChange(boundNumber(start + steps * step, bounds))
   }
 
   return (
@@ -71,7 +74,7 @@ function NumberInput({
       max={max}
       min={min}
       mode="commit"
-      placeholder={onAuto ? 'Auto' : undefined}
+      placeholder={onAuto || value === null ? 'Auto' : undefined}
       step={step}
       type="number"
       value={value === null ? '' : String(value)}

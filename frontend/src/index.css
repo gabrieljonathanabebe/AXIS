@@ -19,6 +19,10 @@
 @import './shared/ui/primitives/TextInput.css';
 @import './shared/ui/display/Panel.css';
 @import './shared/ui/display/Toolbar.css';
+@import './shared/ui/form/FormHead.css';
+@import './shared/ui/form/Section.css';
+@import './shared/ui/form/Group.css';
+@import './shared/ui/form/Row.css';
 @import './shared/ui/form/Control.css';
 @import './shared/ui/controls/NumberControl.css';
 
@@ -32,6 +36,7 @@
 @import './editor/GridItem.css';
 @import './editor/VisualHandles.css';
 @import './editor/VisualMenu.css';
+@import './editor/InspectorPanel.css';
 @import './app/App.css';
 @import './app/NavigationRail.css';
 @import './app/workspaces/Workspace.css';

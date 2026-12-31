@@ -4,9 +4,16 @@
   min-width: 0;
 }
 
+.control[inert] {
+  opacity: 0.45;
+}
+
 .control-label {
+  overflow: hidden;
   color: var(--color-text-secondary);
   font-size: var(--font-size-2xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Field of several parts, e.g. icon, number and unit: together with `pill`

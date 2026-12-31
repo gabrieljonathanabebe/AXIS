@@ -13,6 +13,7 @@ import { createAxisSectionForm } from './appearance/axes/axis'
 import { COLOR_SCALE_SECTION_FORM } from './appearance/colorScale/colorScale'
 import { LEGEND_SECTION_FORM } from './appearance/legend/legend'
 import { MARKS_SECTION_FORM } from './appearance/marks/marks'
+import { resolveChartAppearance } from './appearance/resolveChartAppearance'
 import { TOOLTIP_SECTION_FORM } from './appearance/tooltip/tooltip'
 import ChartContent from './ChartContent'
 import { chartTypeDefinitions } from './chartTypeDefinitions'
@@ -267,6 +268,7 @@ export const chartDefinition: ChartDefinition = {
   defaultAppearance: DEFAULT_CHART_APPEARANCE,
   createAppearance: createChartAppearance,
   resolveData: resolveChartData,
+  resolveAppearance: resolveChartAppearance,
   getDefaultTitle: getDefaultChartTitle,
   Content: ChartContent,
   sections: [

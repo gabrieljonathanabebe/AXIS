@@ -129,6 +129,11 @@ export type VisualDefinition<
   defaultAppearance: V['appearance']
   createAppearance?: (type: T) => V['appearance']
   resolveData: (visual: V, fields: DataField[]) => D
+  resolveAppearance: (
+    visual: V,
+    data: D,
+    style: ResolvedStyle,
+  ) => V['appearance']
   getDefaultTitle: (data: D) => string
   Content: ComponentType<VisualContentProps<V>>
   sections: VisualSectionForm<V, FormContext<V, D, T>>[]

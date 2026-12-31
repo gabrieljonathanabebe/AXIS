@@ -1,3 +1,6 @@
+import { useFormEnvironment } from './formEnvironment'
+
+import type { ComponentType } from 'react'
 import type { Anchor } from '@/shared/blocks/anchor'
 import type { Color } from '@/shared/blocks/color'
 import type { GradientStop, Paint } from '@/shared/blocks/paint'
@@ -13,8 +16,10 @@ import type { SliderControlForm } from '@/shared/ui/controls/SliderControl'
 import type { StopsControlForm } from '@/shared/ui/controls/StopsControl'
 import type { TextControlForm } from '@/shared/ui/controls/TextControl'
 import type { ToggleControlForm } from '@/shared/ui/controls/ToggleControl'
-import type { GroupForm } from './Group'
+import type { ShownControl } from './getShownRows'
+import type { AnyGroupForm, GroupForm } from './Group'
 
+// ===== GRAMMAR ===============================================================
 /**
  * Least a form knows about its place: that something was set up. A form
  * that reads more names its own context, e.g. that of a visual.
@@ -94,3 +99,53 @@ export type ControlForm<
   enabled?: (block: TBlock, context: TContext) => boolean
   when?: (setup: TContext['setup']) => boolean
 }
+
+/**
+ * What the components read of any control. Its functions are methods, so
+ * the form of every value fits.
+ */
+export type AnyControlForm = {
+  form?: AnyGroupForm
+  icon?: unknown
+  kind: ControlKind
+  label?: string
+  enabled?(block: unknown, context: unknown): boolean
+  when?(setup: unknown): boolean
+}
+
+// ===== TYPES =================================================================
+/**
+ * What the component of a kind gets: its form, the stored value, null on
+ * Auto, and the one that applies now.
+ */
+export type ControlProps<TForm, TValue> = {
+  form: TForm & { label: string }
+  resolved: TValue | null
+  value: TValue | null
+  onChange: (value: TValue) => void
+}
+
+type ShownControlProps = { control: ShownControl; hasLabel: boolean }
+
+// ===== COMPONENT =============================================================
+/**
+ * One control of a form in its place: its small label and the component of
+ * its kind. One that has no effect now is dimmed and cannot be used.
+ * @param props Control and whether its label shows; it names itself by it
+ *   either way.
+ */
+function Control({ control, hasLabel }: ShownControlProps) {
+  const { controls } = useFormEnvironment()
+  const { form, isEnabled, part } = control
+  const KindControl = controls[form.kind] as ComponentType<
+    { form: AnyControlForm } & ShownControl['part']
+  >
+  return (
+    <div className="control" inert={!isEnabled}>
+      {hasLabel ? <span className="control-label">{form.label}</span> : null}
+      <KindControl {...part} form={form} />
+    </div>
+  )
+}
+
+export default Control

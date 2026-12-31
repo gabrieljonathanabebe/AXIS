@@ -1,51 +1,60 @@
-import { ALargeSmall, Blocks, Paintbrush } from 'lucide-react'
+import { Blocks, Paintbrush } from 'lucide-react'
 import { useState } from 'react'
 
-import NumberControl from '@/shared/ui/controls/NumberControl'
+import { CONTROLS } from '@/shared/ui/controls/controls'
 import EmptyState from '@/shared/ui/display/EmptyState'
 import Panel from '@/shared/ui/display/Panel'
+import { FormProvider } from '@/shared/ui/form/formEnvironment'
 import Tabs from '@/shared/ui/primitives/Tabs'
-import { findVisual } from '@/visuals/visual'
+import { useVisualEnvironment } from '@/visuals/definition/useVisualEnvironment'
+import { findVisual, getVisualTitle } from '@/visuals/visual'
+import VisualFormat from '@/visuals/VisualFormat'
+import { createFormContext } from '@/visuals/visualSections'
 import { useEditor } from './useEditor'
 
 import type { PanelLayout } from '@/shared/ui/display/Panel'
 import type { TabItem } from '@/shared/ui/primitives/Tabs'
+import type { VisualKind } from '@/visuals/visual'
 
 // ===== TYPES =================================================================
 type InspectorTab = 'format' | 'setup'
 
+/** Section that was open last, by kind of visual. */
+type OpenSections = Partial<Record<VisualKind, string>>
+
 type InspectorPanelProps = { layout: PanelLayout }
 
 // ===== CONSTANTS =============================================================
-/** Stands in for the format tab until it draws all parts of a visual. */
-const TITLE_SIZE_CONTROL_FORM = {
-  icon: ALargeSmall,
-  kind: 'number',
-  label: 'Size',
-  max: 20,
-  min: 11,
-  unit: 'px',
-} as const
+const FORM_ENVIRONMENT = { controls: CONTROLS }
 
 // ===== COMPONENT =============================================================
 /**
  * Right panel: data and look of the active visual. While none is active,
  * Format shows the look of the dashboard and Setup asks for a visual. Both
- * tabs always stay, and so does the choice between them.
+ * tabs always stay, and so does the choice between them; the open section
+ * is remembered for each kind of visual.
  */
 function InspectorPanel({ layout }: InspectorPanelProps) {
   const { dispatch, state } = useEditor()
   const { activeVisualId, dashboard } = state
-  const visual = findVisual(dashboard.visuals, activeVisualId)
   const [tab, setTab] = useState<InspectorTab>('setup')
+  const [openSections, setOpenSections] = useState<OpenSections>({})
+  const visual = findVisual(dashboard.visuals, activeVisualId)
+  const { dataset, style } = useVisualEnvironment(
+    visual?.data.datasetId ?? null,
+  )
+  const context =
+    visual && createFormContext(visual, dataset?.fields ?? [], style)
+  const type = context?.setup.type
+
   const tabs: TabItem<InspectorTab>[] = [
     {
       content: (
         <EmptyState
           description={
-            activeVisualId === null
-              ? 'Select a visual to choose its fields.'
-              : 'The fields of the visual will appear here.'
+            visual
+              ? 'The fields of the visual will appear here.'
+              : 'Select a visual to choose its fields.'
           }
           size="sm"
           title="Setup"
@@ -56,22 +65,17 @@ function InspectorPanel({ layout }: InspectorPanelProps) {
       value: 'setup',
     },
     {
-      content: visual ? (
-        <div className="control" style={{ width: 120 }}>
-          <span className="control-label">{TITLE_SIZE_CONTROL_FORM.label}</span>
-          <NumberControl
-            form={TITLE_SIZE_CONTROL_FORM}
-            value={visual.title.textStyle.fontSize}
-            onChange={(fontSize) => {
-              const textStyle = { ...visual.title.textStyle, fontSize }
-              dispatch({
-                type: 'visual/update',
-                id: visual.id,
-                patch: { title: { textStyle } },
-              })
-            }}
-          />
-        </div>
+      content: context ? (
+        <VisualFormat
+          context={context}
+          sectionKey={openSections[context.visual.kind]}
+          onSectionChange={(key) =>
+            setOpenSections({ ...openSections, [context.visual.kind]: key })
+          }
+          onUpdate={(patch) =>
+            dispatch({ type: 'visual/update', id: context.visual.id, patch })
+          }
+        />
       ) : (
         <EmptyState
           description="Select a visual to change its look."
@@ -84,9 +88,30 @@ function InspectorPanel({ layout }: InspectorPanelProps) {
       value: 'format',
     },
   ]
+
   return (
     <Panel label="Inspector" layout={layout} side="end">
-      <Tabs items={tabs} label="Inspector" value={tab} onValueChange={setTab} />
+      <header className="inspector-head">
+        <h1 className="inspector-title">
+          {context
+            ? getVisualTitle(context.visual, context.setup.data)
+            : 'Dashboard'}
+        </h1>
+        {type ? (
+          <span className="inspector-type">
+            <type.icon size={14} />
+            {type.label}
+          </span>
+        ) : null}
+      </header>
+      <FormProvider value={FORM_ENVIRONMENT}>
+        <Tabs
+          items={tabs}
+          label="Inspector"
+          value={tab}
+          onValueChange={setTab}
+        />
+      </FormProvider>
     </Panel>
   )
 }

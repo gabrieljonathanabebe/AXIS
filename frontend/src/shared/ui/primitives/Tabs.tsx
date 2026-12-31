@@ -7,10 +7,11 @@ import type { LucideIcon } from 'lucide-react'
 import type { KeyboardEvent, ReactNode } from 'react'
 
 // ===== TYPES =================================================================
-/** One view behind a tab; the icon only decorates the label. */
+/** One view behind a tab, dimmed while it shows something hidden. */
 export type TabItem<TValue extends string> = {
   content: ReactNode
   icon: LucideIcon
+  isDimmed?: boolean
   label: string
   value: TValue
 }
@@ -19,23 +20,27 @@ type TabsProps<TValue extends string> = {
   items: TabItem<TValue>[]
   label: string
   value: TValue
+  variant?: 'icon' | 'text'
   onValueChange: (value: TValue) => void
 }
 
 // ===== COMPONENT =============================================================
 /**
  * Switches between views of a panel. The arrow keys, Home and End move
- * along the tabs and open them at once; a hidden view keeps its state.
- * @param props Tabs with their views, name, open tab and handler.
+ * along the tabs and open them at once; a hidden view keeps its state. In
+ * a row of icons the name of a tab is its tooltip.
+ * @param props Tabs with their views, name, open tab, look and handler.
  */
 function Tabs<TValue extends string>({
   items,
   label,
   value,
+  variant = 'text',
   onValueChange,
 }: TabsProps<TValue>) {
   const id = useId()
   const listRef = useRef<HTMLDivElement | null>(null)
+  const isIconRow = variant === 'icon'
 
   /**
    * Opens the tab a key leads to and moves the focus there.
@@ -56,7 +61,7 @@ function Tabs<TValue extends string>({
     <div className="tabs">
       <div
         aria-label={label}
-        className="tabs-list"
+        className={`tabs-list tabs-list-${variant}`}
         ref={listRef}
         role="tablist"
         onKeyDown={handleKeyDown}
@@ -66,19 +71,22 @@ function Tabs<TValue extends string>({
           return (
             <Button
               aria-controls={`${id}-${item.value}-panel`}
+              aria-label={item.label}
               aria-selected={isSelected}
-              className="tabs-tab"
+              className={item.isDimmed ? 'tabs-tab is-dimmed' : 'tabs-tab'}
               id={`${id}-${item.value}-tab`}
               isActive={isSelected}
+              kind={variant}
               role="tab"
               size="sm"
               tabIndex={isSelected ? 0 : -1}
+              title={isIconRow ? item.label : undefined}
               variant="ghost"
               onClick={() => onValueChange(item.value)}
               key={item.value}
             >
               <item.icon size={14} />
-              {item.label}
+              {isIconRow ? null : item.label}
             </Button>
           )
         })}

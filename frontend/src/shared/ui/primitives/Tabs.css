@@ -5,16 +5,24 @@
   min-height: 0;
 }
 
-/* Head of the panel: equal tabs over a line. No track behind them, that
-   is the look of a segmented control, which changes a value. */
+/* Tabs over a line. No track behind them, that is the look of a segmented
+   control, which changes a value. */
 .tabs-list {
   flex: none;
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
+  display: flex;
   gap: var(--space-1);
   padding: var(--space-2);
   border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+/* Head of a panel: equal tabs across it. */
+.tabs-list-text > .tabs-tab {
+  flex: 1;
+}
+
+/* Seven icons fit next to each other in the narrowest panel. */
+.tabs-list-icon {
+  gap: calc(var(--space-1) / 2);
 }
 
 .tabs-tab {
@@ -30,10 +38,22 @@
   outline: var(--border-width-thick) solid var(--color-border-accent);
 }
 
+.tabs-tab.is-dimmed {
+  opacity: 0.45;
+}
+
 .tabs-panel {
   flex: 1;
   min-height: 0;
   padding: var(--space-2);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* Tabs inside a tab reach its edges and scroll below their own row. */
+.tabs-panel:has(> .tabs) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
 }
