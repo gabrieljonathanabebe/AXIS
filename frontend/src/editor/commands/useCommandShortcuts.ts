@@ -23,8 +23,8 @@ function matchesShortcut(
 // ===== HOOK ==================================================================
 /**
  * Runs commands by keyboard, anywhere but in a text field; those for a
- * visual only with the focus on the canvas. In a hidden workspace the
- * shortcuts rest.
+ * visual only with the focus on the canvas, and once per press: a held key
+ * would go on with the neighbor. In a hidden workspace the shortcuts rest.
  * @param commands Commands of the editor.
  */
 export function useCommandShortcuts(commands: EditorCommands): void {
@@ -41,7 +41,9 @@ export function useCommandShortcuts(commands: EditorCommands): void {
     })
     if (command?.isEnabled) {
       event.preventDefault()
-      command.run()
+      if (command.scope === 'global' || !event.repeat) {
+        command.run()
+      }
     }
   })
 
