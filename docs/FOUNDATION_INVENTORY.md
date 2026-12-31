@@ -1662,7 +1662,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `MAX_SHADOW_OFFSET` | Konstante, intern | zieht um | als Grenzen in die `GroupForm`                 | S11   | manuell |
 | `EffectEditor`      | Komponente        | entfällt | Popover zeichnet die `GroupForm` des Schattens | S11   | manuell |
 
-**`FormatPanel.css`** – **ersetzt** → CSS von `InspectorPanel` und `Section` (S11)<br>Ziel: keine eigene Datei (CSS von `editor/InspectorPanel` und `shared/ui/form/Section`)
+**`FormatPanel.css`** – **ersetzt** → CSS von `Tabs`, `Section` und `Group` (S11)<br>Ziel: keine eigene Datei (CSS von `shared/ui/primitives/Tabs`, `shared/ui/form/Section` und `shared/ui/form/Group`)
 
 **`FormatPanel.tsx`** – **ersetzt** → `InspectorPanel` (editor/) und `VisualFormat` mit seinen Sections (S5, S11)<br>Ziel: keine eigene Datei (`editor/InspectorPanel.tsx` und `visuals/VisualFormat.tsx`)
 
@@ -1772,7 +1772,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `SelectControlProps`   | Typ, intern | bleibt | `kind: 'select'` | S11   | manuell |
 | `SelectControl`        | Komponente  | bleibt | `kind: 'select'` | S11   | manuell |
 
-**`VisibilityControl.tsx`** – **bleibt** → das Auge im Kopf von Section und Group (S5)<br>Ziel: `shared/ui/form/VisibilityControl.tsx`
+**`VisibilityControl.tsx`** – **bleibt** → das Auge einer Section (in der Reihe der Teile) und einer Group (im Kopf) (S5)<br>Ziel: `shared/ui/form/VisibilityControl.tsx`
 
 | Symbol                   | Art         | Urteil | Ziel           | Stück | Quelle  |
 | ------------------------ | ----------- | ------ | -------------- | ----- | ------- |
@@ -1923,12 +1923,12 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`Group.tsx`** – **zieht um** → nach `form/`: zeichnet nur eine `GroupForm`, ohne `children`, `collapsible`, `icon` (S11)<br>Ziel: `shared/ui/form/Group.tsx`
 
-| Symbol             | Art         | Urteil   | Ziel                                                              | Stück    | Quelle  |
-| ------------------ | ----------- | -------- | ----------------------------------------------------------------- | -------- | ------- |
-| `FormatVisibility` | Typ         | entfällt | `eye` in der Form                                                 | S5, S11  | manuell |
-| `GroupProps`       | Typ, intern | bleibt   | `form` mit Wert und `onChange`; kein `children`                   | S11      | manuell |
-| `GroupHeadProps`   | Typ         | bleibt   | Kopf von Section und Group                                        | S11      | manuell |
-| `Group`            | Komponente  | bleibt   | zeichnet eine `GroupForm`: Kopf (Titel, Auge, Auto/eigen), Zeilen | S10, S11 | manuell |
+| Symbol             | Art         | Urteil    | Ziel                                                              | Stück    | Quelle  |
+| ------------------ | ----------- | --------- | ----------------------------------------------------------------- | -------- | ------- |
+| `FormatVisibility` | Typ         | entfällt  | `eye` in der Form                                                 | S5, S11  | manuell |
+| `GroupProps`       | Typ, intern | bleibt    | `form` mit Wert und `onChange`; kein `children`                   | S11      | manuell |
+| `GroupHeadProps`   | Typ         | umbenannt | `FormHeadProps`: Kopf einer Group                                 | S11      | manuell |
+| `Group`            | Komponente  | bleibt    | zeichnet eine `GroupForm`: Kopf (Titel, Auge, Auto/eigen), Zeilen | S10, S11 | manuell |
 
 **`LayoutGroup.tsx`** – **ersetzt** → Group „Layout“ je Section: Eintrag ohne `key` mit `position`, `anchor`, `size`, `spacing` (Daten) (S11)<br>Ziel: keine eigene Datei (Group „Layout“ je Section (Eintrag ohne `key`))
 
