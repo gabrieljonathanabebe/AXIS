@@ -32,7 +32,7 @@ const SCHEME_COLORS: Record<ColorScheme, Omit<StyleColors, 'accent'>> = {
     border: '#94A3B8',
     gridLine: '#E2E8F0',
     inactive: '#8B95A7',
-    text: '#EEF4FF',
+    text: '#DFE3EA',
     textMuted: '#A7AFBD',
   },
   light: {
@@ -40,7 +40,7 @@ const SCHEME_COLORS: Record<ColorScheme, Omit<StyleColors, 'accent'>> = {
     border: '#64748B',
     gridLine: '#334155',
     inactive: '#98A2B3',
-    text: '#101828',
+    text: '#27303F',
     textMuted: '#667085',
   },
 }

@@ -10,7 +10,7 @@
 }
 
 .grid-item:hover {
-  outline-color: var(--color-border-default);
+  outline-color: color-mix(in srgb, var(--color-selection) 50%, transparent);
 }
 
 /* Above its neighbors, so none covers the frame or the handles. */

@@ -47,7 +47,7 @@ export function createEChartOption(context: EChartOptionContext): EChartRender {
   // ===== CONSTANTS ===========================================================
   const { animate, appearance, data, hiddenNames, selection, style, visualId } =
     context
-  const { color } = appearance.marks
+  const { color, labels } = appearance.marks
   const plot = createPlot(context)
 
   // ===== OPTION ==============================================================
@@ -61,8 +61,10 @@ export function createEChartOption(context: EChartOptionContext): EChartRender {
       data.colorMode === 'categorical'
         ? (color.palette ?? style.palette)
         : [createColor(color.single) ?? ''],
-    grid: data.type.coordinates === 'radial' ? undefined : createGridOption(),
+    grid:
+      data.type.coordinates === 'radial' ? undefined : createGridOption(labels),
     legend: createLegendOption(hiddenNames),
+    media: plot.media,
     series: plot.series,
     toolbox: { show: false },
     tooltip: createTooltipOption(appearance.tooltip, data.type),

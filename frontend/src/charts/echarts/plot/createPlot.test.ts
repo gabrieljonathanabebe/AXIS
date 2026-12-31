@@ -133,12 +133,12 @@ describe('createPlot, labels outside a pie', () => {
   const encoding = { x: 'country', y: 'revenue' }
   const outside = { placement: 'right', visible: true } as const
 
-  it('shrinks the pie and lines the labels up along their lines', () => {
+  it('keeps room for the labels and lines them up along their lines', () => {
     const series = getPieSeries(createInput('pie', encoding, outside))
-    expect(series.radius).toEqual([0, '55%'])
+    expect(series).toMatchObject({ left: 39, right: 39 })
     expect(series.label).toMatchObject({
       alignTo: 'labelLine',
-      bleedMargin: 8,
+      bleedMargin: -39,
       position: 'outer',
     })
     expect(series.labelLayout).toEqual({ hideOverlap: true })
@@ -146,18 +146,28 @@ describe('createPlot, labels outside a pie', () => {
     expect(series.minShowLabelAngle).toBe(6)
   })
 
-  it('shrinks the hole of a donut with it', () => {
-    const series = getPieSeries(createInput('donut', encoding, outside))
-    const innerRadius = (42 * 55) / 68
-    expect(series.radius).toEqual([`${innerRadius}%`, '55%'])
+  it('hides the labels and their room on a narrow canvas', () => {
+    const [narrow, wide] =
+      createPlot(createInput('pie', encoding, outside)).media ?? []
+    expect(narrow).toMatchObject({
+      option: { series: [{ label: { show: false }, left: 0, right: 0 }] },
+      query: { maxWidth: 178 },
+    })
+    expect(wide).toMatchObject({
+      option: { series: [{ label: { show: true }, left: 39, right: 39 }] },
+    })
   })
 
   it.each([
     ['inside', { placement: 'inside', visible: true }],
     ['hidden', { visible: false }],
-  ] as const)('keeps the full radius with labels %s', (_, labels) => {
-    const series = getPieSeries(createInput('pie', encoding, labels))
-    expect(series.radius).toEqual([0, '68%'])
-    expect(series.label).toMatchObject({ position: 'inside' })
+  ] as const)('keeps no room with labels %s', (_, labels) => {
+    const input = createInput('pie', encoding, labels)
+    expect(getPieSeries(input)).toMatchObject({
+      label: { position: 'inside' },
+      left: 0,
+      right: 0,
+    })
+    expect(createPlot(input).media).toBeUndefined()
   })
 })

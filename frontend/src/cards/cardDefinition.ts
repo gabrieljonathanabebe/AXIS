@@ -61,12 +61,12 @@ export const DEFAULT_CARD_APPEARANCE: CardAppearance = {
     alignment: 'start',
     caption: {
       ...DEFAULT_TITLE,
-      textStyle: { ...DEFAULT_TITLE.textStyle, fontSize: 13 },
+      textStyle: { ...DEFAULT_TITLE.textStyle, fontSize: 12 },
     },
     numberFormat: { ...DEFAULT_NUMBER_FORMAT, compact: true },
     textStyle: {
       color: { hex: null, opacity: 1 },
-      fontFace: 'bold',
+      fontFace: 'semibold',
       fontSize: 40,
     },
   },
@@ -93,7 +93,7 @@ export const cardDefinition: VisualDefinition<Card, ResolvedCardData> = {
   pluralLabel: 'Cards',
   icon: RectangleHorizontal,
   types: cardTypeDefinitions,
-  defaultSize: { height: 21, width: 15 },
+  defaultSize: { height: 16, width: 15 },
   minSize: { height: 15, width: 10 },
   defaultData: DEFAULT_CARD_DATA,
   defaultAppearance: DEFAULT_CARD_APPEARANCE,

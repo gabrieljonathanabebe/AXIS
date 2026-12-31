@@ -32,7 +32,7 @@ export const DEFAULT_TITLE: Title = {
   textStyle: {
     color: { hex: null, opacity: 1 },
     fontFace: 'medium',
-    fontSize: 14,
+    fontSize: 13,
   },
   visible: true,
   wrap: false,

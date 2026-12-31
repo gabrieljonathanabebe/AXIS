@@ -20,11 +20,13 @@ export type PlotInput = {
 }
 
 /**
- * The data part of the option: series, axes and color scale, and the
- * entries of the legend the chart shows as HTML.
+ * The data part of the option: series, axes and color scale, what changes
+ * with the size of the canvas, and the entries of the legend the chart
+ * shows as HTML.
  */
 export type PlotOption = {
   legend: LegendEntry[]
+  media?: EChartsOption['media']
   series: NonNullable<EChartsOption['series']>
   visualMap?: EChartsOption['visualMap']
   xAxis?: EChartsOption['xAxis']

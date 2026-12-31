@@ -1,7 +1,7 @@
 .visual-picker {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-1);
 }
 
 .visual-picker-title {
@@ -10,8 +10,11 @@
   font-size: var(--font-size-xs);
 }
 
+/* The margin takes back the room around the icons, so they line up with
+   the title above. */
 .visual-picker-types {
   display: grid;
   grid-template-columns: repeat(5, max-content);
   gap: var(--space-1);
+  margin-inline: -10px;
 }
