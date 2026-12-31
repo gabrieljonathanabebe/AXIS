@@ -67,11 +67,11 @@ h2 {
   letter-spacing: -0.01em;
 }
 
-/* Pill shape of `Button` and `TextInput`: background, thin border,
-   round ends. Here, before the components, so they can change it. */
+/* Quiet surface of buttons and fields with a text or value. Its line shows
+   only with the focus, but always keeps its room, so nothing moves. Here,
+   before the components, so they can change it. */
 .pill {
   background: var(--color-surface-default);
-  border: var(--border-width-thin) solid;
-  border-color: var(--control-border-color, var(--color-border-subtle));
-  border-radius: var(--radius-pill);
+  border: var(--border-width-thin) solid transparent;
+  border-radius: var(--radius-sm);
 }

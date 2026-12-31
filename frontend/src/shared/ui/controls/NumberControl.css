@@ -1,0 +1,29 @@
+.number-control {
+  display: grid;
+  grid-template-columns: var(--space-8) minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+/* The icon is the handle: dragging it sideways changes the number. */
+.number-control-handle {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--color-text-secondary);
+  outline: none;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.number-control-handle:hover {
+  color: var(--color-text-primary);
+}
+
+/* The number brings the room to its right; the unit moves closer. */
+.number-control-unit {
+  margin-left: calc(-1 * var(--space-1));
+  padding-right: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}

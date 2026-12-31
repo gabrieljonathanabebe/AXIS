@@ -1,8 +1,10 @@
-import { Blocks, Paintbrush } from 'lucide-react'
+import { ALargeSmall, Blocks, Paintbrush } from 'lucide-react'
 import { useState } from 'react'
 
+import NumberControl from '@/shared/ui/controls/NumberControl'
 import EmptyState from '@/shared/ui/display/EmptyState'
 import Panel from '@/shared/ui/display/Panel'
+import { findVisual } from '@/visuals/visual'
 import Tabs from './Tabs'
 import { useEditor } from './useEditor'
 
@@ -14,6 +16,17 @@ type InspectorTab = 'format' | 'setup'
 
 type InspectorPanelProps = { layout: PanelLayout }
 
+// ===== CONSTANTS =============================================================
+/** Stands in for the format tab until it draws all parts of a visual. */
+const TITLE_SIZE_CONTROL_FORM = {
+  icon: ALargeSmall,
+  kind: 'number',
+  label: 'Size',
+  max: 20,
+  min: 11,
+  unit: 'px',
+} as const
+
 // ===== COMPONENT =============================================================
 /**
  * Right panel: data and look of the active visual. While none is active,
@@ -21,7 +34,9 @@ type InspectorPanelProps = { layout: PanelLayout }
  * tabs always stay, and so does the choice between them.
  */
 function InspectorPanel({ layout }: InspectorPanelProps) {
-  const { activeVisualId } = useEditor().state
+  const { dispatch, state } = useEditor()
+  const { activeVisualId, dashboard } = state
+  const visual = findVisual(dashboard.visuals, activeVisualId)
   const [tab, setTab] = useState<InspectorTab>('setup')
   const tabs: TabItem<InspectorTab>[] = [
     {
@@ -41,9 +56,25 @@ function InspectorPanel({ layout }: InspectorPanelProps) {
       value: 'setup',
     },
     {
-      content: (
+      content: visual ? (
+        <div className="control" style={{ width: 120 }}>
+          <span className="control-label">{TITLE_SIZE_CONTROL_FORM.label}</span>
+          <NumberControl
+            form={TITLE_SIZE_CONTROL_FORM}
+            value={visual.title.textStyle.fontSize}
+            onChange={(fontSize) => {
+              const textStyle = { ...visual.title.textStyle, fontSize }
+              dispatch({
+                type: 'visual/update',
+                id: visual.id,
+                patch: { title: { textStyle } },
+              })
+            }}
+          />
+        </div>
+      ) : (
         <EmptyState
-          description="The look of the visual or the dashboard will appear here."
+          description="Select a visual to change its look."
           size="sm"
           title="Format"
         />

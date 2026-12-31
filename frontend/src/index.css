@@ -18,6 +18,8 @@
 @import './shared/ui/primitives/TextInput.css';
 @import './shared/ui/display/Panel.css';
 @import './shared/ui/display/Toolbar.css';
+@import './shared/ui/form/Control.css';
+@import './shared/ui/controls/NumberControl.css';
 
 @import './style/StylePreview.css';
 @import './charts/appearance/marks/PalettePreview.css';

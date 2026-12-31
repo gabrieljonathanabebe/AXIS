@@ -13,13 +13,12 @@
 }
 
 .text-input:hover {
-  border-color: var(--color-border-default);
+  background: var(--color-surface-hover);
 }
 
 .text-input:focus {
   border-color: var(--color-accent);
   outline: none;
-  box-shadow: var(--shadow-accent);
 }
 
 .text-input:disabled {

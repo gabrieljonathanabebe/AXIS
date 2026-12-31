@@ -12,6 +12,7 @@
 
   --control-height-xs: 22px;
   --control-height-sm: 28px;
+  --color-control-handle: #ffffff;
   --row-gap: var(--space-1);
   --row-icon-width: 24px;
   --row-lead-width: 56px;
