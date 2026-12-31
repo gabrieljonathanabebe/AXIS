@@ -7,7 +7,7 @@ import Panel from '@/shared/ui/display/Panel'
 import { FormProvider } from '@/shared/ui/form/formEnvironment'
 import Tabs from '@/shared/ui/primitives/Tabs'
 import { useVisualEnvironment } from '@/visuals/definition/useVisualEnvironment'
-import { findVisual, getVisualTitle } from '@/visuals/visual'
+import { findVisual } from '@/visuals/visual'
 import VisualFormat from '@/visuals/VisualFormat'
 import { createFormContext } from '@/visuals/visualSections'
 import { useEditor } from './useEditor'
@@ -45,7 +45,6 @@ function InspectorPanel({ layout }: InspectorPanelProps) {
   )
   const context =
     visual && createFormContext(visual, dataset?.fields ?? [], style)
-  const type = context?.setup.type
 
   const tabs: TabItem<InspectorTab>[] = [
     {
@@ -91,19 +90,6 @@ function InspectorPanel({ layout }: InspectorPanelProps) {
 
   return (
     <Panel label="Inspector" layout={layout} side="end">
-      <header className="inspector-head">
-        <h1 className="inspector-title">
-          {context
-            ? getVisualTitle(context.visual, context.setup.data)
-            : 'Dashboard'}
-        </h1>
-        {type ? (
-          <span className="inspector-type">
-            <type.icon size={14} />
-            {type.label}
-          </span>
-        ) : null}
-      </header>
       <FormProvider value={FORM_ENVIRONMENT}>
         <Tabs
           items={tabs}

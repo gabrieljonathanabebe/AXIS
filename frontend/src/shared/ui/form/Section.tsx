@@ -1,5 +1,4 @@
 import { createParts, getBlock } from './createParts'
-import FormHead from './FormHead'
 import Group from './Group'
 
 import type { LucideIcon } from 'lucide-react'
@@ -10,8 +9,8 @@ import type { AnyGroupForm, AnyLimits, BooleanKeyOf, GroupEntry } from './Group'
 // ===== TYPES =================================================================
 /**
  * Describes one section of the format tab, e.g. the legend: its groups in
- * the order they stand in, its icon in the row of parts, and the eye in
- * its head if it has one.
+ * the order they stand in, its icon in the row of parts, and its eye
+ * if it has one.
  */
 export type SectionForm<
   T,
@@ -58,40 +57,33 @@ type SectionProps = {
 
 // ===== COMPONENT =============================================================
 /**
- * One section of the format tab: its name with the eye, then its groups. A
- * hidden section keeps them, dimmed and out of reach. If it is just one
- * block, its rows stand right below the name.
+ * The groups of one section of the format tab. Its name and its eye stand in
+ * the row of icons above it. A hidden section keeps its groups, dimmed and
+ * out of reach. If it is just one block, its rows stand without a head.
  * @param props Form, value and what the form reads around it.
  */
 function Section({ context, form, part }: SectionProps) {
-  const { eye, groups, title } = form
+  const { eye, groups } = form
   const block = getBlock(part)
   const getPart = createParts(part)
   const isOneBlock = groups.length === 1 && !groups[0].key
   return (
-    <section aria-label={title} className="section">
-      <FormHead
-        eye={eye ? getPart(eye) : undefined}
-        level="section"
-        title={title}
-      />
-      <div className="section-groups" inert={eye !== undefined && !block[eye]}>
-        {groups
-          .filter(({ when }) => when?.(context.setup) ?? true)
-          .map(({ form, key, limits, title }) => (
-            <Group
-              context={context}
-              form={form}
-              limits={
-                typeof limits === 'function' ? limits(block, context) : limits
-              }
-              part={key ? getPart(key) : part}
-              title={isOneBlock ? undefined : title}
-              key={key ?? title}
-            />
-          ))}
-      </div>
-    </section>
+    <div className="section" inert={eye !== undefined && !block[eye]}>
+      {groups
+        .filter(({ when }) => when?.(context.setup) ?? true)
+        .map(({ form, key, limits, title }) => (
+          <Group
+            context={context}
+            form={form}
+            limits={
+              typeof limits === 'function' ? limits(block, context) : limits
+            }
+            part={key ? getPart(key) : part}
+            title={isOneBlock ? undefined : title}
+            key={key ?? title}
+          />
+        ))}
+    </div>
   )
 }
 

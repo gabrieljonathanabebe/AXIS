@@ -1,10 +1,4 @@
-.section,
-.section-groups {
-  display: grid;
-  gap: var(--space-3);
-}
-
 /* The section is hidden on the page: its groups stay, but rest. */
-.section-groups[inert] {
+.section[inert] {
   opacity: 0.45;
 }

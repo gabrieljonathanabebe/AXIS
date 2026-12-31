@@ -214,7 +214,6 @@ function Group({ title, ...source }: GroupProps) {
       {title ? (
         <FormHead
           eye={form.eye ? createParts(part)(form.eye) : undefined}
-          level="group"
           title={title}
         />
       ) : null}

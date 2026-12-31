@@ -36,7 +36,6 @@
 @import './editor/GridItem.css';
 @import './editor/VisualHandles.css';
 @import './editor/VisualMenu.css';
-@import './editor/InspectorPanel.css';
 @import './app/App.css';
 @import './app/NavigationRail.css';
 @import './app/workspaces/Workspace.css';

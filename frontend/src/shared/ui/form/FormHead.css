@@ -16,6 +16,8 @@
   white-space: nowrap;
 }
 
-.form-head-section > .form-head-title {
-  font-size: var(--font-size-sm);
+/* The icon ends where the controls below it end, centered in its button. */
+.form-head > .icon-button {
+  margin-right: calc(-1 * var(--space-1));
+  padding: 0;
 }
