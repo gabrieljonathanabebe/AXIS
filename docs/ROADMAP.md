@@ -44,8 +44,8 @@ In dieser Reihenfolge nach dem Umbau:
    kleines Testset typischer Anfragen.
 8. **Persistenz:** `.cevyn`-Datei mit Version und Migrationen
    (`Dashboard.version`), Autosave; Feldrollen zum Datensatz (#29),
-   Scroll und Fokus beim Laden (#27, #28). Vorher den App-Namen
-   festlegen (#113), weil er in Dateiendung und Format eingeht.
+   Scroll beim Laden (#27). Vorher den App-Namen festlegen (#113), weil
+   er in Dateiendung und Format eingeht.
 9. **Alpha-Infrastruktur und Vollbild:** Docker-Images, CI ruft
    `scripts/check.sh` (vorher `package-lock.json` neu erzeugen),
    Zugangsschutz, Limits, Datenschutz-Hinweis, Vollbild zum Analysieren

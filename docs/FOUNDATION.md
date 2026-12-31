@@ -3050,9 +3050,9 @@ Später     Verweis auf den Milestone „MVP“ und die Issues
 
 **Issues:**
 
-- Der Umbau schließt per `Fixes #…`: #35 (Slice 12, `Activity`), #58
-  (Slice 14), #40 (Slice 16, strenge Prüfung), #12 und #49 (Slice 17),
-  #33, #37, #44 (Slice 18).
+- Der Umbau schließt per `Fixes #…`: #35 (Slice 12, `Activity`), #28
+  (Slice 13), #58 (Slice 14), #40 (Slice 16, strenge Prüfung), #12 und
+  #49 (Slice 17), #33, #37, #44 (Slice 18).
 - Der Doku-PR schließt #8 (den Format-Modus gibt es nicht mehr) und #10
   (Vitest läuft, jeder Slice bringt Tests) und legt Issues an: je Thema
   aus „Nach dem Alpha“ und die Wahl des App-Namens.
@@ -3161,6 +3161,10 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   eine Anfrage ab, endet sie beim Wechsel des Tabs oder Workspace und beim
   Einklappen. Eine laufende Antwort von Ask Cevyn (17) und ein laufender
   Upload im Datasets-Workspace (16) sollen das überleben.
+- **Zurück aus dem Datasets-Workspace, mit Slice 16:** `<Activity>` startet
+  die Effects neu, und `GridItem` holt dann den Fokus auf das aktive Visual
+  und scrollt es ins Bild. Die Page soll an ihrer Stelle bleiben und der
+  Fokus in der Leiste.
 - **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
   (Liste, Profil, Tabelle, Upload, Feldrollen). Das Fundament legt nur
   die Orte seiner Dateien und die Schnittstelle zu den Visuals fest
