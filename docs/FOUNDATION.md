@@ -2289,21 +2289,21 @@ frei, damit nichts springt. Höhe 28 px, Schrift 12 px, Einheit hinten.
 
 **Tokens** in `themes.css`. Von Hand gesetzt sind 13 je Theme:
 
-| Token                     | dunkel                       | hell                       |
-| ------------------------- | ---------------------------- | -------------------------- |
-| `--color-background`      | `#1b1c20`                    | `#f7f8fa`                  |
-| `--color-surface-default` | `rgba(255, 255, 255, 0.065)` | `rgba(47, 72, 103, 0.075)` |
-| `--color-surface-hover`   | `rgba(255, 255, 255, 0.09)`  | `rgba(47, 72, 103, 0.11)`  |
-| `--color-surface-active`  | `rgba(255, 255, 255, 0.12)`  | `rgba(47, 72, 103, 0.16)`  |
-| `--color-surface-overlay` | `#292b30`                    | `#ffffff`                  |
-| `--color-text-primary`    | `#dfe3ea`                    | `#27303f`                  |
-| `--color-text-secondary`  | wie bisher                   | wie bisher                 |
-| `--color-border-subtle`   | wie bisher                   | wie bisher                 |
-| `--color-border-default`  | wie bisher                   | wie bisher                 |
-| `--color-accent`          | `#4c9dff`                    | `#0a6fd0`                  |
-| `--color-danger`          | wie bisher                   | wie bisher                 |
-| `--color-scrollbar`       | wie bisher                   | wie bisher                 |
-| `--shadow-sm`             | wie bisher                   | wie bisher                 |
+| Token                     | dunkel                       | hell                      |
+| ------------------------- | ---------------------------- | ------------------------- |
+| `--color-background`      | `#1b1c20`                    | `#f7f8fa`                 |
+| `--color-surface-default` | `rgba(255, 255, 255, 0.065)` | `rgba(47, 72, 103, 0.12)` |
+| `--color-surface-hover`   | `rgba(255, 255, 255, 0.09)`  | `rgba(47, 72, 103, 0.16)` |
+| `--color-surface-active`  | `rgba(255, 255, 255, 0.12)`  | `rgba(47, 72, 103, 0.2)`  |
+| `--color-surface-overlay` | `#292b30`                    | `#ffffff`                 |
+| `--color-text-primary`    | `#dfe3ea`                    | `#27303f`                 |
+| `--color-text-secondary`  | wie bisher                   | wie bisher                |
+| `--color-border-subtle`   | wie bisher                   | wie bisher                |
+| `--color-border-default`  | wie bisher                   | wie bisher                |
+| `--color-accent`          | `#4c9dff`                    | `#0a6fd0`                 |
+| `--color-danger`          | wie bisher                   | wie bisher                |
+| `--color-scrollbar`       | wie bisher                   | wie bisher                |
+| `--shadow-sm`             | wie bisher                   | wie bisher                |
 
 - **Berechnet, einmal für beide Themes** (`color-mix` oder `var`):
   `--color-selection` (der Akzent der App), `--color-accent-soft`,
