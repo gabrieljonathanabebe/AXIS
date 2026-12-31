@@ -42,16 +42,13 @@ export function getDefaultCardCaption({
 /**
  * Caption a card shows. An active selection always stands in front, also
  * of an own text, so a filtered number never looks like the total.
- * @param text Own text of the caption, or null for the default.
- * @param data Resolved data of the card.
+ * @param caption Text of the caption, its own or the default.
  * @param selection Active selection, or null when nothing is selected.
  * @returns E.g. "Germany · Sum of revenue".
  */
 export function getCardCaption(
-  text: string | null,
-  data: ResolvedCardData,
+  caption: string,
   selection: DataSelection | null,
 ): string {
-  const caption = text ?? getDefaultCardCaption(data)
   return selection ? `${getSelectionHint(selection)} · ${caption}` : caption
 }

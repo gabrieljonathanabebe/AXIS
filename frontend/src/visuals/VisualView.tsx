@@ -5,7 +5,6 @@ import { resolveContainer } from './container'
 import { useVisualEnvironment } from './definition/useVisualEnvironment'
 import { getVisualDefinition } from './registry'
 import { resolveTitle } from './titleSection'
-import { getVisualTitle } from './visual'
 import VisualTitle from './VisualTitle'
 
 import type { SurfaceStyle } from '@/shared/blocks/surface'
@@ -32,7 +31,9 @@ type VisualViewStyle = SurfaceStyle &
  */
 function VisualView({ titleEditing, visual, onSelectData }: VisualViewProps) {
   const { dataset, style } = useVisualEnvironment(visual.data.datasetId)
-  const { Content, resolveData } = getVisualDefinition(visual.kind)
+  const { Content, getDefaultTitle, resolveData } = getVisualDefinition(
+    visual.kind,
+  )
   const container = resolveContainer(visual.container, style)
   const data = resolveData(visual, dataset?.fields ?? [])
   const viewStyle: VisualViewStyle = {
@@ -45,8 +46,7 @@ function VisualView({ titleEditing, visual, onSelectData }: VisualViewProps) {
       <SurfaceLayers surface={container}>
         <VisualTitle
           editing={titleEditing}
-          text={getVisualTitle(visual, data)}
-          title={resolveTitle(visual.title, style)}
+          title={resolveTitle(visual.title, getDefaultTitle(data), style)}
         />
         <div className="visual-content">
           <ErrorBoundary>

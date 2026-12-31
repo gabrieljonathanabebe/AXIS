@@ -94,14 +94,3 @@ export function findVisual(
 ): Visual | null {
   return visuals.find((visual) => visual.id === id) ?? null
 }
-
-/**
- * The title a visual shows: its own text, else the default of its kind.
- * @param visual Visual with the title.
- * @param data Its data, resolved by the blueprint of its kind.
- * @returns E.g. "Sum of revenue by month".
- */
-export function getVisualTitle(visual: Visual, data: unknown): string {
-  const { getDefaultTitle } = getVisualDefinition(visual.kind)
-  return visual.title.text ?? getDefaultTitle(data)
-}

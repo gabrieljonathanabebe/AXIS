@@ -99,7 +99,7 @@ export const cardDefinition: VisualDefinition<Card, ResolvedCardData> = {
   defaultData: DEFAULT_CARD_DATA,
   defaultAppearance: DEFAULT_CARD_APPEARANCE,
   resolveData: resolveCardData,
-  resolveAppearance: (card, _data, style) => resolveCardAppearance(card, style),
+  resolveAppearance: resolveCardAppearance,
   getDefaultTitle: getDefaultCardTitle,
   Content: CardContent,
   sections: [VALUE_SECTION_FORM],

@@ -48,8 +48,8 @@ function CardContent({ visual: card }: VisualContentProps<Card>) {
     [dataset, storedData],
   )
   const { value } = useMemo(
-    () => resolveCardAppearance({ appearance: storedAppearance }, style),
-    [storedAppearance, style],
+    () => resolveCardAppearance({ appearance: storedAppearance }, data, style),
+    [data, storedAppearance, style],
   )
   const { error, isLoading, result } = useCardResult(dataset, data, selection)
 
@@ -82,7 +82,7 @@ function CardContent({ visual: card }: VisualContentProps<Card>) {
       </div>
       {value.caption.visible ? (
         <div className="card-caption" style={getTitleCss(value.caption)}>
-          {getCardCaption(value.caption.text, data, selection)}
+          {getCardCaption(value.caption.text ?? '', selection)}
         </div>
       ) : null}
     </div>

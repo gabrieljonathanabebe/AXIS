@@ -42,11 +42,9 @@ const KEPT_NULLS = [
     `${axis}.labels.tickCount`,
     `${axis}.range.max`,
     `${axis}.range.min`,
-    `${axis}.title.text`,
   ]),
   'colorScale.labels.dateFormat',
   'colorScale.labels.tickCount',
-  'colorScale.title.text',
   ...NUMBER_PLACES.flatMap((place) => [
     `${place}.numberFormat.decimals`,
     `${place}.numberFormat.type`,

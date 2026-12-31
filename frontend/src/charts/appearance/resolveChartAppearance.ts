@@ -1,3 +1,7 @@
+import {
+  getDefaultAxisTitle,
+  getDefaultColorScaleTitle,
+} from '@/charts/data/getChartTitle'
 import { fillColor } from '@/shared/blocks/color'
 import { fillTextStyle } from '@/shared/blocks/textStyle'
 import { fillTitle } from '@/shared/blocks/title'
@@ -82,11 +86,13 @@ function fillLabels(labels: AxisLabels, hex: string): AxisLabels {
 /**
  * Resolves an axis: texts muted, line and gridlines in their colors.
  * @param axis Axis as stored.
+ * @param defaultTitle Its title while it has none of its own.
  * @param colors Colors of the style.
  * @returns The axis without null from the style.
  */
 function resolveAxis(
   axis: AxisAppearance,
+  defaultTitle: string,
   colors: StyleColors,
 ): AxisAppearance {
   return {
@@ -94,7 +100,7 @@ function resolveAxis(
     gridLines: fillStroke(axis.gridLines, colors.gridLine),
     labels: fillLabels(axis.labels, colors.textMuted),
     line: fillStroke(axis.line, colors.axis),
-    title: fillTitle(axis.title, colors.textMuted),
+    title: fillTitle(axis.title, defaultTitle, colors.textMuted),
   }
 }
 
@@ -130,24 +136,33 @@ function resolveMarks(
 /**
  * Fills in what a chart leaves to its type or the style; a value of its
  * own wins. What stays null means the same when drawn: the data color of
- * fill, line and area, bounds and tick count from the data, the name of
- * the field as a title, points only when few (11.5).
+ * fill, line and area, bounds and tick count from the data, points only
+ * when few (11.5).
  * @param chart Chart as stored; only its appearance counts.
- * @param data Resolved data, e.g. for the type.
+ * @param data Resolved data, for the type and the default titles.
  * @param style Resolved style of the dashboard.
  * @returns The appearance to draw and to show behind Auto.
  */
 export function resolveChartAppearance(
   { appearance }: Pick<Chart, 'appearance'>,
-  { type }: ResolvedChartData,
+  data: ResolvedChartData,
   style: ResolvedStyle,
 ): ChartAppearance {
   const { colorScale, legend, marks, tooltip } = appearance
+  const { type } = data
   const { colors } = style
   return {
     marks: resolveMarks(marks, type, style),
-    xAxis: resolveAxis(appearance.xAxis, colors),
-    yAxis: resolveAxis(appearance.yAxis, colors),
+    xAxis: resolveAxis(
+      appearance.xAxis,
+      getDefaultAxisTitle(data, 'x'),
+      colors,
+    ),
+    yAxis: resolveAxis(
+      appearance.yAxis,
+      getDefaultAxisTitle(data, 'y'),
+      colors,
+    ),
     legend: {
       ...legend,
       ...resolveSurface(legend, 'legend', style),
@@ -164,7 +179,11 @@ export function resolveChartAppearance(
       border: fillStroke(colorScale.border, colors.border),
       labels: fillLabels(colorScale.labels, colors.textMuted),
       ticks: fillStroke(colorScale.ticks, colors.axis),
-      title: fillTitle(colorScale.title, colors.textMuted),
+      title: fillTitle(
+        colorScale.title,
+        getDefaultColorScaleTitle(data),
+        colors.textMuted,
+      ),
     },
     tooltip: {
       ...tooltip,

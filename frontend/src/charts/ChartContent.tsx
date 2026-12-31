@@ -7,7 +7,6 @@ import ChartLegend from '@/charts/appearance/legend/ChartLegend'
 import PartTitle from '@/charts/appearance/PartTitle'
 import { resolveChartAppearance } from '@/charts/appearance/resolveChartAppearance'
 import ChartTooltip from '@/charts/appearance/tooltip/ChartTooltip'
-import { getDefaultAxisTitle } from '@/charts/data/getChartTitle'
 import { resolveChartData } from '@/charts/data/resolveChartData'
 import { useChartResult } from '@/charts/data/useChartResult'
 import { createChartBrush } from '@/charts/echarts/createBrushOption'
@@ -178,11 +177,7 @@ function ChartContent({
         className={`chart-axis-title is-${place}`}
         style={getPlotPadding(orientation, plotInsets)}
       >
-        <PartTitle
-          orientation={orientation}
-          text={axis.title.text ?? getDefaultAxisTitle(data, place)}
-          title={axis.title}
-        />
+        <PartTitle orientation={orientation} title={axis.title} />
       </div>
     )
   }

@@ -67,13 +67,23 @@ export function getTitleCss(title: Title): CSSProperties {
 }
 
 /**
- * Gives a title the color of its place, e.g. that of an axis.
+ * Gives a title what its place knows, e.g. an axis: the default text and
+ * the color. An own text and color win.
  * @param title Title as stored.
+ * @param defaultText Text while it has none, e.g. the name of the field.
  * @param hex Color of the place.
- * @returns The title with its color.
+ * @returns The title to draw.
  */
-export function fillTitle(title: Title, hex: string): Title {
-  return { ...title, textStyle: fillTextStyle(title.textStyle, hex) }
+export function fillTitle(
+  title: Title,
+  defaultText: string,
+  hex: string,
+): Title {
+  return {
+    ...title,
+    text: title.text ?? defaultText,
+    textStyle: fillTextStyle(title.textStyle, hex),
+  }
 }
 
 // ===== FORM ==================================================================

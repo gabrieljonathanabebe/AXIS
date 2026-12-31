@@ -50,7 +50,7 @@ export function getVisualSections(
   const resolvedValues: Record<string, unknown> = {
     ...definition.resolveAppearance(visual, setup.data, style),
     container: resolveContainer(container, style),
-    title: resolveTitle(title, style),
+    title: resolveTitle(title, definition.getDefaultTitle(setup.data), style),
   }
   const forms: AnySectionForm[] = [
     CONTAINER_SECTION_FORM,
