@@ -1256,7 +1256,7 @@ Die Rechnungen liegen in `visuals/`, weil `createVisual` und
   | Art   | `defaultSize`     | `minSize`        |
   | ----- | ----------------- | ---------------- |
   | Chart | 30 × 42 (12 × 14) | 15 × 30 (6 × 10) |
-  | Card  | 15 × 21 (6 × 7)   | 10 × 15 (4 × 5)  |
+  | Card  | 15 × 16           | 10 × 15 (4 × 5)  |
 
 ### 7.3 Inhalt
 
@@ -1672,12 +1672,15 @@ function ChartContent({ visual: chart, onSelectData }) {
   kein Effekt den Formatter synchron.
 - **Labels außen am Pie:** Sichtbar und außen heißt `position: 'outer'`
   (nur damit greift `alignTo`), `alignTo: 'labelLine'`,
-  `bleedMargin: 8`, `labelLayout: { hideOverlap: true }`,
-  `minShowLabelAngle: 6` und Radius 55 % statt 68 %. Beim Donut schrumpft
-  der innere Radius im selben Verhältnis mit. Die Linien zu den Labels
+  `labelLayout: { hideOverlap: true }` und `minShowLabelAngle: 6`. Die
+  Linien zu den Labels
   sind kurz (`labelLine: { length: 6, length2: 6 }`): Mit den
-  Standardlängen schiebt `alignTo` alle Labels so weit nach außen, dass
-  bei 240 × 180 nur „…“ bleibt.
+  Standardlängen schiebt `alignTo` alle Labels so weit nach außen, dass bei
+  240 × 180 nur „…“ bleibt.
+- **Größe des Pie:** Er füllt 90 % seines Platzes. Labels außen halten
+  links und rechts feste Ränder frei (bei 12 px Schrift 39 px), oben und
+  unten nichts. Blieben dem Pie dadurch weniger als 100 px, blendet eine
+  `media`-Regel von ECharts die Labels samt Rändern aus.
 - **Titel im Chart:** Achsentitel und der Titel der Farbskala sind HTML
   (`charts/appearance/PartTitle.tsx`), ECharts zeichnet keine `name`.
   Alle Titel übersetzen `Title` mit `getTitleCss` (`shared/blocks/title.ts`)
@@ -3148,7 +3151,7 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   Datenfarben sind dort zu schwach (Achsenlabels rund 4,2 : 1, die grüne
   Linie stellenweise unter 2,5 : 1).
 - **Rechter Rand im Plot, mit Slice 18:** heute fest 32 px, künftig nur so
-  breit wie nötig; der Donut soll seinen Platz besser nutzen.
+  breit wie nötig.
 - **Alle Stile und das Blau der Auswahl, mit Slice 18:** Die fünf Stile
   werden gemeinsam durchgesehen. Das Blau des aktiven Visuals und des
   ⋯-Knopfs (7.6, 10.6) ist bis dahin vorläufig und kann wegfallen.
