@@ -822,28 +822,40 @@ type DashboardContext = {
 ### 6.3 Zeichnen und Ändern
 
 ```tsx
-// editor/
-<InspectorPanel
-  visual={visual}
-  onUpdate={(patch) =>
-    dispatch({ type: 'visual/update', id: visual.id, patch })}
-/>
+// editor/InspectorPanel
+<FormProvider value={{ controls: CONTROLS }}>
+  …
+  <VisualFormat
+    context={createFormContext(visual, fields, style)}
+    onUpdate={(patch) =>
+      dispatch({ type: 'visual/update', id: visual.id, patch })}
+  />
+</FormProvider>
 
-// visuals/VisualFormat: one Section per entry of the blueprint
-<Section form={LEGEND_SECTION_FORM} value={appearance.legend} context={ctx}
-  onChange={(legend) => onUpdate({ appearance: { ...appearance, legend } })} />
+// visuals/VisualFormat: one Section per entry of getVisualSections
+<Section context={context} form={LEGEND_SECTION_FORM} part={part} />
 ```
 
 - Nur `editor/` ruft `dispatch` auf. Darunter gibt es nur `onUpdate`
   und `value`/`onChange`.
-- `Section` und `Group` reichen jedem Teil seinen Wert und sein
-  `onChange` weiter. Von Hand verdrahtet niemand mehr etwas.
+- **`Part` (`{ resolved, value, onChange }`)** ist ein Wert, wie ihn eine
+  Form bearbeitet: gespeichert (`null` = Auto), wie er gerade gilt, und
+  wie man ihn ändert. `createParts` zerlegt einen Baustein in seine
+  Teile; ändert sich einer, geht der ganze Baustein nach oben. Auf Auto
+  ist das der des Stils plus die Änderung (11.7). Von Hand verdrahtet
+  niemand mehr etwas.
+- **`getVisualSections`** (`visuals/visualSections.ts`) stellt die Teile
+  eines Visuals zusammen und macht aus einer Änderung den Patch. Was
+  gerade gilt, sagt der Bauplan mit `resolveAppearance`.
+- **`getShownRows`** sagt, welche Zeilen eine Group gerade zeigt: `when`,
+  `enabled`, Grenzen, Varianten, und ein Baustein im Baustein mit seinen
+  eigenen Zeilen. `Group` und `Row` zeichnen nur noch.
 - Alles im Panel kommt aus Formen, auch die Stil-Galerie (Control-Art
   `gallery`). `Group` und `Row` nehmen nie `children`.
-- Die Controls wählt eine Tabelle:
-  `CONTROLS satisfies Record<ControlKind, ControlComponent>`. `Control`
-  liest sie aus einem Context (`FormProvider`, 13), damit verschachtelte
-  Formen (Liste in Group, Group im Popover) keinen Kreis bilden.
+- Die Controls wählt eine Tabelle: `CONTROLS` (`kind` → Komponente).
+  `Control` liest sie aus einem Context (`FormProvider`, 13), damit
+  verschachtelte Formen (Liste in Group, Group im Popover) keinen Kreis
+  bilden. Solange in Slice 14 Arten fehlen, zeichnet `Group` sie nicht.
 
 ### 6.4 Sections und Groups
 
@@ -2146,7 +2158,7 @@ und bekommen als Props nur, was ihren Platz bestimmt.
 App           DatasetsProvider   beide Workspaces brauchen Datensätze
  Dashboards   EditorProvider     Dokument, Sitzung, Undo
               EditorDnd          nur hier wird gezogen
-              VisualContext      Datensätze, Stil, Datenauswahl; für Canvas und Inspector
+              VisualProvider     Datensätze, Stil, Datenauswahl; für Canvas und Inspector
   Inspector   FormProvider       Controls und Farbvorgaben des Stils
 ```
 
@@ -2172,8 +2184,10 @@ useCommandShortcuts(commands)
 <EditorDnd>
   <Workspace toolbar={<EditorToolbar commands={commands} />}>
     <NavigatorPanel layout={layout.navigator} />
-    <CanvasPanel commands={commands} />
-    <InspectorPanel layout={layout.inspector} />
+    <VisualProvider>
+      <CanvasPanel commands={commands} />
+      <InspectorPanel layout={layout.inspector} />
+    </VisualProvider>
   </Workspace>
 </EditorDnd>
 ```
@@ -2743,7 +2757,8 @@ src/
       display/        zeigt oder rahmt nur: EmptyState, ErrorBoundary, IconBadge,
                       OptionLabel, Panel, SurfaceLayers, SurfaceBorder
       form/           die Ebenen: Section.tsx, Group.tsx, Row.tsx, Control.tsx,
-                      je Datei Komponente + ihre Grammatik
+                      je Datei Komponente + ihre Grammatik; FormHead, VisibilityControl,
+                      createParts, getShownRows
       controls/       die Control-Arten, je Datei Komponente + ihre Form
 ```
 
