@@ -988,9 +988,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`styleColorPresets.ts`** – **bleibt** → Farben des Stils als feste Werte im Farbwähler (S10)<br>Ziel: `style/styleColorPresets.ts`
 
-| Symbol                    | Art      | Urteil | Ziel         | Stück | Quelle  |
-| ------------------------- | -------- | ------ | ------------ | ----- | ------- |
-| `createStyleColorPresets` | Funktion | bleibt | unter „Auto“ | S10   | manuell |
+| Symbol                    | Art      | Urteil | Ziel                              | Stück | Quelle  |
+| ------------------------- | -------- | ------ | --------------------------------- | ----- | ------- |
+| `createStyleColorPresets` | Funktion | bleibt | neben „Auto“, nur die Datenfarben | S10   | manuell |
 
 **`styleRecipes.ts`** – **bleibt**<br>Ziel: `style/styleRecipes.ts`
 
@@ -1369,7 +1369,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | Symbol        | Art      | Urteil    | Ziel                                                 | Stück   | Quelle  |
 | ------------- | -------- | --------- | ---------------------------------------------------- | ------- | ------- |
 | `Fill`        | Typ      | bleibt    | neue Form `{ visible, paint }`; Deckkraft in `Paint` | S4, S11 | manuell |
-| `addFill`     | Funktion | umbenannt | `addPaint` (Page-Hintergrund)                        | S10     | manuell |
+| `addFill`     | Funktion | geht auf  | `ListControl`: neuer Eintrag oben (6.6)              | S10     | manuell |
 | `getFillsCss` | Funktion | umbenannt | `getPaintsCss` (Page-Hintergrund, `material.fill`)   | S10     | manuell |
 
 **`layout.ts`** – **aufgeteilt** → `size.ts`, `spacing.ts`; Datei in Schritt 4 (ein Baustein je Datei) (S4)<br>Ziel: `shared/blocks/size.ts`, `shared/blocks/spacing.ts`
@@ -1785,8 +1785,8 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | -------------------- | --------- | -------- | --------------------------------------------------------------------- | ----- | ------- |
 | `ColorPreset`        | Typ       | bleibt   |                                                                       | S10   | manuell |
 | `SharedColorPresets` | Konstante | geht auf | `FormProvider`: Controls und Farbvorgaben, im `InspectorPanel` (10.6) | S9    | manuell |
-| `DATA_COLOR_PRESET`  | Konstante | bleibt   |                                                                       | S10   | manuell |
-| `joinColorPresets`   | Funktion  | bleibt   |                                                                       | S10   | manuell |
+| `DATA_COLOR_PRESET`  | Konstante | entfällt | Auto im `ColorPicker`                                                 | S10   | manuell |
+| `joinColorPresets`   | Funktion  | entfällt | Auto im `ColorPicker`                                                 | S10   | manuell |
 
 **`numberUnits.test.ts`** – **bleibt**<br>Ziel: `shared/ui/controls/numberUnits.test.ts`
 
@@ -2234,7 +2234,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`base.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)<br>Ziel: `shared/ui/theme/base.css`
 
-**`glass.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems); nach Slice 13 nutzt sie nur noch `legacy/`, gelöscht mit Slice 17 (S11)<br>Ziel: `shared/ui/theme/glass.css`
+**`glass.css`** – **entfällt** → seit Slice 13 nutzt sie nur noch `legacy/`; zieht mit Slice 14 dorthin, gelöscht mit Slice 17 (S11)<br>Ziel: keine eigene Datei
 
 **`themes.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)<br>Ziel: `shared/ui/theme/themes.css`
 
@@ -2759,8 +2759,6 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 | `InsertVisual.tsx`      | 13      | neu                                                   | `InsertVisual`, `InsertVisualProps`                                                                                        |
 | `InspectorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `InspectorPanel`, `InspectorPanelProps`, `InspectorTab`                                                                    |
 | `NavigatorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `NavigatorPanel`, `NavigatorPanelProps`, `NavigatorTab`                                                                    |
-| `Tabs.css`              | 12      | neu                                                   |                                                                                                                            |
-| `Tabs.tsx`              | 12      | neu                                                   | `TabItem`, `Tabs`, `TabsProps`                                                                                             |
 | `VisualHandles.css`     | 13      | `styles/canvas/ChartItem.css`                         |                                                                                                                            |
 | `VisualHandles.tsx`     | 13      | `objects/ObjectFrame.tsx`                             | `VisualHandles`, `VisualHandlesProps`                                                                                      |
 | `VisualMenu.css`        | 13      | neu                                                   |                                                                                                                            |
@@ -2822,7 +2820,7 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 | `blockForms.test.ts` | 4     | neu                                                                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `color.ts`           | 3     | `shared/colorValue.ts`                                                                | `Color`, `fillColor`, `getColorCss`, `getColorKey`, `mixColors`, `normalizeHex`                                                                                                                                                                                                                                                                                                                                                                             |
 | `dateFormat.ts`      | 4     | `shared/format/valueFormats.ts`                                                       | `DATE_PRESETS_BY_GRAIN`, `DATE_PRESET_LABELS`, `DateFormat`, `DatePreset`, `createDateFormatControlForm`                                                                                                                                                                                                                                                                                                                                                    |
-| `fill.ts`            | 4     | `shared/fill.ts`                                                                      | `FILL_GROUP_FORM`, `Fill`, `NEW_PAINT`, `addPaint`, `getPaintsCss`                                                                                                                                                                                                                                                                                                                                                                                          |
+| `fill.ts`            | 4     | `shared/fill.ts`                                                                      | `FILL_GROUP_FORM`, `Fill`, `NEW_PAINT`, `getPaintsCss`                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `markEffect.test.ts` | 4     | neu                                                                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `markEffect.ts`      | 4     | `shared/effect.ts`                                                                    | `MARK_EFFECT_GROUP_FORM`, `MarkEffect`, `createMarkEffect`                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `material.ts`        | 4     | `shared/effect.ts`, `shared/surface.ts`                                               | `DEFAULT_GRAIN`, `Grain`, `MATERIAL_GROUP_FORM`, `Material`                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -2893,7 +2891,7 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 | `ToggleControl.tsx`     | 3 / 14 | neu: `kind: 'toggle'`                                                         | `ToggleControl`, `ToggleControlForm`                                                              |
 | `anchorOptions.test.ts` | 14     | `shared/ui/groups/positionOptions.test.ts`                                    |                                                                                                   |
 | `anchorOptions.ts`      | 14     | `shared/ui/groups/positionOptions.ts`                                         | `GridPosition`, `PositionKey`, `getPositionOptions`, `toPosition`, `toPositionKey`                |
-| `colorPresets.ts`       | 3      | `shared/ui/controls/colorPresets.ts`                                          | `ColorPreset`, `DATA_COLOR_PRESET`, `joinColorPresets`                                            |
+| `colorPresets.ts`       | 3      | `shared/ui/controls/colorPresets.ts`                                          | `ColorPreset`                                                                                     |
 | `controls.ts`           | 14     | neu: `CONTROLS`: kind → Komponente, über `FormProvider` gereicht              | `CONTROLS`                                                                                        |
 | `numberUnits.test.ts`   | 1      | `shared/ui/controls/numberUnits.test.ts`                                      |                                                                                                   |
 | `numberUnits.tsx`       | 1      | `shared/ui/controls/numberUnits.tsx`                                          | `NUMBER_UNITS`, `NumberUnit`, `NumberUnitSpec`, `ShownNumber`, `getShownNumber`, `toStoredNumber` |
@@ -2933,6 +2931,8 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 | `Row.tsx`               | 3 / 14 | `shared/ui/rows/Row.tsx`                       | `Row`, `RowForm`, `RowProps`, `RowRemove`                                                    |
 | `Section.tsx`           | 3 / 14 | neu: `SectionForm` + `Section`                 | `Section`, `SectionForm`                                                                     |
 | `VisibilityControl.tsx` | 14     | `shared/ui/controls/VisibilityControl.tsx`     | `VisibilityControl`, `VisibilityControlProps`                                                |
+| `autoValue.test.ts`     | 14     | neu                                            |                                                                                              |
+| `autoValue.ts`          | 14     | neu: wo es Auto gibt und was dann gälte (11.7) |                                                                                              |
 | `createParts.test.ts`   | 14     | `shared/ui/groups/createParts.test.ts`         |                                                                                              |
 | `createParts.ts`        | 14     | `shared/ui/groups/createParts.ts`              | `Part`, `createParts`                                                                        |
 | `form.test.ts`          | 3      | neu: Typ-Test der Grammatik                    |                                                                                              |
@@ -2964,6 +2964,8 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 | `SelectMenu.tsx`        | 14      | `shared/ui/primitives/SelectMenu.tsx`                           | `SelectMenu`, `SelectMenuProps`                                                                                         |
 | `SwatchButton.css`      | 1       | `shared/ui/primitives/SwatchButton.css`                         |                                                                                                                         |
 | `SwatchButton.tsx`      | 1       | `shared/ui/primitives/SwatchButton.tsx`                         | `SwatchButton`, `SwatchButtonProps`                                                                                     |
+| `Tabs.css`              | 12 / 14 | neu; bis Slice 14 in `editor/`                                  |                                                                                                                         |
+| `Tabs.tsx`              | 12 / 14 | neu; bis Slice 14 in `editor/`                                  | `TabItem`, `Tabs`, `TabsProps`                                                                                          |
 | `TextInput.css`         | 1       | `shared/ui/primitives/TextInput.css`                            |                                                                                                                         |
 | `TextInput.tsx`         | 1       | `shared/ui/primitives/TextInput.tsx`                            | `TextInput`, `TextInputProps`, `TextInputVariant`                                                                       |
 | `TreeView.tsx`          | 15      | neu: Baum mit Tastatur (WAI-ARIA Tree)                          | `TreeView`                                                                                                              |
@@ -2981,7 +2983,6 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 | Datei           | Slice | aus                    | Symbole |
 | --------------- | ----- | ---------------------- | ------- |
 | `base.css`      | 1     | `styles/base.css`      |         |
-| `glass.css`     | 1     | `styles/glass.css`     |         |
 | `themes.css`    | 1     | `styles/themes.css`    |         |
 | `tokens.css`    | 1     | `styles/tokens.css`    |         |
 | `utilities.css` | 1     | `styles/utilities.css` |         |
