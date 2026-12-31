@@ -47,15 +47,43 @@
 }
 
 /* Tonal accent: stands out from field controls without the weight of a
-   solid primary action, e.g. for moving on to a related element. */
-.button-accent {
+   solid primary action, e.g. for the actions of the active visual. */
+.button-accent:not(:disabled) {
   color: var(--color-accent);
   background: var(--color-accent-soft);
   border-color: var(--color-border-accent);
 }
 
-.button-accent:hover {
+.button-accent:hover:not(:disabled) {
   color: var(--color-accent-hover);
   background: var(--color-accent-soft);
+  border-color: var(--color-border-accent);
   box-shadow: var(--shadow-accent);
+}
+
+/* A line of a menu, as wide as the menu; the one with the focus is lit. */
+.row-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  text-align: start;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+  border-radius: calc(var(--radius-sm) - var(--space-1));
+}
+
+.row-button:focus {
+  background: var(--color-surface-active);
+  outline: none;
+}
+
+.row-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }

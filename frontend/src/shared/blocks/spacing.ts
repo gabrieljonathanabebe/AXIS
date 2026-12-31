@@ -9,7 +9,7 @@ import type { GroupForm } from '@/shared/ui/form/Group'
 export type Spacing = { gap: number; padding: number }
 
 /** Spacing of a new container. */
-export const DEFAULT_SPACING: Spacing = { gap: 4, padding: 4 }
+export const DEFAULT_SPACING: Spacing = { gap: 4, padding: 8 }
 
 /** Edits a spacing; a place may set a tighter maximum, e.g. a legend. */
 export const SPACING_GROUP_FORM: GroupForm<Spacing> = {

@@ -1,13 +1,16 @@
+import { mergePatch } from '@/shared/mergePatch'
+
 import type { Place } from '@/shared/blocks/place'
 import type { Position } from '@/shared/blocks/position'
 import type { Size } from '@/shared/blocks/size'
+import type {
+  ResizeDirection,
+  ResizeRoom,
+} from '@/shared/ui/display/getResizeCursor'
 import type { NumberBounds } from '@/shared/ui/primitives/inputDraft'
 import type { Visual } from './visual'
 
 // ===== TYPES =================================================================
-/** Edge or corner a visual is resized at, e.g. `ne` for the top right. */
-export type ResizeDirection = 'e' | 'n' | 'ne' | 'nw' | 's' | 'se' | 'sw' | 'w'
-
 /** What a drag does to a place: move it, or resize it at one handle. */
 export type PlaceMode = 'move' | ResizeDirection
 
@@ -46,6 +49,16 @@ function isOverlapping(first: Place, second: Place): boolean {
 /** Keeps a number between two bounds. */
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
+}
+
+/** Edges a handle moves: one at an edge, two at a corner. */
+function getResizeEdges(direction: ResizeDirection): ResizeEdges {
+  return {
+    bottom: direction.includes('s'),
+    left: direction.includes('w'),
+    right: direction.includes('e'),
+    top: direction.includes('n'),
+  }
 }
 
 /** Sorts visuals top to bottom, then left to right. */
@@ -166,4 +179,47 @@ export function resizePlace(
     ? Math.max(size.height + delta.y, minSize.height)
     : bottom - y
   return { position: { x, y }, size: { height, width } }
+}
+
+/**
+ * Place a visual gets while it is dragged.
+ * @param place Place before the drag.
+ * @param mode Move it, or resize it at one handle.
+ * @param delta Way of the pointer in cells.
+ * @param minSize Smallest size of the kind.
+ * @returns The new place inside the grid.
+ */
+export function dragPlace(
+  place: Place,
+  mode: PlaceMode,
+  delta: Position,
+  minSize: Size,
+): Place {
+  return mode === 'move'
+    ? movePlace(place, delta)
+    : resizePlace(place, delta, getResizeEdges(mode), minSize)
+}
+
+/**
+ * Tells whether a handle can still move. It tries one cell each way, so
+ * the cursor never says anything else than the drag does.
+ * @param place Current place of the visual.
+ * @param direction Edge or corner the handle sits at.
+ * @param minSize Smallest size of the kind.
+ * @returns Whether the place can grow and shrink there.
+ */
+export function getResizeRoom(
+  place: Place,
+  direction: ResizeDirection,
+  minSize: Size,
+): ResizeRoom {
+  const { bottom, left, right, top } = getResizeEdges(direction)
+  const x = Number(right) - Number(left)
+  const y = Number(bottom) - Number(top)
+  const grown = dragPlace(place, direction, { x, y }, minSize)
+  const shrunk = dragPlace(place, direction, { x: -x, y: -y }, minSize)
+  return {
+    canGrow: mergePatch(place, grown) !== place,
+    canShrink: mergePatch(place, shrunk) !== place,
+  }
 }

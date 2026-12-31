@@ -5,18 +5,27 @@ import { createFillOption } from '@/charts/echarts/createFillOption'
 import { createSeriesLabelOption } from '@/charts/echarts/createSeriesLabelOption'
 import { createBorderOption } from '@/charts/echarts/createStrokeStyleOption'
 
-import type { PieSeriesOption } from 'echarts'
+import type { EChartsOption, PieSeriesOption } from 'echarts'
 import type { PlotInput, PlotOption } from './plotTypes'
 
 // ===== CONSTANTS =============================================================
 /** Name of a slice whose category is empty. */
 const NO_CATEGORY = 'No category'
 
-/** Outer radius in percent: with labels inside, and with labels outside. */
-const OUTER_RADIUS = { inside: 68, outside: 55 }
+/**
+ * Outer radius in percent of the room; the rest keeps a slice that grows
+ * under the pointer and a label above the pie inside the canvas.
+ */
+const OUTER_RADIUS = 90
 
-/** Distance of outer labels from the edge of the canvas, in pixels. */
-const LABEL_BLEED_MARGIN = 8
+/** Outer radius in percent that the inner radius of a donut refers to. */
+const SHAPE_OUTER_RADIUS = 68
+
+/** Width of an outer label like "38%", in font sizes. */
+const LABEL_WIDTH = 2.25
+
+/** Least width that outer labels leave to the pie, in pixels. */
+const MIN_PIE_WIDTH = 100
 
 /**
  * Length of both parts of the line to an outer label, in pixels; short,
@@ -31,9 +40,10 @@ const MIN_LABEL_ANGLE = 6
 /**
  * Builds the single series of a pie or donut chart. Every slice takes its
  * palette color and glows in it; fill, border and labels apply to all.
- * Labels outside take room: the pie shrinks, labels line up at the end of
- * short lines, and overlapping labels or those of tiny slices hide. A donut
- * shrinks its hole with it, so the ring keeps its shape.
+ * The pie fills its canvas. Labels outside only take the room they need on
+ * both sides: they line up at the end of short lines, and overlapping
+ * labels or those of tiny slices hide. On a narrow canvas all of them hide,
+ * so the pie does not get tiny.
  * @param input Resolved data and appearance, results and selection.
  * @returns Pie series and legend entries; radial charts have no axes.
  */
@@ -52,9 +62,11 @@ export function createAggregatedRadialPlot(input: PlotInput): PlotOption {
   )
   const labelsOutside =
     marks.labels.visible && marks.labels.placement !== 'inside'
-  const outerRadius = labelsOutside ? OUTER_RADIUS.outside : OUTER_RADIUS.inside
+  const labelRoom = labelsOutside
+    ? 2 * LABEL_LINE_LENGTH + LABEL_WIDTH * marks.labels.textStyle.fontSize
+    : 0
   const innerRadius =
-    (marks.sliceShape.innerRadius * outerRadius) / OUTER_RADIUS.inside
+    (marks.sliceShape.innerRadius * OUTER_RADIUS) / SHAPE_OUTER_RADIUS
 
   const seriesData: NonNullable<PieSeriesOption['data']> = points.flatMap(
     (point) => {
@@ -84,19 +96,33 @@ export function createAggregatedRadialPlot(input: PlotInput): PlotOption {
     label: {
       ...createSeriesLabelOption(marks.labels),
       alignTo: 'labelLine',
-      bleedMargin: LABEL_BLEED_MARGIN,
+      bleedMargin: -labelRoom,
       formatter: '{d}%',
       position: labelsOutside ? 'outer' : 'inside',
     },
     labelLayout: { hideOverlap: true },
     labelLine: { length: LABEL_LINE_LENGTH, length2: LABEL_LINE_LENGTH },
+    left: labelRoom,
     minShowLabelAngle: MIN_LABEL_ANGLE,
     percentPrecision: 0,
     radius: data.type.hasHole
-      ? [`${innerRadius}%`, `${outerRadius}%`]
-      : [0, `${outerRadius}%`],
+      ? [`${innerRadius}%`, `${OUTER_RADIUS}%`]
+      : [0, `${OUTER_RADIUS}%`],
+    right: labelRoom,
     stillShowZeroSum: false,
     type: 'pie',
+  }
+
+  /**
+   * Shows or hides the outer labels together with their room.
+   * @param show Whether they show.
+   * @returns The part of the series that changes with it.
+   */
+  function createOuterLabels(show: boolean): EChartsOption {
+    const room = show ? labelRoom : 0
+    return {
+      series: [{ label: { show }, left: room, right: room, type: 'pie' }],
+    }
   }
 
   // ===== RETURN ==============================================================
@@ -108,6 +134,15 @@ export function createAggregatedRadialPlot(input: PlotInput): PlotOption {
         name,
       }
     }),
+    media: labelsOutside
+      ? [
+          {
+            option: createOuterLabels(false),
+            query: { maxWidth: 2 * labelRoom + MIN_PIE_WIDTH },
+          },
+          { option: createOuterLabels(true) },
+        ]
+      : undefined,
     series: [series],
   }
 }

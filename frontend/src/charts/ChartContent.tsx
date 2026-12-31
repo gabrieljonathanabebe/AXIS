@@ -91,7 +91,10 @@ function ChartContent({
     () => createChartBrush(data, selection, id),
     [data, id, selection],
   )
-  const plotInsets = getPlotInsets(data.type.coordinates)
+  const plotInsets = getPlotInsets(
+    data.type.coordinates,
+    appearance.marks.labels,
+  )
   const TypeIcon = data.type.icon
 
   // ===== HANDLERS ============================================================

@@ -1,6 +1,7 @@
 import { Activity, useId, useRef } from 'react'
 
 import Button from '@/shared/ui/primitives/Button'
+import { getFocusIndex } from '@/shared/ui/primitives/getFocusIndex'
 
 import type { LucideIcon } from 'lucide-react'
 import type { KeyboardEvent, ReactNode } from 'react'
@@ -42,15 +43,9 @@ function Tabs<TValue extends string>({
    */
   function handleKeyDown(event: KeyboardEvent): void {
     const index = items.findIndex((item) => item.value === value)
-    const lastIndex = items.length - 1
-    const indexes: Partial<Record<string, number>> = {
-      ArrowLeft: index === 0 ? lastIndex : index - 1,
-      ArrowRight: index === lastIndex ? 0 : index + 1,
-      End: lastIndex,
-      Home: 0,
-    }
-    const nextIndex = indexes[event.key]
-    if (nextIndex !== undefined) {
+    const { key } = event
+    const nextIndex = getFocusIndex(key, index, items.length, 'horizontal')
+    if (nextIndex !== null) {
       event.preventDefault()
       onValueChange(items[nextIndex].value)
       listRef.current?.querySelectorAll('button')[nextIndex].focus()

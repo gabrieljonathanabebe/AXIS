@@ -1,0 +1,20 @@
+/* Half the gap on each side: two neighbors make a whole one. A press on
+   the gap meets the grid, not a visual. */
+.grid-item {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: calc(var(--page-gap) / 2);
+  outline: var(--border-width-medium) solid transparent;
+  transition: outline-color var(--transition-fast);
+}
+
+.grid-item:hover {
+  outline-color: color-mix(in srgb, var(--color-selection) 50%, transparent);
+}
+
+/* Above its neighbors, so none covers the frame or the handles. */
+.grid-item.is-active {
+  z-index: 1;
+  outline-color: var(--color-selection);
+}

@@ -3,9 +3,24 @@ import { getPaintColor, getPaintCss } from '@/shared/blocks/paint'
 
 import type { CSSProperties } from 'react'
 import type { ResolvedStyle } from './resolveStyle'
+import type { ColorScheme } from './styleRecipes'
 
+// ===== TYPES =================================================================
 /** Color tokens of the app with the values of a style. */
 type StyleTokens = CSSProperties & Record<`--color-${string}`, string>
+
+// ===== CONSTANTS =============================================================
+/**
+ * Blue of what belongs to the editor, e.g. the frame of the active visual:
+ * the same in every style, bright or dark enough for its scheme. The
+ * themes of the app hold the same two values.
+ */
+const SELECTION_COLORS: Record<ColorScheme, string> = {
+  dark: '#4C9DFF',
+  light: '#0A6FD0',
+}
+
+// ===== FUNCTION ==============================================================
 
 /**
  * Sets the color tokens of the app anew for everything on the page, so a
@@ -29,6 +44,7 @@ export function styleToTokens(style: ResolvedStyle): StyleTokens {
     '--color-border-default': getColorCss({ hex: border, opacity: 0.24 }),
     '--color-border-strong': getColorCss({ hex: border, opacity: 0.32 }),
     '--color-border-subtle': getColorCss({ hex: border, opacity: 0.18 }),
+    '--color-selection': SELECTION_COLORS[style.scheme],
     '--color-surface-active': getColorCss({ hex: text, opacity: 0.14 }),
     '--color-surface-default': getColorCss({ hex: text, opacity: 0.07 }),
     '--color-surface-hover': getColorCss({ hex: text, opacity: 0.1 }),

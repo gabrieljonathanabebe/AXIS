@@ -4,7 +4,7 @@ import { DEFAULT_TITLE, getTitleCss } from './title'
 
 test('cuts a title off in one line without wrap', () => {
   expect(getTitleCss({ ...DEFAULT_TITLE, alignment: 'end' })).toMatchObject({
-    fontSize: 14,
+    fontSize: 13,
     overflow: 'hidden',
     textAlign: 'end',
     textOverflow: 'ellipsis',

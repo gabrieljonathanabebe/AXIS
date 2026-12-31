@@ -994,11 +994,17 @@ und eine geteilte Form dann nicht mehr überall passte.
 seiner `GroupForm` (`SurfaceShadow[]`); `'popover'` gibt es nur für
 Einträge, die Bausteine sind, nie für Texte oder Zahlen.
 
+**`Menu` ist kein Select:** Ein Select wählt einen Wert (`OptionItem`), ein
+Menü führt eine Aktion aus (`MenuItem`: Icon, Label, Kürzel rechts,
+`isDisabled`). Die Zeile sieht gleich aus, beide nutzen `Button` mit
+`kind="row"`.
+
 **Das Popover rahmt, die Group füllt:**
 
 - `Popover` hat zwei Varianten, benannt nach dem Verhalten: `menu`
-  (unter dem Auslöser: Auswahllisten, Filter, Insert) und `details`
-  (neben dem Panel, mit `title` und ✕).
+  (unter dem Auslöser oder an einem Punkt: Auswahllisten, Filter, Insert,
+  Menü; Slice 13) und `details`
+  (neben dem Panel, mit `title` und ✕; Slice 14).
 - Den Inhalt eines `details`-Popovers zeichnet `Group` aus der Form des
   inneren Bausteins. Eine eigene Sorte „Editor“ gibt es nicht.
 
@@ -1199,7 +1205,8 @@ CanvasPanel                 editor/      the page, with no title row
       │  ├─ VisualTitle     visuals/     editable only with onChange
       │  └─ Content         per kind
       ├─ FieldDropOverlay   visuals/     one drop box per field slot
-      └─ (active) VisualHandles · VisualToolbar   editor/
+      └─ (active) VisualHandles                editor/
+VisualMenu                  editor/      ⋯ next to the active visual, and its menu
 FieldDragOverlay            editor/      the FieldChip under the pointer
 ```
 
@@ -1210,7 +1217,10 @@ FieldDragOverlay            editor/      the FieldChip under the pointer
 - Die Page hat keine Titelzeile, Visuals reichen bis ganz oben. Der
   Name des Dashboards steht in der `EditorToolbar` (10.6).
 - Die Page füllt den Raum zwischen den Panels, ohne Rahmen, Rundung und
-  Schatten; Kante und Schatten kommen erst mit einer festen Seitengröße.
+  Schatten, auch ohne inneren. Von den Panels trennen sie nur ihr Farbton
+  und deren Linie; Kante und Schatten kommen erst mit einer festen
+  Seitengröße.
+- Eine leere Page zeigt einen Hinweis mit beschriftetem Knopf zum Anlegen.
 - `FieldChip` (in `datasets/`) ist eine Komponente für die Feldliste
   und für `FieldDragOverlay`.
 
@@ -1246,7 +1256,7 @@ Die Rechnungen liegen in `visuals/`, weil `createVisual` und
   | Art   | `defaultSize`     | `minSize`        |
   | ----- | ----------------- | ---------------- |
   | Chart | 30 × 42 (12 × 14) | 15 × 30 (6 × 10) |
-  | Card  | 15 × 21 (6 × 7)   | 10 × 15 (4 × 5)  |
+  | Card  | 15 × 16           | 10 × 15 (4 × 5)  |
 
 ### 7.3 Inhalt
 
@@ -1306,34 +1316,77 @@ type DragPayload =
   und `visual/update`.
 - Verschieben und Größe: Vorschau lokal im Raster, beim Loslassen ein
   `visual/update`.
+- **Ohne Griff:** Ein Visual lässt sich überall anfassen. Ab 5 px Bewegung
+  ist es Ziehen, darunter ein Klick (`MouseSensor` mit `distance: 5`).
+  Nach dem Ziehen kommt kein Klick im Chart an. Ausnahmen:
+  - Kanten und Ecken des aktiven Visuals ändern die Größe; die Ecken sind
+    kleine Quadrate mitten auf dem Rahmen. Der Rahmen hat immer gerade
+    Ecken, auch um ein gerundetes Visual: Er zeigt dessen Platz.
+  - Ein Textfeld markiert Text.
+  - Beim Scatter gehört die ganze Zeichenfläche von ECharts dem Chart,
+    samt Achsenbeschriftung: Dort wählt Ziehen einen Bereich. Verschieben
+    geht über Titel, Achsentitel, Legende, Farbskala und Innenrand. Das
+    ergibt sich von selbst: ECharts ruft dort bei `mousedown`
+    `preventDefault` auf, und der `MouseSensor` überspringt solche
+    Ereignisse. Der `PointerSensor` käme mit `pointerdown` davor.
+- Rechtsklick und Ctrl-Klick beginnen weder Ziehen noch Bereichsauswahl.
+- Am oberen und unteren Rand scrollt die Page beim Ziehen mit.
+- Wer ein inaktives Visual zieht, aktiviert es dabei.
+- **Mauszeiger der Griffe:** beide Richtungen, an der Grenze nur die
+  mögliche, auch an Ecken und beim Ziehen (`getResizeCursor`, 10.6).
 
-### 7.6 Verhalten (unverändert)
+### 7.6 Verhalten
 
 Klick oder Fokus aktiviert, Klick auf leere Fläche deaktiviert.
 Pfeiltasten verschieben, Shift + Pfeiltasten ändern die Größe. Escape
 leert zuerst die Datenauswahl, dann die Aktivierung. Ein neues Visual
-scrollt ins Bild.
+scrollt ins Bild; beim Öffnen eines Dashboards springt nichts (#27, #28).
+
+- **⋯-Knopf** (`VisualMenu`): steht außerhalb des aktiven Visuals über der
+  oberen rechten Ecke. Ist dort im sichtbaren Teil der Page kein Platz,
+  steht er darunter, sonst innen unten rechts. Er verschwindet beim
+  Ziehen, bei Größenänderung und beim Bearbeiten des Titels.
+- **Rechtsklick** auf ein Visual aktiviert es und öffnet dasselbe Menü am
+  Zeiger; in Textfeldern bleibt das Menü des Browsers.
+- **Das Menü** zeigt Befehle: Icon, Label und Kürzel kommen aus
+  `EditorCommand`. Vorerst nur Duplicate und Delete.
+- **Fokus:** Nach Delete liegt er auf dem Nachbarn, nach Duplicate auf der
+  Kopie, auch wenn der Befehl aus dem Menü kam. Beide Kürzel gelten nur mit
+  Fokus im Canvas (`CommandScope`) und einmal je Tastendruck: Eine
+  gehaltene Taste liefe sonst beim Nachbarn weiter. Schließt sich das Menü
+  ohne Aktion per Escape, geht der Fokus zum Visual zurück. Tab lässt den
+  ⋯-Knopf aus, per Tastatur gibt es die Kürzel.
+- **Titel bearbeiten:** Ein Klick auf den Titel des aktiven Visuals genügt;
+  der erste Klick auf ein inaktives aktiviert es nur. Der Name in der
+  Toolbar braucht immer nur einen Klick. Gleiche Schrift, gleiche Stelle,
+  nichts springt: Beim Hovern und beim Bearbeiten steht derselbe Rahmen um
+  das Feld, der Hintergrund bleibt durchsichtig.
+- **Farbe:** Was zum Bearbeiten gehört, ist in jedem Stil blau
+  (`--color-selection`, 11.9): die Markierung des aktiven Visuals, der
+  Rahmen beim Bearbeiten von Titel und Name, die Griffe. Unter dem
+  Mauszeiger trägt ein Visual denselben Rahmen mit 50 %. Der Akzent des
+  Stils bleibt für Inhalt, auch für die Bereichsauswahl im Scatter.
 
 ### 7.7 Was wegfällt
 
-| Heute                                                                                                                                        | Neu                                                        |
-| -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `ObjectFrame`                                                                                                                                | `VisualView`, `GridItem`, `VisualHandles`, `VisualToolbar` |
-| Format-Klick: Hover- und Fokusrahmen, Label am Mauszeiger, `formatRegionLabels`, `dataActionElements`, `useIsFormatKeyHeld`, `isFormatClick` | entfällt                                                   |
-| `elementRect.ts`, `measureFocusRects`, `createFormatHintFromEvent`, `getElementRect`, `data-format-element`, `ElementRect`                   | entfällt                                                   |
-| `onFormatHint`, `onFormatFocus`, `formattedElement`                                                                                          | entfällt                                                   |
-| `ObjectContentProps`                                                                                                                         | `VisualContentProps` + `VisualContext`                     |
-| `ObjectTitle`                                                                                                                                | `VisualTitle`                                              |
-| `ObjectPlace`, `ContainerPlace`, `ObjectPosition`, `GridDelta`                                                                               | `Place`, `Position`                                        |
-| `chartLayout.ts`, `CHART_GRID`                                                                                                               | `visuals/place.ts`, `DASHBOARD_GRID`                       |
-| `ChartGrid.tsx` (exportiert `ObjectGrid`)                                                                                                    | `DashboardGrid`                                            |
-| `ObjectDropOverlay`, `ObjectDropSlot`, `ObjectDropTarget`                                                                                    | `FieldDropOverlay`, `FieldSlot`, `DropTarget`              |
-| `getDropSlots`/`dropField`, `setEncodingField`, `getSemanticCompatibility`, `getCompatibleFields`, `CompatibilityLevel`                      | `getFieldSlots`, `setField`, `fit`                         |
-| `chartDropSlots.ts`, `cardDropSlots.ts`                                                                                                      | je Art eine Datei für die Feld-Slots                       |
-| `DragPreviewOverlay` mit nachgebautem Chip, `DraggableFieldChip`                                                                             | `FieldDragOverlay`, `FieldChip`                            |
-| `object-layout`, `ObjectLayoutMode`                                                                                                          | `place`, `PlaceMode`                                       |
-| Befehle `object.duplicate`, `object.delete`                                                                                                  | `visual.duplicate`, `visual.delete`                        |
-| CSS `chart-item`, `chart-grid`, `chart-layout-handle`, `--chart-canvas-inset`                                                                | `visual-…`, `dashboard-grid`, `--visual-padding`           |
+| Heute                                                                                                                                        | Neu                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `ObjectFrame`                                                                                                                                | `VisualView`, `GridItem`, `VisualHandles`, `VisualMenu` |
+| Format-Klick: Hover- und Fokusrahmen, Label am Mauszeiger, `formatRegionLabels`, `dataActionElements`, `useIsFormatKeyHeld`, `isFormatClick` | entfällt                                                |
+| `elementRect.ts`, `measureFocusRects`, `createFormatHintFromEvent`, `getElementRect`, `data-format-element`, `ElementRect`                   | entfällt                                                |
+| `onFormatHint`, `onFormatFocus`, `formattedElement`                                                                                          | entfällt                                                |
+| `ObjectContentProps`                                                                                                                         | `VisualContentProps` + `VisualContext`                  |
+| `ObjectTitle`                                                                                                                                | `VisualTitle`                                           |
+| `ObjectPlace`, `ContainerPlace`, `ObjectPosition`, `GridDelta`                                                                               | `Place`, `Position`                                     |
+| `chartLayout.ts`, `CHART_GRID`                                                                                                               | `visuals/place.ts`, `DASHBOARD_GRID`                    |
+| `ChartGrid.tsx` (exportiert `ObjectGrid`)                                                                                                    | `DashboardGrid`                                         |
+| `ObjectDropOverlay`, `ObjectDropSlot`, `ObjectDropTarget`                                                                                    | `FieldDropOverlay`, `FieldSlot`, `DropTarget`           |
+| `getDropSlots`/`dropField`, `setEncodingField`, `getSemanticCompatibility`, `getCompatibleFields`, `CompatibilityLevel`                      | `getFieldSlots`, `setField`, `fit`                      |
+| `chartDropSlots.ts`, `cardDropSlots.ts`                                                                                                      | je Art eine Datei für die Feld-Slots                    |
+| `DragPreviewOverlay` mit nachgebautem Chip, `DraggableFieldChip`                                                                             | `FieldDragOverlay`, `FieldChip`                         |
+| `object-layout`, `ObjectLayoutMode`                                                                                                          | `place`, `PlaceMode`                                    |
+| Befehle `object.duplicate`, `object.delete`                                                                                                  | `visual.duplicate`, `visual.delete`                     |
+| CSS `chart-item`, `chart-grid`, `chart-layout-handle`, `--chart-canvas-inset`                                                                | `visual-…`, `dashboard-grid`, `--visual-padding`        |
 
 ## 8. Stück 7: Chart
 
@@ -1620,12 +1673,15 @@ function ChartContent({ visual: chart, onSelectData }) {
   kein Effekt den Formatter synchron.
 - **Labels außen am Pie:** Sichtbar und außen heißt `position: 'outer'`
   (nur damit greift `alignTo`), `alignTo: 'labelLine'`,
-  `bleedMargin: 8`, `labelLayout: { hideOverlap: true }`,
-  `minShowLabelAngle: 6` und Radius 55 % statt 68 %. Beim Donut schrumpft
-  der innere Radius im selben Verhältnis mit. Die Linien zu den Labels
+  `labelLayout: { hideOverlap: true }` und `minShowLabelAngle: 6`. Die
+  Linien zu den Labels
   sind kurz (`labelLine: { length: 6, length2: 6 }`): Mit den
-  Standardlängen schiebt `alignTo` alle Labels so weit nach außen, dass
-  bei 240 × 180 nur „…“ bleibt.
+  Standardlängen schiebt `alignTo` alle Labels so weit nach außen, dass bei
+  240 × 180 nur „…“ bleibt.
+- **Größe des Pie:** Er füllt 90 % seines Platzes. Labels außen halten
+  links und rechts feste Ränder frei (bei 12 px Schrift 39 px), oben und
+  unten nichts. Blieben dem Pie dadurch weniger als 100 px, blendet eine
+  `media`-Regel von ECharts die Labels samt Rändern aus.
 - **Titel im Chart:** Achsentitel und der Titel der Farbskala sind HTML
   (`charts/appearance/PartTitle.tsx`), ECharts zeichnet keine `name`.
   Alle Titel übersetzen `Title` mit `getTitleCss` (`shared/blocks/title.ts`)
@@ -1639,6 +1695,8 @@ function ChartContent({ visual: chart, onSelectData }) {
   Ein umgebrochener Titel schiebt so den Plot, statt über die Labels zu
   laufen. `BASE_GRID` hält nur noch Platz für die Labels; Achsentitel,
   Legende und Farbskala richten sich mit `getPlotInsets` am Plot aus.
+  Oben sind das 12 px; stehen Datenlabels über den Marks, kommt ihre
+  Schriftgröße dazu, denn ein Balken kann bis ans Ende der Achse reichen.
 
 Die Option-Funktionen liegen in `charts/echarts/`, eine je Baustein
 oder Section und unabhängig vom Charttyp (`createFillOption`,
@@ -1721,6 +1779,8 @@ type CardValue = {
 - **Text der Caption:** `getCardCaption(text, data, selection)` setzt die
   Auswahl davor, auch „Filtered“; `getDefaultCardCaption` liefert nur den
   Standard. Beide stehen in `getCardTitle.ts`.
+- **Wert und Caption stehen oben**, direkt unter dem Titel. Eine höhere
+  Card bekommt den Platz unten, der Abstand zum Titel bleibt gleich.
 - **Platz der Caption:** Solange sie sichtbar ist, behält sie mindestens
   eine Zeile, damit der Wert nicht springt. Nur mit `wrap` (Vorgabe aus)
   kann eine lange Auswahl eine zweite erzeugen.
@@ -1788,7 +1848,7 @@ setField: (card, _slot, field) => ({ data: { field: field?.name ?? null } }) // 
 
 ```text
 left: Data panel                canvas                       right: Inspector
-[ Data ] [ Ask ]                toolbar: ＋ Insert            title · type of the visual
+[ Data ] [ Ask ]                toolbar: ＋                   title · type of the visual
 ▾ Sales.csv                     → VisualPicker (popover):    [ Setup ]  [ Format ]
   ▾ Measures                      Charts: icon buttons        Setup  → field slots + settings
       # Revenue                   Cards:  icon buttons        Format → row of parts, groups of one part
@@ -1803,13 +1863,16 @@ left: Data panel                canvas                       right: Inspector
   Datensatz, Gruppe (`fieldGroups`: Measures, Dimensions, Time,
   Identifiers) und Feld. Felder lassen sich aus dem Baum ziehen. Der
   Upload ist ein Knopf im Panel-Kopf.
-- **Toolbar, „＋ Insert“:** ein kompaktes Popover mit `VisualPicker`:
+- **Toolbar, ＋:** nur das Icon mit Tooltip „Insert visual“; es öffnet ein
+  kompaktes Popover mit `VisualPicker`:
   je Art eine kleine Überschrift, darunter die Typen als `IconButton`
   mit Tooltip (Label aus `VisualTypeDefinition`). Keine Kacheln, keine
   Suche. Details in der Umsetzung.
 - **Rechts, `InspectorPanel`:** das aktive Visual mit den Tabs **Setup**
-  (bearbeitet `data`) und **Format** (bearbeitet `appearance`). Ohne
-  aktives Visual nur Format mit dem Dashboard (Style, Page).
+  (bearbeitet `data`) und **Format** (bearbeitet `appearance`). Beide Tabs
+  stehen immer da, und der gewählte bleibt gewählt. Ohne aktives Visual
+  zeigt Format das Dashboard (Style, Page) und Setup den Hinweis „Select a
+  visual to choose its fields.“.
 - Eine geteilte Komponente `TreeView` (in `shared/ui`) für den Tab
   Data und den späteren Ebenen-Baum.
 - **Workspace** heißt ein Bereich der Navigationsleiste:
@@ -2030,7 +2093,7 @@ useCommandShortcuts(commands)
   Rahmen (links, Mitte, rechts) gibt `Toolbar` in `shared/ui/display/`.
   Darin steht nur, was für das ganze Dokument gilt; Duplizieren und
   Löschen bleiben am Visual.
-  - `EditorToolbar` (`editor/`): Navigator ein/aus, ＋ Insert, Undo, Redo ·
+  - `EditorToolbar` (`editor/`): Navigator ein/aus, ＋ („Insert visual“), Undo, Redo ·
     Name des Dashboards, direkt editierbar · Inspector ein/aus. Umbenennen
     ist ein Undo-Schritt; ein leerer Name behält den alten.
   - Datasets: Liste ein/aus, Upload · Dateiname · Suche.
@@ -2070,9 +2133,19 @@ useCommandShortcuts(commands)
   Farbe. Das neue Frontend hat seine eigenen Farben, die alten Werte
   liegen als Kopie von `themes.css` in `legacy/`. Die Panels haben innen
   auf allen Seiten 8 px Abstand (`--space-2`).
+- **Fest und schwebend:** Rail, Toolbar und Panels sind fest; sie trennen
+  sich nur über Flächenton und 1-px-Linie. Was schwebt (`Popover`, Menü,
+  Select, Tooltip der App, ⋯-Knopf), ist deckend und etwas heller als die
+  Schale: `--color-surface-overlay`, 1-px-Rand in `--color-border-subtle`,
+  weicher Schatten (`--shadow-sm`). Kein Verlauf, kein `backdrop-filter`;
+  Glas gibt es nur als Material eines Visuals (11.3). Der ⋯-Knopf und sein
+  Menü tragen die Farben der App, nicht die des Stils (11.9).
+- **Gewicht der Knöpfe:** Leisten nutzen `ghost`, einzelne wichtige
+  Aktionen `accent`. So trägt der ⋯-Knopf Fläche, Rand und Icon in Blau
+  statt des grauen Randes; das gilt vorläufig bis Slice 18.
 - **Befehle liegen in `editor/commands/`** (`commands.ts`,
   `CommandButton`, `useEditorCommands`, `useCommandShortcuts`), nicht in
-  `app/`: `EditorToolbar` und `VisualToolbar` nutzen sie, und `editor/`
+  `app/`: `EditorToolbar` und `VisualMenu` nutzen sie, und `editor/`
   darf `app/` nicht importieren. `useWorkspaceLayout` liegt deshalb auch
   in `editor/`.
 - **Layout:** in `App` ein CSS-Grid aus Rail und Workspace. Den Rahmen
@@ -2329,6 +2402,9 @@ function styleToTokens(style: ResolvedStyle): CSSProperties
   `--color-surface-overlay` ist die Füllung des Tooltips,
   `--color-background` und `--color-text-inverse` sind die Grundfarbe der
   Page.
+- `--color-selection` folgt nur dem `scheme` des Stils, nicht seinem
+  Akzent: `#4c9dff` auf dunklem, `#0a6fd0` auf hellem Grund. Für die
+  Schale setzt `themes.css` dieselben Werte je Theme der App.
 - Controls lesen nur diese Tokens. Ein Control sieht damit im Panel aus
   wie die App und auf der Seite wie der Stil (verschachteltes Theming
   wie bei Radix Themes).
@@ -2453,7 +2529,7 @@ src/
     ui/               Designsystem: kennt Bausteine, keine Visuals, Arten, Datensätze
       theme/          App-CSS
       primitives/     bedienbar: Button, IconButton, Chip, Input, NumberInput, TextInput,
-                      EditableText, SelectButton, SelectMenu, SwatchButton, Popover, TreeView
+                      EditableText, SelectButton, SelectMenu, SwatchButton, Popover, Menu, TreeView
       display/        zeigt oder rahmt nur: EmptyState, ErrorBoundary, IconBadge,
                       OptionLabel, Panel, SurfaceLayers, SurfaceBorder
       form/           die Ebenen: Section.tsx, Group.tsx, Row.tsx, Control.tsx,
@@ -2532,7 +2608,7 @@ src/
 - **Jede Datei des Zielbilds mit ihren Symbolen** steht im Anhang des
   Inventars („Zielbild“). Die Probe von Schritt 4 läuft per Skript: Jedes
   bleibende und jedes neue Symbol hat genau eine Datei, jede Datei liegt
-  im Baum, kein Symbol liegt in zwei Dateien (773 Symbole).
+  im Baum, kein Symbol liegt in zwei Dateien (785 Symbole).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
@@ -2836,9 +2912,9 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 10  | Card                    | `cards/`; Gemeinsames von Chart und Card eine Schicht tiefer (`fill…`, `getNullPaths`, `useVisualEnvironment`)                                                                                                                                                                                                                                                                                                                          | 17            | Form- und Unit-Tests                                |
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place` mit dem feineren Raster und den Größen aus 7.2, `dashboard/`, `shared/mergePatch.ts`                                                                                                                                                                                                                                                                                                   | 14            | Reducer-Tests                                       |
 | 12  | Schale                  | `app/` nach 10.6 und Zielbild #132 (`Activity`, `ErrorBoundary`, Rail als oberste Ebene), `Toolbar`, `EditorToolbar` mit Undo, Redo, Einklapp-Knöpfen und dem Namen des Dashboards, `Tabs`, `editor/commands/` (Verlauf und Panels), Editor-Zustand und Undo, Navigator und Inspector als Rahmen mit ziehbarer Breite, `DatasetsWorkspace` als Rahmen mit Toolbar                                                                       | 34            | Klickliste                                          |
-| 13  | Canvas                  | Raster, `GridItem`, Griffe, `VisualToolbar`, `VisualView`, `VisualTitle`, Page ohne Titelzeile und Rahmen (7.1); in der `EditorToolbar` „＋ Insert“ mit Picker; die Befehle am Visual (löschen, duplizieren, formatieren); `EditorDnd` zum Verschieben; ohne aktives Visual zeigt der Inspector nur Format (10.1)                                                                                                                       | 13            | Klickliste                                          |
-| 14  | Format-Panel            | Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover`, `VisualFormat`, `DashboardFormat`                                                                                                                                                                                                                                                      | 23            | Klickliste                                          |
-| 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`)                                                                                                                                                                                                                                                                                                                                                          | 11            | Klickliste                                          |
+| 13  | Canvas                  | Raster, `GridItem`, Griffe, `VisualView`, `VisualTitle`, Page ohne Titelzeile und Rahmen (7.1); `Popover` (`menu`), ＋ mit Picker in der `EditorToolbar`; `EditorDnd` zum Verschieben ohne Griff (7.5); `Menu`, `VisualMenu` und die Befehle am Visual (duplizieren, löschen; 7.6); Beispiel-Dashboard unter `?next&example=<stil>` (`app/exampleDashboard.ts`, bis Slice 15); der Inspector zeigt immer Setup und Format (10.1)        | 21            | Klickliste                                          |
+| 14  | Format-Panel            | Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover` (`details`), `SelectMenu`, `VisualFormat`, `DashboardFormat`                                                                                                                                                                                                                            | 21            | Klickliste                                          |
+| 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`); Beispiel-Dashboard gelöscht                                                                                                                                                                                                                                                                                                                             | 11            | Klickliste                                          |
 | 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, Inhalt des `DatasetsWorkspace`                                                                                                                                                                                                                                                                                                                                                                      | 31            | Klickliste                                          |
 | 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht                                                                                                                                                                                                                                                                | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
 | 18  | Design                  | Grundlagen und Canvas-Dichte nach Zielbild #132: Tokens für Schrift, Rundung, Abstände, Flächentöne (auch der Feinschliff von `--color-background`); Plot-Ränder nach Bedarf; #33, #37, #44                                                                                                                                                                                                                                             | –             | Klickliste, vorher und nachher gemessen             |
@@ -2851,17 +2927,29 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
   `paint`, `anchor` und `alignment` bekommen in Slice 4 ihren Rest
   („3 / 4“);
   `EditorDnd` entsteht in Slice 13 und lernt in 15 das Ziehen von Feldern.
-- In Slice 14 haben die Charts noch keine Daten: Container und Titel
-  prüft seine Klickliste, Achsen, Legende und Farbskala die von Slice 15.
+- Bis Slice 15 haben nur die Charts des Beispiel-Dashboards Daten: sechs
+  Visuals aus dem Datensatz `demo` (zwei Cards, Line, Bar mit Legende,
+  Donut, Scatter mit Farbskala), angelegt über `createVisual`. Mit ihm
+  prüfen Slice 13 und 14 Achsen, Legende und Farbskala.
 - `chartDefinition.ts` wächst über drei Slices („7 / 8 / 9“): Slice 7
   `ChartData`, Slice 8 `Chart`, `ChartAppearance`, `ChartFormContext` und
   `DEFAULT_CHART_APPEARANCE`, Slice 9 das Objekt
   mit `Content`. Bis dahin nimmt `resolveChartData` nur `type` und
   `data` (8.3).
-- Aus Slice 4 offen: In Slice 13 den Abstand zwischen Titel und Inhalt
-  ansehen (`DEFAULT_SPACING.gap`, 4 px ist ein Startwert). In Slice 14
-  entscheiden, ob die Schriftauswahl jede Option in ihrem Schnitt zeigt
-  wie heute; `OptionItem` kann das noch nicht.
+- Aus Slice 18 vorgezogen nach Slice 13: Ein neues Visual hat 8 px
+  Rundung (`DEFAULT_SHAPE`) und 8 px Innenrand (`DEFAULT_SPACING`). Rundung
+  und Innenrand hängen nicht voneinander ab; bei 8 px Innenrand schneidet
+  auch die größte Rundung (32 px) keinen Text ab.
+  Der Rand der Page ist gleich dem Abstand der Visuals (8 px,
+  `DEFAULT_DASHBOARD`); die Scrollleiste liegt darin.
+  Der Titel hat 13 px, die Caption der Card 12 px, ihr Wert ist
+  `semibold`. Der Text der Stile ist weicher: `#DFE3EA` auf dunklem,
+  `#27303F` auf hellem Grund.
+- Der Abstand zwischen Titel und Inhalt bleibt bei 4 px
+  (`DEFAULT_SPACING.gap`), in Slice 13 angesehen.
+- Aus Slice 4 offen: In Slice 14 entscheiden, ob die Schriftauswahl jede
+  Option in ihrem Schnitt zeigt wie heute; `OptionItem` kann das noch
+  nicht.
 - Ask Cevyn kommt in Slice 17: Das Backend kann nicht ohne Wegwerf-Code
   beide Wortschätze bedienen.
 - Design kommt nach dem Umschalten, weil beide Frontends sich `tokens.css`
@@ -2893,27 +2981,28 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 
 ### 16.4 Klicklisten
 
-| #   | Punkte                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 11  | Unit-Test im Reducer: Ein Patch an Container oder Titel lässt `data` und `appearance` dieselben Objekte; `place`: fünf Cards zu je 12 Spalten passen in eine Zeile                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces, jeder mit eigener Toolbar; Panels über die Toolbar ein- und ausklappen, ohne Rest-Streifen, die Breite bleibt gemerkt; Panels ziehen (228–360 px), jeder Griff ändert nur sein eigenes Panel, nur der Canvas gleicht aus; Doppelklick auf den Griff setzt die Standardbreite, mit Fokus ← → Pos1 Ende; Mauszeiger am Griff `ew-resize`, an der Grenze nur die mögliche Richtung, auch beim Ziehen; Theme-Schalter in der Rail, hell und dunkel; Data und Ask per Pfeiltasten; Dashboard-Name in der Toolbar ändern, ein leerer Name behält den alten; Undo und Redo des Namens über Knopf und Tastenkürzel, die Panelbreite macht keinen Schritt; nach einem Absturz ist der Name mit „Try again“ noch da |
-| 13  | Chart und Card über „＋ Insert“ anlegen, Tooltip nennt den Typ; Page füllt den Raum, auch mit eingeklappten Panels; Charts wachsen beim Ziehen der Panels flüssig mit; Setup und Format per Pfeiltasten; verschieben, Größe ändern, kopieren, löschen; Mauszeiger an den Griffen der Visuals: beide Richtungen, an der Grenze nur die mögliche, auch beim Ziehen; ansehen: Schritt des Rasters beim Ziehen und mit den Pfeiltasten; größerer Abstand lässt Raster und Page gleich breit; Undo und Redo; Titel direkt bearbeiten; Tooltip an Bar, Pie und Scatter; Klick auf Balken und freie Fläche; Bereich im Scatter ziehen; Legende aus- und einblenden; Achsentitel mit Umbruch                                                                                              |
-| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; `details`-Popover; Page und Stil-Galerie; Stil wechseln; ansehen: Groups mit nur einem Feld, z. B. Alignment der Card und Corner radius (6.6)                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| #   | Punkte                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 11  | Unit-Test im Reducer: Ein Patch an Container oder Titel lässt `data` und `appearance` dieselben Objekte; `place`: fünf Cards zu je 12 Spalten passen in eine Zeile                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces, jeder mit eigener Toolbar; Panels über die Toolbar ein- und ausklappen, ohne Rest-Streifen, die Breite bleibt gemerkt; Panels ziehen (228–360 px), jeder Griff ändert nur sein eigenes Panel, nur der Canvas gleicht aus; Doppelklick auf den Griff setzt die Standardbreite, mit Fokus ← → Pos1 Ende; Mauszeiger am Griff `ew-resize`, an der Grenze nur die mögliche Richtung, auch beim Ziehen; Theme-Schalter in der Rail, hell und dunkel; Data und Ask per Pfeiltasten; Dashboard-Name in der Toolbar ändern, ein leerer Name behält den alten; Undo und Redo des Namens über Knopf und Tastenkürzel, die Panelbreite macht keinen Schritt; nach einem Absturz ist der Name mit „Try again“ noch da                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 13  | leere Page: Hinweis mit Knopf; Chart und Card über ＋ anlegen, Tooltip nennt den Typ; `?next&example=…` in allen fünf Stilen: Page neben den Panels; Page füllt den Raum, auch mit eingeklappten Panels; Charts wachsen beim Ziehen der Panels flüssig mit; Setup und Format per Pfeiltasten, beide auch ohne aktives Visual; Popover von ＋ deckend und heller als die Schale; überall anfassen und verschieben, danach kein Klick im Chart; Größe an Kanten und Ecken; ⋯ über, unter oder im Visual, weg beim Ziehen und beim Bearbeiten des Titels; Rechtsklick öffnet dasselbe Menü, im Textfeld das des Browsers; duplizieren und löschen über Menü und Kürzel, danach geht das nächste Kürzel; ⌫ im Inspector löscht nichts; Mauszeiger an den Griffen der Visuals: beide Richtungen, an der Grenze nur die mögliche, auch beim Ziehen; ansehen: Schritt des Rasters beim Ziehen und mit den Pfeiltasten; größerer Abstand lässt Raster und Page gleich breit; Undo und Redo; Titel direkt bearbeiten, nichts springt; Tooltip an Bar, Pie und Scatter; Klick auf Balken und freie Fläche; Bereich im Scatter ziehen, verschieben über Titel und Rand; Legende aus- und einblenden; Donut flacher und schmal ziehen, schmal weichen die Labels; Achsentitel mit Umbruch |
+| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; `details`-Popover; Page und Stil-Galerie; Stil wechseln; Scatter ohne Titel, Achsentitel und Legende: Reicht der Innenrand zum Anfassen?; ansehen: Groups mit nur einem Feld, z. B. Alignment der Card und Corner radius (6.6); starker Glow am Donut, nichts abgeschnitten                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 18  | Anteil des Canvas am Fenster und des Plots an einem Chart von 320 × 200 px, vorher und nachher; hell und dunkel; lange Achsen-Labels bleiben im Plot; Charts in Inter                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ### 16.5 Was wo gelöscht wird
 
-| Slice | gelöscht                                                                                                                                                      |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0     | `COMPONENTS.md`, `design-findings.md`, Skill `deletion-scan`                                                                                                  |
-| 1     | nichts; alles zieht um                                                                                                                                        |
-| 2     | `eslint.boundaries.config.js`, `check:boundaries`, `\|\| true` und `--no-exit-code` in den Skripten                                                           |
-| 3–16  | nichts; `legacy/` bleibt eingefroren                                                                                                                          |
-| 17    | `src/legacy/`, die alte Smoke-Suite mit ihren Bildern, der Schalter, die Ausnahmen für `legacy/` in den Prüfungen, im Backend `'none'` und die alten Aktionen |
-| 20    | `FOUNDATION.md`, `FOUNDATION_INVENTORY.md`, in `AGENTS.md` „Während des Umbaus“, die Ausnahme von `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bei den Doc-Größen |
+| Slice    | gelöscht                                                                                                                                                                                                                           |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0        | `COMPONENTS.md`, `design-findings.md`, Skill `deletion-scan`                                                                                                                                                                       |
+| 1        | nichts; alles zieht um                                                                                                                                                                                                             |
+| 2        | `eslint.boundaries.config.js`, `check:boundaries`, `\|\| true` und `--no-exit-code` in den Skripten                                                                                                                                |
+| 3–14, 16 | nichts; `legacy/` bleibt eingefroren                                                                                                                                                                                               |
+| 15       | `app/exampleDashboard.ts` und sein Startzustand in `App` und `EditorProvider`; sonst nichts                                                                                                                                        |
+| 17       | `src/legacy/`, `glass.css` mit `--blur-…` und `--glass-saturation` in `tokens.css`, die alte Smoke-Suite mit ihren Bildern, der Schalter, die Ausnahmen für `legacy/` in den Prüfungen, im Backend `'none'` und die alten Aktionen |
+| 20       | `FOUNDATION.md`, `FOUNDATION_INVENTORY.md`, in `AGENTS.md` „Während des Umbaus“, die Ausnahme von `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bei den Doc-Größen                                                                      |
 
 ### 16.6 Die Roadmap (Paket 4)
 
@@ -2961,9 +3050,9 @@ Später     Verweis auf den Milestone „MVP“ und die Issues
 
 **Issues:**
 
-- Der Umbau schließt per `Fixes #…`: #35 (Slice 12, `Activity`), #58
-  (Slice 14), #40 (Slice 16, strenge Prüfung), #12 und #49 (Slice 17),
-  #33, #37, #44 (Slice 18).
+- Der Umbau schließt per `Fixes #…`: #35 (Slice 12, `Activity`), #27
+  und #28 (Slice 13), #58 (Slice 14), #40 (Slice 16, strenge Prüfung),
+  #12 und #49 (Slice 17), #33, #37, #44 (Slice 18).
 - Der Doku-PR schließt #8 (den Format-Modus gibt es nicht mehr) und #10
   (Vitest läuft, jeder Slice bringt Tests) und legt Issues an: je Thema
   aus „Nach dem Alpha“ und die Wahl des App-Namens.
@@ -3002,6 +3091,7 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 | Hilfslinien beim Ziehen, die an Kanten anderer Visuals einrasten                                                                          | Stück 6, Raster (7.2)        |
 | Trend in der Card (Linie oder Balken) als eigene Section mit Auge, dazu ein zweiter Feld-Slot für ein Datum; der Typ bleibt `singleValue` | Stück 11, Card               |
 | Filter je Visual im Setup                                                                                                                 | Stück 11, Setup              |
+| Filter für das ganze Dashboard im Setup-Tab, solange kein Visual aktiv ist                                                                | Slice 13                     |
 | Sortieren nach einem anderen Feld                                                                                                         | Stück 11, Setup              |
 | Stil anpassen (Akzent, Fläche, Material, Hintergrund) als eigener Stil                                                                    | Stück 11, Style              |
 | Eigene Stile speichern und in anderen Dashboards nutzen                                                                                   | Stück 11, Style              |
@@ -3050,23 +3140,31 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   `createItem` liefert, nicht wo es steht. Slice 14 legt das mit dem
   `ListControl` fest; danach entfällt `addPaint`, das bis dahin keinen
   Nutzer hat.
+- **Titel mit Umbruch bearbeiten, mit Slice 14:** `EditableText` bearbeitet
+  einzeilig. Ein Titel mit `wrap` wird umbrochen gezeigt, spränge beim
+  Bearbeiten aber auf eine Zeile. Mehrzeilig wird das Feld mit dem Schalter
+  im Format-Panel.
 - **Vorgabe der Farbskala, mit Slice 18:** Der Verlauf `#FE0314` nach
   `#00FA2E` (aus legacy) ist bei Rot-Grün-Schwäche kaum zu lesen.
-- **Schwebende Flächen, mit Slice 13:** `--color-surface-overlay` und
-  `--color-background-subtle` (Ersatz ohne Transparenz) sind im dunklen
-  Theme dunkler als die Schale. Was schwebt, soll heller wirken als der
-  Grund. Anpassen, sobald das Popover von „＋ Insert“ zu sehen ist.
-- **Anteile in `styleToTokens`, mit Slice 13:** Dort stehen 14, 10 und 7 %
-  für aktiv, Hover und Fläche, in der dunklen Schale 10, 7 und 5 %. Am
-  Titel eines Visuals prüfen, ob beides zusammenpasst.
-- **Textfarbe von Daylight, mit Slice 13:** Der Stil nutzt `#101828`, die
-  helle Schale das weichere `#27303f`. Am echten Chart prüfen, ob die
-  Texte im Visual daneben zu hart wirken.
+- **Senkrechte Gitterlinien, mit Slice 18:** bei Bar und Line von
+  vornherein aus, beim Scatter an.
+- **Indigo im hellen Verlauf, mit Slice 18:** Der gedämpfte Text und die
+  Datenfarben sind dort zu schwach (Achsenlabels rund 4,2 : 1, die grüne
+  Linie stellenweise unter 2,5 : 1).
+- **Rechter Rand im Plot, mit Slice 18:** heute fest 32 px, künftig nur so
+  breit wie nötig.
+- **Alle Stile und das Blau der Auswahl, mit Slice 18:** Die fünf Stile
+  werden gemeinsam durchgesehen. Das Blau des aktiven Visuals und des
+  ⋯-Knopfs (7.6, 10.6) ist bis dahin vorläufig und kann wegfallen.
 - **Laufende Anfragen in `<Activity>`, mit Slice 16 und 17:** Ein
   verstecktes `<Activity>` räumt seine Effects auf. Bricht ein Effect dabei
   eine Anfrage ab, endet sie beim Wechsel des Tabs oder Workspace und beim
   Einklappen. Eine laufende Antwort von Ask Cevyn (17) und ein laufender
   Upload im Datasets-Workspace (16) sollen das überleben.
+- **Zurück aus dem Datasets-Workspace, mit Slice 16:** `<Activity>` startet
+  die Effects neu, und `GridItem` holt dann den Fokus auf das aktive Visual
+  und scrollt es ins Bild. Die Page soll an ihrer Stelle bleiben und der
+  Fokus in der Leiste.
 - **Nach dem Fundament: der Workspace „Datasets“** als eigenes Stück
   (Liste, Profil, Tabelle, Upload, Feldrollen). Das Fundament legt nur
   die Orte seiner Dateien und die Schnittstelle zu den Visuals fest

@@ -135,14 +135,14 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`types.ts`** – **aufgeteilt** → kein `types.ts`: Befehle in `commands.ts`, `WorkspaceId` in `NavigationRail.tsx` (S6, S9, S11)<br>Ziel: `editor/commands/commands.ts`, `app/NavigationRail.tsx`
 
-| Symbol               | Art         | Urteil    | Ziel                                                                                                                                                                              | Stück       | Quelle  |
-| -------------------- | ----------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------- |
-| `CommandScope`       | Typ, intern | bleibt    | `'global' \| 'visual'`                                                                                                                                                            | S11         | manuell |
-| `CommandShortcut`    | Typ         | bleibt    |                                                                                                                                                                                   |             | manuell |
-| `WorkspaceCommandId` | Typ, intern | umbenannt | `EditorCommandId`: `visual.delete`, `visual.duplicate`, `visual.format` (Slice 13); `history.undo`, `history.redo`, `layout.toggleNavigator`, `layout.toggleInspector` (Slice 12) | S6, S9, S11 | manuell |
-| `WorkspaceCommand`   | Typ         | umbenannt | `EditorCommand`                                                                                                                                                                   | S11         | manuell |
-| `WorkspaceCommands`  | Typ         | umbenannt | `EditorCommands`                                                                                                                                                                  | S11         | manuell |
-| `WorkspaceView`      | Typ         | umbenannt | `WorkspaceId`: `'dashboards' \| 'datasets'`                                                                                                                                       | S9, S11     | manuell |
+| Symbol               | Art         | Urteil    | Ziel                                                                                                                                                                                       | Stück       | Quelle  |
+| -------------------- | ----------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------- |
+| `CommandScope`       | Typ, intern | bleibt    | `'global' \| 'visual'`                                                                                                                                                                     | S11         | manuell |
+| `CommandShortcut`    | Typ         | bleibt    |                                                                                                                                                                                            |             | manuell |
+| `WorkspaceCommandId` | Typ, intern | umbenannt | `EditorCommandId`: `visual.delete`, `visual.duplicate` (Slice 13); `object.format` entfällt; `history.undo`, `history.redo`, `layout.toggleNavigator`, `layout.toggleInspector` (Slice 12) | S6, S9, S11 | manuell |
+| `WorkspaceCommand`   | Typ         | umbenannt | `EditorCommand`                                                                                                                                                                            | S11         | manuell |
+| `WorkspaceCommands`  | Typ         | umbenannt | `EditorCommands`                                                                                                                                                                           | S11         | manuell |
+| `WorkspaceView`      | Typ         | umbenannt | `WorkspaceId`: `'dashboards' \| 'datasets'`                                                                                                                                                | S9, S11     | manuell |
 
 **`useCommandShortcuts.ts`** – **zieht um** → `editor/` nutzt die Befehle (10.6)<br>Ziel: `editor/commands/useCommandShortcuts.ts`
 
@@ -1156,7 +1156,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ObjectFormatPanelProps` | Typ, intern | umbenannt | `InspectorPanelProps`                                          | S5    | manuell |
 | `ObjectFormatPanel`      | Komponente  | ersetzt   | `InspectorPanel` mit den Tabs `VisualSetup` und `VisualFormat` | S5    | Tabelle |
 
-**`ObjectFrame.tsx`** – **aufgeteilt** → `VisualView` (visuals/); `GridItem`, `VisualHandles`, `VisualToolbar` (editor/) (S6)<br>Ziel: `visuals/VisualView.tsx`, `editor/GridItem.tsx`, `editor/VisualHandles.tsx`, `editor/VisualToolbar.tsx`
+**`ObjectFrame.tsx`** – **aufgeteilt** → `VisualView` (visuals/); `GridItem`, `VisualHandles`, `VisualMenu` (editor/) (S6)<br>Ziel: `visuals/VisualView.tsx`, `editor/GridItem.tsx`, `editor/VisualHandles.tsx`, `editor/VisualMenu.tsx`
 
 | Symbol                 | Art                | Urteil     | Ziel                                                         | Stück   | Quelle  |
 | ---------------------- | ------------------ | ---------- | ------------------------------------------------------------ | ------- | ------- |
@@ -1177,7 +1177,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `isFrameControl`       | Funktion, intern   | entfällt   | Format-Klick                                                 | S6      | manuell |
 | `hasDataAction`        | Funktion, intern   | entfällt   | Format-Klick                                                 | S6      | manuell |
 | `LayoutHandle`         | Komponente, intern | zieht um   | in `VisualHandles`                                           | S6      | manuell |
-| `ObjectFrame`          | Komponente         | aufgeteilt | `VisualView`, `GridItem`, `VisualHandles`, `VisualToolbar`   | S6      | manuell |
+| `ObjectFrame`          | Komponente         | aufgeteilt | `VisualView`, `GridItem`, `VisualHandles`, `VisualMenu`      | S6      | manuell |
 
 **`ObjectPicker.css`** – **ersetzt** → `VisualPicker.css` (S9)<br>Ziel: `visuals/VisualPicker.css`
 
@@ -1632,9 +1632,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `shared/ui/`
 
-**`EditableText.css`** – **zieht um** → nach `primitives/` (S11)<br>Ziel: `shared/ui/primitives/EditableText.css`
+**`EditableText.css`** – **zieht um** → nach `primitives/` (S11); ab Slice 13 eigene Fassung, die alte liegt bis Slice 17 als Kopie in `legacy/`<br>Ziel: `shared/ui/primitives/EditableText.css`
 
-**`EditableText.tsx`** – **zieht um** → nach `primitives/`: Titel und Name direkt bearbeiten (S11)<br>Ziel: `shared/ui/primitives/EditableText.tsx`
+**`EditableText.tsx`** – **zieht um** → nach `primitives/`: Titel und Name mit einem Klick bearbeiten (S11); ab Slice 13 eigene Fassung, die alte mit Doppelklick liegt bis Slice 17 als Kopie in `legacy/`<br>Ziel: `shared/ui/primitives/EditableText.tsx`
 
 | Symbol              | Art         | Urteil | Ziel | Stück | Quelle  |
 | ------------------- | ----------- | ------ | ---- | ----- | ------- |
@@ -2234,7 +2234,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`base.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)<br>Ziel: `shared/ui/theme/base.css`
 
-**`glass.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)<br>Ziel: `shared/ui/theme/glass.css`
+**`glass.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems); nach Slice 13 nutzt sie nur noch `legacy/`, gelöscht mit Slice 17 (S11)<br>Ziel: `shared/ui/theme/glass.css`
 
 **`themes.css`** – **zieht um** → nach `shared/ui/theme/` (Fundament des Designsystems) (S11)<br>Ziel: `shared/ui/theme/themes.css`
 
@@ -2419,7 +2419,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `DashboardLayout`        | Typ         | ersetzt   | `page.spacing` (`Spacing`)                 | S2, S11 | manuell |
 | `DashboardSpec`          | Typ         | umbenannt | `Dashboard`                                | S2      | manuell |
 | `ObjectLayoutMode`       | Typ         | umbenannt | `PlaceMode`                                | S6      | manuell |
-| `ObjectResizeDirection`  | Typ, intern | umbenannt | `ResizeDirection`                          | S6      | manuell |
+| `ObjectResizeDirection`  | Typ, intern | umbenannt | `ResizeDirection` in `getResizeCursor.ts`  | S6      | manuell |
 | `DragPayload`            | Typ         | bleibt    | neue Form                                  | S6      | manuell |
 | `ActiveDrag`             | Typ         | entfällt  | Alias ohne Mehrwert: `DragPayload \| null` |         | manuell |
 
@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (370 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2491,13 +2491,14 @@ liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `app/`
 
-| Datei                 | Slice | aus                                      | Symbole                                                                      |
-| --------------------- | ----- | ---------------------------------------- | ---------------------------------------------------------------------------- |
-| `App.css`             | 12    | `app/App.css`                            |                                                                              |
-| `App.tsx`             | 12    | `app/App.tsx`                            | `App`                                                                        |
-| `NavigationRail.css`  | 12    | `app/NavigationRail.css`                 |                                                                              |
-| `NavigationRail.tsx`  | 12    | `app/types.ts`, `app/NavigationRail.tsx` | `NavigationRail`, `NavigationRailItem`, `NavigationRailProps`, `WorkspaceId` |
-| `useDocumentTheme.ts` | 12    | `charts/useDocumentTheme.ts`             | `DocumentTheme`, `useDocumentTheme`                                          |
+| Datei                 | Slice | aus                                          | Symbole                                                                      |
+| --------------------- | ----- | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| `App.css`             | 12    | `app/App.css`                                |                                                                              |
+| `App.tsx`             | 12    | `app/App.tsx`                                | `App`                                                                        |
+| `NavigationRail.css`  | 12    | `app/NavigationRail.css`                     |                                                                              |
+| `NavigationRail.tsx`  | 12    | `app/types.ts`, `app/NavigationRail.tsx`     | `NavigationRail`, `NavigationRailItem`, `NavigationRailProps`, `WorkspaceId` |
+| `exampleDashboard.ts` | 13    | neu: Beispiel unter `?example`, bis Slice 15 | `createExampleDashboard`                                                     |
+| `useDocumentTheme.ts` | 12    | `charts/useDocumentTheme.ts`                 | `DocumentTheme`, `useDocumentTheme`                                          |
 
 ## `app/workspaces/`
 
@@ -2651,6 +2652,7 @@ liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 | `createEChartOption.ts`                  | 9     | `charts/echarts/createEChartOption.ts`                                                                | `EChartOptionContext`, `EChartRender`, `createEChartOption`                                                                                  |
 | `createEffectOption.ts`                  | 9     | `charts/echarts/createEffectOption.ts`                                                                | `EffectOption`, `createEffectOption`                                                                                                         |
 | `createFillOption.ts`                    | 9     | `charts/echarts/createFillOption.ts`                                                                  | `FillOption`, `createFillOption`                                                                                                             |
+| `createGridOption.test.ts`               | 13    | neu                                                                                                   |                                                                                                                                              |
 | `createGridOption.ts`                    | 9     | `charts/echarts/createGridOption.ts`                                                                  | `createGridOption`, `getPlotInsets`                                                                                                          |
 | `createLegendOption.ts`                  | 9     | `charts/echarts/createLegendOption.ts`                                                                | `LegendEntry`, `createLegendOption`                                                                                                          |
 | `createPaintColor.test.ts`               | 9     | `charts/echarts/createPaintColor.test.ts`                                                             |                                                                                                                                              |
@@ -2745,6 +2747,7 @@ liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 | `CanvasPanel.css`       | 13      | `workspace/CanvasPanel.css`                           |                                                                                                                            |
 | `CanvasPanel.tsx`       | 13      | `workspace/CanvasPanel.tsx`                           | `CanvasPanel`, `CanvasPanelProps`                                                                                          |
 | `DashboardFormat.tsx`   | 14      | `workspace/DashboardFormatPanel.tsx`                  | `DashboardFormat`, `DashboardFormatProps`                                                                                  |
+| `DashboardGrid.css`     | 13      | `workspace/CanvasPanel.css`                           |                                                                                                                            |
 | `DashboardGrid.tsx`     | 13      | `workspace/ChartGrid.tsx`                             | `DashboardGrid`, `DashboardGridProps`, `PlacePreview`                                                                      |
 | `EditorDnd.tsx`         | 13 / 15 | `workspace/types.ts`, `workspace/useWorkspaceDnd.ts`  | `DragPayload`, `DropTarget`, `EditorDnd`                                                                                   |
 | `EditorProvider.tsx`    | 12      | `workspace/useChartWorkspace.ts`                      | `EditorProvider`                                                                                                           |
@@ -2753,16 +2756,20 @@ liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 | `FieldDragOverlay.tsx`  | 15      | `workspace/DragPreviewOverlay.tsx`                    | `FieldDragOverlay`, `FieldDragOverlayProps`                                                                                |
 | `GridItem.css`          | 13      | `styles/canvas/ChartItem.css`                         |                                                                                                                            |
 | `GridItem.tsx`          | 13      | `objects/ObjectFrame.tsx`                             | `GridItem`, `GridItemProps`                                                                                                |
+| `InsertVisual.tsx`      | 13      | neu                                                   | `InsertVisual`, `InsertVisualProps`                                                                                        |
 | `InspectorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `InspectorPanel`, `InspectorPanelProps`, `InspectorTab`                                                                    |
 | `NavigatorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `NavigatorPanel`, `NavigatorPanelProps`, `NavigatorTab`                                                                    |
 | `Tabs.css`              | 12      | neu                                                   |                                                                                                                            |
 | `Tabs.tsx`              | 12      | neu                                                   | `TabItem`, `Tabs`, `TabsProps`                                                                                             |
+| `VisualHandles.css`     | 13      | `styles/canvas/ChartItem.css`                         |                                                                                                                            |
 | `VisualHandles.tsx`     | 13      | `objects/ObjectFrame.tsx`                             | `VisualHandles`, `VisualHandlesProps`                                                                                      |
-| `VisualToolbar.tsx`     | 13      | `objects/ObjectFrame.tsx`                             | `VisualToolbar`, `VisualToolbarProps`                                                                                      |
+| `VisualMenu.css`        | 13      | neu                                                   |                                                                                                                            |
+| `VisualMenu.tsx`        | 13      | `objects/ObjectFrame.tsx`                             | `VisualMenu`, `VisualMenuProps`                                                                                            |
 | `editorHistory.test.ts` | 12      | `workspace/workspaceHistory.test.ts`                  |                                                                                                                            |
 | `editorHistory.ts`      | 12      | `workspace/workspaceHistory.ts`                       | `EditorHistoryAction`, `EditorHistoryState`, `EditorSnapshot`, `QuickEdit`, `editorHistoryReducer`, `initialEditorHistory` |
 | `editorReducer.test.ts` | 12      | `workspace/workspaceReducer.test.ts`                  |                                                                                                                            |
 | `editorReducer.ts`      | 12      | `workspace/types.ts`, `workspace/workspaceReducer.ts` | `EditorAction`, `EditorState`, `editorReducer`, `initialEditorState`                                                       |
+| `findCanvas.ts`         | 13      | neu                                                   | `findCanvas`                                                                                                               |
 | `useEditor.ts`          | 12      | `workspace/useChartWorkspace.ts`                      | `EditorContext`, `UseEditorResult`, `useEditor`                                                                            |
 | `useWorkspaceLayout.ts` | 12      | `app/useWorkspaceLayout.ts`                           | `UseWorkspaceLayoutResult`, `useWorkspaceLayout`                                                                           |
 
@@ -2773,6 +2780,7 @@ liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 | `CommandButton.tsx`      | 12      | `app/CommandButton.tsx`       | `CommandButton`, `CommandButtonProps`                                                   |
 | `commands.ts`            | 12 / 13 | `app/types.ts`                | `CommandScope`, `CommandShortcut`, `EditorCommand`, `EditorCommandId`, `EditorCommands` |
 | `formatShortcut.ts`      | 12      | `app/formatShortcut.ts`       | `formatShortcut`                                                                        |
+| `isEditableTarget.ts`    | 13      | `app/useCommandShortcuts.ts`  | `isEditableTarget`                                                                      |
 | `useCommandShortcuts.ts` | 12      | `app/useCommandShortcuts.ts`  | `useCommandShortcuts`                                                                   |
 | `useEditorCommands.ts`   | 12 / 13 | `app/useWorkspaceCommands.ts` | `useEditorCommands`                                                                     |
 
@@ -2907,7 +2915,7 @@ liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 | `SurfaceBorder.tsx`       | 5     | `shared/ui/display/SurfaceBorder.tsx`                                | `SurfaceBorder`, `SurfaceBorderProps`, `SurfaceBorderStyle`                                  |
 | `SurfaceLayers.tsx`       | 5     | `shared/ui/display/SurfaceLayers.tsx`                                | `SurfaceLayers`, `SurfaceLayersProps`                                                        |
 | `getResizeCursor.test.ts` | 12    | neu                                                                  |                                                                                              |
-| `getResizeCursor.ts`      | 12    | neu: Mauszeiger eines Griffs, an der Grenze nur eine Richtung (10.6) | `ResizeRoom`, `getResizeCursor`                                                              |
+| `getResizeCursor.ts`      | 12    | neu: Mauszeiger eines Griffs, an der Grenze nur eine Richtung (10.6) | `ResizeDirection`, `ResizeRoom`, `getResizeCursor`                                           |
 | `Toolbar.css`             | 12    | neu                                                                  |                                                                                              |
 | `Toolbar.tsx`             | 12    | neu: links, Mitte, rechts                                            | `Toolbar`, `ToolbarProps`                                                                    |
 
@@ -2931,36 +2939,40 @@ liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `shared/ui/primitives/`
 
-| Datei                | Slice | aus                                                             | Symbole                                                                                                                 |
-| -------------------- | ----- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `Button.css`         | 1     | `shared/ui/primitives/Button.css`                               |                                                                                                                         |
-| `Button.tsx`         | 1     | `shared/ui/primitives/Button.tsx`                               | `Button`, `ButtonContent`, `ButtonKind`, `ButtonOptions`, `ButtonProps`, `ButtonSize`, `ButtonVariant`                  |
-| `Chip.css`           | 1     | `shared/ui/primitives/Chip.css`                                 |                                                                                                                         |
-| `Chip.tsx`           | 1     | `shared/ui/primitives/Chip.tsx`                                 | `Chip`, `ChipProps`                                                                                                     |
-| `EditableText.css`   | 1     | `shared/ui/EditableText.css`                                    |                                                                                                                         |
-| `EditableText.tsx`   | 1     | `shared/ui/EditableText.tsx`                                    | `EditableText`, `EditableTextProps`                                                                                     |
-| `IconButton.css`     | 1     | `shared/ui/primitives/IconButton.css`                           |                                                                                                                         |
-| `IconButton.tsx`     | 1     | `shared/ui/primitives/IconButton.tsx`                           | `IconButton`, `IconButtonProps`                                                                                         |
-| `Input.tsx`          | 1     | `shared/ui/primitives/Input.tsx`                                | `Input`, `InputMode`, `InputProps`                                                                                      |
-| `NumberInput.css`    | 1     | `shared/ui/primitives/NumberInput.css`                          |                                                                                                                         |
-| `NumberInput.tsx`    | 1     | `shared/ui/primitives/NumberInput.tsx`                          | `NumberInput`, `NumberInputProps`                                                                                       |
-| `Popover.css`        | 14    | `shared/ui/primitives/Popover.css`                              |                                                                                                                         |
-| `Popover.tsx`        | 14    | `shared/ui/primitives/Popover.tsx`                              | `Popover`, `PopoverProps`, `PopoverRole`, `PopoverTriggerProps`, `PopoverVariant`                                       |
-| `SelectButton.css`   | 1     | `shared/ui/primitives/SelectButton.css`                         |                                                                                                                         |
-| `SelectButton.tsx`   | 1     | `shared/ui/primitives/SelectButton.tsx`                         | `SelectButton`, `SelectButtonProps`                                                                                     |
-| `SelectMenu.css`     | 14    | `shared/ui/primitives/SelectMenu.css`                           |                                                                                                                         |
-| `SelectMenu.tsx`     | 14    | `shared/ui/primitives/SelectMenu.tsx`                           | `SelectMenu`, `SelectMenuProps`                                                                                         |
-| `SwatchButton.css`   | 1     | `shared/ui/primitives/SwatchButton.css`                         |                                                                                                                         |
-| `SwatchButton.tsx`   | 1     | `shared/ui/primitives/SwatchButton.tsx`                         | `SwatchButton`, `SwatchButtonProps`                                                                                     |
-| `TextInput.css`      | 1     | `shared/ui/primitives/TextInput.css`                            |                                                                                                                         |
-| `TextInput.tsx`      | 1     | `shared/ui/primitives/TextInput.tsx`                            | `TextInput`, `TextInputProps`, `TextInputVariant`                                                                       |
-| `TreeView.tsx`       | 15    | neu: Baum mit Tastatur (WAI-ARIA Tree)                          | `TreeView`                                                                                                              |
-| `inputDraft.test.ts` | 1     | `shared/ui/primitives/inputDraft.test.ts`                       |                                                                                                                         |
-| `inputDraft.ts`      | 1     | `shared/ui/primitives/inputDraft.ts`                            | `DraftKeyAction`, `NumberBounds`, `NumberDraft`, `boundNumber`, `getArrowSteps`, `getDraftKeyAction`, `readNumberDraft` |
-| `optionItem.test.ts` | 8     | neu: `createAutoOption`                                         |                                                                                                                         |
-| `optionItem.ts`      | 1     | `shared/optionItem.ts`; `createAutoOption` neu in Slice 8 (6.6) | `OptionItem`, `Primitive`, `createAutoOption`                                                                           |
-| `popoverContext.ts`  | 1     | `shared/ui/primitives/popoverContext.ts`                        | `ClosePopover`                                                                                                          |
-| `useDraftValue.ts`   | 1     | `shared/useDraftValue.ts`                                       | `useDraftValue`                                                                                                         |
+| Datei                   | Slice   | aus                                                             | Symbole                                                                                                                 |
+| ----------------------- | ------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `Button.css`            | 1       | `shared/ui/primitives/Button.css`                               |                                                                                                                         |
+| `Button.tsx`            | 1       | `shared/ui/primitives/Button.tsx`                               | `Button`, `ButtonContent`, `ButtonKind`, `ButtonOptions`, `ButtonProps`, `ButtonSize`, `ButtonVariant`                  |
+| `Chip.css`              | 1       | `shared/ui/primitives/Chip.css`                                 |                                                                                                                         |
+| `Chip.tsx`              | 1       | `shared/ui/primitives/Chip.tsx`                                 | `Chip`, `ChipProps`                                                                                                     |
+| `EditableText.css`      | 1 / 13  | `shared/ui/EditableText.css`                                    |                                                                                                                         |
+| `EditableText.tsx`      | 1       | `shared/ui/EditableText.tsx`                                    | `EditableText`, `EditableTextProps`                                                                                     |
+| `IconButton.css`        | 1       | `shared/ui/primitives/IconButton.css`                           |                                                                                                                         |
+| `IconButton.tsx`        | 1       | `shared/ui/primitives/IconButton.tsx`                           | `IconButton`, `IconButtonProps`                                                                                         |
+| `Input.tsx`             | 1       | `shared/ui/primitives/Input.tsx`                                | `Input`, `InputMode`, `InputProps`                                                                                      |
+| `NumberInput.css`       | 1       | `shared/ui/primitives/NumberInput.css`                          |                                                                                                                         |
+| `NumberInput.tsx`       | 1       | `shared/ui/primitives/NumberInput.tsx`                          | `NumberInput`, `NumberInputProps`                                                                                       |
+| `Menu.css`              | 13      | neu                                                             |                                                                                                                         |
+| `Menu.tsx`              | 13      | neu: Aktionen, kein Select (6.6)                                | `Menu`, `MenuItem`, `MenuProps`                                                                                         |
+| `Popover.css`           | 13 / 14 | `shared/ui/primitives/Popover.css`                              |                                                                                                                         |
+| `Popover.tsx`           | 13 / 14 | `shared/ui/primitives/Popover.tsx`                              | `Popover`, `PopoverProps`, `PopoverRole`, `PopoverTriggerProps`, `PopoverVariant`                                       |
+| `SelectButton.css`      | 1       | `shared/ui/primitives/SelectButton.css`                         |                                                                                                                         |
+| `SelectButton.tsx`      | 1       | `shared/ui/primitives/SelectButton.tsx`                         | `SelectButton`, `SelectButtonProps`                                                                                     |
+| `SelectMenu.css`        | 14      | `shared/ui/primitives/SelectMenu.css`                           |                                                                                                                         |
+| `SelectMenu.tsx`        | 14      | `shared/ui/primitives/SelectMenu.tsx`                           | `SelectMenu`, `SelectMenuProps`                                                                                         |
+| `SwatchButton.css`      | 1       | `shared/ui/primitives/SwatchButton.css`                         |                                                                                                                         |
+| `SwatchButton.tsx`      | 1       | `shared/ui/primitives/SwatchButton.tsx`                         | `SwatchButton`, `SwatchButtonProps`                                                                                     |
+| `TextInput.css`         | 1       | `shared/ui/primitives/TextInput.css`                            |                                                                                                                         |
+| `TextInput.tsx`         | 1       | `shared/ui/primitives/TextInput.tsx`                            | `TextInput`, `TextInputProps`, `TextInputVariant`                                                                       |
+| `TreeView.tsx`          | 15      | neu: Baum mit Tastatur (WAI-ARIA Tree)                          | `TreeView`                                                                                                              |
+| `getFocusIndex.test.ts` | 13      | neu                                                             |                                                                                                                         |
+| `getFocusIndex.ts`      | 13      | neu: Pfeiltasten in Tabs und Menü                               | `getFocusIndex`                                                                                                         |
+| `inputDraft.test.ts`    | 1       | `shared/ui/primitives/inputDraft.test.ts`                       |                                                                                                                         |
+| `inputDraft.ts`         | 1       | `shared/ui/primitives/inputDraft.ts`                            | `DraftKeyAction`, `NumberBounds`, `NumberDraft`, `boundNumber`, `getArrowSteps`, `getDraftKeyAction`, `readNumberDraft` |
+| `optionItem.test.ts`    | 8       | neu: `createAutoOption`                                         |                                                                                                                         |
+| `optionItem.ts`         | 1       | `shared/optionItem.ts`; `createAutoOption` neu in Slice 8 (6.6) | `OptionItem`, `Primitive`, `createAutoOption`                                                                           |
+| `popoverContext.ts`     | 1       | `shared/ui/primitives/popoverContext.ts`                        | `ClosePopover`                                                                                                          |
+| `useDraftValue.ts`      | 1       | `shared/useDraftValue.ts`                                       | `useDraftValue`                                                                                                         |
 
 ## `shared/ui/theme/`
 
@@ -2991,25 +3003,25 @@ liegen (358 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `visuals/`
 
-| Datei                  | Slice | aus                                                                                                 | Symbole                                                                                                                                                               |
-| ---------------------- | ----- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FieldControl.tsx`     | 15    | neu: ein Feld-Slot                                                                                  | `FieldControl`, `FieldControlProps`                                                                                                                                   |
-| `FieldDropOverlay.css` | 15    | `objects/ObjectDropOverlay.css`                                                                     |                                                                                                                                                                       |
-| `FieldDropOverlay.tsx` | 15    | `objects/ObjectDropOverlay.tsx`                                                                     | `FieldDropBoxProps`, `FieldDropOverlay`, `FieldDropOverlayProps`                                                                                                      |
-| `VisualFormat.tsx`     | 14    | neu: Format-Tab: Sections aus dem Bauplan                                                           | `VisualFormat`, `VisualFormatProps`                                                                                                                                   |
-| `VisualPicker.css`     | 13    | `objects/ObjectPicker.css`                                                                          |                                                                                                                                                                       |
-| `VisualPicker.tsx`     | 13    | `objects/ObjectPicker.tsx`                                                                          | `VisualPicker`, `VisualPickerProps`                                                                                                                                   |
-| `VisualSetup.tsx`      | 15    | neu: Setup-Tab: Feld-Slots, ihre Einstellungen, `setup`                                             | `VisualSetup`, `VisualSetupProps`                                                                                                                                     |
-| `VisualTitle.tsx`      | 13    | `objects/ObjectTitle.tsx`                                                                           | `VisualTitle`, `VisualTitleProps`                                                                                                                                     |
-| `VisualView.css`       | 13    | `styles/canvas/ChartItem.css`                                                                       |                                                                                                                                                                       |
-| `VisualView.tsx`       | 13    | `objects/ObjectFrame.tsx`                                                                           | `VisualView`, `VisualViewProps`                                                                                                                                       |
-| `container.ts`         | 11    | `objects/object.ts`                                                                                 | `CONTAINER_SECTION_FORM`, `createContainer`, `resolveContainer`                                                                                                       |
-| `place.test.ts`        | 11    | neu: fünf Cards in einer Zeile, Grenzen beim Verschieben und Ziehen                                 |                                                                                                                                                                       |
-| `place.ts`             | 11    | `workspace/chartLayout.ts`                                                                          | `DASHBOARD_GRID`, `PlaceBounds`, `PlaceMode`, `ResizeDirection`, `ResizeEdges`, `findFreePlace`, `findNeighborVisualId`, `getPlaceBounds`, `movePlace`, `resizePlace` |
-| `registry.ts`          | 11    | `objects/objectRegistry.ts`                                                                         | `getVisualDefinition`, `visualDefinitions`                                                                                                                            |
-| `titleSection.ts`      | 11    | neu: `TITLE_SECTION_FORM`                                                                           | `TITLE_SECTION_FORM`, `resolveTitle`                                                                                                                                  |
-| `visual.test.ts`       | 11    | neu: Anlegen, Ändern, Kopieren; Formen und Auflösen von Container und Titel; Typ-Tests der Registry |                                                                                                                                                                       |
-| `visual.ts`            | 11    | `objects/object.ts`                                                                                 | `Visual`, `VisualData`, `VisualKind`, `copyVisual`, `createVisual`, `findVisual`, `getVisualTitle`, `updateVisual`                                                    |
+| Datei                  | Slice | aus                                                                                                 | Symbole                                                                                                                                                                          |
+| ---------------------- | ----- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FieldControl.tsx`     | 15    | neu: ein Feld-Slot                                                                                  | `FieldControl`, `FieldControlProps`                                                                                                                                              |
+| `FieldDropOverlay.css` | 15    | `objects/ObjectDropOverlay.css`                                                                     |                                                                                                                                                                                  |
+| `FieldDropOverlay.tsx` | 15    | `objects/ObjectDropOverlay.tsx`                                                                     | `FieldDropBoxProps`, `FieldDropOverlay`, `FieldDropOverlayProps`                                                                                                                 |
+| `VisualFormat.tsx`     | 14    | neu: Format-Tab: Sections aus dem Bauplan                                                           | `VisualFormat`, `VisualFormatProps`                                                                                                                                              |
+| `VisualPicker.css`     | 13    | `objects/ObjectPicker.css`                                                                          |                                                                                                                                                                                  |
+| `VisualPicker.tsx`     | 13    | `objects/ObjectPicker.tsx`                                                                          | `VisualPicker`, `VisualPickerProps`                                                                                                                                              |
+| `VisualSetup.tsx`      | 15    | neu: Setup-Tab: Feld-Slots, ihre Einstellungen, `setup`                                             | `VisualSetup`, `VisualSetupProps`                                                                                                                                                |
+| `VisualTitle.tsx`      | 13    | `objects/ObjectTitle.tsx`                                                                           | `TitleEditing`, `VisualTitle`, `VisualTitleProps`                                                                                                                                |
+| `VisualView.css`       | 13    | `styles/canvas/ChartItem.css`                                                                       |                                                                                                                                                                                  |
+| `VisualView.tsx`       | 13    | `objects/ObjectFrame.tsx`                                                                           | `VisualView`, `VisualViewProps`                                                                                                                                                  |
+| `container.ts`         | 11    | `objects/object.ts`                                                                                 | `CONTAINER_SECTION_FORM`, `createContainer`, `resolveContainer`                                                                                                                  |
+| `place.test.ts`        | 11    | neu: fünf Cards in einer Zeile, Grenzen beim Verschieben und Ziehen                                 |                                                                                                                                                                                  |
+| `place.ts`             | 11    | `workspace/chartLayout.ts`                                                                          | `DASHBOARD_GRID`, `PlaceBounds`, `PlaceMode`, `ResizeEdges`, `dragPlace`, `findFreePlace`, `findNeighborVisualId`, `getPlaceBounds`, `getResizeRoom`, `movePlace`, `resizePlace` |
+| `registry.ts`          | 11    | `objects/objectRegistry.ts`                                                                         | `getVisualDefinition`, `visualDefinitions`                                                                                                                                       |
+| `titleSection.ts`      | 11    | neu: `TITLE_SECTION_FORM`                                                                           | `TITLE_SECTION_FORM`, `resolveTitle`                                                                                                                                             |
+| `visual.test.ts`       | 11    | neu: Anlegen, Ändern, Kopieren; Formen und Auflösen von Container und Titel; Typ-Tests der Registry |                                                                                                                                                                                  |
+| `visual.ts`            | 11    | `objects/object.ts`                                                                                 | `Visual`, `VisualData`, `VisualKind`, `copyVisual`, `createVisual`, `findVisual`, `getVisualTitle`, `updateVisual`                                                               |
 
 ## `visuals/definition/`
 

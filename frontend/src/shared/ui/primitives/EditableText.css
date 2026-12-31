@@ -1,38 +1,39 @@
+/* The text and its input share font, place and size, so nothing moves
+   when an edit starts. The margin takes back the room of the padding: the
+   text stays in line with what is above and below its frame. */
 .editable-text,
 .editable-text-input {
-  max-width: calc(100% + 2 * var(--space-2));
-  margin-inline: calc(-1 * var(--space-2));
-  padding: 0 var(--space-2);
+  display: block;
+  width: calc(100% + 2 * var(--space-1));
+  margin: calc(-1 * var(--space-1));
+  padding: var(--space-1);
   color: inherit;
   font: inherit;
   text-align: inherit;
-  border-radius: var(--radius-lg);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-xs);
+  outline: var(--border-width-thin) solid transparent;
 }
 
 .editable-text {
-  display: inline-block;
   overflow: hidden;
-  background: transparent;
-  border: none;
-  cursor: default;
+  cursor: inherit;
+  overflow-wrap: inherit;
   text-overflow: ellipsis;
-  vertical-align: top;
-  white-space: nowrap;
-  transition: background var(--transition-fast);
+  white-space: inherit;
+  transition: outline-color var(--transition-fast);
 }
 
-.editable-text:hover {
-  background: var(--color-surface-hover);
+.editable-text.is-ready {
+  cursor: text;
 }
 
-.editable-text:focus-visible {
-  outline: var(--border-width-thick) solid var(--color-border-accent);
+.editable-text.is-ready:hover {
+  outline-color: var(--color-border-strong);
 }
 
+.editable-text:focus-visible,
 .editable-text-input {
-  width: calc(100% + 2 * var(--space-2));
-  height: 100%;
-  background: var(--color-surface-active);
-  border: none;
-  outline: var(--border-width-thin) solid var(--color-border-accent);
+  outline-color: var(--color-selection);
 }

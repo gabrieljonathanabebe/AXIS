@@ -9,7 +9,7 @@
 @import '../shared/ui/primitives/SwatchButton.css';
 @import './shared/ui/rows/Row.css';
 @import './shared/ui/containers/Editor.css';
-@import '../shared/ui/primitives/EditableText.css';
+@import './shared/ui/primitives/EditableText.css';
 @import '../shared/ui/display/EmptyState.css';
 @import './shared/ui/containers/FormatPanel.css';
 @import './shared/ui/groups/Group.css';

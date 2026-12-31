@@ -19,9 +19,8 @@ ein Alpha-Release für einen kleinen Kreis von Testern.
 werden nach `FOUNDATION.md` neu aufgebaut, das alte Frontend läuft
 daneben weiter. Reihenfolge und Inhalt der Slices: `FOUNDATION.md` 16.2.
 
-Aktueller Slice: **13, Canvas** (geplant): Page und Raster, Visuals
-anlegen, verschieben und in der Größe ändern, die Toolbar am Visual und
-seine Befehle.
+Aktueller Slice: **14, Format-Panel** (geplant): die Teile eines Visuals
+und des Dashboards wählen und ihre Werte ändern, mit allen Controls.
 
 ## Danach: Alpha
 
@@ -44,9 +43,9 @@ In dieser Reihenfolge nach dem Umbau:
    Aktionen; Chat mit Verlauf im Tab Ask; ein Schema statt zwei (#30);
    kleines Testset typischer Anfragen.
 8. **Persistenz:** `.cevyn`-Datei mit Version und Migrationen
-   (`Dashboard.version`), Autosave; Feldrollen zum Datensatz (#29),
-   Scroll und Fokus beim Laden (#27, #28). Vorher den App-Namen
-   festlegen (#113), weil er in Dateiendung und Format eingeht.
+   (`Dashboard.version`), Autosave; Feldrollen zum Datensatz (#29).
+   Vorher den App-Namen festlegen (#113), weil er in Dateiendung und
+   Format eingeht.
 9. **Alpha-Infrastruktur und Vollbild:** Docker-Images, CI ruft
    `scripts/check.sh` (vorher `package-lock.json` neu erzeugen),
    Zugangsschutz, Limits, Datenschutz-Hinweis, Vollbild zum Analysieren

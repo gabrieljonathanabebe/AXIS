@@ -1,0 +1,17 @@
+/* The gap belongs to the visuals, not to the grid: the margin takes back
+   what they keep at the edge, so the padding of the page holds exactly.
+   The grid fills the page, so free space below the visuals belongs to it. */
+.dashboard-grid {
+  display: grid;
+  align-content: start;
+  min-height: calc(100% + var(--page-gap));
+  margin: calc(var(--page-gap) / -2);
+}
+
+/* Covers the window during a drag: the cursor stays the same wherever the
+   pointer is, and no chart shows a tooltip on the way. */
+.drag-cover {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+}

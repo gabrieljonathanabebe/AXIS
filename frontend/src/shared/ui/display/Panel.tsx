@@ -46,11 +46,9 @@ function Panel({ children, label, layout, side }: PanelProps) {
   const isStart = side === 'start'
   // Moving right widens a panel at the start and narrows one at the end.
   const direction = isStart ? 1 : -1
-  const canGrow = width < WIDTH_BOUNDS.max
-  const canShrink = width > WIDTH_BOUNDS.min
-  const cursor = getResizeCursor({
-    left: isStart ? canShrink : canGrow,
-    right: isStart ? canGrow : canShrink,
+  const cursor = getResizeCursor(isStart ? 'e' : 'w', {
+    canGrow: width < WIDTH_BOUNDS.max,
+    canShrink: width > WIDTH_BOUNDS.min,
   })
   const scrubHandlers = useScrub({
     bounds: WIDTH_BOUNDS,

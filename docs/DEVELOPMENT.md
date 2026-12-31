@@ -309,9 +309,9 @@ Backend: die Verträge von `import-linter` in `backend/pyproject.toml`.
 ### Namen
 
 ```text
-Rollenwörter   View · Content · Grid, Item · Handles · Toolbar · Overlay ·
-               Format · Setup · Panel, Section, Group, Row, Control ·
-               Slot · Definition · resolve…
+Rollenwörter   View · Content · Grid, Item · Handles · Toolbar · Menu ·
+               Overlay · Format · Setup · Panel, Section, Group, Row,
+               Control · Slot · Definition · resolve…
 Funktionen     use… Hook · create… erzeugt Neues (Backend build_…) ·
                get… leitet ab · is…, has… ja/nein · format… Text für
                Menschen · parse… liest Eingaben · resolve… was gerade gilt
