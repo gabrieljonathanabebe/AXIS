@@ -3050,9 +3050,9 @@ Später     Verweis auf den Milestone „MVP“ und die Issues
 
 **Issues:**
 
-- Der Umbau schließt per `Fixes #…`: #35 (Slice 12, `Activity`), #28
-  (Slice 13), #58 (Slice 14), #40 (Slice 16, strenge Prüfung), #12 und
-  #49 (Slice 17), #33, #37, #44 (Slice 18).
+- Der Umbau schließt per `Fixes #…`: #35 (Slice 12, `Activity`), #27
+  und #28 (Slice 13), #58 (Slice 14), #40 (Slice 16, strenge Prüfung),
+  #12 und #49 (Slice 17), #33, #37, #44 (Slice 18).
 - Der Doku-PR schließt #8 (den Format-Modus gibt es nicht mehr) und #10
   (Vitest läuft, jeder Slice bringt Tests) und legt Issues an: je Thema
   aus „Nach dem Alpha“ und die Wahl des App-Namens.
