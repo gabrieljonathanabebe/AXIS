@@ -1,7 +1,7 @@
 import { Activity, useId, useRef } from 'react'
 
-import Button from '@/shared/ui/primitives/Button'
-import { getFocusIndex } from '@/shared/ui/primitives/getFocusIndex'
+import Button from './Button'
+import { getFocusIndex } from './getFocusIndex'
 
 import type { LucideIcon } from 'lucide-react'
 import type { KeyboardEvent, ReactNode } from 'react'

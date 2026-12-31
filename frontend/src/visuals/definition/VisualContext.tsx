@@ -13,6 +13,6 @@ type VisualEnvironment = {
 
 /**
  * Read-only environment of a visual's content: all datasets, the resolved
- * style and the data selection; the editor provides it around the canvas.
+ * style and the data selection; the editor provides it around its panels.
  */
 export const VisualContext = createContext<VisualEnvironment | null>(null)

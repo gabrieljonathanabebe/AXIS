@@ -15,6 +15,7 @@
 @import './shared/ui/primitives/Popover.css';
 @import './shared/ui/primitives/SelectButton.css';
 @import './shared/ui/display/Surface.css';
+@import './shared/ui/primitives/Tabs.css';
 @import './shared/ui/primitives/TextInput.css';
 @import './shared/ui/display/Panel.css';
 @import './shared/ui/display/Toolbar.css';
@@ -31,7 +32,6 @@
 @import './editor/GridItem.css';
 @import './editor/VisualHandles.css';
 @import './editor/VisualMenu.css';
-@import './editor/Tabs.css';
 @import './app/App.css';
 @import './app/NavigationRail.css';
 @import './app/workspaces/Workspace.css';
