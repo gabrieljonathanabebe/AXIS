@@ -1643,9 +1643,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 ## `shared/ui/containers/`
 
-**`Editor.css`** – **entfällt** → Rahmen gehört zu `Popover` (`title`, ✕) (S11)<br>Ziel: keine eigene Datei
+**`Editor.css`** – **entfällt** → Rahmen gehört zu `Popover` (S11)<br>Ziel: keine eigene Datei
 
-**`Editor.tsx`** – **entfällt** → Rahmen gehört zu `Popover` (`title`, ✕) (S11)<br>Ziel: keine eigene Datei (`Popover` mit `title` und ✕)
+**`Editor.tsx`** – **entfällt** → Rahmen gehört zu `Popover` (S11)<br>Ziel: keine eigene Datei (`Popover`, Variante `details`)
 
 | Symbol        | Art         | Urteil   | Ziel                       | Stück | Quelle  |
 | ------------- | ----------- | -------- | -------------------------- | ----- | ------- |
@@ -1896,14 +1896,14 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `BorderGroupProps` | Typ, intern | entfällt | mit der Komponente                        | S11   | manuell |
 | `BorderGroup`      | Komponente  | ersetzt  | `STROKE_GROUP_FORM` am Schlüssel `border` | S11   | manuell |
 
-**`ColorGroup.css`** – **geht auf** → in das CSS von `ColorControl` (S11)<br>Ziel: `shared/ui/controls/ColorControl.css`
+**`ColorGroup.css`** – **geht auf** → in das CSS von `ColorPicker` (S11)<br>Ziel: `shared/ui/controls/ColorPicker.css`
 
-**`ColorGroup.tsx`** – **geht auf** → in `ColorControl` (`kind: 'color'`; Popover: Vorgaben, Farbwähler, Hex) (S11)<br>Ziel: `shared/ui/controls/ColorControl.tsx`
+**`ColorGroup.tsx`** – **geht auf** → in `ColorPicker` (Vorgaben, Farbwähler; der Hex-Wert steht im Feld von `ColorControl`) (S11)<br>Ziel: `shared/ui/controls/ColorPicker.tsx`
 
 | Symbol            | Art         | Urteil   | Ziel               | Stück | Quelle  |
 | ----------------- | ----------- | -------- | ------------------ | ----- | ------- |
 | `ColorGroupProps` | Typ, intern | entfällt | mit der Komponente | S11   | manuell |
-| `ColorGroup`      | Komponente  | ersetzt  | `ColorControl`     | S11   | manuell |
+| `ColorGroup`      | Komponente  | ersetzt  | `ColorPicker`      | S11   | manuell |
 
 **`EffectsGroup.tsx`** – **ersetzt** → `shadows`: `kind: 'list'` mit `SURFACE_SHADOW_GROUP_FORM` (Daten) (S11)<br>Ziel: keine eigene Datei (`shadows` in `shared/blocks/surface.ts`)
 
@@ -2112,14 +2112,14 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`Popover.css`** – **bleibt**<br>Ziel: `shared/ui/primitives/Popover.css`
 
-**`Popover.tsx`** – **bleibt** → Varianten `menu` und `details`; `title` und ✕ für `details` (S11)<br>Ziel: `shared/ui/primitives/Popover.tsx`
+**`Popover.tsx`** – **bleibt** → Varianten `menu` und `details`; für `details` ein Kopf mit der Auswahl der Variante, ohne Titel und ✕ (S11)<br>Ziel: `shared/ui/primitives/Popover.tsx`
 
 | Symbol                | Art         | Urteil | Ziel                                                | Stück | Quelle  |
 | --------------------- | ----------- | ------ | --------------------------------------------------- | ----- | ------- |
 | `PopoverRole`         | Typ, intern | bleibt |                                                     | S11   | manuell |
 | `PopoverVariant`      | Typ, intern | bleibt | `'menu' \| 'details'` statt `'default' \| 'editor'` | S11   | manuell |
 | `PopoverTriggerProps` | Typ         | bleibt |                                                     | S11   | manuell |
-| `PopoverProps`        | Typ, intern | bleibt | mit `title`                                         | S11   | manuell |
+| `PopoverProps`        | Typ, intern | bleibt | mit dem Kopf                                        | S11   | manuell |
 | `Popover`             | Komponente  | bleibt |                                                     | S11   | manuell |
 
 **`SelectButton.css`** – **bleibt**<br>Ziel: `shared/ui/primitives/SelectButton.css`
@@ -2473,7 +2473,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 # Zielbild: Dateien und ihre Symbole
 
 Jede Datei des Zielbilds mit ihrer Herkunft und den Symbolen, die in ihr
-liegen (370 Dateien). Jedes Symbol steht in genau einer Datei.
+liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 **Slice** nennt den Slice, der die Datei anlegt (`FOUNDATION.md`, 16.2).
 
 ## `ai/`
@@ -2871,8 +2871,10 @@ liegen (370 Dateien). Jedes Symbol steht in genau einer Datei.
 | ----------------------- | ------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `AnchorControl.css`     | 14     | `shared/ui/groups/PositionGroup.css`                                          |                                                                                                   |
 | `AnchorControl.tsx`     | 3 / 14 | `shared/ui/groups/PositionGroup.tsx`                                          | `AnchorControl`, `AnchorControlForm`                                                              |
-| `ColorControl.css`      | 14     | `shared/ui/groups/ColorGroup.css`                                             |                                                                                                   |
-| `ColorControl.tsx`      | 3 / 14 | `shared/ui/groups/ColorGroup.tsx`                                             | `ColorControl`, `ColorControlForm`                                                                |
+| `ColorControl.css`      | 14     | neu                                                                           |                                                                                                   |
+| `ColorControl.tsx`      | 3 / 14 | neu: `kind: 'color'`                                                          | `ColorControl`, `ColorControlForm`                                                                |
+| `ColorPicker.css`       | 14     | `shared/ui/groups/ColorGroup.css`                                             |                                                                                                   |
+| `ColorPicker.tsx`       | 14     | `shared/ui/groups/ColorGroup.tsx`                                             | `ColorPicker`, `ColorPickerProps`                                                                 |
 | `GalleryControl.css`    | 14     | `dashboardStyle/StyleGallery.css`                                             |                                                                                                   |
 | `GalleryControl.tsx`    | 3 / 14 | `dashboardStyle/StyleGallery.tsx`                                             | `GalleryControl`, `GalleryControlForm`                                                            |
 | `ListControl.tsx`       | 3 / 14 | neu: `kind: 'list'`                                                           | `ListControl`, `ListControlForm`, `ListItemSummary`                                               |

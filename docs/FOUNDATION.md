@@ -893,6 +893,7 @@ type DashboardContext = {
   gedämpft und nicht bedienbar; Group: gedämpft, nur der Kopf.
 - **Dashboard ohne aktives Visual:** dieselbe Reihe mit den Teilen
   Style (Galerie) und Page (Layout, Background; 6.7).
+- **Form und Farbe** aller Felder, Knöpfe und Popover: 10.7.
 - Feinheiten wie der Kopf des Teils, Abstände und Luft werden in der
   Umsetzung geplant. Entwurf: Artefakt „Cevyn – Format-Panel Bar-Chart
   (Entwurf)“, Variante 2.
@@ -936,6 +937,15 @@ type DashboardContext = {
   nur ein Erkennungszeichen; ziehen lässt sich dort die Spur. Ohne
   `icon` zeigt das Zahlenfeld einen neutralen Griff, bei Grad das Icon
   der Einheit.
+- **Farbfeld:** `[● DFE3EA │ ◐ 100 %]`, eine feine Linie trennt Farbe und
+  Deckkraft. Der Farbkreis öffnet das Popover, der Hex-Wert lässt sich
+  tippen. Die Deckkraft ist ein Zahlenfeld wie jedes andere: Ihr Icon ◐
+  ist der Griff zum Scrubben. Dasselbe gilt am `PaintControl`; ein Verlauf
+  zeigt dort seinen Namen statt des Hex-Werts.
+- **Farbe auf Auto:** Der Farbkreis zeigt die Farbe, die gerade gilt, der
+  Hex-Wert steht gedämpft daneben, Tooltip und `aria-label` lauten „Auto“.
+  Gelten mehrere (jede Kategorie hat ihre eigene), ist der Kreis
+  mehrfarbig, und statt des Hex-Werts steht „Auto“.
 - **Bild-Zeichen sind Icons:** Ein Zeichen wie ↓ ↑ × ◰ ⚙ steht als
   `icon` an der Option oder am Control, nie im Text; Text bleibt für
   Labels, Einheiten und Beispiele des Werts (`1,200 | 1.2K`, `€ EUR`,
@@ -953,21 +963,21 @@ type DashboardContext = {
 
 **Die Control-Arten**, jede zu einem Werttyp, keine ist ein Sonderfall:
 
-| `kind`      | Control            | bearbeitet                                                                                                                                                  |
-| ----------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `number`    | `NumberControl`    | Zahl mit Einheit, Grenzen und `icon` (Griff)                                                                                                                |
-| `slider`    | `SliderControl`    | Zahl auf einer Skala (Form, Blur), mit `icon` (kein Griff)                                                                                                  |
-| `text`      | `TextControl`      | Text                                                                                                                                                        |
-| `toggle`    | `ToggleControl`    | Ja/Nein, außer dem Auge                                                                                                                                     |
-| `select`    | `SelectControl`    | einen Wert aus einer Liste, auch einen ganzen Baustein (Sortierung); Untermenüs (Währung)                                                                   |
-| `segmented` | `SegmentedControl` | einen Wert aus wenigen, festen, ohne Auto (Alignment, Style, Notation, Type des Effekts)                                                                    |
-| `color`     | `ColorControl`     | `Color`: ein breites Feld [■ Hex · Deckkraft]; das Farbfeld öffnet den Farbwähler                                                                           |
-| `paint`     | `PaintControl`     | `Paint`: ein breites Feld [■ Hex oder Name · Deckkraft]; öffnet das Popover mit Solid · Linear · Radial                                                     |
-| `stops`     | `StopsControl`     | `GradientStop[]`: ein Balken (Stopp wählen, ziehen, Pfeiltasten in 1-%-Schritten); darunter die Farbe des gewählten Stopps (`ColorControl`), − entfernt ihn |
-| `anchor`    | `AnchorControl`    | `Anchor`: links das Raster zum Klicken (Radiogruppe), rechts die Auswahl mit Auto zuerst; kein Popover                                                      |
-| `list`      | `ListControl`      | eine Liste; ein Eintrag steht in seiner Zeile oder öffnet seine `GroupForm` im Popover (`show`)                                                             |
-| `gallery`   | `GalleryControl`   | einen Wert aus Optionen mit großer Vorschau, zwei Spalten; eine Radiogruppe (Pfeiltasten wählen, Tab springt weiter)                                        |
-| `group`     | –                  | ein innerer Baustein, Zeilen inline                                                                                                                         |
+| `kind`      | Control            | bearbeitet                                                                                                                                                                                                                   |
+| ----------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `number`    | `NumberControl`    | Zahl mit Einheit, Grenzen und `icon` (Griff)                                                                                                                                                                                 |
+| `slider`    | `SliderControl`    | Zahl auf einer Skala (Form, Blur, Winkel), mit `icon` (kein Griff)                                                                                                                                                           |
+| `text`      | `TextControl`      | Text                                                                                                                                                                                                                         |
+| `toggle`    | `ToggleControl`    | Ja/Nein, außer dem Auge                                                                                                                                                                                                      |
+| `select`    | `SelectControl`    | einen Wert aus einer Liste, auch einen ganzen Baustein (Sortierung); Untermenüs (Währung)                                                                                                                                    |
+| `segmented` | `SegmentedControl` | einen Wert aus wenigen, festen, ohne Auto (Alignment, Style, Notation, Type des Effekts)                                                                                                                                     |
+| `color`     | `ColorControl`     | `Color`: ein breites Feld [● Hex │ ◐ Deckkraft]; der Farbkreis öffnet den Farbwähler                                                                                                                                         |
+| `paint`     | `PaintControl`     | `Paint`: ein breites Feld [● Hex oder Name │ ◐ Deckkraft]; öffnet das Popover mit Solid · Linear · Radial                                                                                                                    |
+| `stops`     | `StopsControl`     | `GradientStop[]`: ein Balken: Stopp wählen, ziehen, Pfeiltasten in 1-%-Schritten, Klick auf eine freie Stelle fügt einen hinzu; darunter die Farbe des gewählten Stopps (`ColorControl`), − entfernt ihn, zwei bleiben immer |
+| `anchor`    | `AnchorControl`    | `Anchor`: links das Raster zum Klicken (Radiogruppe), rechts die Auswahl mit Auto zuerst; kein Popover                                                                                                                       |
+| `list`      | `ListControl`      | eine Liste; ein Eintrag steht in seiner Zeile oder öffnet seine `GroupForm` im Popover (`show`)                                                                                                                              |
+| `gallery`   | `GalleryControl`   | einen Wert aus Optionen mit großer Vorschau, zwei Spalten; eine Radiogruppe (Pfeiltasten wählen, Tab springt weiter)                                                                                                         |
+| `group`     | –                  | ein innerer Baustein, Zeilen inline                                                                                                                                                                                          |
 
 **Optionen** aller Arten sind `OptionItem<V>`: ein Wert beliebigen Typs
 (`boolean` bei Notation, ein Baustein bei der Sortierung), optional mit
@@ -1004,29 +1014,71 @@ Menü führt eine Aktion aus (`MenuItem`: Icon, Label, Kürzel rechts,
 - `Popover` hat zwei Varianten, benannt nach dem Verhalten: `menu`
   (unter dem Auslöser oder an einem Punkt: Auswahllisten, Filter, Insert,
   Menü; Slice 13) und `details`
-  (neben dem Panel, mit `title` und ✕; Slice 14).
+  (neben dem Panel; Slice 14).
 - Den Inhalt eines `details`-Popovers zeichnet `Group` aus der Form des
   inneren Bausteins. Eine eigene Sorte „Editor“ gibt es nicht.
+- **Kein Titel und kein ✕:** Das Feld, das es öffnet, sagt schon, worum es
+  geht. Der Name steht im `aria-label`. Es schließt mit Escape, einem
+  Klick daneben oder einem zweiten Klick auf den Auslöser.
+- **Hat der Inhalt Varianten, ist ihre Auswahl der Kopf** (`switch` der
+  `GroupForm`, beim `PaintControl` die Art): bis drei Optionen
+  nebeneinander wie die Tabs des Panels, immer mit Icon und Label,
+  darunter eine 1-px-Linie über die ganze Breite. Ab vier Optionen wäre es
+  eine Auswahl; die gibt es heute nirgends und sie wird erst mit dem ersten
+  Fall gebaut. Weil der Kopf einen Wert ändert, ist er eine Radiogruppe und
+  keine Tab-Leiste. Im Panel selbst bleibt `switch` ein Segmented
+  (`MarkEffect`).
+- **Nichts springt beim Wechsel der Variante:** Die Oberkante bleibt stehen,
+  solange das Popover offen ist; es wächst nur nach unten. Reicht der Platz
+  im Fenster nicht, scrollt der Inhalt unter dem Kopf.
+
+```text
+ColorControl          PaintControl                       SurfaceShadow
+no head               [■ Solid] [◧ Linear] [◉ Radial]    [◰ Drop] [◱ Inner]
+                      ───────────────────────────────    ──────────────────
+[● Auto] ● ● ● ● ●    Solid:   color picker              Offset [X] · [Y]
+color area            Linear:  Angle / Stops             Blur
+hue                   Radial:  Center [X] · [Y]          Color
+                               / Radius / Stops
+```
+
+- **Die Farbauswahl** (`ColorPicker`) ist überall dieselbe: Auto mit seiner
+  echten Farbe und die Farben des Stils, darunter Farbfläche und Farbton.
+  Auto gibt es nur, wo es eine automatische Farbe gibt. Hex und Deckkraft
+  stehen im Feld, nicht noch einmal im Popover.
+- **Eine einfache Farbe zeigt nur die Farbauswahl,** auch kein
+  ausgegrautes Linear oder Radial: Der Typ `Color` kann keinen Verlauf.
+- **Ein Farbkreis öffnet immer dasselbe Farb-Popover,** auch im
+  Schatten-Popover; es steht dann links daneben und verdeckt nichts. Escape
+  schließt erst die Farbe, dann den Schatten; ein Klick in die Farbe
+  schließt den Schatten nicht. Die Ausnahme ist das Popover des
+  `PaintControl`: Bei Solid und unter den Stopps steht die Farbauswahl
+  direkt darin, denn dort geht es nur um Farben.
+- **Winkel und Radius** sind breite Regler, wie Corner radius. Der Winkel
+  geht von −180° bis 180° und rastet beim Ziehen in 15°-Schritten ein;
+  Tippen und Pfeiltasten gehen in 1°-Schritten.
+- **Icons der Art:** drei gleich große, leicht gerundete Quadrate, voll
+  (Solid), mit Verlauf nach rechts (Linear) und von der Mitte (Radial).
 
 **Die Zeilen der geteilten Bausteine:**
 
-| Baustein                     | Zeilen (Label über jedem Feld)                                                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `Position`                   | Zeile mit Label: Position [X] · [Y] (in Layout)                                                                                 |
-| `Size`                       | Zeile mit Label: Size [W] · [H] (in Layout)                                                                                     |
-| `Spacing`                    | Padding · Gap, je mit Label und Icon (in Layout)                                                                                |
-| `Anchor`                     | ein breites `AnchorControl` mit Auto (in Layout)                                                                                |
-| `Shape`                      | ein breiter Regler mit Icon; der Kopf „Corner radius“ ist das Label                                                             |
-| `Title`                      | Text (breit) / Alignment · Wrap / Font · Size / Color                                                                           |
-| `TextStyle`                  | Font · Size / Color (breit)                                                                                                     |
-| `Fill`                       | ein breites `PaintControl`; der Kopf mit Auge ist das Label                                                                     |
-| `Paint[]` (Page-Hintergrund) | Einträge: ein breites `PaintControl` −, ohne Label                                                                              |
-| `Material`                   | Fill (breit) / Blur (Regler, breit) / Grain · Grain size                                                                        |
-| `Stroke`                     | Width · Style / Paint (breit)                                                                                                   |
-| `SurfaceShadow[]`            | Einträge [◰ Drop · 12 px] −: Icon und Art, rechts gedämpft der Blur; Popover: [Drop \| Inner] / Offset [X] · [Y] / Blur / Color |
-| `MarkEffect`                 | inline: Type [Shadow \| Glow] (breit, Icon und Label), darunter die Zeilen der Variante; kein Popover                           |
-| `NumberFormat`               | Format (breit; Währung im Untermenü) / Decimals · Notation `[1,200 \| 1.2K]` (Notation bei Percent gedämpft) / Prefix · Suffix  |
-| `DateFormat`                 | eine breite Auswahl; der Kopf ist das Label                                                                                     |
+| Baustein                     | Zeilen (Label über jedem Feld)                                                                                                    |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `Position`                   | Zeile mit Label: Position [X] · [Y] (in Layout)                                                                                   |
+| `Size`                       | Zeile mit Label: Size [W] · [H] (in Layout)                                                                                       |
+| `Spacing`                    | Padding · Gap, je mit Label und Icon (in Layout)                                                                                  |
+| `Anchor`                     | ein breites `AnchorControl` mit Auto (in Layout)                                                                                  |
+| `Shape`                      | ein breiter Regler mit Icon; der Kopf „Corner radius“ ist das Label                                                               |
+| `Title`                      | Text (breit) / Alignment · Wrap / Font · Size / Color                                                                             |
+| `TextStyle`                  | Font · Size / Color (breit)                                                                                                       |
+| `Fill`                       | ein breites `PaintControl`; der Kopf mit Auge ist das Label                                                                       |
+| `Paint[]` (Page-Hintergrund) | Einträge: ein breites `PaintControl` −, ohne Label                                                                                |
+| `Material`                   | Fill (breit) / Blur (Regler, breit) / Grain · Grain size                                                                          |
+| `Stroke`                     | Width · Style / Paint (breit)                                                                                                     |
+| `SurfaceShadow[]`            | Einträge [◰ Drop · 12 px] −: Icon und Art, rechts gedämpft der Blur; Popover: Kopf Drop · Inner / Offset [X] · [Y] / Blur / Color |
+| `MarkEffect`                 | inline: Type [Shadow \| Glow] (breit, Icon und Label), darunter die Zeilen der Variante; kein Popover                             |
+| `NumberFormat`               | Format (breit; Währung im Untermenü) / Decimals · Notation `[1,200 \| 1.2K]` (Notation bei Percent gedämpft) / Prefix · Suffix    |
+| `DateFormat`                 | eine breite Auswahl; der Kopf ist das Label                                                                                       |
 
 Alignment und Style (Strichart) sind Segmented mit Icons im Paar.
 
@@ -1073,7 +1125,7 @@ liegt deshalb in `style/`, unter dem Dashboard.
                   der aktive Stil mit Rahmen; ein Klick wendet ihn an
 ● Page                      PAGE_SECTION_FORM
   Layout          Padding · Gap
-  Background ◐ ＋  Einträge [■ Paint] −
+  Background ◐ ＋  Einträge [● Paint] −
 ```
 
 **Chart**, Reihenfolge der Sections: Container · Title · Marks · X axis
@@ -1081,7 +1133,7 @@ liegt deshalb in `style/`, unter dem Dashboard.
 
 ```text
 ● Marks                     MARKS_SECTION_FORM, kein Auge; Groups mit when nach MARK_KEYS
-  Color           eine Farbe*: [■ Auto · 100 %]         kein Farbfeld
+  Color           eine Farbe*: [● Hex │ ◐ 100 %]         kein Farbfeld
                   Palette*:    [▮▮▮▮▮ Style ▾]          Kategorie
                   Skala*:      Stops / Min · Max        Zahl
   Shape           bar: Width · Corner radius
@@ -1162,7 +1214,7 @@ liegt deshalb in `style/`, unter dem Dashboard.
 | `ObjectFormatElementEntry`                                                                                                             | `SectionForm`                                                                                |
 | alle Element-Komponenten (`LegendElement`, `AxisElement`, `ColorScaleElement`, `MarksElement`, `ContainerElement`, `CardValueElement`) | `SectionForm` als Daten, gezeichnet von `Section`                                            |
 | alle Groups als Komponenten (`StrokeGroup`, `BorderGroup`, `TextStyleGroup`, …)                                                        | `GroupForm` als Daten, gezeichnet von `Group`                                                |
-| `Editor`, `PaintEditor`, `EffectEditor`, Popover-Variante `'editor'`                                                                   | `Popover` mit `title`, Inhalt aus der `GroupForm`                                            |
+| `Editor`, `PaintEditor`, `EffectEditor`, Popover-Variante `'editor'`                                                                   | `Popover` (`details`), Inhalt aus der `GroupForm`                                            |
 | `PaintRow`, `EffectRow`, `DateFormatRow`, `Row label="…"` (Label links)                                                                | eine `Row`, Labels über den Feldern                                                          |
 | `getVisibility`, `FormatVisibility` an Aufrufen                                                                                        | `eye` in der Form                                                                            |
 | `groups` (kleine Elemente als Groups ihres Elternteils)                                                                                | Section-Test                                                                                 |
@@ -2127,6 +2179,7 @@ useCommandShortcuts(commands)
     `Sparkles` (Platzhalter bis zum eigenen Zeichen, #132), Setup `Blocks`,
     Format `Paintbrush`. Das Label bleibt sichtbar.
   - Der verdeckte Tab bleibt in `<Activity>` erhalten.
+- **Form und Farben** der Schale und ihrer Controls: 10.7.
 - **Flächen der Schale:** `--color-background` ist der Grundton von Rail,
   Toolbar und Panels. Page und Visuals bekommen ihren Ton aus dem Stil;
   innerhalb der Page setzt `styleToTokens` `--color-background` auf ihre
@@ -2168,6 +2221,82 @@ useCommandShortcuts(commands)
 | Name des Dashboards als Titelzeile der Page              | in der `EditorToolbar`              |
 | Wrapper `app-body`, Klassen als zusammengesetzter String | ein Grid in `App`                   |
 | Datensätze als Props aus `App`                           | `DatasetsProvider`, `useDatasets()` |
+
+### 10.7 Form und Farben der App
+
+Gilt für Schale, Panels und Popover, nicht für den Inhalt der Page: Den
+bestimmt der Stil (11). Entschieden am 31.12.2026, umgesetzt am Anfang von
+Slice 14.
+
+**Form.** Es gibt zwei Formen, die dritte folgt aus ihnen:
+
+| Was                        | Form                    | Beispiele                                                               |
+| -------------------------- | ----------------------- | ----------------------------------------------------------------------- |
+| ein Icon allein            | Kreis                   | Rail, ＋, Undo, ⋯, Icon-Reihe der Teile, Farbkreis, Griff eines Reglers |
+| mit Text oder Wert         | 10 px (`--radius-sm`)   | Tabs, Felder, Auswahl, Knöpfe mit Text, Popover, Menü                   |
+| liegt in etwas mit Abstand | außen minus den Abstand | aktives Segment (10 − 2 = 8 px), Zeile im Menü (10 − 4 = 6 px)          |
+
+- Segmente mit Icons (Alignment) sind Teile eines Felds, keine eigenen
+  Knöpfe: Sie bekommen die dritte Form, keinen Kreis.
+- Visuals behalten ihre eigene Rundung (8 px, einstellbar).
+
+**Felder** sind ruhige Flächen: `--color-surface-default`, kein sichtbarer
+Rahmen, unter dem Mauszeiger `--color-surface-hover`. Mit Fokus oder
+offenem Popover bekommen sie eine 1-px-Linie im Akzent; ihr Platz ist immer
+frei, damit nichts springt. Höhe 28 px, Schrift 12 px, Einheit hinten.
+
+**Farben.**
+
+- **Grau heißt bedienen:** Felder, Tabs, Segmente und Hover sind Stufen der
+  Schale.
+- **Blau heißt „hier bist du“ oder „das ist dein Wert“:** Fokus, gefüllter
+  Teil eines Reglers, Kopf eines eigenen Bausteins (11.7), gewählter Stopp
+  oder Farbkreis, das aktive Visual. Es gibt nur ein Blau je Theme.
+- **Kein Leuchten, kein Verlauf, kein Glas.**
+
+**Tokens** in `themes.css`. Von Hand gesetzt sind 13 je Theme:
+
+| Token                     | dunkel                       | hell                       |
+| ------------------------- | ---------------------------- | -------------------------- |
+| `--color-background`      | `#1b1c20`                    | `#f7f8fa`                  |
+| `--color-surface-default` | `rgba(255, 255, 255, 0.065)` | `rgba(47, 72, 103, 0.075)` |
+| `--color-surface-hover`   | `rgba(255, 255, 255, 0.09)`  | `rgba(47, 72, 103, 0.11)`  |
+| `--color-surface-active`  | `rgba(255, 255, 255, 0.12)`  | `rgba(47, 72, 103, 0.16)`  |
+| `--color-surface-overlay` | `#292b30`                    | `#ffffff`                  |
+| `--color-text-primary`    | `#dfe3ea`                    | `#27303f`                  |
+| `--color-text-secondary`  | wie bisher                   | wie bisher                 |
+| `--color-border-subtle`   | wie bisher                   | wie bisher                 |
+| `--color-border-default`  | wie bisher                   | wie bisher                 |
+| `--color-accent`          | `#4c9dff`                    | `#0a6fd0`                  |
+| `--color-danger`          | wie bisher                   | wie bisher                 |
+| `--color-scrollbar`       | wie bisher                   | wie bisher                 |
+| `--shadow-sm`             | wie bisher                   | wie bisher                 |
+
+- **Berechnet, einmal für beide Themes** (`color-mix` oder `var`):
+  `--color-selection` (der Akzent der App), `--color-accent-soft`,
+  `--color-border-accent`, `--color-danger-soft`, `--color-border-danger`,
+  `--color-scrollbar-hover`.
+- **Für beide Themes gleich,** in `tokens.css`: `--color-control-handle`
+  (`#ffffff`).
+- **Entfällt:** `--color-text-disabled` und `--color-text-inverse` (kein
+  Nutzer; Gesperrtes ist durchscheinend), `--color-surface-subtle` (wird
+  `--color-surface-default`), `--color-border-strong` (wird
+  `--color-border-default`), `--color-accent-hover` (wird
+  `--color-accent`), `--shadow-accent` und `--glass-highlight` (alter
+  Glas-Look).
+- Betroffen sind auch `styleToTokens` (11.9) und die Dateien, die einen
+  dieser Tokens lesen: `base.css`, `Button.css`, `Chip.css`,
+  `TextInput.css`, `EditableText.css`, `EmptyState.css`.
+
+**Und `legacy/`:** Es hat eigene Farben, teilt sich aber noch die CSS der
+Bausteine. Ändert sich dort das Aussehen, bekommt `legacy/` vorher eine
+Kopie der alten Datei, wie bei `EditableText.css`; die alte Smoke-Suite
+bleibt grün. Klassennamen bleiben bis Slice 17, weil beide dieselben
+Komponenten nutzen; `.pill` bekommt erst dann einen passenden Namen.
+
+**Reihenfolge in Slice 14:** zuerst Tokens, Form und ein einziges
+Zahlenfeld, dann eine Pause: Der Nutzer sieht es sich in beiden Themes an.
+Erst danach folgen die übrigen Controls.
 
 ## 11. Stück 10: Stil
 
@@ -2337,14 +2466,14 @@ dispatch({ type: 'dashboard/update', patch: { style: recipe } })
   Sein Group-Kopf ist grau.
 - **Eigen:** Die erste Änderung schreibt den ganzen Baustein (die Werte
   des Stils plus die Änderung). Ab dann ist er eigen, und der Kopf wird
-  farbig.
+  blau (`--color-accent` der App).
 - **Zurück auf Auto:** Ein Klick auf den Kopf setzt `null`. Ein Tooltip
   zeigt „Reset to Auto“. Es gibt dafür kein Icon.
 - **Listen** (`shadows`, Page-Hintergrund) sind als Ganzes Auto oder
   eigen.
-- **Farben:** Der Farbwähler bietet „Auto“ zuerst (`hex: null`). Die
-  Farben des Stils darunter sind feste Werte. Bei der Palette heißt
-  „Style“ `palette: null`.
+- **Farben:** Der Farbwähler bietet „Auto“ zuerst (`hex: null`), mit der
+  Farbe, die dann gilt. Die Farben des Stils daneben sind feste Werte. Bei
+  der Palette heißt „Style“ `palette: null`.
 
 ```text
 Layout                                ← never Auto: no grey head
@@ -2358,7 +2487,7 @@ Corner radius
   [────●──── 8 px]
 Material                              ← grey head = Auto, colored = own
   Fill
-  [■ Auto · 70 %]
+  [● 202226 │ ◐ 70 %]                 ← Auto: dimmed, real color
   Blur
   [────●──── 32 px]
   Grain        Grain size
@@ -2367,9 +2496,9 @@ Border                            👁
   Width        Style
   [1 px]       [─ ┄ ┈]
   Paint
-  [■ Auto · 100 %]
+  [● 94A3B8 │ ◐ 100 %]
 Shadows                           ＋
-  [◰ Drop · 12 px]                −   ← popover: Drop | Inner, X · Y, Blur, Color
+  [◰ Drop · 12 px]                −   ← popover: head Drop · Inner, X · Y, Blur, Color
 ```
 
 ### 11.8 Flächen zeichnen
@@ -2394,17 +2523,16 @@ function styleToTokens(style: ResolvedStyle): CSSProperties
 ```
 
 - Die Dashboard-Seite setzt die semantischen Tokens der App neu
-  (`--color-text-primary`, `--color-text-secondary`,
-  `--color-text-inverse`, `--color-accent`, `--color-accent-…`,
-  `--color-border-…`, `--color-surface-…`, `--color-background`).
+  (`--color-text-…`, `--color-accent`, `--color-accent-soft`,
+  `--color-border-…`, `--color-surface-…`, `--color-background`), nach der
+  kürzeren Liste aus 10.7.
 - Alle Werte folgen aus `ResolvedStyle`, keiner aus dem Theme der App:
   Ränder sind Anteile von `border`, Hover und aktiv Anteile von `text`,
   `--color-surface-overlay` ist die Füllung des Tooltips,
-  `--color-background` und `--color-text-inverse` sind die Grundfarbe der
-  Page.
+  `--color-background` ist die Grundfarbe der Page.
 - `--color-selection` folgt nur dem `scheme` des Stils, nicht seinem
-  Akzent: `#4c9dff` auf dunklem, `#0a6fd0` auf hellem Grund. Für die
-  Schale setzt `themes.css` dieselben Werte je Theme der App.
+  Akzent: `#4c9dff` auf dunklem, `#0a6fd0` auf hellem Grund. In der
+  Schale ist es der Akzent der App (10.7), mit denselben Werten.
 - Controls lesen nur diese Tokens. Ein Control sieht damit im Panel aus
   wie die App und auf der Seite wie der Stil (verschachteltes Theming
   wie bei Radix Themes).
@@ -2608,7 +2736,7 @@ src/
 - **Jede Datei des Zielbilds mit ihren Symbolen** steht im Anhang des
   Inventars („Zielbild“). Die Probe von Schritt 4 läuft per Skript: Jedes
   bleibende und jedes neue Symbol hat genau eine Datei, jede Datei liegt
-  im Baum, kein Symbol liegt in zwei Dateien (785 Symbole).
+  im Baum, kein Symbol liegt in zwei Dateien (787 Symbole).
 - **Spätere Arten** liegen flach neben den anderen: `tables/` (Table-
   Visual), `slicers/` (Slicer, ROADMAP). Ihr Inhalt liegt in ihrem
   Ordner und baut auf `shared/ui` (Controls, ein Raster), wie
@@ -2640,6 +2768,11 @@ Seit Slice 2 laufen sie streng in `scripts/check.sh`, ohne `legacy/`:
   Slice 17.
 - **Basis nur für `legacy/`:** `legacy/` zählt für `knip` als Nutzer.
   Was nur dort gebraucht wurde, meldet `knip` ab Slice 17.
+- **Ungenutztes CSS, ab Slice 17:** Kein Werkzeug sieht heute CSS-Klassen
+  oder Tokens, die niemand mehr nutzt. Mit dem Löschen von `legacy/` kommt
+  ein kleines Skript in `scripts/check.sh`, das beide meldet; vorher zählte
+  alles mit, was nur das alte Frontend braucht. Zusammengesetzte Namen
+  (`is-${kind}`) erkennt es am festen Anfang.
 - **Vorbau:** Baut ein Slice Code, dessen Verbraucher später kommt, trägt
   er den Ordner als `entry` in `knip.json` ein (zusammen mit
   `src/main.tsx`). Der Slice, der ihn anschließt, streicht ihn;
@@ -2913,11 +3046,11 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place` mit dem feineren Raster und den Größen aus 7.2, `dashboard/`, `shared/mergePatch.ts`                                                                                                                                                                                                                                                                                                   | 14            | Reducer-Tests                                       |
 | 12  | Schale                  | `app/` nach 10.6 und Zielbild #132 (`Activity`, `ErrorBoundary`, Rail als oberste Ebene), `Toolbar`, `EditorToolbar` mit Undo, Redo, Einklapp-Knöpfen und dem Namen des Dashboards, `Tabs`, `editor/commands/` (Verlauf und Panels), Editor-Zustand und Undo, Navigator und Inspector als Rahmen mit ziehbarer Breite, `DatasetsWorkspace` als Rahmen mit Toolbar                                                                       | 34            | Klickliste                                          |
 | 13  | Canvas                  | Raster, `GridItem`, Griffe, `VisualView`, `VisualTitle`, Page ohne Titelzeile und Rahmen (7.1); `Popover` (`menu`), ＋ mit Picker in der `EditorToolbar`; `EditorDnd` zum Verschieben ohne Griff (7.5); `Menu`, `VisualMenu` und die Befehle am Visual (duplizieren, löschen; 7.6); Beispiel-Dashboard unter `?next&example=<stil>` (`app/exampleDashboard.ts`, bis Slice 15); der Inspector zeigt immer Setup und Format (10.1)        | 21            | Klickliste                                          |
-| 14  | Format-Panel            | Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover` (`details`), `SelectMenu`, `VisualFormat`, `DashboardFormat`                                                                                                                                                                                                                            | 21            | Klickliste                                          |
+| 14  | Format-Panel            | zuerst Form und Farben der App mit einem Zahlenfeld (10.7), Pause zum Ansehen; dann Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover` (`details`) mit Kopf, `ColorPicker`, `SelectMenu`, `VisualFormat`, `DashboardFormat`                                                                                                                | 21            | Klickliste                                          |
 | 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`); Beispiel-Dashboard gelöscht                                                                                                                                                                                                                                                                                                                             | 11            | Klickliste                                          |
 | 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, Inhalt des `DatasetsWorkspace`                                                                                                                                                                                                                                                                                                                                                                      | 31            | Klickliste                                          |
-| 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht                                                                                                                                                                                                                                                                | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
-| 18  | Design                  | Grundlagen und Canvas-Dichte nach Zielbild #132: Tokens für Schrift, Rundung, Abstände, Flächentöne (auch der Feinschliff von `--color-background`); Plot-Ränder nach Bedarf; #33, #37, #44                                                                                                                                                                                                                                             | –             | Klickliste, vorher und nachher gemessen             |
+| 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht; Prüfung auf ungenutztes CSS (13.1)                                                                                                                                                                                                                            | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
+| 18  | Design                  | Grundlagen und Canvas-Dichte nach Zielbild #132: Tokens für Schrift und Abstände, Feinschliff der Flächentöne; die Dashboard-Stile gemeinsam durchgehen (18); Plot-Ränder nach Bedarf; #33, #37, #44                                                                                                                                                                                                                                    | –             | Klickliste, vorher und nachher gemessen             |
 | 19  | Neue Smoke-Suite        | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder                                                                                                                                                                                                                                                                                                                                                                          | –             | die Suite selbst                                    |
 | 20  | Docs Schritt 2          | 15.5, Schritt 2                                                                                                                                                                                                                                                                                                                                                                                                                         | –             | Lesen                                               |
 
@@ -2955,8 +3088,9 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 - Design kommt nach dem Umschalten, weil beide Frontends sich `tokens.css`
   (Schrift, Abstände, Rundung) und die CSS der Bausteine teilen und die
   alte Suite sonst rot würde. Für die Farben gilt das nicht mehr, sie sind
-  seit Slice 12 getrennt. Design kommt vor der neuen Suite, damit
-  Referenzbilder und `DESIGN_SYSTEM.md` nur einmal entstehen.
+  seit Slice 12 getrennt. Form und Felder kommen schon mit Slice 14 (10.7),
+  weil das Format-Panel darauf aufbaut. Design kommt vor der neuen Suite,
+  damit Referenzbilder und `DESIGN_SYSTEM.md` nur einmal entstehen.
 - Slice 1 zieht nur Dateien an ihren Zielort, die sich laut Inventar gar
   nicht ändern und nur Unverändertes importieren (Theme-CSS, Primitives,
   Display, API-Client, kleine Helfer); CSS zieht mit seiner Komponente.
@@ -2986,7 +3120,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 11  | Unit-Test im Reducer: Ein Patch an Container oder Titel lässt `data` und `appearance` dieselben Objekte; `place`: fünf Cards zu je 12 Spalten passen in eine Zeile                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces, jeder mit eigener Toolbar; Panels über die Toolbar ein- und ausklappen, ohne Rest-Streifen, die Breite bleibt gemerkt; Panels ziehen (228–360 px), jeder Griff ändert nur sein eigenes Panel, nur der Canvas gleicht aus; Doppelklick auf den Griff setzt die Standardbreite, mit Fokus ← → Pos1 Ende; Mauszeiger am Griff `ew-resize`, an der Grenze nur die mögliche Richtung, auch beim Ziehen; Theme-Schalter in der Rail, hell und dunkel; Data und Ask per Pfeiltasten; Dashboard-Name in der Toolbar ändern, ein leerer Name behält den alten; Undo und Redo des Namens über Knopf und Tastenkürzel, die Panelbreite macht keinen Schritt; nach einem Absturz ist der Name mit „Try again“ noch da                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | 13  | leere Page: Hinweis mit Knopf; Chart und Card über ＋ anlegen, Tooltip nennt den Typ; `?next&example=…` in allen fünf Stilen: Page neben den Panels; Page füllt den Raum, auch mit eingeklappten Panels; Charts wachsen beim Ziehen der Panels flüssig mit; Setup und Format per Pfeiltasten, beide auch ohne aktives Visual; Popover von ＋ deckend und heller als die Schale; überall anfassen und verschieben, danach kein Klick im Chart; Größe an Kanten und Ecken; ⋯ über, unter oder im Visual, weg beim Ziehen und beim Bearbeiten des Titels; Rechtsklick öffnet dasselbe Menü, im Textfeld das des Browsers; duplizieren und löschen über Menü und Kürzel, danach geht das nächste Kürzel; ⌫ im Inspector löscht nichts; Mauszeiger an den Griffen der Visuals: beide Richtungen, an der Grenze nur die mögliche, auch beim Ziehen; ansehen: Schritt des Rasters beim Ziehen und mit den Pfeiltasten; größerer Abstand lässt Raster und Page gleich breit; Undo und Redo; Titel direkt bearbeiten, nichts springt; Tooltip an Bar, Pie und Scatter; Klick auf Balken und freie Fläche; Bereich im Scatter ziehen, verschieben über Titel und Rand; Legende aus- und einblenden; Donut flacher und schmal ziehen, schmal weichen die Labels; Achsentitel mit Umbruch |
-| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; `details`-Popover; Page und Stil-Galerie; Stil wechseln; Scatter ohne Titel, Achsentitel und Legende: Reicht der Innenrand zum Anfassen?; ansehen: Groups mit nur einem Feld, z. B. Alignment der Card und Corner radius (6.6); starker Glow am Donut, nichts abgeschnitten                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; Felder und Tabs in beiden Themes: Form, ein Blau, kein Leuchten; Deckkraft am Icon scrubben; Popover von Farbe, Füllung und Schatten: Art wechseln, der Kopf bleibt stehen; Farbe aus dem Schatten heraus öffnen, Escape schließt erst die Farbe; Stopp hinzufügen, ziehen, entfernen; Winkel rastet ein; Page und Stil-Galerie; Stil wechseln; Scatter ohne Titel, Achsentitel und Legende: Reicht der Innenrand zum Anfassen?; ansehen: Groups mit nur einem Feld, z. B. Alignment der Card und Corner radius (6.6); starker Glow am Donut, nichts abgeschnitten                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -3125,12 +3259,9 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 - **Gespeichertes Feld fehlt im Datensatz, mit Slice 15:** Der Chart sagt,
   was fehlt; die Card zählt dann die Zeilen („Count of rows“), obwohl ein
   Feld gewählt ist. Sie soll es ebenso sagen.
-- **Auto im `PaintControl` und im `AnchorControl`, mit Slice 14:** Ob
-  `[■ Auto · 100 %]` der Regel aus 6.6 folgt (geltender Wert gedämpft,
-  das Wort Auto nur im Menü), entscheidet Slice 14, wenn das Control
-  gebaut wird. Dasselbe gilt für den Anker der Legende: Seine Auswahl
-  mit Auto baut das `AnchorControl` selbst, nicht die Form; es braucht
-  dafür den aufgelösten Anker aus `resolveChartAppearance`.
+- **Auto im `AnchorControl`, mit Slice 14:** Die Auswahl mit Auto baut das
+  Control selbst, nicht die Form; es braucht dafür den aufgelösten Anker
+  aus `resolveChartAppearance`.
 - **Auto im Select, mit Slice 14:** Ist der Wert `null`, zeigt der
   Button `shortLabel` mit Icon in gedämpfter Schrift; Tooltip und
   `aria-label` lauten „Auto: …“ (6.6). Die Form liefert das schon über
@@ -3150,7 +3281,12 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   vornherein aus, beim Scatter an.
 - **Indigo im hellen Verlauf, mit Slice 18:** Der gedämpfte Text und die
   Datenfarben sind dort zu schwach (Achsenlabels rund 4,2 : 1, die grüne
-  Linie stellenweise unter 2,5 : 1).
+  Linie stellenweise unter 2,5 : 1). Statt ihn abzuschwächen, kann ein
+  anderer Stil ihn ersetzen. Entwürfe, noch nicht entschieden: „Ember“
+  (warmes Dunkelbraun, Favorit, weil ein warmer dunkler Stil fehlt; Page
+  `#1D1513` mit Lichtern `#5A3120` oben rechts und `#3A2320` unten links,
+  Fläche `#342824`, Akzent `#E2A06A`), „Pine“ (Tannengrün), „Plum“
+  (gedämpftes Violett mit Glas).
 - **Rechter Rand im Plot, mit Slice 18:** heute fest 32 px, künftig nur so
   breit wie nötig.
 - **Alle Stile und das Blau der Auswahl, mit Slice 18:** Die fünf Stile
