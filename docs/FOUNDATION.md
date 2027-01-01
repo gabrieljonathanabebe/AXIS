@@ -979,7 +979,8 @@ type DashboardContext = {
   mit `null` bekommt immer eine Auswahl.
 - **Auto zeigt im Feld den Wert, der gerade gilt, gedämpft; das Wort
   Auto steht nur im Menü.** Der Button zeigt z. B. `[● Circle ▾]` in
-  gedämpfter Schrift, Tooltip und `aria-label` lauten „Auto: Circle“;
+  gedämpfter Schrift, der Tooltip lautet „Auto: Circle“, das
+  `aria-label` nennt davor das Feld („Symbol, Auto: Circle“);
   der erste Eintrag im Menü heißt „Auto (Circle)“. Ein eigener Wert,
   auch ein eigenes „Circle“, steht in normaler Schrift. Die Option baut
   `createAutoOption(options, resolved)` in `optionItem.ts`: Icon und
@@ -988,7 +989,8 @@ type DashboardContext = {
   aufgelösten Wert liefert die Regel in 11.7, auch wenn gerade ein
   eigener Wert gesetzt ist. Das gilt für
   jede Auswahl mit Auto, z. B. Symbol der Legende und Platzierung der
-  Labels.
+  Labels. Kennt die Form den geltenden Wert nicht (Zahlenformat, Points),
+  steht dort nur „Auto“.
 - **Im Feld** stehen hinten die Einheit (px, %, °), vorn das Icon eines
   Zahlenfelds oder Reglers (`icon`, ein `LucideIcon` wie überall im
   Code). Am Zahlenfeld ist das Icon der Griff zum Scrubben, am Regler
@@ -1043,12 +1045,20 @@ Untermenü (`options`, Währung). Auto ist die Option mit dem Wert `null`.
 Ein optionales `labelStyle` (reine Daten) zeigt den Namen anders: In der
 Schriftauswahl steht jede Option in ihrem Schnitt.
 
+**Ein Untermenü** öffnet beim Hovern, per Klick oder mit Pfeil rechts;
+Pfeil links und Escape schließen es, ein zweites Escape das ganze Menü. Es
+steht rechts neben seiner Zeile, im rechten Panel aus Platzmangel links; der
+Pfeil in der Zeile zeigt immer nach rechts und heißt „hier kommt mehr“.
+Beim Hovern bleibt der Fokus auf der Zeile, und der schräge Weg hinein
+schließt es nicht.
+
 **Ist ein Wert ein ganzer Baustein, sagt `getKey`, welche Option aktiv
 ist**, z. B. die `id` eines Stils: Nach dem Laden einer Datei ist es nicht
 mehr dasselbe Objekt. `GalleryControlForm` verlangt `getKey` immer.
 `SelectControlForm` bekommt es unter demselben Namen mit der Sortierung,
 der ersten Auswahl über Bausteine: Pflicht, sobald der Wert ein
-Baustein ist; einfache Werte vergleicht das Select selbst.
+Baustein ist; einfache Werte vergleicht das Select selbst. Passt keine
+Option zum Wert, zeigt das Select Auto (`findOption`).
 
 **Formen sind Daten, ohne JSX:** Sie nennen eine Komponente, das Control
 zeichnet sie (`icon` einer Option, `Preview` der Galerie).
@@ -3181,6 +3191,12 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
   `paint`, `anchor` und `alignment` bekommen in Slice 4 ihren Rest
   („3 / 4“);
   `EditorDnd` entsteht in Slice 13 und lernt in 15 das Ziehen von Feldern.
+- Slice 14 kommt in zwei PRs. Teil 1 (#144): Form und Farben, Reihe der
+  Teile, `Section`, `Group`, `Row`, `Control` und die Arten `number`,
+  `slider`, `text`, `toggle`, `segmented` und `select`. Teil 2: Auto und
+  eigen am Group-Kopf, `color`, `paint`, `stops`, `list`, `anchor`,
+  `gallery` und `DashboardFormat`. Der Plan für Teil 2 steht in der
+  Beschreibung von #144.
 - Bis Slice 15 haben nur die Charts des Beispiel-Dashboards Daten: sechs
   Visuals aus dem Datensatz `demo` (zwei Cards, Line, Bar mit Legende,
   Donut, Scatter mit Farbskala), angelegt über `createVisual`. Mit ihm
@@ -3238,7 +3254,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 11  | Unit-Test im Reducer: Ein Patch an Container oder Titel lässt `data` und `appearance` dieselben Objekte; `place`: fünf Cards zu je 12 Spalten passen in eine Zeile                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces, jeder mit eigener Toolbar; Panels über die Toolbar ein- und ausklappen, ohne Rest-Streifen, die Breite bleibt gemerkt; Panels ziehen (228–360 px), jeder Griff ändert nur sein eigenes Panel, nur der Canvas gleicht aus; Doppelklick auf den Griff setzt die Standardbreite, mit Fokus ← → Pos1 Ende; Mauszeiger am Griff `ew-resize`, an der Grenze nur die mögliche Richtung, auch beim Ziehen; Theme-Schalter in der Rail, hell und dunkel; Data und Ask per Pfeiltasten; Dashboard-Name in der Toolbar ändern, ein leerer Name behält den alten; Undo und Redo des Namens über Knopf und Tastenkürzel, die Panelbreite macht keinen Schritt; nach einem Absturz ist der Name mit „Try again“ noch da                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | 13  | leere Page: Hinweis mit Knopf; Chart und Card über ＋ anlegen, Tooltip nennt den Typ; `?next&example=…` in allen fünf Stilen: Page neben den Panels; Page füllt den Raum, auch mit eingeklappten Panels; Charts wachsen beim Ziehen der Panels flüssig mit; Setup und Format per Pfeiltasten, beide auch ohne aktives Visual; Popover von ＋ deckend und heller als die Schale; überall anfassen und verschieben, danach kein Klick im Chart; Größe an Kanten und Ecken; ⋯ über, unter oder im Visual, weg beim Ziehen und beim Bearbeiten des Titels; Rechtsklick öffnet dasselbe Menü, im Textfeld das des Browsers; duplizieren und löschen über Menü und Kürzel, danach geht das nächste Kürzel; ⌫ im Inspector löscht nichts; Mauszeiger an den Griffen der Visuals: beide Richtungen, an der Grenze nur die mögliche, auch beim Ziehen; ansehen: Schritt des Rasters beim Ziehen und mit den Pfeiltasten; größerer Abstand lässt Raster und Page gleich breit; Undo und Redo; Titel direkt bearbeiten, nichts springt; Tooltip an Bar, Pie und Scatter; Klick auf Balken und freie Fläche; Bereich im Scatter ziehen, verschieben über Titel und Rand; Legende aus- und einblenden; Donut flacher und schmal ziehen, schmal weichen die Labels; Achsentitel mit Umbruch |
-| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen, zurück mit dem Knopf im Kopf; Alignment der Card; Zahlenformat der Labels; Positionsraster; Felder und Tabs in beiden Themes: Form, ein Blau, kein Leuchten; Deckkraft am Icon scrubben; Popover von Farbe, Füllung und Schatten: Art wechseln, der Kopf bleibt stehen; Farbe aus dem Schatten heraus öffnen, Escape schließt erst die Farbe; Stopp hinzufügen, ziehen, entfernen, bei offener Farbe einen anderen wählen; Winkel rastet ein; Setup und Format auf einer Höhe mit Data und Ask; Auge des Teils in der Reihe; Panel bei 228 px: Icons scrollen, das gewählte ist ganz zu sehen; Rand der Page 0 px mit Scrollleiste; Page und Stil-Galerie; Stil wechseln; Scatter ohne Titel, Achsentitel und Legende: Reicht der Innenrand zum Anfassen?; ansehen: Groups mit nur einem Feld, z. B. Alignment der Card und Corner radius (6.6); starker Glow am Donut, nichts abgeschnitten                                                                                                                                                                                                                                  |
+| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen, zurück mit dem Knopf im Kopf; Alignment der Card; Zahlenformat der Labels; Währung im Untermenü: beim Hovern, schräg hinein, Escape; Points auf Auto bei langer Linie mit Auswahl; Positionsraster; Felder und Tabs in beiden Themes: Form, ein Blau, kein Leuchten; Deckkraft am Icon scrubben; Popover von Farbe, Füllung und Schatten: Art wechseln, der Kopf bleibt stehen; Farbe aus dem Schatten heraus öffnen, Escape schließt erst die Farbe; Stopp hinzufügen, ziehen, entfernen, bei offener Farbe einen anderen wählen; Winkel rastet ein; Setup und Format auf einer Höhe mit Data und Ask; Auge des Teils in der Reihe; Panel bei 228 px: Icons scrollen, das gewählte ist ganz zu sehen; Rand der Page 0 px mit Scrollleiste; Page und Stil-Galerie; Stil wechseln; Scatter ohne Titel, Achsentitel und Legende: Reicht der Innenrand zum Anfassen?; ansehen: Groups mit nur einem Feld, z. B. Alignment der Card und Corner radius (6.6); starker Glow am Donut, nichts abgeschnitten                                                                                                                          |
 | 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -3380,10 +3396,10 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
 - **Auto im `AnchorControl`, mit Slice 14:** Die Auswahl mit Auto baut das
   Control selbst, nicht die Form; es braucht dafür den aufgelösten Anker
   aus `resolveChartAppearance`.
-- **Auto im Select, mit Slice 14:** Ist der Wert `null`, zeigt der
-  Button `shortLabel` mit Icon in gedämpfter Schrift; Tooltip und
-  `aria-label` lauten „Auto: …“ (6.6). Die Form liefert das schon über
-  `createAutoOption`, das Control baut es.
+- **Eigene Palette ohne passende Option, mit Slice 14, Teil 2:** Passen
+  die Farben einer Palette zu keiner Option, zeigt das Select „Style“,
+  obwohl die eigenen Farben gelten. Im Panel ist das noch nicht
+  erreichbar, erst über eine geladene Datei oder Ask Cevyn.
 - **Titel mit Umbruch bearbeiten, mit Slice 14:** `EditableText` bearbeitet
   einzeilig. Ein Titel mit `wrap` wird umbrochen gezeigt, spränge beim
   Bearbeiten aber auf eine Zeile. Mehrzeilig wird das Feld mit dem Schalter

@@ -1762,15 +1762,15 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `SegmentedControlStyle` | Typ, intern | bleibt | `kind: 'segmented'` | S11   | manuell |
 | `SegmentedControl`      | Komponente  | bleibt | `kind: 'segmented'` | S11   | manuell |
 
-**`SelectControl.css`** – **bleibt**<br>Ziel: `shared/ui/controls/SelectControl.css`
+**`SelectControl.css`** – **entfällt** → `SelectButton.css` und `SelectMenu.css` genügen<br>Ziel: keine eigene Datei
 
 **`SelectControl.tsx`** – **bleibt** → `kind: 'select'`, auch ganze Bausteine als Wert (S11)<br>Ziel: `shared/ui/controls/SelectControl.tsx`
 
-| Symbol                 | Art         | Urteil | Ziel             | Stück | Quelle  |
-| ---------------------- | ----------- | ------ | ---------------- | ----- | ------- |
-| `SelectControlVariant` | Typ, intern | bleibt | `kind: 'select'` | S11   | manuell |
-| `SelectControlProps`   | Typ, intern | bleibt | `kind: 'select'` | S11   | manuell |
-| `SelectControl`        | Komponente  | bleibt | `kind: 'select'` | S11   | manuell |
+| Symbol                 | Art         | Urteil   | Ziel                                   | Stück | Quelle  |
+| ---------------------- | ----------- | -------- | -------------------------------------- | ----- | ------- |
+| `SelectControlVariant` | Typ, intern | entfällt | eine Form, ohne Variante               | S11   | manuell |
+| `SelectControlProps`   | Typ, intern | entfällt | `ControlProps` mit `SelectControlForm` | S11   | manuell |
+| `SelectControl`        | Komponente  | bleibt   | `kind: 'select'`                       | S11   | manuell |
 
 **`VisibilityControl.tsx`** – **bleibt** → das Auge einer Section (in der Reihe der Teile) und einer Group (im Kopf) (S5)<br>Ziel: `shared/ui/form/VisibilityControl.tsx`
 
@@ -2122,9 +2122,9 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `PopoverProps`        | Typ, intern | bleibt | mit dem Kopf                                        | S11   | manuell |
 | `Popover`             | Komponente  | bleibt |                                                     | S11   | manuell |
 
-**`SelectButton.css`** – **bleibt**<br>Ziel: `shared/ui/primitives/SelectButton.css`
+**`SelectButton.css`** – **bleibt** → neue Form (10.7); `legacy/` behält eine Kopie der alten Datei<br>Ziel: `shared/ui/primitives/SelectButton.css`
 
-**`SelectButton.tsx`** – **bleibt**<br>Ziel: `shared/ui/primitives/SelectButton.tsx`
+**`SelectButton.tsx`** – **bleibt** → `isMuted` für Auto; `legacy/` behält eine Kopie der alten Datei<br>Ziel: `shared/ui/primitives/SelectButton.tsx`
 
 | Symbol              | Art         | Urteil | Ziel | Stück | Quelle  |
 | ------------------- | ----------- | ------ | ---- | ----- | ------- |
@@ -2133,7 +2133,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`SelectMenu.css`** – **bleibt**<br>Ziel: `shared/ui/primitives/SelectMenu.css`
 
-**`SelectMenu.tsx`** – **bleibt**<br>Ziel: `shared/ui/primitives/SelectMenu.tsx`
+**`SelectMenu.tsx`** – **bleibt** → neu über `Popover`, mit Untermenü (6.6)<br>Ziel: `shared/ui/primitives/SelectMenu.tsx`
 
 | Symbol            | Art         | Urteil | Ziel | Stück | Quelle  |
 | ----------------- | ----------- | ------ | ---- | ----- | ------- |
@@ -2883,8 +2883,7 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 | `PaintControl.tsx`          | 3 / 14 | `shared/ui/containers/PaintEditor.tsx`, `shared/ui/controls/PaintControl.tsx` | `PaintControl`, `PaintControlForm`, `PaintControlProps`                                           |
 | `SegmentedControl.css`      | 14     | `shared/ui/controls/SegmentedControl.css`, `shared/ui/groups/StrokeGroup.css` |                                                                                                   |
 | `SegmentedControl.tsx`      | 3 / 14 | `shared/ui/controls/SegmentedControl.tsx`                                     | `SegmentedControl`, `SegmentedControlForm`                                                        |
-| `SelectControl.css`         | 14     | `shared/ui/controls/SelectControl.css`                                        |                                                                                                   |
-| `SelectControl.tsx`         | 3 / 14 | `shared/ui/controls/SelectControl.tsx`                                        | `SelectControl`, `SelectControlForm`, `SelectControlProps`, `SelectControlVariant`                |
+| `SelectControl.tsx`         | 3 / 14 | `shared/ui/controls/SelectControl.tsx`                                        | `SelectControl`, `SelectControlForm`                                                              |
 | `SliderControl.css`         | 14     | neu                                                                           |                                                                                                   |
 | `SliderControl.tsx`         | 3 / 14 | neu: `kind: 'slider'`                                                         | `SliderControl`, `SliderControlForm`, `SliderStyle`                                               |
 | `StopsControl.css`          | 14     | `shared/ui/controls/GradientBarControl.css`                                   |                                                                                                   |
@@ -2952,42 +2951,43 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `shared/ui/primitives/`
 
-| Datei                   | Slice   | aus                                                             | Symbole                                                                                                                 |
-| ----------------------- | ------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `Button.css`            | 1       | `shared/ui/primitives/Button.css`                               |                                                                                                                         |
-| `Button.tsx`            | 1       | `shared/ui/primitives/Button.tsx`                               | `Button`, `ButtonContent`, `ButtonKind`, `ButtonOptions`, `ButtonProps`, `ButtonSize`, `ButtonVariant`                  |
-| `Chip.css`              | 1       | `shared/ui/primitives/Chip.css`                                 |                                                                                                                         |
-| `Chip.tsx`              | 1       | `shared/ui/primitives/Chip.tsx`                                 | `Chip`, `ChipProps`                                                                                                     |
-| `EditableText.css`      | 1 / 13  | `shared/ui/EditableText.css`                                    |                                                                                                                         |
-| `EditableText.tsx`      | 1       | `shared/ui/EditableText.tsx`                                    | `EditableText`, `EditableTextProps`                                                                                     |
-| `IconButton.css`        | 1       | `shared/ui/primitives/IconButton.css`                           |                                                                                                                         |
-| `IconButton.tsx`        | 1       | `shared/ui/primitives/IconButton.tsx`                           | `IconButton`, `IconButtonProps`                                                                                         |
-| `Input.tsx`             | 1       | `shared/ui/primitives/Input.tsx`                                | `Input`, `InputMode`, `InputProps`                                                                                      |
-| `NumberInput.css`       | 1       | `shared/ui/primitives/NumberInput.css`                          |                                                                                                                         |
-| `NumberInput.tsx`       | 1       | `shared/ui/primitives/NumberInput.tsx`                          | `NumberInput`, `NumberInputProps`                                                                                       |
-| `Menu.css`              | 13      | neu                                                             |                                                                                                                         |
-| `Menu.tsx`              | 13      | neu: Aktionen, kein Select (6.6)                                | `Menu`, `MenuItem`, `MenuProps`                                                                                         |
-| `Popover.css`           | 13 / 14 | `shared/ui/primitives/Popover.css`                              |                                                                                                                         |
-| `Popover.tsx`           | 13 / 14 | `shared/ui/primitives/Popover.tsx`                              | `Popover`, `PopoverProps`, `PopoverRole`, `PopoverTriggerProps`, `PopoverVariant`                                       |
-| `SelectButton.css`      | 1       | `shared/ui/primitives/SelectButton.css`                         |                                                                                                                         |
-| `SelectButton.tsx`      | 1       | `shared/ui/primitives/SelectButton.tsx`                         | `SelectButton`, `SelectButtonProps`                                                                                     |
-| `SelectMenu.css`        | 14      | `shared/ui/primitives/SelectMenu.css`                           |                                                                                                                         |
-| `SelectMenu.tsx`        | 14      | `shared/ui/primitives/SelectMenu.tsx`                           | `SelectMenu`, `SelectMenuProps`                                                                                         |
-| `SwatchButton.css`      | 1       | `shared/ui/primitives/SwatchButton.css`                         |                                                                                                                         |
-| `SwatchButton.tsx`      | 1       | `shared/ui/primitives/SwatchButton.tsx`                         | `SwatchButton`, `SwatchButtonProps`                                                                                     |
-| `Tabs.css`              | 12 / 14 | neu; bis Slice 14 in `editor/`                                  |                                                                                                                         |
-| `Tabs.tsx`              | 12 / 14 | neu; bis Slice 14 in `editor/`                                  | `TabItem`, `Tabs`, `TabsProps`                                                                                          |
-| `TextInput.css`         | 1       | `shared/ui/primitives/TextInput.css`                            |                                                                                                                         |
-| `TextInput.tsx`         | 1       | `shared/ui/primitives/TextInput.tsx`                            | `TextInput`, `TextInputProps`, `TextInputVariant`                                                                       |
-| `TreeView.tsx`          | 15      | neu: Baum mit Tastatur (WAI-ARIA Tree)                          | `TreeView`                                                                                                              |
-| `getFocusIndex.test.ts` | 13      | neu                                                             |                                                                                                                         |
-| `getFocusIndex.ts`      | 13      | neu: Pfeiltasten in Tabs und Menü                               | `getFocusIndex`                                                                                                         |
-| `inputDraft.test.ts`    | 1       | `shared/ui/primitives/inputDraft.test.ts`                       |                                                                                                                         |
-| `inputDraft.ts`         | 1       | `shared/ui/primitives/inputDraft.ts`                            | `DraftKeyAction`, `NumberBounds`, `NumberDraft`, `boundNumber`, `getArrowSteps`, `getDraftKeyAction`, `readNumberDraft` |
-| `optionItem.test.ts`    | 8       | neu: `createAutoOption`                                         |                                                                                                                         |
-| `optionItem.ts`         | 1       | `shared/optionItem.ts`; `createAutoOption` neu in Slice 8 (6.6) | `OptionItem`, `Primitive`, `createAutoOption`                                                                           |
-| `popoverContext.ts`     | 1       | `shared/ui/primitives/popoverContext.ts`                        | `ClosePopover`                                                                                                          |
-| `useDraftValue.ts`      | 1       | `shared/useDraftValue.ts`                                       | `useDraftValue`                                                                                                         |
+| Datei                   | Slice   | aus                                                                                 | Symbole                                                                                                                 |
+| ----------------------- | ------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `Button.css`            | 1       | `shared/ui/primitives/Button.css`                                                   |                                                                                                                         |
+| `Button.tsx`            | 1       | `shared/ui/primitives/Button.tsx`                                                   | `Button`, `ButtonContent`, `ButtonKind`, `ButtonOptions`, `ButtonProps`, `ButtonSize`, `ButtonVariant`                  |
+| `Chip.css`              | 1       | `shared/ui/primitives/Chip.css`                                                     |                                                                                                                         |
+| `Chip.tsx`              | 1       | `shared/ui/primitives/Chip.tsx`                                                     | `Chip`, `ChipProps`                                                                                                     |
+| `EditableText.css`      | 1 / 13  | `shared/ui/EditableText.css`                                                        |                                                                                                                         |
+| `EditableText.tsx`      | 1       | `shared/ui/EditableText.tsx`                                                        | `EditableText`, `EditableTextProps`                                                                                     |
+| `IconButton.css`        | 1       | `shared/ui/primitives/IconButton.css`                                               |                                                                                                                         |
+| `IconButton.tsx`        | 1       | `shared/ui/primitives/IconButton.tsx`                                               | `IconButton`, `IconButtonProps`                                                                                         |
+| `Input.tsx`             | 1       | `shared/ui/primitives/Input.tsx`                                                    | `Input`, `InputMode`, `InputProps`                                                                                      |
+| `NumberInput.css`       | 1       | `shared/ui/primitives/NumberInput.css`                                              |                                                                                                                         |
+| `NumberInput.tsx`       | 1       | `shared/ui/primitives/NumberInput.tsx`                                              | `NumberInput`, `NumberInputProps`                                                                                       |
+| `Menu.css`              | 13      | neu                                                                                 |                                                                                                                         |
+| `Menu.tsx`              | 13      | neu: Aktionen, kein Select (6.6)                                                    | `Menu`, `MenuItem`, `MenuProps`                                                                                         |
+| `Popover.css`           | 13 / 14 | `shared/ui/primitives/Popover.css`                                                  |                                                                                                                         |
+| `Popover.tsx`           | 13 / 14 | `shared/ui/primitives/Popover.tsx`                                                  | `Popover`, `PopoverProps`, `PopoverRole`, `PopoverTriggerProps`, `PopoverVariant`                                       |
+| `SelectButton.css`      | 1 / 14  | `shared/ui/primitives/SelectButton.css`                                             |                                                                                                                         |
+| `SelectButton.tsx`      | 1 / 14  | `shared/ui/primitives/SelectButton.tsx`                                             | `SelectButton`, `SelectButtonProps`                                                                                     |
+| `SelectMenu.css`        | 14      | `shared/ui/primitives/SelectMenu.css`                                               |                                                                                                                         |
+| `SelectMenu.tsx`        | 14      | `shared/ui/primitives/SelectMenu.tsx`                                               | `OptionListProps`, `OptionRowProps`, `SelectMenu`, `SelectMenuProps`                                                    |
+| `SwatchButton.css`      | 1       | `shared/ui/primitives/SwatchButton.css`                                             |                                                                                                                         |
+| `SwatchButton.tsx`      | 1       | `shared/ui/primitives/SwatchButton.tsx`                                             | `SwatchButton`, `SwatchButtonProps`                                                                                     |
+| `Tabs.css`              | 12 / 14 | neu; bis Slice 14 in `editor/`                                                      |                                                                                                                         |
+| `Tabs.tsx`              | 12 / 14 | neu; bis Slice 14 in `editor/`                                                      | `TabItem`, `Tabs`, `TabsProps`                                                                                          |
+| `TextInput.css`         | 1       | `shared/ui/primitives/TextInput.css`                                                |                                                                                                                         |
+| `TextInput.tsx`         | 1       | `shared/ui/primitives/TextInput.tsx`                                                | `TextInput`, `TextInputProps`, `TextInputVariant`                                                                       |
+| `TreeView.tsx`          | 15      | neu: Baum mit Tastatur (WAI-ARIA Tree)                                              | `TreeView`                                                                                                              |
+| `getFocusIndex.test.ts` | 13      | neu                                                                                 |                                                                                                                         |
+| `getFocusIndex.ts`      | 13      | neu: Pfeiltasten in Tabs und Menü                                                   | `getFocusIndex`                                                                                                         |
+| `inputDraft.test.ts`    | 1       | `shared/ui/primitives/inputDraft.test.ts`                                           |                                                                                                                         |
+| `inputDraft.ts`         | 1       | `shared/ui/primitives/inputDraft.ts`                                                | `DraftKeyAction`, `NumberBounds`, `NumberDraft`, `boundNumber`, `getArrowSteps`, `getDraftKeyAction`, `readNumberDraft` |
+| `optionItem.test.ts`    | 8 / 14  | neu: `createAutoOption`, `findOption`                                               |                                                                                                                         |
+| `moveFocus.ts`          | 14      | neu: aus `Menu.tsx`, Pfeiltasten in `Menu` und `SelectMenu`                         | `moveFocus`                                                                                                             |
+| `optionItem.ts`         | 1 / 14  | `shared/optionItem.ts`; `createAutoOption` neu in Slice 8, `findOption` in 14 (6.6) | `OptionItem`, `Primitive`, `createAutoOption`, `findOption`                                                             |
+| `popoverContext.ts`     | 1 / 14  | `shared/ui/primitives/popoverContext.ts`                                            | `ClosePopover`, `OpenedByHover`                                                                                         |
+| `useDraftValue.ts`      | 1       | `shared/useDraftValue.ts`                                                           | `useDraftValue`                                                                                                         |
 
 ## `shared/ui/theme/`
 
