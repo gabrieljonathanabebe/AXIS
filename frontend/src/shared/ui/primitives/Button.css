@@ -56,7 +56,8 @@
   border-color: var(--color-accent);
 }
 
-/* A line of a menu, as wide as the menu; the one with the focus is lit. */
+/* A line of a menu, as wide as the menu; the one with the focus is lit, and
+   so is the one whose submenu is open. */
 .row-button {
   display: flex;
   align-items: center;
@@ -73,7 +74,8 @@
   border-radius: calc(var(--radius-sm) - var(--space-1));
 }
 
-.row-button:focus {
+.row-button:focus,
+.row-button[aria-expanded='true'] {
   background: var(--color-surface-active);
   outline: none;
 }

@@ -78,3 +78,16 @@ test.each([
   expect(getPlacementOptions(context)[0].label).toBe(placement)
   expect(getLegendSymbolOptions(context)[0].label).toBe(symbol)
 })
+
+test('Auto keeps its name while the chart has a value of its own', () => {
+  const context = createContext('bar')
+  const items = { ...legend.items, symbol: 'circle' as const }
+  const labels = { ...marks.labels, placement: 'inside' as const }
+  context.visual.appearance = {
+    ...DEFAULT_CHART_APPEARANCE,
+    legend: { ...legend, items },
+    marks: { ...marks, labels },
+  }
+  expect(getPlacementOptions(context)[0].label).toBe('Auto (Top)')
+  expect(getLegendSymbolOptions(context)[0].label).toBe('Auto (Square)')
+})

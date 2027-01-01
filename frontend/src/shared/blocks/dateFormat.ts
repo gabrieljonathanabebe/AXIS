@@ -56,7 +56,7 @@ export const DATE_PRESET_LABELS: Record<DatePreset, string> = {
 // ===== FORM ==================================================================
 /**
  * Creates the control of a date format, which offers only the presets
- * that fit the dates of its place.
+ * that fit the dates of its place; Auto names the first one.
  * @param getGrain Reads the time grain of the dates from the context;
  *   without one they show as days.
  * @returns The control, e.g. for the labels of an axis.
@@ -67,12 +67,17 @@ export function createDateFormatControlForm<TContext extends AnyFormContext>(
   return {
     kind: 'select',
     label: 'Date format',
-    options: (context) => [
-      { label: 'Auto', value: null },
-      ...DATE_PRESETS_BY_GRAIN[getGrain(context) ?? 'day'].map((value) => ({
+    options: (context) => {
+      const presets = DATE_PRESETS_BY_GRAIN[getGrain(context) ?? 'day']
+      const options = presets.map((value) => ({
         label: DATE_PRESET_LABELS[value],
         value,
-      })),
-    ],
+      }))
+      const [{ label }] = options
+      return [
+        { label: `Auto (${label})`, shortLabel: label, value: null },
+        ...options,
+      ]
+    },
   }
 }

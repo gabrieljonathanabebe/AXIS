@@ -120,10 +120,11 @@ export type AnyControlForm = {
 // ===== TYPES =================================================================
 /**
  * What the component of a kind gets: its form, the stored value, null on
- * Auto, and the one that applies now. `isWide` says that it has the row
- * for itself.
+ * Auto, the one that applies now, and what the form reads around it, e.g.
+ * for the options of a select. `isWide` says that it has the row for itself.
  */
-export type ControlProps<TForm, TValue> = {
+export type ControlProps<TForm, TValue, TContext = unknown> = {
+  context: TContext
   form: TForm & { label: string }
   isWide: boolean
   resolved: TValue | null
@@ -147,9 +148,11 @@ type ShownControlProps = {
  */
 function Control({ control, hasLabel, isWide }: ShownControlProps) {
   const { controls } = useFormEnvironment()
-  const { form, isDimmed, isEnabled, part } = control
+  const { context, form, isDimmed, isEnabled, part } = control
   const KindControl = controls[form.kind] as ComponentType<
-    { form: AnyControlForm; isWide: boolean } & ShownControl['part']
+    Pick<ShownControl, 'context' | 'form'> & {
+      isWide: boolean
+    } & ShownControl['part']
   >
   return (
     <div
@@ -157,7 +160,7 @@ function Control({ control, hasLabel, isWide }: ShownControlProps) {
       inert={!isEnabled}
     >
       {hasLabel ? <span className="control-label">{form.label}</span> : null}
-      <KindControl {...part} form={form} isWide={isWide} />
+      <KindControl {...part} context={context} form={form} isWide={isWide} />
     </div>
   )
 }

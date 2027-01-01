@@ -1,3 +1,4 @@
+import { FloatingTree } from '@floating-ui/react'
 import { Activity, useState } from 'react'
 
 import { DatasetsProvider } from '@/datasets/DatasetsProvider'
@@ -15,30 +16,33 @@ const EXAMPLE_DASHBOARD = createExampleDashboard(window.location.search)
 
 /**
  * Puts the app together: the rail and one workspace at a time. The hidden
- * workspace keeps its state, while its effects and shortcuts rest.
+ * workspace keeps its state, while its effects and shortcuts rest. The tree
+ * lets a popover open from within another one.
  */
 function App() {
   const [workspace, setWorkspace] = useState<WorkspaceId>('dashboards')
   return (
     <DatasetsProvider>
-      <div className="app">
-        <NavigationRail
-          activeWorkspace={workspace}
-          onWorkspaceChange={setWorkspace}
-        />
-        <Activity mode={workspace === 'dashboards' ? 'visible' : 'hidden'}>
-          <EditorProvider initialDashboard={EXAMPLE_DASHBOARD}>
+      <FloatingTree>
+        <div className="app">
+          <NavigationRail
+            activeWorkspace={workspace}
+            onWorkspaceChange={setWorkspace}
+          />
+          <Activity mode={workspace === 'dashboards' ? 'visible' : 'hidden'}>
+            <EditorProvider initialDashboard={EXAMPLE_DASHBOARD}>
+              <ErrorBoundary>
+                <DashboardsWorkspace />
+              </ErrorBoundary>
+            </EditorProvider>
+          </Activity>
+          <Activity mode={workspace === 'datasets' ? 'visible' : 'hidden'}>
             <ErrorBoundary>
-              <DashboardsWorkspace />
+              <DatasetsWorkspace />
             </ErrorBoundary>
-          </EditorProvider>
-        </Activity>
-        <Activity mode={workspace === 'datasets' ? 'visible' : 'hidden'}>
-          <ErrorBoundary>
-            <DatasetsWorkspace />
-          </ErrorBoundary>
-        </Activity>
-      </div>
+          </Activity>
+        </div>
+      </FloatingTree>
     </DatasetsProvider>
   )
 }

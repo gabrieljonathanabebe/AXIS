@@ -1,5 +1,5 @@
 import OptionLabel from '@/shared/ui/display/OptionLabel'
-import SelectButton from '@/shared/ui/primitives/SelectButton'
+import SelectButton from '../primitives/SelectButton'
 import SelectMenu from '../primitives/SelectMenu'
 
 import type { ReactNode } from 'react'

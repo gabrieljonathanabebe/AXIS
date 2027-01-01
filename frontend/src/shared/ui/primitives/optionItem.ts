@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import type { CSSProperties } from 'react'
 
 // ===== TYPES =================================================================
 /** Values that compare by themselves, unlike a block, which needs a key. */
@@ -12,6 +13,8 @@ export type OptionItem<TValue> = {
   disabled?: boolean
   icon?: LucideIcon
   label: string
+  /** Own look of the label, e.g. "Bold" in bold. */
+  labelStyle?: CSSProperties
   /** Submenu of the choice, e.g. the currencies; `value` is its default. */
   options?: OptionItem<TValue>[]
   /** Shorter text for the select button, e.g. "Circle" for "Auto (Circle)". */
@@ -42,4 +45,24 @@ export function createAutoOption<TValue extends Primitive>(
     shortLabel: option.label,
     value: null,
   }
+}
+
+/**
+ * Finds the choice a value stands for, also in a submenu. A value that fits
+ * no choice counts as Auto, e.g. a date format the time grain does not offer.
+ * @param options Choices of the select.
+ * @param value Stored value, null on Auto.
+ * @param getKey Key of a block, since a loaded file holds a copy of it.
+ * @returns The choice, or undefined if none fits and there is no Auto.
+ */
+export function findOption<TValue>(
+  options: OptionItem<TValue>[],
+  value: TValue,
+  getKey: (value: TValue) => unknown = (plainValue) => plainValue,
+): OptionItem<TValue> | undefined {
+  const choices = options.flatMap((option) => option.options ?? [option])
+  return (
+    choices.find((option) => getKey(option.value) === getKey(value)) ??
+    choices.find((option) => option.value === null)
+  )
 }

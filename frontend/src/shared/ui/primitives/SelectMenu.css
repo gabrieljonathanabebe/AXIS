@@ -1,0 +1,19 @@
+/* At least as wide as the field it opens from. */
+.select-menu {
+  min-width: calc(var(--trigger-width) - 2 * var(--border-width-thin));
+  max-height: min(240px, 48dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1);
+}
+
+.select-menu.is-submenu {
+  min-width: 100px;
+}
+
+/* The check, or the arrow of a submenu, stands at the end. */
+.select-menu-mark {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-text-secondary);
+}

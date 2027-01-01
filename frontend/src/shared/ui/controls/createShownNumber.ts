@@ -18,7 +18,7 @@ export function createShownNumber({
   resolved,
   value,
   onChange,
-}: Omit<ControlProps<NumberForm, number>, 'isWide'>) {
+}: Omit<ControlProps<NumberForm, number>, 'context' | 'isWide'>) {
   const { max, min, step, unit } = form
   const shown = getShownNumber(value ?? resolved, { max, min, step }, unit)
 

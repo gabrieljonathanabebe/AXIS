@@ -1,5 +1,6 @@
 import NumberControl from './NumberControl'
 import SegmentedControl from './SegmentedControl'
+import SelectControl from './SelectControl'
 import SliderControl from './SliderControl'
 import TextControl from './TextControl'
 import ToggleControl from './ToggleControl'
@@ -13,6 +14,7 @@ import type { ControlTable } from '@/shared/ui/form/formEnvironment'
 export const CONTROLS = {
   number: NumberControl,
   segmented: SegmentedControl,
+  select: SelectControl,
   slider: SliderControl,
   text: TextControl,
   toggle: ToggleControl,

@@ -59,7 +59,7 @@ const PLACEMENT_OPTIONS: Record<ChartMark, OptionItem<DataLabelPlacement>[]> = {
 // ===== FUNCTIONS =============================================================
 /**
  * Lists the placements of the chart type, Auto first with the one it
- * means now, e.g. "Auto (Top)" for a bar chart.
+ * means now, e.g. "Auto (Top)" for a bar chart, also while another is set.
  * @param context Chart, setup and style the form reads.
  * @returns The options of the select.
  */
@@ -72,7 +72,13 @@ export function getPlacementOptions({
   const options = PLACEMENT_OPTIONS[type.mark].filter(({ value }) => {
     return type.dataLabelPlacements.includes(value)
   })
-  const { marks } = resolveChartAppearance(visual, setup.data, style)
+  const { appearance } = visual
+  const labels = { ...appearance.marks.labels, placement: null }
+  const { marks } = resolveChartAppearance(
+    { appearance: { ...appearance, marks: { ...appearance.marks, labels } } },
+    setup.data,
+    style,
+  )
   return [createAutoOption(options, marks.labels.placement), ...options]
 }
 

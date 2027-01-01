@@ -93,6 +93,7 @@ export const TEXT_STYLE_GROUP_FORM: GroupForm<TextStyle> = {
       label: 'Font',
       options: (Object.keys(FONT_FACES) as FontFace[]).map((value) => ({
         label: FONT_FACES[value].label,
+        labelStyle: getTextFaceCss(value),
         value,
       })),
     },

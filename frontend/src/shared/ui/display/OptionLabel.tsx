@@ -21,7 +21,9 @@ function OptionLabel({ icon, iconOnly = false, option }: OptionLabelProps) {
     <span className="option-label">
       {shownIcon}
       {iconOnly && shownIcon ? null : (
-        <span className="option-label-text">{option.label}</span>
+        <span className="option-label-text" style={option.labelStyle}>
+          {option.label}
+        </span>
       )}
     </span>
   )
