@@ -74,15 +74,19 @@ scripts/check.sh --smoke        # plus smoke test, both themes
   `frontend/smoke/__screenshots__/<plattform>/` (heute nur macOS).
   Ein roter Test läuft einmal neu (grün danach: „flaky“);
   `npx playwright show-report` zeigt die Unterschiede.
-- **Wann Smoke:** vor Commits, die die Oberfläche ändern,
-  `--smoke-light`; beide Themes bei Farben und Tokens und am Ende eines
-  Slices. Für Doku, reine Funktionen und Typen reicht `scripts/check.sh`.
 - **Referenzbilder** nur bewusst erneuern
   (`npm run smoke -- --update-snapshots`), ansehen, dann einmal normal
   laufen lassen. Während des Umbaus werden die alten Bilder nie erneuert
   (`FOUNDATION.md` 16.1).
-- Die Prüfungen laufen am Ende des Slices, dazwischen nur, was der
-  nächste Block braucht; fremde Fehler nennen, nicht als eigene ausgeben.
+- Fremde Fehler nennen, nicht als eigene ausgeben. Wer was prüft:
+
+| Prüfung                       | Wer    | Wann                                                                    |
+| ----------------------------- | ------ | ----------------------------------------------------------------------- |
+| Typen und die passenden Tests | Agent  | nach jedem Block                                                        |
+| `scripts/check.sh`            | Nutzer | vor jedem Commit an Code                                                |
+| Klickliste im Browser         | Nutzer | nach jedem Block, der etwas Sichtbares ändert                           |
+| `scripts/check.sh --smoke`    | Nutzer | einmal, bevor der PR auf ready geht; im Umbau sieht er nur die alte App |
+| eigener Versuch im Browser    | Agent  | nur bei einem Risiko, das im Plan steht, z. B. verschachtelte Popover   |
 
 ## 14–15. Fertig heißt
 
@@ -114,8 +118,7 @@ git commit -m "<type>: <description>"
 git push -u origin slice/<n>-<name>
 ```
 
-- Konkrete Pfade, keine generierten oder fremden Dateien; vor Commits an
-  der Oberfläche `--smoke-light` (§13).
+- Konkrete Pfade, keine generierten oder fremden Dateien.
 - Prefixe: `feat:`, `fix:`, `refactor:`, `docs:`, `style:`, `chore:`.
 
 Am Ende des Slices prüft der Orchestrator den PR, der Nutzer merged mit
@@ -140,7 +143,8 @@ scripts/after-merge.sh
 
 Ein Slice ist ein Chat, ein Branch und ein PR. Er läuft in wenigen
 Blöcken; ein Block deckt einen zusammenhängenden Teil ab und endet mit
-einem prüfbaren Zwischenstand.
+einem prüfbaren Zwischenstand. Wird er zu groß, endet der PR nach einem
+Block, und der Rest wird Teil 2: neuer Chat, neuer Branch, neuer PR.
 
 **Am Anfang entscheiden, dann vertiefen:**
 
@@ -241,8 +245,10 @@ ein Typ-Label, optional einen Bereich und genau eine Priorität (außer
   **Wo**, **Was passiert**, **Erwartet**. Slices mit Namen nennen, nicht
   mit Nummer.
 - `prio:high`-Bugs vor dem nächsten Slice; Großes wird ein Slice in der
-  Roadmap. Zum Ende eines Slices `is:open milestone:Alpha label:prio:high`
-  und `is:open label:bug` durchsehen.
+  Roadmap.
+- **Beim Abgleich** schlägt der Agent offene Issues vor, deren Stelle der
+  Slice ohnehin ändert, keine Ideen und nichts Großes. Er nennt auch, was
+  der Umbau schon erledigt hat.
 
 ## 21. Struktur- und Code-Regeln
 
