@@ -13,7 +13,8 @@ schreibt und Doku-PRs anlegt. Neue Orchestrator-Chats lesen sie zuerst.
 - Antwortet auf Abgleich und Review als Kommentar im PR des Slices
   (ohne Rückfrage; nur dort): ein Block für den Agenten, nie Codeblöcke
   mit Zeilen für den Nutzer. Im Chat bekommt der Nutzer die Kurzfassung.
-  Ersetzt ein Kommentar einen früheren, heißt er „Nachtrag zu …“.
+  Ersetzt ein Kommentar einen früheren, heißt er „Nachtrag zu …“. Zum
+  Abgleich gehört, welche vorgeschlagenen Issues in den Slice kommen.
 - Zwischen-Review: Mitten im Slice liest er den gepushten Stand und
   nennt nur, was vor dem nächsten Schritt anders werden muss.
 - Liest den Stand auf GitHub nach; Ungepushtes sieht er nicht und fragt.

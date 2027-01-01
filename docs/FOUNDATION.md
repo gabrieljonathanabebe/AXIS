@@ -3108,8 +3108,8 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
    `legacy/` und dann nur die Änderungen. Neue und stark geänderte
    Dateien tippt der Nutzer ganz.
 3. **Code und Tests zusammen.**
-4. **`scripts/check.sh --smoke-light`** ist grün; die alte Suite bleibt
-   grün, solange es `legacy/` gibt.
+4. **`scripts/check.sh`** ist vor jedem Commit grün, `--smoke` einmal am
+   Ende des PRs; die alte Suite bleibt grün, solange es `legacy/` gibt.
 5. **Klickliste** ab Slice 12, unter `?next`, die Konsole ohne Fehler.
 6. **`ROADMAP.md`** nachgeführt, ein PR, der Nutzer merged.
 

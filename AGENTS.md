@@ -41,12 +41,13 @@ lies nur, was die Aufgabe braucht.
 ```bash
 cd "$(git rev-parse --show-toplevel)"
 scripts/check.sh                # all checks, backend and frontend
-scripts/check.sh --smoke-light  # plus smoke test, light (UI changes)
-scripts/check.sh --smoke        # plus smoke test, both themes
+scripts/check.sh --smoke-light  # plus smoke test, light theme only
+scripts/check.sh --smoke        # plus smoke test, both themes (once per PR)
 scripts/after-merge.sh          # after a merge: update main, delete merged branches
 ```
 
 - `scripts/check.sh` läuft aus jedem Ordner und hält beim ersten Fehler.
+  Der Nutzer startet es, nicht der Agent (`docs/DEVELOPMENT.md` §13).
 - API-Typen nach Änderungen an den Pydantic-Modellen: `npm run api:types`
   in `frontend/` (nie von Hand).
 - App lokal starten: `docs/DEVELOPMENT.md` §8–9.
@@ -73,8 +74,9 @@ Was außerhalb des aktuellen Slices liegt, wird ein GitHub Issue, wenn der
 Nutzer es nennt: genau ein Typ (`bug`, `feature`, `design`, `tech-debt`,
 `idea`), optional ein Bereich (`area:*`), genau eine Priorität außer bei
 `idea` (ohne Angabe `prio:medium`, und das erwähnen). Regeln in
-`docs/DEVELOPMENT.md` §20. Issues nicht eigenständig in den Slice ziehen;
-ein erledigtes schließt `Fixes #<nr>` im PR.
+`docs/DEVELOPMENT.md` §20. Issues nicht eigenständig in den Slice ziehen:
+Der Agent schlägt passende beim Abgleich vor, der Orchestrator gibt sie
+frei. Ein erledigtes schließt `Fixes #<nr>` im PR.
 
 ## Während des Umbaus
 
