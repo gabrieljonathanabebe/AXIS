@@ -11,18 +11,17 @@ export type TitleEditing = {
   onEditingChange: (isEditing: boolean) => void
 }
 
-type VisualTitleProps = { editing?: TitleEditing; text: string; title: Title }
+type VisualTitleProps = { editing?: TitleEditing; title: Title }
 
 // ===== COMPONENT =============================================================
 /**
  * Title above the content of any visual. With `editing` a click
  * edits the text it shows; an emptied title goes back to the default. That
  * text cuts itself, so its frame may reach out of the box of the title.
- * @param props Resolved title, its text, own or default, and the callbacks
- *   of an editor.
+ * @param props Resolved title and the callbacks of an editor.
  * @returns The title, or nothing while it is hidden.
  */
-function VisualTitle({ editing, text, title }: VisualTitleProps) {
+function VisualTitle({ editing, title }: VisualTitleProps) {
   if (!title.visible) {
     return null
   }
@@ -37,12 +36,12 @@ function VisualTitle({ editing, text, title }: VisualTitleProps) {
           isReady={editing.isReady}
           label="Title"
           placeholder="Default title"
-          value={text}
+          value={title.text ?? ''}
           onCommit={(typed) => editing.onChange(toTitleText(typed))}
           onEditingChange={editing.onEditingChange}
         />
       ) : (
-        text
+        title.text
       )}
     </div>
   )

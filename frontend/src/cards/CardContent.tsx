@@ -6,7 +6,6 @@ import { getCardCaption } from '@/cards/data/getCardTitle'
 import { resolveCardData } from '@/cards/data/resolveCardData'
 import { useCardResult } from '@/cards/data/useCardResult'
 import { getTextStyleCss } from '@/shared/blocks/textStyle'
-import { getTitleCss } from '@/shared/blocks/title'
 import { createNumberFormatter } from '@/shared/format/formatNumber'
 import EmptyState from '@/shared/ui/display/EmptyState'
 import { useVisualEnvironment } from '@/visuals/definition/useVisualEnvironment'
@@ -48,8 +47,8 @@ function CardContent({ visual: card }: VisualContentProps<Card>) {
     [dataset, storedData],
   )
   const { value } = useMemo(
-    () => resolveCardAppearance({ appearance: storedAppearance }, style),
-    [storedAppearance, style],
+    () => resolveCardAppearance({ appearance: storedAppearance }, data, style),
+    [data, storedAppearance, style],
   )
   const { error, isLoading, result } = useCardResult(dataset, data, selection)
 
@@ -68,21 +67,24 @@ function CardContent({ visual: card }: VisualContentProps<Card>) {
     )
   }
   return (
-    <div className="card-content">
-      <div
-        className="card-value"
-        style={{
-          ...getTextStyleCss(value.textStyle),
-          textAlign: value.alignment,
-        }}
-      >
+    <div
+      className="card-content"
+      style={{
+        justifyContent: `safe ${value.verticalAlignment}`,
+        textAlign: value.alignment,
+      }}
+    >
+      <div className="card-value" style={getTextStyleCss(value.textStyle)}>
         {isLoading && !result
           ? '…'
           : formatCardValue(result?.value ?? null, value.numberFormat)}
       </div>
       {value.caption.visible ? (
-        <div className="card-caption" style={getTitleCss(value.caption)}>
-          {getCardCaption(value.caption.text, data, selection)}
+        <div
+          className="card-caption"
+          style={getTextStyleCss(value.caption.textStyle)}
+        >
+          {getCardCaption(value.caption.text ?? '', selection)}
         </div>
       ) : null}
     </div>

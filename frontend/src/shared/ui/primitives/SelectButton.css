@@ -1,29 +1,29 @@
 .select-button {
+  justify-content: space-between;
   width: 100%;
   min-width: 0;
   height: var(--control-height-sm);
-  padding-inline: var(--space-3);
-  font-size: var(--control-font-size, var(--font-size-sm));
+  padding-inline: var(--space-3) var(--space-2);
+  font-size: var(--font-size-xs);
 }
 
-/* In a compact row the text is small, so the value keeps more room: 8px
-   at the start like the other compact fields, and the chevron moves closer
-   to the value and to the edge, whose own blank space keeps it from
-   touching the border, e.g. "Inner shadow" next to its blur. */
-.row-compact .select-button {
-  --spread-gap: var(--space-1);
-
-  padding-inline: var(--space-2) var(--space-1);
+.select-button.is-muted {
+  color: var(--color-text-secondary);
 }
 
-.select-button:disabled {
-  opacity: 0.45;
-  pointer-events: none;
+/* As blue as a field with the focus, also while its menu is open. */
+.select-button:focus-visible,
+.select-button[aria-expanded='true'] {
+  border-color: var(--color-accent);
+  outline: none;
 }
 
 .select-button-value {
+  display: flex;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.select-button-chevron {
+  flex: none;
+  color: var(--color-text-secondary);
 }

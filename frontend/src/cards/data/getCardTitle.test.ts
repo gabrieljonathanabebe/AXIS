@@ -74,18 +74,10 @@ test.each([
 })
 
 test.each([
-  [null, [], 'Sum of revenue'],
-  [null, [GERMANY], 'Germany · Sum of revenue'],
-  ['Excluding returns', [], 'Excluding returns'],
-  ['Excluding returns', [GERMANY], 'Germany · Excluding returns'],
-  [null, [PRICE_RANGE], 'Filtered · Sum of revenue'],
-  [null, [GERMANY, PRICE_RANGE], 'Filtered · Sum of revenue'],
-])('puts the selection in front of the text %s: %j', (text, filters, shown) => {
-  expect(getCardCaption(text, resolve('revenue'), select(filters))).toBe(shown)
-})
-
-test('puts the selection in front of a card without a field', () => {
-  expect(getCardCaption(null, resolve(null), select([GERMANY]))).toBe(
-    'Germany · Count of rows',
-  )
+  [[], 'Sum of revenue'],
+  [[GERMANY], 'Germany · Sum of revenue'],
+  [[PRICE_RANGE], 'Filtered · Sum of revenue'],
+  [[GERMANY, PRICE_RANGE], 'Filtered · Sum of revenue'],
+])('puts the selection in front of the caption: %j', (filters, shown) => {
+  expect(getCardCaption('Sum of revenue', select(filters))).toBe(shown)
 })

@@ -194,6 +194,20 @@ describe('getGroupFormIssues', () => {
     ])
   })
 
+  test('takes the icons of all options for the icon of a field', () => {
+    const options = [{ icon: LetterX, value: 'x' }, { value: 'y' }]
+    const form = {
+      controls: {
+        x: { kind: 'segmented', options: options.slice(0, 1) },
+        y: { kind: 'segmented', options },
+      },
+      rows: [{ keys: ['x', 'y'], label: 'Position' }],
+    }
+    expect(getGroupFormIssues(form, { x: 'x', y: 'y' })).toEqual([
+      '"y": needs an icon under the row label',
+    ])
+  })
+
   test('names the inner block of an issue', () => {
     const value = { ...LINE, dash: { ...LINE.dash, offset: 0 } }
     expect(getGroupFormIssues(LINE_GROUP_FORM, value)).toEqual([

@@ -48,7 +48,7 @@ const LEGEND_SYMBOL_OPTIONS: OptionItem<LegendSymbol>[] = [
 // ===== FUNCTIONS =============================================================
 /**
  * Lists the symbols of the entries, Auto first with the one it means
- * now, e.g. "Auto (Line)" for a line chart.
+ * now, e.g. "Auto (Line)" for a line chart, also while another is set.
  * @param context Chart, setup and style the form reads.
  * @returns The options of the select.
  */
@@ -57,7 +57,13 @@ export function getLegendSymbolOptions({
   style,
   visual,
 }: ChartFormContext): OptionItem<LegendSymbol | null>[] {
-  const { legend } = resolveChartAppearance(visual, setup.data, style)
+  const { appearance } = visual
+  const items = { ...appearance.legend.items, symbol: null }
+  const { legend } = resolveChartAppearance(
+    { appearance: { ...appearance, legend: { ...appearance.legend, items } } },
+    setup.data,
+    style,
+  )
   return [
     createAutoOption(LEGEND_SYMBOL_OPTIONS, legend.items.symbol),
     ...LEGEND_SYMBOL_OPTIONS,

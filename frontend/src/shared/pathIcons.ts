@@ -8,10 +8,17 @@ import type { LucideIcon } from 'lucide-react'
  * dashes of a line style.
  * @param name Name of the icon, also its CSS class.
  * @param path The strokes, as an SVG path on the 24 grid of Lucide.
+ * @param strokeWidth Width of the strokes; 2 is that of Lucide.
  * @returns The icon.
  */
-export function createPathIcon(name: string, path: string): LucideIcon {
-  return createLucideIcon(name, [['path', { d: path, key: name }]])
+export function createPathIcon(
+  name: string,
+  path: string,
+  strokeWidth = 2,
+): LucideIcon {
+  return createLucideIcon(name, [
+    ['path', { d: path, key: name, strokeWidth: `${strokeWidth}` }],
+  ])
 }
 
 // ===== LETTERS ===============================================================

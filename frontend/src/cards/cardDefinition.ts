@@ -3,6 +3,7 @@ import { RectangleHorizontal } from 'lucide-react'
 import { AGGREGATION_CONTROL_FORM } from '@/queries/aggregations'
 import { DEFAULT_NUMBER_FORMAT } from '@/shared/blocks/numberFormat'
 import { DEFAULT_TITLE } from '@/shared/blocks/title'
+import { resolveCardAppearance } from './appearance/resolveCardAppearance'
 import { VALUE_SECTION_FORM } from './appearance/value/value'
 import CardContent from './CardContent'
 import { getCardFieldSlots, setCardField } from './data/cardFieldSlots'
@@ -60,8 +61,9 @@ export const DEFAULT_CARD_APPEARANCE: CardAppearance = {
   value: {
     alignment: 'start',
     caption: {
-      ...DEFAULT_TITLE,
+      text: null,
       textStyle: { ...DEFAULT_TITLE.textStyle, fontSize: 12 },
+      visible: true,
     },
     numberFormat: { ...DEFAULT_NUMBER_FORMAT, compact: true },
     textStyle: {
@@ -69,6 +71,7 @@ export const DEFAULT_CARD_APPEARANCE: CardAppearance = {
       fontFace: 'semibold',
       fontSize: 40,
     },
+    verticalAlignment: 'start',
   },
 }
 
@@ -98,6 +101,7 @@ export const cardDefinition: VisualDefinition<Card, ResolvedCardData> = {
   defaultData: DEFAULT_CARD_DATA,
   defaultAppearance: DEFAULT_CARD_APPEARANCE,
   resolveData: resolveCardData,
+  resolveAppearance: resolveCardAppearance,
   getDefaultTitle: getDefaultCardTitle,
   Content: CardContent,
   sections: [VALUE_SECTION_FORM],

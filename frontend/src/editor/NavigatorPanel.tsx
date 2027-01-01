@@ -3,10 +3,10 @@ import { useState } from 'react'
 
 import EmptyState from '@/shared/ui/display/EmptyState'
 import Panel from '@/shared/ui/display/Panel'
-import Tabs from './Tabs'
+import Tabs from '@/shared/ui/primitives/Tabs'
 
 import type { PanelLayout } from '@/shared/ui/display/Panel'
-import type { TabItem } from './Tabs'
+import type { TabItem } from '@/shared/ui/primitives/Tabs'
 
 // ===== TYPES =================================================================
 type NavigatorTab = 'ask' | 'data'

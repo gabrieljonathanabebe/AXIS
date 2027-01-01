@@ -59,11 +59,16 @@ function Input({
 
   /**
    * Enter and Escape leave the field; Escape first marks the draft as
-   * dropped, so leaving does not hand it on.
+   * dropped, so leaving does not hand it on. A key the caller has taken,
+   * e.g. an arrow that steps a number, ends the draft: the value counts.
    * @param event Key press in the field.
    */
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
     onKeyDown?.(event)
+    if (event.defaultPrevented) {
+      resetDraft()
+      return
+    }
     const action = getDraftKeyAction(event.key)
     if (!action) {
       return

@@ -1,0 +1,36 @@
+.control {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.control[inert],
+.control.is-dimmed {
+  opacity: 0.45;
+}
+
+.control-label {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-2xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Field of several parts, e.g. icon, number and unit: together with `pill`
+   they look like one. It is lit while any of them has the focus. */
+.control-frame {
+  min-width: 0;
+  height: var(--control-height-sm);
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.control-frame:hover {
+  background: var(--color-surface-hover);
+}
+
+.control-frame:focus-within {
+  border-color: var(--color-accent);
+}

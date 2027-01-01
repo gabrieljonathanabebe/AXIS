@@ -1,0 +1,53 @@
+.text-input {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height-sm);
+  padding-inline: var(--space-3);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--control-font-size, var(--font-size-xs));
+}
+
+.text-input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.text-input:hover {
+  border-color: var(--color-border-default);
+}
+
+.text-input:focus {
+  border-color: var(--color-accent);
+  outline: none;
+  box-shadow: var(--shadow-accent);
+}
+
+.text-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.text-input-wrapper {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.text-input-icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  display: inline-grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.text-input.has-icon {
+  padding-left: calc(var(--space-3) + 14px + var(--space-2));
+}
+
+.text-input-wrapper:focus-within .text-input-icon {
+  color: var(--color-accent);
+}

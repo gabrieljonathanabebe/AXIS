@@ -4,7 +4,6 @@
   background: var(--chip-surface);
   border: var(--border-width-thin) solid var(--color-border-subtle);
   border-radius: var(--radius-pill);
-  box-shadow: var(--glass-highlight);
   transition:
     background var(--transition-fast),
     border-color var(--transition-fast),
@@ -25,5 +24,4 @@
 
   color: var(--color-accent);
   border-color: var(--color-border-accent);
-  box-shadow: var(--shadow-accent);
 }

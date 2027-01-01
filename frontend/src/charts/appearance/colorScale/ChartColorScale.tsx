@@ -1,6 +1,5 @@
 import { getSidePlaceStyle } from '@/charts/appearance/getSidePlaceStyle'
 import PartTitle from '@/charts/appearance/PartTitle'
-import { getDefaultColorScaleTitle } from '@/charts/data/getChartTitle'
 import { createAxisLabelFormatter } from '@/charts/echarts/createAxisLabelFormatter'
 import { getSideOrientation } from '@/shared/blocks/anchor'
 import { getGradientStopsCss, getPaintCss } from '@/shared/blocks/paint'
@@ -127,7 +126,6 @@ function ChartColorScale({
       <div className="chart-color-scale-body">
         <PartTitle
           orientation={isVertical ? 'vertical' : 'horizontal'}
-          text={title.text ?? getDefaultColorScaleTitle(data)}
           title={title}
         />
         <div className="chart-color-scale-axis">

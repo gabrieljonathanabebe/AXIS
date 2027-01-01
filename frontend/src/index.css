@@ -14,10 +14,21 @@
 @import './shared/ui/display/OptionLabel.css';
 @import './shared/ui/primitives/Popover.css';
 @import './shared/ui/primitives/SelectButton.css';
+@import './shared/ui/primitives/SelectMenu.css';
 @import './shared/ui/display/Surface.css';
+@import './shared/ui/primitives/Tabs.css';
 @import './shared/ui/primitives/TextInput.css';
 @import './shared/ui/display/Panel.css';
 @import './shared/ui/display/Toolbar.css';
+@import './shared/ui/form/FormHead.css';
+@import './shared/ui/form/Section.css';
+@import './shared/ui/form/Group.css';
+@import './shared/ui/form/Row.css';
+@import './shared/ui/form/Control.css';
+@import './shared/ui/controls/NumberControl.css';
+@import './shared/ui/controls/SegmentedControl.css';
+@import './shared/ui/controls/SliderControl.css';
+@import './shared/ui/controls/ToggleControl.css';
 
 @import './style/StylePreview.css';
 @import './charts/appearance/marks/PalettePreview.css';
@@ -29,7 +40,6 @@
 @import './editor/GridItem.css';
 @import './editor/VisualHandles.css';
 @import './editor/VisualMenu.css';
-@import './editor/Tabs.css';
 @import './app/App.css';
 @import './app/NavigationRail.css';
 @import './app/workspaces/Workspace.css';

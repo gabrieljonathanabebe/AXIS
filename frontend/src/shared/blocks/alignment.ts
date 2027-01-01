@@ -1,4 +1,11 @@
-import { AlignCenter, AlignLeft, AlignRight } from 'lucide-react'
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  AlignVerticalJustifyCenter,
+  AlignVerticalJustifyEnd,
+  AlignVerticalJustifyStart,
+} from 'lucide-react'
 
 import type { OptionItem } from '@/shared/ui/primitives/optionItem'
 
@@ -8,16 +15,23 @@ import type { OptionItem } from '@/shared/ui/primitives/optionItem'
  */
 export type Alignment = 'start' | 'center' | 'end'
 
-/** Names of the alignments. */
+/** Names of the alignments along a side, e.g. of a legend. */
 export const ALIGNMENT_LABELS: Record<Alignment, string> = {
   center: 'Center',
   end: 'End',
   start: 'Start',
 }
 
-/** The alignments with their icons, e.g. for a title. */
+/** The alignments of a text with their icons, e.g. for a title. */
 export const ALIGNMENT_OPTIONS: OptionItem<Alignment>[] = [
-  { icon: AlignLeft, label: ALIGNMENT_LABELS.start, value: 'start' },
-  { icon: AlignCenter, label: ALIGNMENT_LABELS.center, value: 'center' },
-  { icon: AlignRight, label: ALIGNMENT_LABELS.end, value: 'end' },
+  { icon: AlignLeft, label: 'Left', value: 'start' },
+  { icon: AlignCenter, label: 'Center', value: 'center' },
+  { icon: AlignRight, label: 'Right', value: 'end' },
+]
+
+/** The places of a content in its height, e.g. of the value of a card. */
+export const VERTICAL_ALIGNMENT_OPTIONS: OptionItem<Alignment>[] = [
+  { icon: AlignVerticalJustifyStart, label: 'Top', value: 'start' },
+  { icon: AlignVerticalJustifyCenter, label: 'Middle', value: 'center' },
+  { icon: AlignVerticalJustifyEnd, label: 'Bottom', value: 'end' },
 ]

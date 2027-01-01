@@ -55,6 +55,17 @@ function showsLinePoints(points: boolean | null, count: number): boolean {
   return points ?? count <= MAX_LINE_SYMBOLS
 }
 
+/**
+ * Tells whether a series holds a single value, e.g. one selected month.
+ * There is no line to it then, only its point can show it.
+ * @param data Data of the series, null where it has no value.
+ * @returns True for exactly one value.
+ */
+function hasSingleValue(data: AggregatedSeriesData): boolean {
+  const values = data.map((item) => (Array.isArray(item) ? item[1] : item))
+  return values.filter((value) => value !== null).length === 1
+}
+
 // ===== FUNCTION ==============================================================
 /**
  * Builds one bar or line series of an aggregated chart. Base series that a
@@ -90,7 +101,8 @@ export function createAggregatedSeriesOption({
   // ===== RETURN ==============================================================
   if (mark === 'line') {
     const showsPoints =
-      isHighlight || showsLinePoints(marks.lineShape.points, data.length)
+      showsLinePoints(marks.lineShape.points, data.length) ||
+      (isHighlight && hasSingleValue(data))
     return {
       areaStyle: marks.area.visible
         ? { ...createFillOption(marks.area, color), opacity: opacity ?? 1 }

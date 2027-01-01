@@ -1,0 +1,72 @@
+.slider-control {
+  display: flex;
+  align-items: center;
+}
+
+.slider-control-icon {
+  flex: none;
+  box-sizing: content-box;
+  padding-inline: 9px;
+  color: var(--color-text-secondary);
+}
+
+/* As high as the field, so it is easy to hit; its line is thin. */
+.slider-control-track {
+  --slider-handle: 14px;
+  --slider-fill: calc(
+    var(--slider-handle) / 2 + var(--slider-share) *
+      (100% - var(--slider-handle))
+  );
+  --slider-line: linear-gradient(
+    to right,
+    var(--color-accent) var(--slider-fill),
+    var(--color-surface-active) var(--slider-fill)
+  );
+
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+
+.slider-control > .number-input {
+  flex: none;
+  width: 40px;
+}
+
+/* Chrome and Safari, below it the same for Firefox: a browser drops a rule
+   with a part it does not know. */
+.slider-control-track::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--slider-line);
+  border-radius: var(--radius-pill);
+}
+
+.slider-control-track::-webkit-slider-thumb {
+  width: var(--slider-handle);
+  height: var(--slider-handle);
+  margin-top: -5px;
+  appearance: none;
+  background: var(--color-control-handle);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.slider-control-track::-moz-range-track {
+  height: 4px;
+  background: var(--slider-line);
+  border-radius: var(--radius-pill);
+}
+
+.slider-control-track::-moz-range-thumb {
+  width: var(--slider-handle);
+  height: var(--slider-handle);
+  background: var(--color-control-handle);
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}

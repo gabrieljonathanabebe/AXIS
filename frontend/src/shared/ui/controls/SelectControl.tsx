@@ -1,6 +1,13 @@
-import type { FunctionComponent } from 'react'
+import OptionLabel from '@/shared/ui/display/OptionLabel'
+import { findOption } from '@/shared/ui/primitives/optionItem'
+import SelectButton from '@/shared/ui/primitives/SelectButton'
+import SelectMenu from '@/shared/ui/primitives/SelectMenu'
+
+import type { FunctionComponent, ReactNode } from 'react'
+import type { ControlProps } from '@/shared/ui/form/Control'
 import type { OptionItem, Primitive } from '@/shared/ui/primitives/optionItem'
 
+// ===== TYPES =================================================================
 /**
  * The key of the active choice: required when the values are whole
  * blocks, since a loaded file holds a copy, not the same object; plain
@@ -22,3 +29,62 @@ export type SelectControlForm<TValue, TContext> = KeyForm<TValue> & {
   kind: 'select'
   options: OptionItem<TValue>[] | ((context: TContext) => OptionItem<TValue>[])
 }
+
+// ===== COMPONENT =============================================================
+/**
+ * Field with the chosen option, which opens a menu with all of them. On Auto
+ * it shows the value that applies, muted; its tooltip says "Auto: Circle".
+ * @param props Form with label and options, its context, value and handler.
+ */
+function SelectControl<TValue, TContext>({
+  context,
+  form,
+  value,
+  onChange,
+}: ControlProps<SelectControlForm<TValue, TContext>, TValue, TContext>) {
+  const { Preview, getKey, label } = form
+  const options =
+    typeof form.options === 'function' ? form.options(context) : form.options
+  const chosen = findOption(options, value as TValue, getKey)
+  const isAuto = chosen?.value === null
+  const shownLabel = chosen?.shortLabel ?? chosen?.label ?? ''
+  const description =
+    isAuto && chosen.shortLabel ? `Auto: ${shownLabel}` : shownLabel
+
+  /**
+   * Preview or icon of an option with its label.
+   * @param option Option to show, in the field or in the menu.
+   */
+  function renderOption(option: OptionItem<TValue>): ReactNode {
+    return (
+      <OptionLabel
+        icon={
+          Preview ? <Preview context={context} value={option.value} /> : null
+        }
+        option={option}
+      />
+    )
+  }
+
+  return (
+    <SelectMenu
+      chosen={chosen}
+      label={label}
+      options={options}
+      renderOption={renderOption}
+      renderTrigger={(triggerProps) => (
+        <SelectButton
+          {...triggerProps}
+          isMuted={isAuto}
+          label={`${label}, ${description}`}
+          title={description}
+        >
+          {chosen ? renderOption({ ...chosen, label: shownLabel }) : null}
+        </SelectButton>
+      )}
+      onSelect={onChange}
+    />
+  )
+}
+
+export default SelectControl

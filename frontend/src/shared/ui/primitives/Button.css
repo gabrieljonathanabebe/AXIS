@@ -21,7 +21,6 @@
 .button:hover:where(:not(.button-ghost, :disabled)),
 .icon-button:hover:not(:disabled):where(:not(.button-ghost)) {
   background: var(--color-surface-hover);
-  border-color: var(--color-border-default);
 }
 
 /* Ghost: no surface of its own, e.g. a menu option, a segment or a quiet
@@ -29,7 +28,6 @@
    and active still show the active surface. */
 .button-ghost {
   background: transparent;
-  border-color: transparent;
 }
 
 .button.is-active,
@@ -37,7 +35,6 @@
 .icon-button.is-active:hover:not(:disabled) {
   color: var(--color-text-primary);
   background: var(--color-surface-active);
-  border-color: transparent;
 }
 
 .button-sm {
@@ -48,20 +45,19 @@
 
 /* Tonal accent: stands out from field controls without the weight of a
    solid primary action, e.g. for the actions of the active visual. */
-.button-accent:not(:disabled) {
+.button-accent:not(:disabled),
+.button-accent:hover:not(:disabled) {
   color: var(--color-accent);
   background: var(--color-accent-soft);
   border-color: var(--color-border-accent);
 }
 
 .button-accent:hover:not(:disabled) {
-  color: var(--color-accent-hover);
-  background: var(--color-accent-soft);
-  border-color: var(--color-border-accent);
-  box-shadow: var(--shadow-accent);
+  border-color: var(--color-accent);
 }
 
-/* A line of a menu, as wide as the menu; the one with the focus is lit. */
+/* A line of a menu, as wide as the menu; the one with the focus is lit, and
+   so is the one whose submenu is open. */
 .row-button {
   display: flex;
   align-items: center;
@@ -78,7 +74,8 @@
   border-radius: calc(var(--radius-sm) - var(--space-1));
 }
 
-.row-button:focus {
+.row-button:focus,
+.row-button[aria-expanded='true'] {
   background: var(--color-surface-active);
   outline: none;
 }

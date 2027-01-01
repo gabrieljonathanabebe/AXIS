@@ -92,15 +92,20 @@ export function createNumberFormatter(format: NumberFormat): NumberFormatter {
 }
 
 /**
- * Picks the format a value is shown in; auto hands over to the format the
- * place follows, e.g. data labels follow the Y axis.
+ * Fills in what a number format leaves to the place it follows, e.g. data
+ * labels to the Y axis: on Auto the type and the decimals. Notation,
+ * prefix and suffix have no Auto, so its own always count.
  * @param format Number format of the value.
- * @param fallback Number format it follows with auto.
- * @returns Its own format, or the fallback for auto.
+ * @param fallback Number format it follows on Auto.
+ * @returns The format the value is shown in.
  */
 export function resolveNumberFormat(
   format: NumberFormat,
   fallback: NumberFormat,
 ): NumberFormat {
-  return format.type === null ? fallback : format
+  return {
+    ...format,
+    decimals: format.decimals ?? fallback.decimals,
+    type: format.type ?? fallback.type,
+  }
 }

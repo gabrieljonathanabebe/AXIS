@@ -10,15 +10,8 @@ import { getNullPaths } from '@/style/getNullPaths'
 import { resolveStyle } from '@/style/resolveStyle'
 import { STYLE_RECIPES } from '@/style/styleRecipes'
 import { CONTAINER_SECTION_FORM, resolveContainer } from './container'
-import { getVisualDefinition } from './registry'
 import { resolveTitle, TITLE_SECTION_FORM } from './titleSection'
-import {
-  copyVisual,
-  createVisual,
-  findVisual,
-  getVisualTitle,
-  updateVisual,
-} from './visual'
+import { copyVisual, createVisual, findVisual, updateVisual } from './visual'
 
 import type { ChartAppearance } from '@/charts/chartDefinition'
 import type { Place } from '@/shared/blocks/place'
@@ -97,10 +90,13 @@ test('copies a visual into the next free place', () => {
 })
 
 test('shows its own title, else the default of its kind', () => {
-  const data = getVisualDefinition('chart').resolveData(CHART, [])
-  expect(getVisualTitle(CHART, data)).toBe('Untitled Chart')
-  const named = updateVisual(CHART, { title: { text: 'Revenue' } })
-  expect(getVisualTitle(named, data)).toBe('Revenue')
+  const style = resolveStyle(STYLE_RECIPES[0])
+  const { title } = CHART
+  expect(resolveTitle(title, 'Untitled Chart', style).text).toBe(
+    'Untitled Chart',
+  )
+  const named = { ...title, text: 'Revenue' }
+  expect(resolveTitle(named, 'Untitled Chart', style).text).toBe('Revenue')
 })
 
 test('the shared sections edit each key once', () => {
@@ -113,6 +109,5 @@ test.each(STYLE_RECIPES)('a new visual keeps no null of $name', (recipe) => {
   const style = resolveStyle(recipe)
   const container = resolveContainer(CHART.container, style)
   expect(getNullPaths(container)).toEqual([])
-  // What stays is the default title.
-  expect(getNullPaths(resolveTitle(CHART.title, style))).toEqual(['text'])
+  expect(getNullPaths(resolveTitle(CHART.title, 'Title', style))).toEqual([])
 })

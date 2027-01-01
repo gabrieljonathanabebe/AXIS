@@ -1,3 +1,6 @@
+import { useFormEnvironment } from './formEnvironment'
+
+import type { ComponentType } from 'react'
 import type { Anchor } from '@/shared/blocks/anchor'
 import type { Color } from '@/shared/blocks/color'
 import type { GradientStop, Paint } from '@/shared/blocks/paint'
@@ -13,8 +16,10 @@ import type { SliderControlForm } from '@/shared/ui/controls/SliderControl'
 import type { StopsControlForm } from '@/shared/ui/controls/StopsControl'
 import type { TextControlForm } from '@/shared/ui/controls/TextControl'
 import type { ToggleControlForm } from '@/shared/ui/controls/ToggleControl'
-import type { GroupForm } from './Group'
+import type { ShownControl } from './getShownRows'
+import type { AnyGroupForm, GroupForm } from './Group'
 
+// ===== GRAMMAR ===============================================================
 /**
  * Least a form knows about its place: that something was set up. A form
  * that reads more names its own context, e.g. that of a visual.
@@ -83,14 +88,81 @@ type Labeled<TForm> = TForm extends { kind: 'group' }
   : TForm & { label: string }
 
 /**
- * Describes the control of one value. `enabled` dims it, also by other
- * values of its block; `when` hides it and reads only the setup.
+ * Describes the control of one value. Two rules also read other values of
+ * its block: without `enabled` it is dimmed and cannot be used; `dimmed`
+ * only dims it while it has no effect yet, e.g. the size of a grain of 0 %.
+ * `when` hides it and reads only the setup.
  */
 export type ControlForm<
   TValue,
   TContext extends AnyFormContext = AnyFormContext,
   TBlock = unknown,
 > = Labeled<ControlKindForm<TValue, TContext>> & {
+  dimmed?: (block: TBlock, context: TContext) => boolean
   enabled?: (block: TBlock, context: TContext) => boolean
   when?: (setup: TContext['setup']) => boolean
 }
+
+/**
+ * What the components read of any control. Its functions are methods, so
+ * the form of every value fits.
+ */
+export type AnyControlForm = {
+  form?: AnyGroupForm
+  icon?: unknown
+  kind: ControlKind
+  label?: string
+  dimmed?(block: unknown, context: unknown): boolean
+  enabled?(block: unknown, context: unknown): boolean
+  when?(setup: unknown): boolean
+}
+
+// ===== TYPES =================================================================
+/**
+ * What the component of a kind gets: its form, the stored value, null on
+ * Auto, the one that applies now, and what the form reads around it, e.g.
+ * for the options of a select. `isWide` says that it has the row for itself.
+ */
+export type ControlProps<TForm, TValue, TContext = unknown> = {
+  context: TContext
+  form: TForm & { label: string }
+  isWide: boolean
+  resolved: TValue | null
+  value: TValue | null
+  onChange: (value: TValue) => void
+}
+
+type ShownControlProps = {
+  control: ShownControl
+  hasLabel: boolean
+  isWide: boolean
+}
+
+// ===== COMPONENT =============================================================
+/**
+ * One control of a form in its place: its small label and the component of
+ * its kind. One that has no effect now is dimmed; without `enabled` it
+ * cannot be used either.
+ * @param props Control, whether it has the row for itself and whether its
+ *   label shows; it names itself by it either way.
+ */
+function Control({ control, hasLabel, isWide }: ShownControlProps) {
+  const { controls } = useFormEnvironment()
+  const { context, form, isDimmed, isEnabled, part } = control
+  const KindControl = controls[form.kind] as ComponentType<
+    Pick<ShownControl, 'context' | 'form'> & {
+      isWide: boolean
+    } & ShownControl['part']
+  >
+  return (
+    <div
+      className={isDimmed ? 'control is-dimmed' : 'control'}
+      inert={!isEnabled}
+    >
+      {hasLabel ? <span className="control-label">{form.label}</span> : null}
+      <KindControl {...part} context={context} form={form} isWide={isWide} />
+    </div>
+  )
+}
+
+export default Control

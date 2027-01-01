@@ -30,7 +30,7 @@
 }
 
 .editable-text.is-ready:hover {
-  outline-color: var(--color-border-strong);
+  outline-color: var(--color-border-default);
 }
 
 .editable-text:focus-visible,

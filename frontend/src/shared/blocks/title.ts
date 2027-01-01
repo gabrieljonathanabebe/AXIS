@@ -1,3 +1,5 @@
+import { WrapText } from 'lucide-react'
+
 import { ALIGNMENT_OPTIONS } from './alignment'
 import {
   fillTextStyle,
@@ -67,13 +69,23 @@ export function getTitleCss(title: Title): CSSProperties {
 }
 
 /**
- * Gives a title the color of its place, e.g. that of an axis.
+ * Gives a title what its place knows, e.g. an axis: the default text and
+ * the color. An own text and color win. A caption is filled the same way.
  * @param title Title as stored.
+ * @param defaultText Text while it has none, e.g. the name of the field.
  * @param hex Color of the place.
- * @returns The title with its color.
+ * @returns The title to draw.
  */
-export function fillTitle(title: Title, hex: string): Title {
-  return { ...title, textStyle: fillTextStyle(title.textStyle, hex) }
+export function fillTitle<TTitle extends Pick<Title, 'text' | 'textStyle'>>(
+  title: TTitle,
+  defaultText: string,
+  hex: string,
+): TTitle {
+  return {
+    ...title,
+    text: title.text ?? defaultText,
+    textStyle: fillTextStyle(title.textStyle, hex),
+  }
 }
 
 // ===== FORM ==================================================================
@@ -85,9 +97,9 @@ export const TITLE_GROUP_FORM: GroupForm<Title> = {
       label: 'Alignment',
       options: ALIGNMENT_OPTIONS,
     },
-    text: { kind: 'text', label: 'Text' },
+    text: { kind: 'text', label: 'Text', toValue: toTitleText },
     textStyle: { form: TEXT_STYLE_GROUP_FORM, kind: 'group' },
-    wrap: { kind: 'toggle', label: 'Wrap' },
+    wrap: { icon: WrapText, kind: 'toggle', label: 'Wrap' },
   },
   eye: 'visible',
   rows: [['text'], ['alignment', 'wrap'], ['textStyle']],

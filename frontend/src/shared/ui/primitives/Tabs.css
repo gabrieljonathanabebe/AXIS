@@ -1,0 +1,162 @@
+.tabs {
+  --tabs-fade: 20px;
+
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Tabs over a line. No track behind them, that is the look of a segmented
+   control, which changes a value. */
+.tabs-bar {
+  flex: none;
+  display: flex;
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.tabs-list {
+  flex: 1;
+  display: flex;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+}
+
+/* Head of a panel: equal tabs across it. */
+.tabs-text > .tabs-bar .tabs-tab {
+  flex: 1;
+}
+
+/* Seven icons and the eye fit into the default width. In a narrower panel
+   the icons scroll; the open one stops where nothing is faded. */
+.tabs-icon > .tabs-bar > .tabs-list {
+  gap: calc(var(--space-1) / 2);
+  padding-right: var(--space-1);
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scroll-padding-inline: var(--tabs-fade);
+  scrollbar-width: none;
+}
+
+.tabs-icon .tabs-tab {
+  flex: none;
+}
+
+/* The icons and the view below fade out on a side where more follows. How far
+   they are scrolled drives the fades; what fits does not scroll and shows
+   none. */
+@property --tabs-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --tabs-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes tabs-fade-start {
+  to {
+    --tabs-fade-start: var(--tabs-fade);
+  }
+}
+
+@keyframes tabs-fade-end {
+  from {
+    --tabs-fade-end: var(--tabs-fade);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .tabs-icon > .tabs-bar > .tabs-list {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--tabs-fade-start) calc(100% - var(--tabs-fade-end)),
+      transparent
+    );
+    animation:
+      tabs-fade-start linear both,
+      tabs-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 var(--tabs-fade),
+      calc(100% - var(--tabs-fade)) 100%;
+  }
+
+  .tabs-panel {
+    mask-image: linear-gradient(
+      to bottom,
+      black calc(100% - var(--tabs-fade-end)),
+      transparent
+    );
+    animation: tabs-fade-end linear both;
+    animation-timeline: scroll(self block);
+    animation-range: calc(100% - var(--tabs-fade)) 100%;
+  }
+}
+
+/* Keeps its place when it is empty, so the icons never move. An eye in it
+   stands right above those of the groups. */
+.tabs-action {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(var(--control-height-xs) + 2 * var(--space-1));
+  padding-right: var(--space-1);
+}
+
+.tabs-action > .icon-button {
+  padding: 0;
+}
+
+.tabs-action:not(:empty)::before {
+  width: var(--border-width-thin);
+  height: 16px;
+  background: var(--color-border-subtle);
+  content: '';
+}
+
+.tabs-tab {
+  color: var(--color-text-secondary);
+  font-family: inherit;
+}
+
+.tabs-tab:hover:where(:not(.is-active)) {
+  background: var(--color-surface-hover);
+}
+
+.tabs-tab:focus-visible {
+  outline: var(--border-width-thick) solid var(--color-border-accent);
+}
+
+.tabs-tab.is-dimmed {
+  opacity: 0.45;
+}
+
+.tabs-panel {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: var(--tabs-fade);
+  scrollbar-width: none;
+}
+
+/* Views below icons reach the edges and bring their own room. */
+.tabs-icon > .tabs-panel {
+  padding: 0;
+}
+
+/* Tabs inside a tab reach its edges and scroll below their own row. */
+.tabs-panel:has(> .tabs) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}

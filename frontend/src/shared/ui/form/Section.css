@@ -1,0 +1,4 @@
+/* The section is hidden on the page: its groups stay, but rest. */
+.section[inert] {
+  opacity: 0.45;
+}

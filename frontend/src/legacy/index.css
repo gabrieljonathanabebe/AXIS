@@ -1,16 +1,16 @@
 @import '../shared/ui/theme/tokens.css';
 @import './styles/themes.css';
-@import '../shared/ui/theme/base.css';
+@import './styles/base.css';
 
-@import '../shared/ui/primitives/Button.css';
-@import '../shared/ui/primitives/Chip.css';
+@import './shared/ui/primitives/Button.css';
+@import './shared/ui/primitives/Chip.css';
 @import './shared/ui/controls/CheckList.css';
 @import './shared/ui/groups/ColorGroup.css';
 @import '../shared/ui/primitives/SwatchButton.css';
 @import './shared/ui/rows/Row.css';
 @import './shared/ui/containers/Editor.css';
 @import './shared/ui/primitives/EditableText.css';
-@import '../shared/ui/display/EmptyState.css';
+@import './shared/ui/display/EmptyState.css';
 @import './shared/ui/containers/FormatPanel.css';
 @import './shared/ui/groups/Group.css';
 @import './shared/ui/controls/GradientBarControl.css';
@@ -27,17 +27,17 @@
 @import './shared/ui/groups/PositionGroup.css';
 @import './shared/ui/controls/RangeControl.css';
 @import './shared/ui/controls/NumberControl.css';
-@import '../shared/ui/primitives/SelectButton.css';
+@import './shared/ui/primitives/SelectButton.css';
 @import './shared/ui/controls/SelectControl.css';
 @import './shared/ui/controls/SegmentedControl.css';
 @import './datasets/StatTile.css';
 @import './shared/ui/groups/StrokeGroup.css';
 @import './shared/ui/display/Surface.css';
-@import '../shared/ui/primitives/TextInput.css';
+@import './shared/ui/primitives/TextInput.css';
 @import './shared/ui/tiles/Tile.css';
 
 @import './shared/ui/controls/Control.css';
-@import '../shared/ui/theme/glass.css';
+@import './styles/glass.css';
 @import '../shared/ui/theme/utilities.css';
 @import './app/App.css';
 @import './app/TopBar.css';

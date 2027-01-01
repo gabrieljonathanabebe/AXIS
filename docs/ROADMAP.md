@@ -19,8 +19,14 @@ ein Alpha-Release für einen kleinen Kreis von Testern.
 werden nach `FOUNDATION.md` neu aufgebaut, das alte Frontend läuft
 daneben weiter. Reihenfolge und Inhalt der Slices: `FOUNDATION.md` 16.2.
 
-Aktueller Slice: **14, Format-Panel** (geplant): die Teile eines Visuals
-und des Dashboards wählen und ihre Werte ändern, mit allen Controls.
+Aktueller Slice: **14, Format-Panel** (in Arbeit): die Teile eines
+Visuals und des Dashboards wählen und ihre Werte ändern.
+
+- **Teil 1** (umgesetzt, #144): Form und Farben der App, die Teile eines
+  Visuals wählen, Zahlen, Regler, Text, Schalter und Auswahllisten.
+- **Teil 2** (als Nächstes, eigener PR): zurück auf Auto, Farbe, Füllung,
+  Schatten, Positionsraster und das Dashboard. Plan: Beschreibung von
+  #144.
 
 ## Danach: Alpha
 

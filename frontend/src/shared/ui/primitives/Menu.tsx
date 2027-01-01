@@ -1,12 +1,12 @@
 import { use } from 'react'
 
 import Button from './Button'
-import { getFocusIndex } from './getFocusIndex'
+import { moveFocus } from './moveFocus'
 import Popover from './Popover'
 import { ClosePopover } from './popoverContext'
 
 import type { LucideIcon } from 'lucide-react'
-import type { ComponentProps, KeyboardEvent } from 'react'
+import type { ComponentProps } from 'react'
 
 // ===== TYPES =================================================================
 /** One action of a menu; `shortcut` is the text of its keys, e.g. "⌘D". */
@@ -22,25 +22,6 @@ type MenuProps = Omit<
   ComponentProps<typeof Popover>,
   'children' | 'role' | 'onKeyDown'
 > & { items: MenuItem[] }
-
-// ===== HELPERS ===============================================================
-/**
- * Moves the focus along the items with the arrow keys, Home and End.
- * @param event Key press in the menu.
- */
-function handleKeyDown(event: KeyboardEvent<HTMLElement>): void {
-  const buttons = [
-    ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
-      'button:enabled',
-    ),
-  ]
-  const index = buttons.findIndex((button) => button === event.target)
-  const nextIndex = getFocusIndex(event.key, index, buttons.length, 'vertical')
-  if (nextIndex !== null) {
-    event.preventDefault()
-    buttons[nextIndex]?.focus()
-  }
-}
 
 // ===== COMPONENTS ============================================================
 /** Line of a menu; the pointer moves the focus, so only one line is lit. */
@@ -74,7 +55,7 @@ function MenuRow({ item }: { item: MenuItem }) {
  */
 function Menu({ items, ...popoverProps }: MenuProps) {
   return (
-    <Popover {...popoverProps} role="menu" onKeyDown={handleKeyDown}>
+    <Popover {...popoverProps} role="menu" onKeyDown={moveFocus}>
       <div className="menu">
         {items.map((item) => (
           <MenuRow item={item} key={item.label} />

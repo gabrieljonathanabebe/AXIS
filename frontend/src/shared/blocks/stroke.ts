@@ -24,24 +24,21 @@ export type Stroke = {
 // ===== OPTIONS ===============================================================
 /**
  * The line styles with their icons; each runs from edge to edge at the
- * same height, so they read as one row.
+ * same height, so they read as one row. Few thick parts stay apart at 14 px.
  */
 export const LINE_STYLE_OPTIONS: OptionItem<LineStyle>[] = [
   {
-    icon: createPathIcon('line-solid', 'M3 12h18'),
+    icon: createPathIcon('line-solid', 'M2 12h20', 3),
     label: 'Solid',
     value: 'solid',
   },
   {
-    icon: createPathIcon('line-dashed', 'M3 12h4M10 12h4M17 12h4'),
+    icon: createPathIcon('line-dashed', 'M2 12h7M15 12h7', 3),
     label: 'Dashed',
     value: 'dashed',
   },
   {
-    icon: createPathIcon(
-      'line-dotted',
-      'M3 12h.01M9 12h.01M15 12h.01M21 12h.01',
-    ),
+    icon: createPathIcon('line-dotted', 'M3 12h.01M12 12h.01M21 12h.01', 4),
     label: 'Dotted',
     value: 'dotted',
   },

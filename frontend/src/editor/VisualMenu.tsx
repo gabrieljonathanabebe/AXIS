@@ -111,7 +111,7 @@ function VisualMenu({ commands, itemRef, point, onClose }: VisualMenuProps) {
   return (
     <FloatingPortal>
       <div
-        className="visual-menu pill"
+        className="visual-menu"
         ref={setFloating}
         style={{
           ...floatingStyles,

@@ -1,0 +1,77 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  color: var(--color-text-primary);
+  background: var(--color-background);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The app fills the window and scrolls only inside its areas; content
+   outside the app shell, e.g. a hidden chart tooltip on the body, must
+   not widen the document. */
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* One thin scrollbar for every scrolling area, as wide as
+   --scrollbar-size so it fits into the outer padding of a panel. Chrome
+   and Safari ignore ::-webkit-scrollbar once scrollbar-width or
+   scrollbar-color is set and fall back to their own scrollbar, which
+   overlays the content on macOS. The standard properties are therefore
+   limited to Firefox; `selector(::-webkit-scrollbar)` is no reliable
+   check, Safari reports it as unsupported. */
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-scrollbar);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-scrollbar-hover);
+}
+
+@supports (-moz-appearance: none) {
+  :root {
+    scrollbar-color: var(--color-scrollbar) transparent;
+  }
+
+  * {
+    scrollbar-width: thin;
+  }
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+/* Pill shape of `Button` and `TextInput`: background, thin border,
+   round ends. Here, before the components, so they can change it. */
+.pill {
+  background: var(--color-surface-default);
+  border: var(--border-width-thin) solid;
+  border-color: var(--control-border-color, var(--color-border-subtle));
+  border-radius: var(--radius-pill);
+}

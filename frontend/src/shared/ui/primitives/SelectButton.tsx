@@ -3,28 +3,37 @@ import { ChevronDown } from 'lucide-react'
 import Button from './Button'
 
 import type { ComponentProps, ReactNode } from 'react'
-import type { ButtonVariant } from './Button'
 
 type SelectButtonProps = {
   children: ReactNode
+  isMuted?: boolean
   label: string
-  variant?: ButtonVariant
 } & Omit<ComponentProps<'button'>, 'aria-label' | 'children'>
 
 /**
- * Button that shows a value with a chevron and opens a menu, e.g. the
- * trigger of a select; `label` names it for screen readers.
- * @param props Shown value, name, variant and native props.
+ * Field that shows a value with a chevron and opens a menu; `label` names it
+ * for screen readers.
+ * @param props Shown value, whether it is muted, e.g. on Auto, name and
+ *   native props.
  */
-function SelectButton({ children, label, ...buttonProps }: SelectButtonProps) {
+function SelectButton({
+  children,
+  isMuted = false,
+  label,
+  ...buttonProps
+}: SelectButtonProps) {
   return (
     <Button
       {...buttonProps}
       aria-label={label}
-      className="select-button spread"
+      className={isMuted ? 'select-button is-muted' : 'select-button'}
     >
       <span className="select-button-value">{children}</span>
-      <ChevronDown size={16} />
+      <ChevronDown
+        aria-hidden="true"
+        className="select-button-chevron"
+        size={12}
+      />
     </Button>
   )
 }

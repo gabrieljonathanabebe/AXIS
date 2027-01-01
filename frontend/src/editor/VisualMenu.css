@@ -2,6 +2,6 @@
 .visual-menu {
   z-index: 50;
   background: var(--color-surface-overlay);
-  border: none;
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-sm);
 }

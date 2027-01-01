@@ -1,4 +1,6 @@
-import { Droplet, Scaling, Sparkles } from 'lucide-react'
+import { CircleDashed, Scaling } from 'lucide-react'
+
+import { createPathIcon } from '@/shared/pathIcons'
 
 import type { GroupForm } from '@/shared/ui/form/Group'
 import type { Paint } from './paint'
@@ -18,16 +20,24 @@ export type Material = { blur: number; fill: Paint; grain: Grain }
 export const DEFAULT_GRAIN: Grain = { opacity: 0, size: 100 }
 
 // ===== FORM ==================================================================
-/** Edits the grain in one row of the material. */
+/** Scattered dots, like the noise itself. */
+const GrainIcon = createPathIcon(
+  'grain',
+  'M4 5h.01M12 4h.01M20 6h.01M8 11h.01M16 12h.01M4 17h.01M12 18h.01M20 19h.01',
+  3,
+)
+
+/** Edits the grain in one row; its size has no effect on a smooth sheet. */
 const GRAIN_GROUP_FORM: GroupForm<Grain> = {
   controls: {
     opacity: {
-      icon: Sparkles,
+      icon: GrainIcon,
       kind: 'number',
       label: 'Grain',
       unit: 'fraction',
     },
     size: {
+      dimmed: ({ opacity }) => opacity === 0,
       icon: Scaling,
       kind: 'number',
       label: 'Grain size',
@@ -44,7 +54,7 @@ const GRAIN_GROUP_FORM: GroupForm<Grain> = {
 export const MATERIAL_GROUP_FORM: GroupForm<Material> = {
   controls: {
     blur: {
-      icon: Droplet,
+      icon: CircleDashed,
       kind: 'slider',
       label: 'Blur',
       max: 64,
