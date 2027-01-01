@@ -3,6 +3,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
+  padding: 0;
   border-radius: var(--radius-pill);
   color: var(--color-text-secondary);
   transition:

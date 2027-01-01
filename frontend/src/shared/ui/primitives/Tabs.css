@@ -110,10 +110,6 @@
   padding-right: var(--space-1);
 }
 
-.tabs-action > .icon-button {
-  padding: 0;
-}
-
 .tabs-action:not(:empty)::before {
   width: var(--border-width-thin);
   height: 16px;
