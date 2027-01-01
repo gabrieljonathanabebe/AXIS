@@ -10,10 +10,11 @@ import { resolveStyle } from '@/style/resolveStyle'
 import { GRAPHITE } from '@/style/styleRecipes'
 import { createPlot } from './createPlot'
 
-import type { PieSeriesOption } from 'echarts'
+import type { LineSeriesOption, PieSeriesOption } from 'echarts'
 import type { DataLabels } from '@/charts/appearance/marks/dataLabels'
 import type { ChartEncoding, ChartType } from '@/charts/chartTypeDefinitions'
 import type { DataField } from '@/datasets/types'
+import type { DataSelection } from '@/queries/selection/dataSelection'
 import type { PlotInput } from './plotTypes'
 
 // ===== EXAMPLES ==============================================================
@@ -39,6 +40,11 @@ const fields: DataField[] = [
     semantic_role: 'measure',
   },
 ]
+
+const selection: DataSelection = {
+  filters: [{ field: 'country', kind: 'values', values: ['US'] }],
+  sourceVisualId: 'source',
+}
 
 // ===== HELPERS ===============================================================
 /**
@@ -99,6 +105,40 @@ function getPieSeries(input: PlotInput): PieSeriesOption {
   return series as PieSeriesOption
 }
 
+/**
+ * Sizes of the points of a line chart with a selection, first of the whole
+ * line, then of the selected part; 0 hides them.
+ * @param count Number of values on the whole line.
+ * @param selectedCount How many of them are selected.
+ * @param points Points setting of the line; null is Auto.
+ * @returns One size per line.
+ */
+function getPointSizes(
+  count: number,
+  selectedCount: number,
+  points: boolean | null,
+): unknown[] {
+  const input = createInput('line', { x: 'country', y: 'revenue' })
+  const { marks } = input.appearance
+  const values = Array.from({ length: count }, (_, index) => {
+    return { color_value: null, series: null, value: index, x: `${index}` }
+  })
+  const { series } = createPlot({
+    ...input,
+    appearance: {
+      ...input.appearance,
+      marks: { ...marks, lineShape: { ...marks.lineShape, points } },
+    },
+    result: {
+      ...input.result,
+      highlight: { points: values.slice(0, selectedCount) },
+      result: { points: values },
+    },
+    selection,
+  })
+  return [series].flat().map((line) => (line as LineSeriesOption).symbolSize)
+}
+
 // ===== TESTS =================================================================
 describe('createPlot, label of a missing category (#32)', () => {
   it.each(['bar', 'line'] as const)(
@@ -126,6 +166,18 @@ describe('createPlot, label of a missing category (#32)', () => {
     })
     const names = createPlot(input).legend.map(({ name }) => name)
     expect(names).toEqual(['US', '(empty)'])
+  })
+})
+
+describe('createPlot, points on the line of a selection (#146)', () => {
+  it.each([
+    ['shows them on a short line', 30, 10, null, [6, 6]],
+    ['hides them on a long line', 31, 10, null, [0, 0]],
+    ['hides them when they are off', 30, 10, false, [0, 0]],
+    ['shows them when they are on', 31, 10, true, [6, 6]],
+    ['keeps the point of a single value', 31, 1, null, [0, 6]],
+  ] as const)('%s', (_, count, selectedCount, points, sizes) => {
+    expect(getPointSizes(count, selectedCount, points)).toEqual(sizes)
   })
 })
 
