@@ -1,3 +1,5 @@
+import { WrapText } from 'lucide-react'
+
 import { ALIGNMENT_OPTIONS } from './alignment'
 import {
   fillTextStyle,
@@ -95,9 +97,9 @@ export const TITLE_GROUP_FORM: GroupForm<Title> = {
       label: 'Alignment',
       options: ALIGNMENT_OPTIONS,
     },
-    text: { kind: 'text', label: 'Text' },
+    text: { kind: 'text', label: 'Text', toValue: toTitleText },
     textStyle: { form: TEXT_STYLE_GROUP_FORM, kind: 'group' },
-    wrap: { kind: 'toggle', label: 'Wrap' },
+    wrap: { icon: WrapText, kind: 'toggle', label: 'Wrap' },
   },
   eye: 'visible',
   rows: [['text'], ['alignment', 'wrap'], ['textStyle']],

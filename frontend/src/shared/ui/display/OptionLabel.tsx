@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import type { OptionItem } from '@/shared/ui/primitives/optionItem'
 
-type OptionLabelProps<TValue extends string> = {
+type OptionLabelProps = {
   icon?: ReactNode
   iconOnly?: boolean
-  option: OptionItem<TValue>
+  option: OptionItem<unknown>
 }
 
 /**
@@ -13,11 +13,7 @@ type OptionLabelProps<TValue extends string> = {
  * `iconOnly` shows just the icon when there is one, e.g. an alignment.
  * @param props Option to show, an optional own icon and the display.
  */
-function OptionLabel<TValue extends string>({
-  icon,
-  iconOnly = false,
-  option,
-}: OptionLabelProps<TValue>) {
+function OptionLabel({ icon, iconOnly = false, option }: OptionLabelProps) {
   const OptionIcon = option.icon
   const shownIcon =
     icon ?? (OptionIcon ? <OptionIcon aria-hidden="true" size={14} /> : null)

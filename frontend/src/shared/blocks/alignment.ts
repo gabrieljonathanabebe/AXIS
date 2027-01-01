@@ -8,16 +8,16 @@ import type { OptionItem } from '@/shared/ui/primitives/optionItem'
  */
 export type Alignment = 'start' | 'center' | 'end'
 
-/** Names of the alignments. */
+/** Names of the alignments along a side, e.g. of a legend. */
 export const ALIGNMENT_LABELS: Record<Alignment, string> = {
   center: 'Center',
   end: 'End',
   start: 'Start',
 }
 
-/** The alignments with their icons, e.g. for a title. */
+/** The alignments of a text with their icons, e.g. for a title. */
 export const ALIGNMENT_OPTIONS: OptionItem<Alignment>[] = [
-  { icon: AlignLeft, label: ALIGNMENT_LABELS.start, value: 'start' },
-  { icon: AlignCenter, label: ALIGNMENT_LABELS.center, value: 'center' },
-  { icon: AlignRight, label: ALIGNMENT_LABELS.end, value: 'end' },
+  { icon: AlignLeft, label: 'Left', value: 'start' },
+  { icon: AlignCenter, label: 'Center', value: 'center' },
+  { icon: AlignRight, label: 'Right', value: 'end' },
 ]

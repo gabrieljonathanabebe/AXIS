@@ -1,7 +1,8 @@
 import { GripVertical } from 'lucide-react'
 
 import NumberInput from '@/shared/ui/primitives/NumberInput'
-import { getShownNumber, NUMBER_UNITS, toStoredNumber } from './numberUnits'
+import { createShownNumber } from './createShownNumber'
+import { NUMBER_UNITS } from './numberUnits'
 import { useScrub } from './useScrub'
 
 import type { LucideIcon } from 'lucide-react'
@@ -32,34 +33,16 @@ const PIXELS_PER_STEP = 6
  * shows an arrow turned by the angle.
  * @param props Form with label, bounds and unit, value and handler.
  */
-function NumberControl({
-  form,
-  resolved,
-  value: ownValue,
-  onChange,
-}: ControlProps<NumberControlForm, number>) {
-  const value = ownValue ?? resolved
+function NumberControl(props: ControlProps<NumberControlForm, number>) {
+  const { form, resolved, value } = props
   const { icon: Icon, label, unit } = form
-  const { max, min, step } = form
-  const shown = getShownNumber(value, { max, min, step }, unit)
-  const spec = unit ? NUMBER_UNITS[unit] : null
-
-  /**
-   * Hands on a changed number as stored, e.g. 40 % → 0.4. Leaving the
-   * field without a change hands on nothing, so Auto stays Auto.
-   * @param shownValue Number as the field shows it.
-   */
-  function handleValueChange(shownValue: number): void {
-    if (shownValue !== shown.value) {
-      onChange(toStoredNumber(shownValue, unit))
-    }
-  }
-
+  const shown = createShownNumber(props)
+  const renderUnitIcon = unit && NUMBER_UNITS[unit].renderIcon
   const scrubHandlers = useScrub({
     bounds: shown.bounds,
     pixelsPerStep: PIXELS_PER_STEP,
     startValue: shown.value ?? 0,
-    onValueChange: handleValueChange,
+    onValueChange: shown.onValueChange,
   })
 
   return (
@@ -73,16 +56,20 @@ function NumberControl({
         {Icon ? (
           <Icon size={14} />
         ) : (
-          (spec?.renderIcon?.(value ?? 0) ?? <GripVertical size={14} />)
+          (renderUnitIcon?.(value ?? resolved ?? 0) ?? (
+            <GripVertical size={14} />
+          ))
         )}
       </span>
       <NumberInput
         {...shown.bounds}
         label={label}
         value={shown.value}
-        onValueChange={handleValueChange}
+        onValueChange={shown.onValueChange}
       />
-      {spec ? <span className="number-control-unit">{spec.suffix}</span> : null}
+      {shown.suffix ? (
+        <span className="number-control-unit">{shown.suffix}</span>
+      ) : null}
     </div>
   )
 }

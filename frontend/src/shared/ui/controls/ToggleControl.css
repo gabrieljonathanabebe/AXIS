@@ -1,0 +1,40 @@
+.toggle-control {
+  display: flex;
+  align-items: center;
+  padding-inline: 9px var(--space-2);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+/* The track is the native box itself, the handle lies in it. */
+.toggle-control-switch {
+  width: 26px;
+  height: 16px;
+  margin: 0 0 0 auto;
+  padding: 2px;
+  appearance: none;
+  background: var(--color-surface-active);
+  border-radius: var(--radius-pill);
+  outline: none;
+  cursor: inherit;
+  transition: background var(--transition-fast);
+}
+
+.toggle-control-switch::before {
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: var(--color-control-handle);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  content: '';
+  transition: transform var(--transition-fast);
+}
+
+.toggle-control-switch:checked {
+  background: var(--color-accent);
+}
+
+.toggle-control-switch:checked::before {
+  transform: translateX(10px);
+}

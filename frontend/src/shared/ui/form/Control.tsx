@@ -116,34 +116,40 @@ export type AnyControlForm = {
 // ===== TYPES =================================================================
 /**
  * What the component of a kind gets: its form, the stored value, null on
- * Auto, and the one that applies now.
+ * Auto, and the one that applies now. `isWide` says that it has the row
+ * for itself.
  */
 export type ControlProps<TForm, TValue> = {
   form: TForm & { label: string }
+  isWide: boolean
   resolved: TValue | null
   value: TValue | null
   onChange: (value: TValue) => void
 }
 
-type ShownControlProps = { control: ShownControl; hasLabel: boolean }
+type ShownControlProps = {
+  control: ShownControl
+  hasLabel: boolean
+  isWide: boolean
+}
 
 // ===== COMPONENT =============================================================
 /**
  * One control of a form in its place: its small label and the component of
  * its kind. One that has no effect now is dimmed and cannot be used.
- * @param props Control and whether its label shows; it names itself by it
- *   either way.
+ * @param props Control, whether it has the row for itself and whether its
+ *   label shows; it names itself by it either way.
  */
-function Control({ control, hasLabel }: ShownControlProps) {
+function Control({ control, hasLabel, isWide }: ShownControlProps) {
   const { controls } = useFormEnvironment()
   const { form, isEnabled, part } = control
   const KindControl = controls[form.kind] as ComponentType<
-    { form: AnyControlForm } & ShownControl['part']
+    { form: AnyControlForm; isWide: boolean } & ShownControl['part']
   >
   return (
     <div className="control" inert={!isEnabled}>
       {hasLabel ? <span className="control-label">{form.label}</span> : null}
-      <KindControl {...part} form={form} />
+      <KindControl {...part} form={form} isWide={isWide} />
     </div>
   )
 }

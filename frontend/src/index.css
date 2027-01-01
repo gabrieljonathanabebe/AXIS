@@ -25,6 +25,9 @@
 @import './shared/ui/form/Row.css';
 @import './shared/ui/form/Control.css';
 @import './shared/ui/controls/NumberControl.css';
+@import './shared/ui/controls/SegmentedControl.css';
+@import './shared/ui/controls/SliderControl.css';
+@import './shared/ui/controls/ToggleControl.css';
 
 @import './style/StylePreview.css';
 @import './charts/appearance/marks/PalettePreview.css';

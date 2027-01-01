@@ -24,13 +24,15 @@ type RowProps = { hasLabels?: boolean; row: ShownRow }
  */
 function Row({ hasLabels = true, row }: RowProps) {
   const { controls, label } = row
+  const isWide = controls.length === 1
   return (
-    <div className={controls.length > 1 ? 'row' : 'row is-wide'}>
+    <div className={isWide ? 'row is-wide' : 'row'}>
       {label ? <span className="control-label">{label}</span> : null}
       {controls.map((control) => (
         <Control
           control={control}
           hasLabel={hasLabels && !label}
+          isWide={isWide}
           key={control.key}
         />
       ))}

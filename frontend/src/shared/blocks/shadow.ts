@@ -1,4 +1,4 @@
-import { Droplet } from 'lucide-react'
+import { CircleDashed } from 'lucide-react'
 
 import { LetterX, LetterY } from '@/shared/pathIcons'
 
@@ -28,7 +28,7 @@ export const DEFAULT_SHADOW: Shadow = {
 export const SHADOW_GROUP_FORM = {
   controls: {
     blur: {
-      icon: Droplet,
+      icon: CircleDashed,
       kind: 'slider',
       label: 'Blur',
       max: 40,

@@ -1,4 +1,4 @@
-import { Droplet, Scaling, Sparkles } from 'lucide-react'
+import { CircleDashed, Scaling, Sparkles } from 'lucide-react'
 
 import type { GroupForm } from '@/shared/ui/form/Group'
 import type { Paint } from './paint'
@@ -44,7 +44,7 @@ const GRAIN_GROUP_FORM: GroupForm<Grain> = {
 export const MATERIAL_GROUP_FORM: GroupForm<Material> = {
   controls: {
     blur: {
-      icon: Droplet,
+      icon: CircleDashed,
       kind: 'slider',
       label: 'Blur',
       max: 64,
