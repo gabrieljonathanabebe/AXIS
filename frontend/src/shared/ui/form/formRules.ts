@@ -4,6 +4,7 @@ type AnyControlForm = {
   form?: AnyGroupForm
   icon?: unknown
   kind: string
+  options?: unknown
   when?: unknown
 }
 
@@ -44,6 +45,17 @@ const LAYOUT_KEYS = ['position', 'anchor', 'size', 'spacing']
  */
 function getRowKeys(row: AnyRow): string[] {
   return Array.isArray(row) ? row : row.keys
+}
+
+/**
+ * Whether a control says by icons alone what it is: by its own or by those
+ * of all its options.
+ * @param control Control under the label of a row.
+ */
+function hasIcons({ icon, options }: AnyControlForm): boolean {
+  return Array.isArray(options)
+    ? options.every((option: { icon?: unknown }) => option.icon)
+    : Boolean(icon)
 }
 
 /**
@@ -137,7 +149,7 @@ function getRowIssues(form: AnyGroupForm, value: AnyBlock): string[] {
       .filter((key) => controls[key]?.when || controls[key]?.kind === 'group')
       .map((key) => `"${key}": must stand alone in its row`),
     ...labeledKeys
-      .filter((key) => !controls[key]?.icon)
+      .filter((key) => controls[key] && !hasIcons(controls[key]))
       .map((key) => `"${key}": needs an icon under the row label`),
     ...Object.entries(controls).flatMap(([key, control]) =>
       control?.form ? getInnerIssues(key, control.form, value[key]) : [],

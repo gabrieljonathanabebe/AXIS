@@ -12,7 +12,7 @@ function FormHead({ eye, title }: FormHeadProps) {
   return (
     <div className="form-head">
       <h2 className="form-head-title">{title}</h2>
-      {eye ? <VisibilityControl part={eye} size="xs" title={title} /> : null}
+      {eye ? <VisibilityControl part={eye} title={title} /> : null}
     </div>
   )
 }

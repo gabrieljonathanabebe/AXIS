@@ -36,7 +36,6 @@ function VisualFormat({
         openForm.eye ? (
           <VisibilityControl
             part={createParts(openPart)(openForm.eye)}
-            size="sm"
             title={openForm.title}
           />
         ) : null

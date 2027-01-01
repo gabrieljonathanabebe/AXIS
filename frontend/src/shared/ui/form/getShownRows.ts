@@ -8,6 +8,7 @@ import type { AnyGroupForm, AnyLimits } from './Group'
 /** A control in its place: its form with the bounds there, and its value. */
 export type ShownControl = {
   form: AnyControlForm
+  isDimmed: boolean
   isEnabled: boolean
   key: string
   part: Part
@@ -44,7 +45,13 @@ function getVariantRows(source: GroupSource, by: string): ShownRow[] {
       ? [
           {
             controls: [
-              { form: switchForm, isEnabled: true, key: by, part: switchPart },
+              {
+                form: switchForm,
+                isDimmed: false,
+                isEnabled: true,
+                key: by,
+                part: switchPart,
+              },
             ],
           },
         ]
@@ -78,9 +85,10 @@ export function getShownRows(source: GroupSource): ShownRow[] {
     if (!control || control.when?.(context.setup) === false) {
       return []
     }
+    const isDimmed = control.dimmed?.(block, context) ?? false
     const isEnabled = control.enabled?.(block, context) ?? true
     const form = { ...control, ...limits[key] }
-    return [{ form, isEnabled, key, part: part(key) }]
+    return [{ form, isDimmed, isEnabled, key, part: part(key) }]
   }
 
   return rows.flatMap((row) => {

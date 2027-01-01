@@ -186,8 +186,9 @@ type GroupProps = GroupSource & { title?: string }
 
 /**
  * One block of a section: its head with the eye and the rows of its form.
- * A hidden block shows only its head. If the group has just one control,
- * the head is its label. A kind without a component is not drawn yet.
+ * A hidden block shows only its head. If the group has just one control, or
+ * one row with the same label, the head is its label. A kind without a
+ * component is not drawn yet.
  * @param props Block with its form, bounds and context; without a title
  *   the rows stand alone, e.g. in a section of one block.
  */
@@ -196,7 +197,10 @@ function Group({ title, ...source }: GroupProps) {
   const { form, part } = source
   const isOff = form.eye !== undefined && !getBlock(part)[form.eye]
   const rows = getShownRows(source)
-  const hasLabels = !title || rows.length > 1 || rows[0]?.controls.length > 1
+  const isNamedByHead =
+    rows.length === 1 &&
+    (rows[0].controls.length === 1 || rows[0].label === title)
+  const hasLabels = !title || !isNamedByHead
   const drawnRows = rows
     .map(({ controls, label }) => ({
       controls: controls.filter(

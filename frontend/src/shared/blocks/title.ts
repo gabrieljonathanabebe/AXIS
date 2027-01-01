@@ -70,17 +70,17 @@ export function getTitleCss(title: Title): CSSProperties {
 
 /**
  * Gives a title what its place knows, e.g. an axis: the default text and
- * the color. An own text and color win.
+ * the color. An own text and color win. A caption is filled the same way.
  * @param title Title as stored.
  * @param defaultText Text while it has none, e.g. the name of the field.
  * @param hex Color of the place.
  * @returns The title to draw.
  */
-export function fillTitle(
-  title: Title,
+export function fillTitle<TTitle extends Pick<Title, 'text' | 'textStyle'>>(
+  title: TTitle,
   defaultText: string,
   hex: string,
-): Title {
+): TTitle {
   return {
     ...title,
     text: title.text ?? defaultText,

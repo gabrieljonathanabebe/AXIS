@@ -1,4 +1,6 @@
 .tabs {
+  --tabs-fade: 20px;
+
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -29,8 +31,6 @@
 /* Seven icons and the eye fit into the default width. In a narrower panel
    the icons scroll; the open one stops where nothing is faded. */
 .tabs-icon > .tabs-bar > .tabs-list {
-  --tabs-fade: 20px;
-
   gap: calc(var(--space-1) / 2);
   padding-right: var(--space-1);
   overflow-x: auto;
@@ -43,8 +43,8 @@
   flex: none;
 }
 
-/* The icons fade out on a side where more of them follow. How far the row is
-   scrolled drives both fades; a row that fits does not scroll and shows
+/* The icons and the view below fade out on a side where more follows. How far
+   they are scrolled drives the fades; what fits does not scroll and shows
    none. */
 @property --tabs-fade-start {
   syntax: '<length>';
@@ -86,16 +86,32 @@
       0 var(--tabs-fade),
       calc(100% - var(--tabs-fade)) 100%;
   }
+
+  .tabs-panel {
+    mask-image: linear-gradient(
+      to bottom,
+      black calc(100% - var(--tabs-fade-end)),
+      transparent
+    );
+    animation: tabs-fade-end linear both;
+    animation-timeline: scroll(self block);
+    animation-range: calc(100% - var(--tabs-fade)) 100%;
+  }
 }
 
-/* Keeps its place when it is empty, so the icons never move. */
+/* Keeps its place when it is empty, so the icons never move. An eye in it
+   stands right above those of the groups. */
 .tabs-action {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: calc(var(--control-height-sm) + var(--space-1) + var(--space-2));
-  padding-right: var(--space-2);
+  width: calc(var(--control-height-xs) + 2 * var(--space-1));
+  padding-right: var(--space-1);
+}
+
+.tabs-action > .icon-button {
+  padding: 0;
 }
 
 .tabs-action:not(:empty)::before {
@@ -128,6 +144,8 @@
   padding: var(--space-2);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-bottom: var(--tabs-fade);
+  scrollbar-width: none;
 }
 
 /* Views below icons reach the edges and bring their own room. */

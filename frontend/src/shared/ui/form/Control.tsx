@@ -88,14 +88,17 @@ type Labeled<TForm> = TForm extends { kind: 'group' }
   : TForm & { label: string }
 
 /**
- * Describes the control of one value. `enabled` dims it, also by other
- * values of its block; `when` hides it and reads only the setup.
+ * Describes the control of one value. Two rules also read other values of
+ * its block: without `enabled` it is dimmed and cannot be used; `dimmed`
+ * only dims it while it has no effect yet, e.g. the size of a grain of 0 %.
+ * `when` hides it and reads only the setup.
  */
 export type ControlForm<
   TValue,
   TContext extends AnyFormContext = AnyFormContext,
   TBlock = unknown,
 > = Labeled<ControlKindForm<TValue, TContext>> & {
+  dimmed?: (block: TBlock, context: TContext) => boolean
   enabled?: (block: TBlock, context: TContext) => boolean
   when?: (setup: TContext['setup']) => boolean
 }
@@ -109,6 +112,7 @@ export type AnyControlForm = {
   icon?: unknown
   kind: ControlKind
   label?: string
+  dimmed?(block: unknown, context: unknown): boolean
   enabled?(block: unknown, context: unknown): boolean
   when?(setup: unknown): boolean
 }
@@ -136,18 +140,22 @@ type ShownControlProps = {
 // ===== COMPONENT =============================================================
 /**
  * One control of a form in its place: its small label and the component of
- * its kind. One that has no effect now is dimmed and cannot be used.
+ * its kind. One that has no effect now is dimmed; without `enabled` it
+ * cannot be used either.
  * @param props Control, whether it has the row for itself and whether its
  *   label shows; it names itself by it either way.
  */
 function Control({ control, hasLabel, isWide }: ShownControlProps) {
   const { controls } = useFormEnvironment()
-  const { form, isEnabled, part } = control
+  const { form, isDimmed, isEnabled, part } = control
   const KindControl = controls[form.kind] as ComponentType<
     { form: AnyControlForm; isWide: boolean } & ShownControl['part']
   >
   return (
-    <div className="control" inert={!isEnabled}>
+    <div
+      className={isDimmed ? 'control is-dimmed' : 'control'}
+      inert={!isEnabled}
+    >
       {hasLabel ? <span className="control-label">{form.label}</span> : null}
       <KindControl {...part} form={form} isWide={isWide} />
     </div>

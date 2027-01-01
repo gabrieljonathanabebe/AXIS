@@ -4,6 +4,7 @@ import {
   createMarkEffect,
   MARK_EFFECT_GROUP_FORM,
 } from '@/shared/blocks/markEffect'
+import { MATERIAL_GROUP_FORM } from '@/shared/blocks/material'
 import { STROKE_GROUP_FORM } from '@/shared/blocks/stroke'
 import { getShownRows } from './getShownRows'
 
@@ -88,6 +89,20 @@ test('shows an inner block by its rows and hides what the setup hides', () => {
 test('dims a control by another value of its block', () => {
   const [{ controls }] = getRows(LABELS_GROUP_FORM, LABELS)
   expect(controls.map(({ isEnabled }) => isEnabled)).toEqual([true, false])
+})
+
+test('only dims the size of a grain that does not show yet', () => {
+  const form: AnyGroupForm = MATERIAL_GROUP_FORM
+  const fill = { hex: null, kind: 'solid', opacity: 1 }
+  const states = [0, 0.2].map((opacity) => {
+    const value = { blur: 0, fill, grain: { opacity, size: 100 } }
+    const [size] = getRows(form, value).at(-1)?.controls.slice(-1) ?? []
+    return [size.key, size.isDimmed, size.isEnabled]
+  })
+  expect(states).toEqual([
+    ['size', true, true],
+    ['size', false, true],
+  ])
 })
 
 test('takes the bounds of the place, also inside an inner block', () => {

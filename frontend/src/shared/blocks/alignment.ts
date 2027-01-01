@@ -1,4 +1,11 @@
-import { AlignCenter, AlignLeft, AlignRight } from 'lucide-react'
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  AlignVerticalJustifyCenter,
+  AlignVerticalJustifyEnd,
+  AlignVerticalJustifyStart,
+} from 'lucide-react'
 
 import type { OptionItem } from '@/shared/ui/primitives/optionItem'
 
@@ -20,4 +27,11 @@ export const ALIGNMENT_OPTIONS: OptionItem<Alignment>[] = [
   { icon: AlignLeft, label: 'Left', value: 'start' },
   { icon: AlignCenter, label: 'Center', value: 'center' },
   { icon: AlignRight, label: 'Right', value: 'end' },
+]
+
+/** The places of a content in its height, e.g. of the value of a card. */
+export const VERTICAL_ALIGNMENT_OPTIONS: OptionItem<Alignment>[] = [
+  { icon: AlignVerticalJustifyStart, label: 'Top', value: 'start' },
+  { icon: AlignVerticalJustifyCenter, label: 'Middle', value: 'center' },
+  { icon: AlignVerticalJustifyEnd, label: 'Bottom', value: 'end' },
 ]

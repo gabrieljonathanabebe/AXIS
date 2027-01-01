@@ -61,8 +61,9 @@ export const DEFAULT_CARD_APPEARANCE: CardAppearance = {
   value: {
     alignment: 'start',
     caption: {
-      ...DEFAULT_TITLE,
+      text: null,
       textStyle: { ...DEFAULT_TITLE.textStyle, fontSize: 12 },
+      visible: true,
     },
     numberFormat: { ...DEFAULT_NUMBER_FORMAT, compact: true },
     textStyle: {
@@ -70,6 +71,7 @@ export const DEFAULT_CARD_APPEARANCE: CardAppearance = {
       fontFace: 'semibold',
       fontSize: 40,
     },
+    verticalAlignment: 'start',
   },
 }
 
