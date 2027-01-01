@@ -793,7 +793,9 @@ type DashboardContext = {
   einen inneren Baustein. Ein Feld in einem Paar wird nie verborgen,
   nur gedämpft (`enabled`), z. B. Tick count bei einer Kategorieachse.
   Was ein Wert im Format-Tab ausschließt, ist ebenfalls gedämpft
-  (Notation bei Percent). Weil sich das Setup im Format-Tab nicht
+  (Notation bei Percent). Hat ein Feld nur noch keine Wirkung, ist es
+  gedämpft und bleibt bedienbar (`dimmed`): Grain size, solange Grain 0 %
+  ist. Weil sich das Setup im Format-Tab nicht
   ändert, springt beim Bearbeiten nichts. Ein Test prüft: Ein Feld mit
   `when` steht allein in seiner Zeile.
 - **Varianten** wechseln wie Tabs: Die Auswahl steht oben, darunter
@@ -880,7 +882,7 @@ type DashboardContext = {
   dass sie sonst nirgends stehen. Nur Sections mit einer Box haben
   Layout (Container, Legend, Color scale, Tooltip, Page); Marks und
   Achsen haben keine. Die Bausteine in Layout sind nie als Ganzes
-  `null`, deshalb kennt ihr Kopf kein Auto (11.7).
+  `null`, deshalb hat ihr Kopf keinen Knopf zum Zurücksetzen (11.7).
 - **Reihenfolge: erst die Box, dann der Inhalt.** Die Box steht immer
   gleich oben: Layout · Corner radius · Material · Border · Shadows.
   Danach folgt der Inhalt in der Reihenfolge der `SectionForm`, das
@@ -911,12 +913,16 @@ type DashboardContext = {
 
 - **Das Auge des Teils** steht rechts in der Reihe, mit feiner Linie
   davor, und gilt für den gewählten Teil (Tooltip „Hide X axis“ / „Show X
-  axis“). Hat er keins, bleibt der Platz leer, damit die Icons nicht
+  axis“). Es ist so groß wie die Augen in den Group-Köpfen und steht genau
+  über ihnen. Hat er keins, bleibt der Platz leer, damit die Icons nicht
   springen. Es ist kein Tab: Die Pfeiltasten erreichen es nicht.
 - **Passen die Icons nicht in die Reihe,** scrollen nur sie waagerecht,
   das Auge bleibt stehen. Kein Scrollbalken; die Icons laufen an der
   Seite weich aus, auf der noch welche folgen. Das gewählte Icon steht
   immer ganz im Bild. In der Standardbreite passen sieben Icons.
+- **Die Groups scrollen** unter der Reihe, ebenfalls ohne Scrollbalken,
+  damit nichts springt und die Linien durchgehen. Folgt unten noch etwas,
+  laufen sie dort weich aus.
 - **Welcher Teil offen ist,** merkt sich der Inspector je Art für die
   Sitzung. Das ist Zustand des Inspectors, nicht des Editors; erst ein
   zweiter Weg zur Auswahl (später der Ebenen-Baum) hebt ihn an.
@@ -929,15 +935,15 @@ type DashboardContext = {
 - **Kein Panel-Kopf:** Setup | Format stehen ganz oben, auf einer Höhe
   mit Data | Ask. Welches Visual aktiv ist, zeigt der Canvas. Einklappen
   steht in der Toolbar; Breite und Griff: 10.6.
-- **Zwei Stufen im Teil:** Group-Kopf (12 px, kräftig; Auge, ＋, Auto
-  oder eigen) und Feld-Label (klein, gedämpft, über dem Feld). Alle in
+- **Zwei Stufen im Teil:** Group-Kopf (12 px, kräftig; Auge, ＋,
+  Zurücksetzen) und Feld-Label (klein, gedämpft, über dem Feld). Alle in
   normaler Schreibweise.
 - **Abstände:** Eine Linie über die ganze Panelbreite trennt die Groups,
   darüber und darunter 12 px. 8 px vom Group-Kopf zum ersten Feld und
   zwischen Zeilen, 4 px vom Label zum Feld.
 - **Auto und eigen** (Stück 10): Ein Baustein auf `null` zeigt die
-  Werte des Stils gedämpft, der Kopf ist grau. Eigen heißt farbiger
-  Kopf, ein Klick darauf setzt zurück.
+  Werte des Stils gedämpft. Ist er eigen, steht im Kopf ein kleiner Knopf
+  zum Zurücksetzen (11.7). Der Kopf selbst sieht immer gleich aus.
 - **Ausgeblendet:** Teil: sein Icon in der Reihe gedämpft, seine Groups
   gedämpft und nicht bedienbar; Group: gedämpft, nur der Kopf.
 - **Dashboard ohne aktives Visual:** dieselbe Reihe mit den Teilen
@@ -960,8 +966,11 @@ type DashboardContext = {
   - **Eine Zeile mit Label** (`{ label, keys }`): Das Label steht über
     dem Paar, die Felder zeigen nur ihr Icon, ihr eigenes `label` wird
     Tooltip und `aria-label`. Nur, wo Icon und Label sonst doppelt
-    stünden: Position [X] · [Y], Size [W] · [H], Offset [X] · [Y]. Ein
-    Test in `formRules` prüft, dass beide Felder ein `icon` haben. Das
+    stünden: Position [X] · [Y], Size [W] · [H], Offset [X] · [Y], dazu
+    zwei Segmented mit Icons (Alignment der Card). Ein Test in
+    `formRules` prüft, dass beide Felder ein `icon` haben, beim Segmented
+    jede Option. Heißt die Group wie ihre einzige Zeile, steht das Label
+    nur im Kopf. Das
     `label` sagt, was das Feld ist („X position“, „Width“, „X offset“).
 - **Segmented oder Auswahl:** Segmented, wenn die Optionen jetzt und
   künftig ins Feld passen und es kein Auto gibt; im breiten Feld zeigt
@@ -1000,7 +1009,7 @@ type DashboardContext = {
   Labels, Einheiten und Beispiele des Werts (`1,200 | 1.2K`, `€ EUR`,
   `A–Z`).
 - **Buchstaben-Icons** (`LetterX`, `LetterY`, `LetterW`, `LetterH`) und
-  `createPathIcon(name, d)` liegen in `shared/pathIcons.ts`, der
+  `createPathIcon(name, d, strokeWidth)` liegen in `shared/pathIcons.ts`, der
   untersten Schicht, weil `shared/blocks` sie als Wert braucht. Die
   Pfade sehen aus wie Buchstaben, nicht wie Symbole (ein X ist kein ×):
   höher als breit, gleiche Versalhöhe und Grundlinie.
@@ -1145,7 +1154,9 @@ hue                   Radial:  Center [X] · [Y]          Color
 | `NumberFormat`               | Format (breit; Währung im Untermenü) / Decimals · Notation `[1,200 \| 1.2K]` (Notation bei Percent gedämpft) / Prefix · Suffix    |
 | `DateFormat`                 | eine breite Auswahl; der Kopf ist das Label                                                                                       |
 
-Alignment und Style (Strichart) sind Segmented mit Icons im Paar.
+Alignment und Style (Strichart) sind Segmented mit Icons im Paar. Die
+Linienarten haben wenige, dicke Teile, damit sie mit 14 px lesbar sind.
+Grain zeigt verstreute Punkte; `Sparkles` steht nur für Ask.
 
 Wo nur eine Farbe erlaubt ist (Text, Schattenfarbe), ist der Typ
 `Color`; wo ein `Paint` steht, ist auch ein Verlauf erlaubt. Der Typ
@@ -1156,7 +1167,7 @@ entscheidet, es gibt keine Optionen dafür (Stück 11).
 ● ist ein Teil mit seinem Icon in der Reihe (6.5). Eine Group je
 Zeile, rechts ihre Zeilen (`/` trennt Zeilen, `·` steht zwischen den
 Feldern eines Paars). 👁 Auge, beim Teil in der Reihe, bei einer Group
-im Kopf, ◐ Kopf zeigt Auto oder eigen (11.7), ＋ Liste, `*` nur, wenn das
+im Kopf, ◐ kann Auto sein; eigen mit Knopf im Kopf (11.7), ＋ Liste, `*` nur, wenn das
 Setup es zulässt (`when`). Den Setup-Tab beschreibt 10.2. Die Formen des Dashboards bekommen
 `DashboardContext` (6.2); `STYLE_SECTION_FORM` liest nichts daraus und
 liegt deshalb in `style/`, unter dem Dashboard.
@@ -1257,10 +1268,10 @@ liegt deshalb in `style/`, unter dem Dashboard.
 
 ```text
 ● Value                     VALUE_SECTION_FORM, kein Auge
-  Alignment       [Left | Center | Right]               breit: Icon und Label
+  Alignment       [waagerecht] · [senkrecht]            nur Icons, für Wert und Caption
   Text            Font · Size / Color                   Size 16–96 px
   Number format   Format / Decimals · Notation / Prefix · Suffix
-  Caption 👁       TITLE_GROUP_FORM: Text / Alignment · Wrap / Font · Size / Color
+  Caption 👁       Text / Font · Size / Color            bricht immer um
 ```
 
 - **Color** ist eine Group (`marks.color`, `DataColor`). Ihre drei
@@ -1481,7 +1492,7 @@ scrollt ins Bild; beim Öffnen eines Dashboards springt nichts (#27, #28).
 - **Farbe:** Was zum Bearbeiten gehört, ist in jedem Stil blau
   (`--color-selection`, 11.9): die Markierung des aktiven Visuals, der
   Rahmen beim Bearbeiten von Titel und Name, die Griffe. Unter dem
-  Mauszeiger trägt ein Visual denselben Rahmen mit 50 %. Der Akzent des
+  Mauszeiger trägt ein Visual denselben Rahmen mit 35 %. Der Akzent des
   Stils bleibt für Inhalt, auch für die Bereichsauswahl im Scatter.
 
 ### 7.7 Was wegfällt
@@ -1869,11 +1880,14 @@ type CardAppearance = {
 }
 
 type CardValue = {
-  alignment: Alignment // the value does not wrap
+  alignment: Alignment // of the value and its caption
+  verticalAlignment: Alignment // start = top; the title does not move
   textStyle: TextStyle
   numberFormat: NumberFormat
-  caption: Title // the line below the value, a group of the section Value
+  caption: CardCaption // the line below the value, a group of the section Value
 }
+
+type CardCaption = Pick<Title, 'text' | 'textStyle' | 'visible'>
 ```
 
 - Teile im Panel: Container, Title, Value (6.7).
@@ -1896,16 +1910,22 @@ type CardValue = {
 - **Text der Caption:** `getCardCaption(text, data, selection)` setzt die
   Auswahl davor, auch „Filtered“; `getDefaultCardCaption` liefert nur den
   Standard. Beide stehen in `getCardTitle.ts`.
-- **Wert und Caption stehen oben**, direkt unter dem Titel. Eine höhere
-  Card bekommt den Platz unten, der Abstand zum Titel bleibt gleich.
+- **Wert und Caption stehen zusammen**, waagerecht und senkrecht
+  ausgerichtet im Platz unter dem Titel, anfangs oben links. Der Titel
+  bewegt sich nicht mit. Die Größe ändert sich nie von selbst; passt der
+  Inhalt nicht, bleibt sein Anfang sichtbar.
 - **Platz der Caption:** Solange sie sichtbar ist, behält sie mindestens
-  eine Zeile, damit der Wert nicht springt. Nur mit `wrap` (Vorgabe aus)
-  kann eine lange Auswahl eine zweite erzeugen.
+  eine Zeile, damit der Wert nicht springt. Eine lange Caption bricht
+  immer um.
 - **Vorgaben:** `aggregation` ist `sum`, wie beim Chart: `setField` fasst
   sie nicht an, mit `count` hieße eine Kennzahl nach dem Ablegen „Count of
   revenue“. Ohne Feld und für Kategorien gilt beim Auflösen `count`.
   `numberFormat.compact` ist `true`, wie an den Labels der Farbskala;
   Dezimalen, Präfix, Suffix und Notation wirken auch auf Auto.
+- **Auto im Zahlenformat** heißt an den Labels der Marks und im Tooltip:
+  wie die Y-Achse, und nur für das, was `null` ist, also Format und
+  Dezimalen. Notation, Präfix und Suffix kennen kein Auto und gelten immer
+  selbst.
 - **Die Caption bleibt eine Group von Value** (Section-Test, 6.4). Erst
   ein Teil mit eigenem Auge oder ＋ (z. B. ein Hintergrund) macht sie zur
   Section, dann mit Migration über `Dashboard.version`.
@@ -2322,8 +2342,9 @@ frei, damit nichts springt. Höhe 28 px, Schrift 12 px, Einheit hinten.
 - **Grau heißt bedienen:** Felder, Tabs, Segmente und Hover sind Stufen der
   Schale.
 - **Blau heißt „hier bist du“ oder „das ist dein Wert“:** Fokus, gefüllter
-  Teil eines Reglers, Kopf eines eigenen Bausteins (11.7), gewählter Stopp
-  oder Farbkreis, das aktive Visual. Es gibt nur ein Blau je Theme.
+  Teil eines Reglers, Schalter an, gewählter Stopp oder Farbkreis, das
+  aktive Visual. Group-Köpfe sind nie blau, auch nicht an einem eigenen
+  Baustein (11.7). Es gibt nur ein Blau je Theme.
 - **Kein Leuchten, kein Verlauf, kein Glas.**
 
 **Tokens** in `themes.css`. Von Hand gesetzt sind 13 je Theme:
@@ -2544,12 +2565,14 @@ dispatch({ type: 'dashboard/update', patch: { style: recipe } })
 ### 11.7 Panel: Auto und eigen
 
 - **Auto:** Ein Baustein auf `null` zeigt die Werte des Stils gedämpft.
-  Sein Group-Kopf ist grau.
 - **Eigen:** Die erste Änderung schreibt den ganzen Baustein (die Werte
-  des Stils plus die Änderung). Ab dann ist er eigen, und der Kopf wird
-  blau (`--color-accent` der App).
-- **Zurück auf Auto:** Ein Klick auf den Kopf setzt `null`. Ein Tooltip
-  zeigt „Reset to Auto“. Es gibt dafür kein Icon.
+  des Stils plus die Änderung). Ab dann ist er eigen, und seine Werte
+  stehen in normaler Schrift.
+- **Der Group-Kopf sieht immer gleich aus** und ist nicht klickbar.
+- **Zurück auf Auto:** Ist der Baustein eigen, steht rechts im Kopf, links
+  neben dem Auge, ein kleiner grauer Knopf (`RotateCcw`, `xs`) mit dem
+  Tooltip „Reset to Auto“. Ein Klick setzt `null`, als ein Undo-Schritt.
+  Auf Auto ist der Knopf nicht da; das Auge verschiebt sich nie.
 - **Listen** (`shadows`, Page-Hintergrund) sind als Ganzes Auto oder
   eigen.
 - **Wo es Auto gibt, sagen die Standardwerte:** genau dort, wo der
@@ -2572,7 +2595,7 @@ dispatch({ type: 'dashboard/update', patch: { style: recipe } })
   der Palette heißt „Style“ `palette: null`.
 
 ```text
-Layout                                ← never Auto: no grey head
+Layout                                ← never Auto
   X            Y
   [0]          [0]
   Width        Height
@@ -2581,7 +2604,7 @@ Layout                                ← never Auto: no grey head
   [12 px]      [8 px]
 Corner radius
   [────●──── 8 px]
-Material                              ← grey head = Auto, colored = own
+Material                          ↺   ← own: reset button; on Auto none
   Fill
   [● 202226 │ ◐ 70 %]                 ← Auto: dimmed, real color
   Blur
@@ -3215,7 +3238,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 11  | Unit-Test im Reducer: Ein Patch an Container oder Titel lässt `data` und `appearance` dieselben Objekte; `place`: fünf Cards zu je 12 Spalten passen in eine Zeile                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | 12  | Schale öffnet unter `?next`; Navigationsleiste wechselt die Workspaces, jeder mit eigener Toolbar; Panels über die Toolbar ein- und ausklappen, ohne Rest-Streifen, die Breite bleibt gemerkt; Panels ziehen (228–360 px), jeder Griff ändert nur sein eigenes Panel, nur der Canvas gleicht aus; Doppelklick auf den Griff setzt die Standardbreite, mit Fokus ← → Pos1 Ende; Mauszeiger am Griff `ew-resize`, an der Grenze nur die mögliche Richtung, auch beim Ziehen; Theme-Schalter in der Rail, hell und dunkel; Data und Ask per Pfeiltasten; Dashboard-Name in der Toolbar ändern, ein leerer Name behält den alten; Undo und Redo des Namens über Knopf und Tastenkürzel, die Panelbreite macht keinen Schritt; nach einem Absturz ist der Name mit „Try again“ noch da                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | 13  | leere Page: Hinweis mit Knopf; Chart und Card über ＋ anlegen, Tooltip nennt den Typ; `?next&example=…` in allen fünf Stilen: Page neben den Panels; Page füllt den Raum, auch mit eingeklappten Panels; Charts wachsen beim Ziehen der Panels flüssig mit; Setup und Format per Pfeiltasten, beide auch ohne aktives Visual; Popover von ＋ deckend und heller als die Schale; überall anfassen und verschieben, danach kein Klick im Chart; Größe an Kanten und Ecken; ⋯ über, unter oder im Visual, weg beim Ziehen und beim Bearbeiten des Titels; Rechtsklick öffnet dasselbe Menü, im Textfeld das des Browsers; duplizieren und löschen über Menü und Kürzel, danach geht das nächste Kürzel; ⌫ im Inspector löscht nichts; Mauszeiger an den Griffen der Visuals: beide Richtungen, an der Grenze nur die mögliche, auch beim Ziehen; ansehen: Schritt des Rasters beim Ziehen und mit den Pfeiltasten; größerer Abstand lässt Raster und Page gleich breit; Undo und Redo; Titel direkt bearbeiten, nichts springt; Tooltip an Bar, Pie und Scatter; Klick auf Balken und freie Fläche; Bereich im Scatter ziehen, verschieben über Titel und Rand; Legende aus- und einblenden; Donut flacher und schmal ziehen, schmal weichen die Labels; Achsentitel mit Umbruch |
-| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen; Positionsraster; Felder und Tabs in beiden Themes: Form, ein Blau, kein Leuchten; Deckkraft am Icon scrubben; Popover von Farbe, Füllung und Schatten: Art wechseln, der Kopf bleibt stehen; Farbe aus dem Schatten heraus öffnen, Escape schließt erst die Farbe; Stopp hinzufügen, ziehen, entfernen, bei offener Farbe einen anderen wählen; Winkel rastet ein; Setup und Format auf einer Höhe mit Data und Ask; Auge des Teils in der Reihe; Panel bei 228 px: Icons scrollen, das gewählte ist ganz zu sehen; Rand der Page 0 px mit Scrollleiste; Page und Stil-Galerie; Stil wechseln; Scatter ohne Titel, Achsentitel und Legende: Reicht der Innenrand zum Anfassen?; ansehen: Groups mit nur einem Feld, z. B. Alignment der Card und Corner radius (6.6); starker Glow am Donut, nichts abgeschnitten                                                                                                                                                                                                                                                                                                             |
+| 14  | jeden Teil über die Reihe wählen, auch per Pfeiltasten; Werte ändern wirken; Scrubben am Icon; Auge blendet Teil und Group aus; Auto und eigen, zurück mit dem Knopf im Kopf; Alignment der Card; Zahlenformat der Labels; Positionsraster; Felder und Tabs in beiden Themes: Form, ein Blau, kein Leuchten; Deckkraft am Icon scrubben; Popover von Farbe, Füllung und Schatten: Art wechseln, der Kopf bleibt stehen; Farbe aus dem Schatten heraus öffnen, Escape schließt erst die Farbe; Stopp hinzufügen, ziehen, entfernen, bei offener Farbe einen anderen wählen; Winkel rastet ein; Setup und Format auf einer Höhe mit Data und Ask; Auge des Teils in der Reihe; Panel bei 228 px: Icons scrollen, das gewählte ist ganz zu sehen; Rand der Page 0 px mit Scrollleiste; Page und Stil-Galerie; Stil wechseln; Scatter ohne Titel, Achsentitel und Legende: Reicht der Innenrand zum Anfassen?; ansehen: Groups mit nur einem Feld, z. B. Alignment der Card und Corner radius (6.6); starker Glow am Donut, nichts abgeschnitten                                                                                                                                                                                                                                  |
 | 15  | Felder in Slots ziehen und im Setup wählen; Aggregation und Zeitraster; Typ wechseln; Datenauswahl filtert die anderen Visuals; Achsen, Legende, Farbskala mit Daten                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | 16  | Profil, Tabelle, Filter, Upload eines Datensatzes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | 17  | Ask Cevyn legt Visuals an und ändert sie; die Punkte von 12–16 einmal ohne `?next`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

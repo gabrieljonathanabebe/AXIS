@@ -174,7 +174,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | ------------- | ---------- | ------ | ------------------------ | ----- | ------- |
 | `CardContent` | Komponente | bleibt | auflösen, abfragen, HTML | S8    | manuell |
 
-**`CardSelectionGroup.tsx`** – **ersetzt** → `TITLE_GROUP_FORM` für die Caption (S8, S11)<br>Ziel: keine eigene Datei (`TITLE_GROUP_FORM` in `shared/blocks/title.ts`)
+**`CardSelectionGroup.tsx`** – **ersetzt** → Group Caption in `VALUE_SECTION_FORM` (S8, S11)<br>Ziel: keine eigene Datei (in `cards/appearance/value/value.ts`)
 
 | Symbol                    | Art         | Urteil   | Ziel               | Stück | Quelle  |
 | ------------------------- | ----------- | -------- | ------------------ | ----- | ------- |
@@ -248,18 +248,18 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 
 **`types.ts`** – **aufgeteilt** → kein `types.ts`: `Card`, `CardData`, `CardAppearance` in `cardDefinition.ts`, `CardValue` in `appearance/value/value.ts` (S8, S11)<br>Ziel: `cards/cardDefinition.ts`, `cards/appearance/value/value.ts`
 
-| Symbol                         | Art         | Urteil    | Ziel                            | Stück   | Quelle  |
-| ------------------------------ | ----------- | --------- | ------------------------------- | ------- | ------- |
-| `CardInstance`                 | Typ         | ersetzt   | `Card`                          | S1      | manuell |
-| `CardTemplate`                 | Typ         | entfällt  | entfallen                       | S1      | Tabelle |
-| `CardSpec`                     | Typ         | ersetzt   | die Teile stehen oben           | S1      | Tabelle |
-| `CardDataSpec`                 | Typ         | umbenannt | `CardData`                      | S8      | manuell |
-| `CardAppearanceSpec`           | Typ, intern | umbenannt | `CardAppearance`                | S8      | manuell |
-| `CardSelectionLabelAppearance` | Typ         | ersetzt   | `Title` als `CardValue.caption` | S8, S11 | manuell |
-| `CardValueAppearance`          | Typ         | umbenannt | `CardValue`                     | S8      | manuell |
-| `CardFormatElement`            | Typ         | ersetzt   | `SectionKey<V>`                 | S5      | Tabelle |
-| `CardAction`                   | Typ         | ersetzt   | `visual/update`                 | S2      | Tabelle |
-| `CardActions`                  | Typ         | entfällt  | entfallen                       | S2      | Tabelle |
+| Symbol                         | Art         | Urteil    | Ziel                       | Stück   | Quelle  |
+| ------------------------------ | ----------- | --------- | -------------------------- | ------- | ------- |
+| `CardInstance`                 | Typ         | ersetzt   | `Card`                     | S1      | manuell |
+| `CardTemplate`                 | Typ         | entfällt  | entfallen                  | S1      | Tabelle |
+| `CardSpec`                     | Typ         | ersetzt   | die Teile stehen oben      | S1      | Tabelle |
+| `CardDataSpec`                 | Typ         | umbenannt | `CardData`                 | S8      | manuell |
+| `CardAppearanceSpec`           | Typ, intern | umbenannt | `CardAppearance`           | S8      | manuell |
+| `CardSelectionLabelAppearance` | Typ         | ersetzt   | `CardCaption` (`value.ts`) | S8, S11 | manuell |
+| `CardValueAppearance`          | Typ         | umbenannt | `CardValue`                | S8      | manuell |
+| `CardFormatElement`            | Typ         | ersetzt   | `SectionKey<V>`            | S5      | Tabelle |
+| `CardAction`                   | Typ         | ersetzt   | `visual/update`            | S2      | Tabelle |
+| `CardActions`                  | Typ         | entfällt  | entfallen                  | S2      | Tabelle |
 
 **`useCardQuery.ts`** – **umbenannt** → `useCardResult.ts` (S8, S11)<br>Ziel: `cards/data/useCardResult.ts`
 
@@ -2528,10 +2528,10 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `cards/appearance/value/`
 
-| Datei           | Slice | aus                         | Symbole                           |
-| --------------- | ----- | --------------------------- | --------------------------------- |
-| `value.test.ts` | 10    | neu: Form der Section Value |                                   |
-| `value.ts`      | 10    | `cards/types.ts`            | `CardValue`, `VALUE_SECTION_FORM` |
+| Datei           | Slice | aus                         | Symbole                                          |
+| --------------- | ----- | --------------------------- | ------------------------------------------------ |
+| `value.test.ts` | 10    | neu: Form der Section Value |                                                  |
+| `value.ts`      | 10    | `cards/types.ts`            | `CardCaption`, `CardValue`, `VALUE_SECTION_FORM` |
 
 ## `cards/data/`
 
@@ -2816,7 +2816,7 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 
 | Datei                | Slice | aus                                                                                   | Symbole                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | -------------------- | ----- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `alignment.ts`       | 3 / 4 | `shared/alignment.ts`, `shared/ui/groups/alignmentOptions.ts`                         | `ALIGNMENT_LABELS`, `ALIGNMENT_OPTIONS`, `Alignment`                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `alignment.ts`       | 3 / 4 | `shared/alignment.ts`, `shared/ui/groups/alignmentOptions.ts`                         | `ALIGNMENT_LABELS`, `ALIGNMENT_OPTIONS`, `Alignment`, `VERTICAL_ALIGNMENT_OPTIONS`                                                                                                                                                                                                                                                                                                                                                                          |
 | `anchor.ts`          | 3 / 4 | `shared/position.ts`                                                                  | `ANCHOR_CONTROL_FORM`, `Anchor`, `Orientation`, `Side`, `getAnchorLabel`, `getSideOrientation`, `isSide`                                                                                                                                                                                                                                                                                                                                                    |
 | `blockForms.test.ts` | 4     | neu                                                                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `color.ts`           | 3     | `shared/colorValue.ts`                                                                | `Color`, `fillColor`, `getColorCss`, `getColorKey`, `mixColors`, `normalizeHex`                                                                                                                                                                                                                                                                                                                                                                             |
