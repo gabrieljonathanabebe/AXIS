@@ -1277,7 +1277,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `objectGroups`                  | Konstante   | ersetzt   | ein Abschnitt je Art      | S3    | Tabelle |
 | `getGroupPickerOptions`         | Funktion    | ersetzt   | ein Abschnitt je Art      | S3    | Tabelle |
 | `createObject`                  | Funktion    | ersetzt   | `createVisual`            | S1    | Tabelle |
-| `getObjectTitle`                | Funktion    | ersetzt   | `getVisualTitle`          | S3    | Tabelle |
+| `getObjectTitle`                | Funktion    | ersetzt   | `resolveTitle`            | S3    | Tabelle |
 | `reduceObjectContent`           | Funktion    | ersetzt   | `updateVisual`            | S2    | Tabelle |
 | `groupsQuickObjectContentEdits` | Funktion    | ersetzt   | eine Regel in der History | S2    | Tabelle |
 
@@ -2866,38 +2866,42 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `shared/ui/controls/`
 
-| Datei                   | Slice  | aus                                                                           | Symbole                                                                                           |
-| ----------------------- | ------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `AnchorControl.css`     | 14     | `shared/ui/groups/PositionGroup.css`                                          |                                                                                                   |
-| `AnchorControl.tsx`     | 3 / 14 | `shared/ui/groups/PositionGroup.tsx`                                          | `AnchorControl`, `AnchorControlForm`                                                              |
-| `ColorControl.css`      | 14     | neu                                                                           |                                                                                                   |
-| `ColorControl.tsx`      | 3 / 14 | neu: `kind: 'color'`                                                          | `ColorControl`, `ColorControlForm`                                                                |
-| `ColorPicker.css`       | 14     | `shared/ui/groups/ColorGroup.css`                                             |                                                                                                   |
-| `ColorPicker.tsx`       | 14     | `shared/ui/groups/ColorGroup.tsx`                                             | `ColorPicker`, `ColorPickerProps`                                                                 |
-| `GalleryControl.css`    | 14     | `dashboardStyle/StyleGallery.css`                                             |                                                                                                   |
-| `GalleryControl.tsx`    | 3 / 14 | `dashboardStyle/StyleGallery.tsx`                                             | `GalleryControl`, `GalleryControlForm`                                                            |
-| `ListControl.tsx`       | 3 / 14 | neu: `kind: 'list'`                                                           | `ListControl`, `ListControlForm`, `ListItemSummary`                                               |
-| `NumberControl.css`     | 14     | `shared/ui/controls/NumberControl.css`                                        |                                                                                                   |
-| `NumberControl.tsx`     | 3 / 14 | `shared/ui/controls/NumberControl.tsx`                                        | `NumberControl`, `NumberControlForm`, `NumberControlProps`                                        |
-| `PaintControl.css`      | 14     | `shared/ui/containers/PaintEditor.css`                                        |                                                                                                   |
-| `PaintControl.tsx`      | 3 / 14 | `shared/ui/containers/PaintEditor.tsx`, `shared/ui/controls/PaintControl.tsx` | `PaintControl`, `PaintControlForm`, `PaintControlProps`                                           |
-| `SegmentedControl.css`  | 14     | `shared/ui/controls/SegmentedControl.css`, `shared/ui/groups/StrokeGroup.css` |                                                                                                   |
-| `SegmentedControl.tsx`  | 3 / 14 | `shared/ui/controls/SegmentedControl.tsx`                                     | `SegmentedControl`, `SegmentedControlForm`, `SegmentedControlProps`, `SegmentedControlStyle`      |
-| `SelectControl.css`     | 14     | `shared/ui/controls/SelectControl.css`                                        |                                                                                                   |
-| `SelectControl.tsx`     | 3 / 14 | `shared/ui/controls/SelectControl.tsx`                                        | `SelectControl`, `SelectControlForm`, `SelectControlProps`, `SelectControlVariant`                |
-| `SliderControl.tsx`     | 3 / 14 | neu: `kind: 'slider'`                                                         | `SliderControl`, `SliderControlForm`                                                              |
-| `StopsControl.css`      | 14     | `shared/ui/controls/GradientBarControl.css`                                   |                                                                                                   |
-| `StopsControl.tsx`      | 3 / 14 | `shared/ui/controls/GradientBarControl.tsx`                                   | `StopsControl`, `StopsControlForm`, `StopsControlProps`                                           |
-| `TextControl.tsx`       | 3 / 14 | neu: `kind: 'text'`                                                           | `TextControl`, `TextControlForm`                                                                  |
-| `ToggleControl.tsx`     | 3 / 14 | neu: `kind: 'toggle'`                                                         | `ToggleControl`, `ToggleControlForm`                                                              |
-| `anchorOptions.test.ts` | 14     | `shared/ui/groups/positionOptions.test.ts`                                    |                                                                                                   |
-| `anchorOptions.ts`      | 14     | `shared/ui/groups/positionOptions.ts`                                         | `GridPosition`, `PositionKey`, `getPositionOptions`, `toPosition`, `toPositionKey`                |
-| `colorPresets.ts`       | 3      | `shared/ui/controls/colorPresets.ts`                                          | `ColorPreset`                                                                                     |
-| `controls.ts`           | 14     | neu: `CONTROLS`: kind → Komponente, über `FormProvider` gereicht              | `CONTROLS`                                                                                        |
-| `numberUnits.test.ts`   | 1      | `shared/ui/controls/numberUnits.test.ts`                                      |                                                                                                   |
-| `numberUnits.tsx`       | 1      | `shared/ui/controls/numberUnits.tsx`                                          | `NUMBER_UNITS`, `NumberUnit`, `NumberUnitSpec`, `ShownNumber`, `getShownNumber`, `toStoredNumber` |
-| `useScrub.test.ts`      | 1      | `shared/ui/controls/useScrub.test.ts`                                         |                                                                                                   |
-| `useScrub.ts`           | 1      | `shared/ui/controls/useScrub.ts`                                              | `DragState`, `ScrubOptions`, `getScrubValue`, `useScrub`                                          |
+| Datei                       | Slice  | aus                                                                           | Symbole                                                                                           |
+| --------------------------- | ------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `AnchorControl.css`         | 14     | `shared/ui/groups/PositionGroup.css`                                          |                                                                                                   |
+| `AnchorControl.tsx`         | 3 / 14 | `shared/ui/groups/PositionGroup.tsx`                                          | `AnchorControl`, `AnchorControlForm`                                                              |
+| `ColorControl.css`          | 14     | neu                                                                           |                                                                                                   |
+| `ColorControl.tsx`          | 3 / 14 | neu: `kind: 'color'`                                                          | `ColorControl`, `ColorControlForm`                                                                |
+| `ColorPicker.css`           | 14     | `shared/ui/groups/ColorGroup.css`                                             |                                                                                                   |
+| `ColorPicker.tsx`           | 14     | `shared/ui/groups/ColorGroup.tsx`                                             | `ColorPicker`, `ColorPickerProps`                                                                 |
+| `GalleryControl.css`        | 14     | `dashboardStyle/StyleGallery.css`                                             |                                                                                                   |
+| `GalleryControl.tsx`        | 3 / 14 | `dashboardStyle/StyleGallery.tsx`                                             | `GalleryControl`, `GalleryControlForm`                                                            |
+| `ListControl.tsx`           | 3 / 14 | neu: `kind: 'list'`                                                           | `ListControl`, `ListControlForm`, `ListItemSummary`                                               |
+| `NumberControl.css`         | 14     | `shared/ui/controls/NumberControl.css`                                        |                                                                                                   |
+| `NumberControl.tsx`         | 3 / 14 | `shared/ui/controls/NumberControl.tsx`                                        | `NumberControl`, `NumberControlForm`                                                              |
+| `PaintControl.css`          | 14     | `shared/ui/containers/PaintEditor.css`                                        |                                                                                                   |
+| `PaintControl.tsx`          | 3 / 14 | `shared/ui/containers/PaintEditor.tsx`, `shared/ui/controls/PaintControl.tsx` | `PaintControl`, `PaintControlForm`, `PaintControlProps`                                           |
+| `SegmentedControl.css`      | 14     | `shared/ui/controls/SegmentedControl.css`, `shared/ui/groups/StrokeGroup.css` |                                                                                                   |
+| `SegmentedControl.tsx`      | 3 / 14 | `shared/ui/controls/SegmentedControl.tsx`                                     | `SegmentedControl`, `SegmentedControlForm`                                                        |
+| `SelectControl.css`         | 14     | `shared/ui/controls/SelectControl.css`                                        |                                                                                                   |
+| `SelectControl.tsx`         | 3 / 14 | `shared/ui/controls/SelectControl.tsx`                                        | `SelectControl`, `SelectControlForm`, `SelectControlProps`, `SelectControlVariant`                |
+| `SliderControl.css`         | 14     | neu                                                                           |                                                                                                   |
+| `SliderControl.tsx`         | 3 / 14 | neu: `kind: 'slider'`                                                         | `SliderControl`, `SliderControlForm`, `SliderStyle`                                               |
+| `StopsControl.css`          | 14     | `shared/ui/controls/GradientBarControl.css`                                   |                                                                                                   |
+| `StopsControl.tsx`          | 3 / 14 | `shared/ui/controls/GradientBarControl.tsx`                                   | `StopsControl`, `StopsControlForm`, `StopsControlProps`                                           |
+| `TextControl.tsx`           | 3 / 14 | neu: `kind: 'text'`                                                           | `TextControl`, `TextControlForm`                                                                  |
+| `ToggleControl.css`         | 14     | neu                                                                           |                                                                                                   |
+| `ToggleControl.tsx`         | 3 / 14 | neu: `kind: 'toggle'`                                                         | `ToggleControl`, `ToggleControlForm`                                                              |
+| `anchorOptions.test.ts`     | 14     | `shared/ui/groups/positionOptions.test.ts`                                    |                                                                                                   |
+| `anchorOptions.ts`          | 14     | `shared/ui/groups/positionOptions.ts`                                         | `GridPosition`, `PositionKey`, `getPositionOptions`, `toPosition`, `toPositionKey`                |
+| `colorPresets.ts`           | 3      | `shared/ui/controls/colorPresets.ts`                                          | `ColorPreset`                                                                                     |
+| `controls.ts`               | 14     | neu: `CONTROLS`: kind → Komponente, über `FormProvider` gereicht              | `CONTROLS`                                                                                        |
+| `createShownNumber.test.ts` | 14     | neu                                                                           |                                                                                                   |
+| `createShownNumber.ts`      | 14     | neu: Zahl, Grenzen und Einheit für Zahlenfeld und Regler                      | `NumberForm`, `createShownNumber`                                                                 |
+| `numberUnits.test.ts`       | 1      | `shared/ui/controls/numberUnits.test.ts`                                      |                                                                                                   |
+| `numberUnits.tsx`           | 1      | `shared/ui/controls/numberUnits.tsx`                                          | `NUMBER_UNITS`, `NumberUnit`, `NumberUnitSpec`, `ShownNumber`, `getShownNumber`, `toStoredNumber` |
+| `useScrub.test.ts`          | 1      | `shared/ui/controls/useScrub.test.ts`                                         |                                                                                                   |
+| `useScrub.ts`               | 1      | `shared/ui/controls/useScrub.ts`                                              | `DragState`, `ScrubOptions`, `getScrubValue`, `useScrub`                                          |
 
 ## `shared/ui/display/`
 
@@ -3031,7 +3035,7 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 | `registry.ts`            | 11    | `objects/objectRegistry.ts`                                                                         | `getVisualDefinition`, `visualDefinitions`                                                                                                                                       |
 | `titleSection.ts`        | 11    | neu: `TITLE_SECTION_FORM`                                                                           | `TITLE_SECTION_FORM`, `resolveTitle`                                                                                                                                             |
 | `visual.test.ts`         | 11    | neu: Anlegen, Ändern, Kopieren; Formen und Auflösen von Container und Titel; Typ-Tests der Registry |                                                                                                                                                                                  |
-| `visual.ts`              | 11    | `objects/object.ts`                                                                                 | `Visual`, `VisualData`, `VisualKind`, `copyVisual`, `createVisual`, `findVisual`, `getVisualTitle`, `updateVisual`                                                               |
+| `visual.ts`              | 11    | `objects/object.ts`                                                                                 | `Visual`, `VisualData`, `VisualKind`, `copyVisual`, `createVisual`, `findVisual`, `updateVisual`                                                                                 |
 | `visualSections.test.ts` | 14    | neu                                                                                                 |                                                                                                                                                                                  |
 | `visualSections.ts`      | 14    | neu: Teile eines Visuals und ihr Patch (6.3)                                                        | `VisualSection`, `createFormContext`, `getVisualSections`                                                                                                                        |
 

@@ -425,8 +425,8 @@ function getVisualDefinition(kind: VisualKind): VisualDefinition<Visual>
 createVisual(kind, type, data, place): Visual
 updateVisual(visual, patch): Visual
 copyVisual(source, visuals): Visual
-getVisualTitle(visual, data): string
-// = visual.title.text ?? definition.getDefaultTitle(data)
+resolveTitle(title, defaultText, style): Title
+// text = title.text ?? definition.getDefaultTitle(data)
 ```
 
 ### 4.5 Picker
@@ -464,7 +464,7 @@ Fehlt ein Schritt, meldet TypeScript einen Fehler.
 | `renderData`                                                                                   | `setup`                                                                 |
 | `getDropSlots`, `dropField`                                                                    | `getFieldSlots`, `setField`                                             |
 | `ActionsOf`, `FormatElementOf`, `DefinitionOf`, `isObjectContentAction`, `reduceObjectContent` | entfallen                                                               |
-| `getObjectTitle`                                                                               | `getVisualTitle`                                                        |
+| `getObjectTitle`                                                                               | `resolveTitle`                                                          |
 | `ObjectSize`                                                                                   | `Size`                                                                  |
 
 ## 5. Stück 4: Bausteine
@@ -2504,7 +2504,7 @@ function createContainer(place: Place): VisualContainer
 | `resolvePage(page, style)`                   | Hintergrund                                                         | `dashboard/page.ts`                           |
 | `resolveSurface(surface, place, style)`      | `material`, `border`, `shadows`                                     | `style/resolveSurface.ts`                     |
 | `resolveContainer(container, style)`         | die Fläche (über `resolveSurface`)                                  | `visuals/container.ts`                        |
-| `resolveTitle(title, style)`                 | Textfarbe                                                           | `visuals/titleSection.ts`                     |
+| `resolveTitle(title, defaultText, style)`    | Text, Farbe                                                         | `visuals/titleSection.ts`                     |
 | `resolveChartAppearance(chart, data, style)` | Typ-`null` (8.5) und Stil-`null`: Achsen, Legende, Tooltip, Palette | `charts/appearance/resolveChartAppearance.ts` |
 | `resolveCardAppearance(card, style)`         | Textfarben                                                          | `cards/appearance/resolveCardAppearance.ts`   |
 
