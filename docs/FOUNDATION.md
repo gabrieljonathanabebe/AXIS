@@ -277,6 +277,10 @@ type EditorSnapshot = Pick<EditorState, 'dashboard' | 'activeVisualId'>
 - „Dieselben Schlüssel“ heißt am Visual: Teil und Schlüssel darin, z. B.
   `appearance.legend`. Eine schnelle Änderung an den Marks und eine an der
   Legende bleiben zwei Schritte.
+- „Reset to Auto“ sagt selbst, dass es ein eigener Schritt ist
+  (`isOwnStep`): Weder die Änderung davor noch die danach verschmilzt mit
+  ihm, auch nicht innerhalb von 500 ms. Am Wert `null` wird es nicht
+  erraten, denn auch ein leer getippter Titel ist `null`.
 - Stapel (Ask Cevyn) sind ein Schritt. Ein Stilwechsel ist eine
   Aktion (Stück 10).
 
@@ -840,9 +844,12 @@ type DashboardContext = {
 
 - Nur `editor/` ruft `dispatch` auf. Darunter gibt es nur `onUpdate`
   und `value`/`onChange`.
-- **`Part` (`{ resolved, value, onChange }`)** ist ein Wert, wie ihn eine
-  Form bearbeitet: gespeichert (`null` = Auto), wie er gerade gilt, und
-  wie man ihn ändert. `createParts` zerlegt einen Baustein in seine
+- **`Part`** ist ein Wert, wie ihn eine Form bearbeitet: gespeichert
+  (`value`, `null` = Auto), wie er gerade gilt (`resolved`), sein
+  Standardwert, und wie man ihn ändert (`onChange`). Er weiß auch, ob es an
+  seiner Stelle Auto gibt (`canBeAuto`), ob er von Auto kommt (`isAuto`)
+  und was auf Auto gälte (`autoValue`); das rechnet nur `autoValue.ts` aus
+  (11.7). `createParts` zerlegt einen Baustein in seine
   Teile; ändert sich einer, geht der ganze Baustein nach oben. Auf Auto
   ist das der des Stils plus die Änderung (11.7). Von Hand verdrahtet
   niemand mehr etwas.
@@ -858,6 +865,10 @@ type DashboardContext = {
   `Control` liest sie aus einem Context (`FormProvider`, 13), damit
   verschachtelte Formen (Liste in Group, Group im Popover) keinen Kreis
   bilden. Solange in Slice 14 Arten fehlen, zeichnet `Group` sie nicht.
+- Über denselben Context kommen die Farben des Farbwählers: die fünf
+  Datenfarben des Stils und die Farben, für die Auto an den Marks steht
+  (`getDataColors`). `shared/ui` bekommt fertige Farben und kennt weder Stil
+  noch Visual.
 
 ### 6.4 Sections und Groups
 
@@ -985,8 +996,8 @@ type DashboardContext = {
   auch ein eigenes „Circle“, steht in normaler Schrift. Die Option baut
   `createAutoOption(options, resolved)` in `optionItem.ts`: Icon und
   Name der aufgelösten Option als `icon` und `shortLabel`, „Auto (…)“
-  als `label`. Die Optionen sind dafür eine Funktion des Kontexts; den
-  aufgelösten Wert liefert die Regel in 11.7, auch wenn gerade ein
+  als `label`. Die Optionen sind dafür eine Funktion: Sie bekommt den Kontext
+  und den Wert, der auf Auto gälte (11.7), auch wenn gerade ein
   eigener Wert gesetzt ist. Das gilt für
   jede Auswahl mit Auto, z. B. Symbol der Legende und Platzierung der
   Labels. Kennt die Form den geltenden Wert nicht (Zahlenformat, Points),
@@ -1057,8 +1068,14 @@ ist**, z. B. die `id` eines Stils: Nach dem Laden einer Datei ist es nicht
 mehr dasselbe Objekt. `GalleryControlForm` verlangt `getKey` immer.
 `SelectControlForm` bekommt es unter demselben Namen mit der Sortierung,
 der ersten Auswahl über Bausteine: Pflicht, sobald der Wert ein
-Baustein ist; einfache Werte vergleicht das Select selbst. Passt keine
-Option zum Wert, zeigt das Select Auto (`findOption`).
+Baustein ist; einfache Werte vergleicht das Select selbst.
+
+**Passt keine Option zum Wert,** hängt es davon ab, was der Wert ist
+(`findOption`): Ein einfacher Wert zählt als Auto, z. B. ein Datumsformat,
+das es beim gewählten Time grain nicht gibt. Ein Baustein gilt trotzdem, z. B.
+die eigene Palette aus einer geladenen Datei: Das Feld zeigt „Custom“ in
+normaler Schrift mit der Vorschau der eigenen Farben. Im Menü steht
+„Custom“ nicht, dort ist dann nichts angehakt.
 
 **Formen sind Daten, ohne JSX:** Sie nennen eine Komponente, das Control
 zeichnet sie (`icon` einer Option, `Preview` der Galerie).
@@ -1140,7 +1157,8 @@ hue                   Radial:  Center [X] · [Y]          Color
   Schlüssel genau einmal enthalten.
 - **Winkel und Radius** sind breite Regler, wie Corner radius. Der Winkel
   geht von −180° bis 180° und rastet beim Ziehen in 15°-Schritten ein;
-  Tippen und Pfeiltasten gehen in 1°-Schritten.
+  Tippen und Pfeiltasten gehen in 1°-Schritten. Den Schritt beim Ziehen
+  nennt die Form eigens; ohne diese Angabe gilt `step` für alles.
 - **Icons der Art:** drei gleich große, leicht gerundete Quadrate, voll
   (Solid), mit Verlauf nach rechts (Linear) und von der Mitte (Radial).
 
@@ -2574,14 +2592,17 @@ dispatch({ type: 'dashboard/update', patch: { style: recipe } })
 
 ### 11.7 Panel: Auto und eigen
 
-- **Auto:** Ein Baustein auf `null` zeigt die Werte des Stils gedämpft.
+- **Auto:** Ein Baustein auf `null` zeigt die Werte des Stils gedämpft. Auch
+  der gefüllte Teil eines Reglers ist dann grau: Blau heißt „dein Wert“
+  (10.7).
 - **Eigen:** Die erste Änderung schreibt den ganzen Baustein (die Werte
   des Stils plus die Änderung). Ab dann ist er eigen, und seine Werte
   stehen in normaler Schrift.
 - **Der Group-Kopf sieht immer gleich aus** und ist nicht klickbar.
 - **Zurück auf Auto:** Ist der Baustein eigen, steht rechts im Kopf, links
   neben dem Auge, ein kleiner grauer Knopf (`RotateCcw`, `xs`) mit dem
-  Tooltip „Reset to Auto“. Ein Klick setzt `null`, als ein Undo-Schritt.
+  Tooltip „Reset to Auto“. Ein Klick setzt `null`, immer als eigener
+  Undo-Schritt (3.4).
   Auf Auto ist der Knopf nicht da; das Auge verschiebt sich nie.
 - **Listen** (`shadows`, Page-Hintergrund) sind als Ganzes Auto oder
   eigen.
@@ -3177,11 +3198,11 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 11  | Visual und Dashboard    | Registry, `visual.ts`, Container, Titel, `place` mit dem feineren Raster und den Größen aus 7.2, `dashboard/`, `shared/mergePatch.ts`                                                                                                                                                                                                                                                                                                   | 14            | Reducer-Tests                                       |
 | 12  | Schale                  | `app/` nach 10.6 und Zielbild #132 (`Activity`, `ErrorBoundary`, Rail als oberste Ebene), `Toolbar`, `EditorToolbar` mit Undo, Redo, Einklapp-Knöpfen und dem Namen des Dashboards, `Tabs`, `editor/commands/` (Verlauf und Panels), Editor-Zustand und Undo, Navigator und Inspector als Rahmen mit ziehbarer Breite, `DatasetsWorkspace` als Rahmen mit Toolbar                                                                       | 34            | Klickliste                                          |
 | 13  | Canvas                  | Raster, `GridItem`, Griffe, `VisualView`, `VisualTitle`, Page ohne Titelzeile und Rahmen (7.1); `Popover` (`menu`), ＋ mit Picker in der `EditorToolbar`; `EditorDnd` zum Verschieben ohne Griff (7.5); `Menu`, `VisualMenu` und die Befehle am Visual (duplizieren, löschen; 7.6); Beispiel-Dashboard unter `?next&example=<stil>` (`app/exampleDashboard.ts`, bis Slice 15); der Inspector zeigt immer Setup und Format (10.1)        | 21            | Klickliste                                          |
-| 14  | Format-Panel            | zuerst Form und Farben der App mit einem Zahlenfeld (10.7), Pause zum Ansehen; dann Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover` (`details`) mit Kopf, `ColorPicker`, `SelectMenu`, `VisualFormat`, `DashboardFormat`                                                                                                                | 21            | Klickliste                                          |
+| 14  | Format-Panel            | zuerst Form und Farben der App mit einem Zahlenfeld (10.7), Pause zum Ansehen; dann Reihe der Teile und Komponenten von `Section`, `Group`, `Row`, `Control`, alle Controls, `CONTROLS`, `FormProvider` mit Farbvorgaben, `Popover` (`details`) mit Kopf, `ColorPicker`, `SelectMenu`, `VisualFormat`, `DashboardFormat`; #44, #58                                                                                                      | 21            | Klickliste                                          |
 | 15  | Setup und Daten         | Tab „Data“, `TreeView`, Setup-Tab, `FieldControl`, Felder ziehen (`EditorDnd`); Beispiel-Dashboard gelöscht                                                                                                                                                                                                                                                                                                                             | 11            | Klickliste                                          |
 | 16  | Datasets-Workspace      | Profil, Kacheln, `datasets/table/`, Inhalt des `DatasetsWorkspace`                                                                                                                                                                                                                                                                                                                                                                      | 31            | Klickliste                                          |
 | 17  | Umschalten              | `ai/` und Backend (Aktionen, `Aggregation` ohne `'none'`, Code-Namen ohne Marke, `APP_NAME` und `ASSISTANT_NAME`); Schalter weg, `legacy/` und alte Smoke-Suite gelöscht; Prüfung auf ungenutztes CSS (13.1)                                                                                                                                                                                                                            | 8 + Backend   | Klickliste 12–16 einmal, Prüfungen über ganz `src/` |
-| 18  | Design                  | Grundlagen und Canvas-Dichte nach Zielbild #132: Tokens für Schrift und Abstände, Feinschliff der Flächentöne; die Dashboard-Stile gemeinsam durchgehen (18); Plot-Ränder nach Bedarf; #33, #37, #44                                                                                                                                                                                                                                    | –             | Klickliste, vorher und nachher gemessen             |
+| 18  | Design                  | Grundlagen und Canvas-Dichte nach Zielbild #132: Tokens für Schrift und Abstände, Feinschliff der Flächentöne; die Dashboard-Stile gemeinsam durchgehen (18); Plot-Ränder nach Bedarf; #33, #37                                                                                                                                                                                                                                         | –             | Klickliste, vorher und nachher gemessen             |
 | 19  | Neue Smoke-Suite        | Szenarien der alten Suite auf die neue Oberfläche, neue Bilder                                                                                                                                                                                                                                                                                                                                                                          | –             | die Suite selbst                                    |
 | 20  | Docs Schritt 2          | 15.5, Schritt 2                                                                                                                                                                                                                                                                                                                                                                                                                         | –             | Lesen                                               |
 
@@ -3267,7 +3288,7 @@ einmal. Kein dünner Durchstich: Er hieße, Typen halb anzulegen (M3).
 | 0        | `COMPONENTS.md`, `design-findings.md`, Skill `deletion-scan`                                                                                                                                                                       |
 | 1        | nichts; alles zieht um                                                                                                                                                                                                             |
 | 2        | `eslint.boundaries.config.js`, `check:boundaries`, `\|\| true` und `--no-exit-code` in den Skripten                                                                                                                                |
-| 3–14, 16 | nichts; `legacy/` bleibt eingefroren (14: `glass.css` zieht dorthin)                                                                                                                                                               |
+| 3–14, 16 | nichts; `legacy/` bleibt eingefroren (14: `glass.css` zieht dorthin, `IconButton.css` als Kopie)                                                                                                                                   |
 | 15       | `app/exampleDashboard.ts` und sein Startzustand in `App` und `EditorProvider`; sonst nichts                                                                                                                                        |
 | 17       | `src/legacy/` mit `glass.css`, `--blur-…` und `--glass-saturation` in `tokens.css`, die alte Smoke-Suite mit ihren Bildern, der Schalter, die Ausnahmen für `legacy/` in den Prüfungen, im Backend `'none'` und die alten Aktionen |
 | 20       | `FOUNDATION.md`, `FOUNDATION_INVENTORY.md`, in `AGENTS.md` „Während des Umbaus“, die Ausnahme von `ARCHITECTURE.md` und `DESIGN_SYSTEM.md` bei den Doc-Größen                                                                      |
@@ -3319,8 +3340,8 @@ Später     Verweis auf den Milestone „MVP“ und die Issues
 **Issues:**
 
 - Der Umbau schließt per `Fixes #…`: #35 (Slice 12, `Activity`), #27
-  und #28 (Slice 13), #58 (Slice 14), #40 (Slice 16, strenge Prüfung),
-  #12 und #49 (Slice 17), #33, #37, #44 (Slice 18).
+  und #28 (Slice 13), #44 und #58 (Slice 14), #40 (Slice 16, strenge
+  Prüfung), #12 und #49 (Slice 17), #33 und #37 (Slice 18).
 - Der Doku-PR schließt #8 (den Format-Modus gibt es nicht mehr) und #10
   (Vitest läuft, jeder Slice bringt Tests) und legt Issues an: je Thema
   aus „Nach dem Alpha“ und die Wahl des App-Namens.
@@ -3394,12 +3415,8 @@ Beschreibungen (Stück 11) kommt Fall für Fall dazu, was fehlt.
   was fehlt; die Card zählt dann die Zeilen („Count of rows“), obwohl ein
   Feld gewählt ist. Sie soll es ebenso sagen.
 - **Auto im `AnchorControl`, mit Slice 14:** Die Auswahl mit Auto baut das
-  Control selbst, nicht die Form; es braucht dafür den aufgelösten Anker
-  aus `resolveChartAppearance`.
-- **Eigene Palette ohne passende Option, mit Slice 14, Teil 2:** Passen
-  die Farben einer Palette zu keiner Option, zeigt das Select „Style“,
-  obwohl die eigenen Farben gelten. Im Panel ist das noch nicht
-  erreichbar, erst über eine geladene Datei oder Ask Cevyn.
+  Control selbst, nicht die Form; den Anker, der dann gälte, bekommt es
+  als `autoValue` (11.7).
 - **Titel mit Umbruch bearbeiten, mit Slice 14:** `EditableText` bearbeitet
   einzeilig. Ein Titel mit `wrap` wird umbrochen gezeigt, spränge beim
   Bearbeiten aber auf eine Zeile. Mehrzeilig wird das Feld mit dem Schalter

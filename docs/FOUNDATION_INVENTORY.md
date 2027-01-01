@@ -2084,7 +2084,7 @@ heutigen Frontends mit genau einem Urteil. **Geplant, nicht umgesetzt.**
 | `ChipProps` | Typ, intern | bleibt |      |       | manuell |
 | `Chip`      | Komponente  | bleibt |      |       | manuell |
 
-**`IconButton.css`** – **bleibt**<br>Ziel: `shared/ui/primitives/IconButton.css`
+**`IconButton.css`** – **bleibt** → ab Slice 14 ohne den Innenrand des Browsers (#44), die alte liegt bis Slice 17 als Kopie in `legacy/`<br>Ziel: `shared/ui/primitives/IconButton.css`
 
 **`IconButton.tsx`** – **bleibt**<br>Ziel: `shared/ui/primitives/IconButton.tsx`
 
@@ -2580,11 +2580,11 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `charts/appearance/legend/`
 
-| Datei             | Slice | aus                      | Symbole                                                                             |
-| ----------------- | ----- | ------------------------ | ----------------------------------------------------------------------------------- |
-| `ChartLegend.css` | 9     | `charts/ChartLegend.css` |                                                                                     |
-| `ChartLegend.tsx` | 9     | `charts/ChartLegend.tsx` | `ChartLegend`, `ChartLegendProps`                                                   |
-| `legend.ts`       | 8     | `charts/types.ts`        | `LEGEND_SECTION_FORM`, `LegendAppearance`, `LegendSymbol`, `getLegendSymbolOptions` |
+| Datei             | Slice | aus                      | Symbole                                                   |
+| ----------------- | ----- | ------------------------ | --------------------------------------------------------- |
+| `ChartLegend.css` | 9     | `charts/ChartLegend.css` |                                                           |
+| `ChartLegend.tsx` | 9     | `charts/ChartLegend.tsx` | `ChartLegend`, `ChartLegendProps`                         |
+| `legend.ts`       | 8     | `charts/types.ts`        | `LEGEND_SECTION_FORM`, `LegendAppearance`, `LegendSymbol` |
 
 ## `charts/appearance/marks/`
 
@@ -2742,35 +2742,35 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 
 ## `editor/`
 
-| Datei                   | Slice   | aus                                                   | Symbole                                                                                                                    |
-| ----------------------- | ------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `CanvasPanel.css`       | 13      | `workspace/CanvasPanel.css`                           |                                                                                                                            |
-| `CanvasPanel.tsx`       | 13      | `workspace/CanvasPanel.tsx`                           | `CanvasPanel`, `CanvasPanelProps`                                                                                          |
-| `DashboardFormat.tsx`   | 14      | `workspace/DashboardFormatPanel.tsx`                  | `DashboardFormat`, `DashboardFormatProps`                                                                                  |
-| `DashboardGrid.css`     | 13      | `workspace/CanvasPanel.css`                           |                                                                                                                            |
-| `DashboardGrid.tsx`     | 13      | `workspace/ChartGrid.tsx`                             | `DashboardGrid`, `DashboardGridProps`, `PlacePreview`                                                                      |
-| `EditorDnd.tsx`         | 13 / 15 | `workspace/types.ts`, `workspace/useWorkspaceDnd.ts`  | `DragPayload`, `DropTarget`, `EditorDnd`                                                                                   |
-| `EditorProvider.tsx`    | 12      | `workspace/useChartWorkspace.ts`                      | `EditorProvider`                                                                                                           |
-| `EditorToolbar.tsx`     | 12 / 13 | neu: aus `workspace/CanvasPanel.tsx` (Kopf)           | `EditorToolbar`, `EditorToolbarProps`                                                                                      |
-| `FieldDragOverlay.css`  | 15      | `workspace/DragPreviewOverlay.css`                    |                                                                                                                            |
-| `FieldDragOverlay.tsx`  | 15      | `workspace/DragPreviewOverlay.tsx`                    | `FieldDragOverlay`, `FieldDragOverlayProps`                                                                                |
-| `GridItem.css`          | 13      | `styles/canvas/ChartItem.css`                         |                                                                                                                            |
-| `GridItem.tsx`          | 13      | `objects/ObjectFrame.tsx`                             | `GridItem`, `GridItemProps`                                                                                                |
-| `InsertVisual.tsx`      | 13      | neu                                                   | `InsertVisual`, `InsertVisualProps`                                                                                        |
-| `InspectorPanel.tsx`    | 12 / 14 | `workspace/BuildPanel.tsx`                            | `InspectorPanel`, `InspectorPanelProps`, `InspectorTab`, `OpenSections`                                                    |
-| `NavigatorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `NavigatorPanel`, `NavigatorPanelProps`, `NavigatorTab`                                                                    |
-| `VisualProvider.tsx`    | 14      | neu: gibt Canvas und Inspector den `VisualContext`    | `VisualProvider`                                                                                                           |
-| `VisualHandles.css`     | 13      | `styles/canvas/ChartItem.css`                         |                                                                                                                            |
-| `VisualHandles.tsx`     | 13      | `objects/ObjectFrame.tsx`                             | `VisualHandles`, `VisualHandlesProps`                                                                                      |
-| `VisualMenu.css`        | 13      | neu                                                   |                                                                                                                            |
-| `VisualMenu.tsx`        | 13      | `objects/ObjectFrame.tsx`                             | `VisualMenu`, `VisualMenuProps`                                                                                            |
-| `editorHistory.test.ts` | 12      | `workspace/workspaceHistory.test.ts`                  |                                                                                                                            |
-| `editorHistory.ts`      | 12      | `workspace/workspaceHistory.ts`                       | `EditorHistoryAction`, `EditorHistoryState`, `EditorSnapshot`, `QuickEdit`, `editorHistoryReducer`, `initialEditorHistory` |
-| `editorReducer.test.ts` | 12      | `workspace/workspaceReducer.test.ts`                  |                                                                                                                            |
-| `editorReducer.ts`      | 12      | `workspace/types.ts`, `workspace/workspaceReducer.ts` | `EditorAction`, `EditorState`, `editorReducer`, `initialEditorState`                                                       |
-| `findCanvas.ts`         | 13      | neu                                                   | `findCanvas`                                                                                                               |
-| `useEditor.ts`          | 12      | `workspace/useChartWorkspace.ts`                      | `EditorContext`, `UseEditorResult`, `useEditor`                                                                            |
-| `useWorkspaceLayout.ts` | 12      | `app/useWorkspaceLayout.ts`                           | `UseWorkspaceLayoutResult`, `useWorkspaceLayout`                                                                           |
+| Datei                   | Slice   | aus                                                   | Symbole                                                                                                                                   |
+| ----------------------- | ------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `CanvasPanel.css`       | 13      | `workspace/CanvasPanel.css`                           |                                                                                                                                           |
+| `CanvasPanel.tsx`       | 13      | `workspace/CanvasPanel.tsx`                           | `CanvasPanel`, `CanvasPanelProps`                                                                                                         |
+| `DashboardFormat.tsx`   | 14      | `workspace/DashboardFormatPanel.tsx`                  | `DashboardFormat`, `DashboardFormatProps`                                                                                                 |
+| `DashboardGrid.css`     | 13      | `workspace/CanvasPanel.css`                           |                                                                                                                                           |
+| `DashboardGrid.tsx`     | 13      | `workspace/ChartGrid.tsx`                             | `DashboardGrid`, `DashboardGridProps`, `PlacePreview`                                                                                     |
+| `EditorDnd.tsx`         | 13 / 15 | `workspace/types.ts`, `workspace/useWorkspaceDnd.ts`  | `DragPayload`, `DropTarget`, `EditorDnd`                                                                                                  |
+| `EditorProvider.tsx`    | 12      | `workspace/useChartWorkspace.ts`                      | `EditorProvider`                                                                                                                          |
+| `EditorToolbar.tsx`     | 12 / 13 | neu: aus `workspace/CanvasPanel.tsx` (Kopf)           | `EditorToolbar`, `EditorToolbarProps`                                                                                                     |
+| `FieldDragOverlay.css`  | 15      | `workspace/DragPreviewOverlay.css`                    |                                                                                                                                           |
+| `FieldDragOverlay.tsx`  | 15      | `workspace/DragPreviewOverlay.tsx`                    | `FieldDragOverlay`, `FieldDragOverlayProps`                                                                                               |
+| `GridItem.css`          | 13      | `styles/canvas/ChartItem.css`                         |                                                                                                                                           |
+| `GridItem.tsx`          | 13      | `objects/ObjectFrame.tsx`                             | `GridItem`, `GridItemProps`                                                                                                               |
+| `InsertVisual.tsx`      | 13      | neu                                                   | `InsertVisual`, `InsertVisualProps`                                                                                                       |
+| `InspectorPanel.tsx`    | 12 / 14 | `workspace/BuildPanel.tsx`                            | `InspectorPanel`, `InspectorPanelProps`, `InspectorTab`, `OpenSections`                                                                   |
+| `NavigatorPanel.tsx`    | 12      | `workspace/BuildPanel.tsx`                            | `NavigatorPanel`, `NavigatorPanelProps`, `NavigatorTab`                                                                                   |
+| `VisualProvider.tsx`    | 14      | neu: gibt Canvas und Inspector den `VisualContext`    | `VisualProvider`                                                                                                                          |
+| `VisualHandles.css`     | 13      | `styles/canvas/ChartItem.css`                         |                                                                                                                                           |
+| `VisualHandles.tsx`     | 13      | `objects/ObjectFrame.tsx`                             | `VisualHandles`, `VisualHandlesProps`                                                                                                     |
+| `VisualMenu.css`        | 13      | neu                                                   |                                                                                                                                           |
+| `VisualMenu.tsx`        | 13      | `objects/ObjectFrame.tsx`                             | `VisualMenu`, `VisualMenuProps`                                                                                                           |
+| `editorHistory.test.ts` | 12      | `workspace/workspaceHistory.test.ts`                  |                                                                                                                                           |
+| `editorHistory.ts`      | 12      | `workspace/workspaceHistory.ts`                       | `ApplyAction`, `EditorHistoryAction`, `EditorHistoryState`, `EditorSnapshot`, `QuickEdit`, `editorHistoryReducer`, `initialEditorHistory` |
+| `editorReducer.test.ts` | 12      | `workspace/workspaceReducer.test.ts`                  |                                                                                                                                           |
+| `editorReducer.ts`      | 12      | `workspace/types.ts`, `workspace/workspaceReducer.ts` | `EditorAction`, `EditorState`, `editorReducer`, `initialEditorState`                                                                      |
+| `findCanvas.ts`         | 13      | neu                                                   | `findCanvas`                                                                                                                              |
+| `useEditor.ts`          | 12      | `workspace/useChartWorkspace.ts`                      | `EditorContext`, `UseEditorResult`, `useEditor`                                                                                           |
+| `useWorkspaceLayout.ts` | 12      | `app/useWorkspaceLayout.ts`                           | `UseWorkspaceLayoutResult`, `useWorkspaceLayout`                                                                                          |
 
 ## `editor/commands/`
 
@@ -2939,9 +2939,9 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 | `Section.tsx`           | 3 / 14 | neu: `SectionForm` + `Section`                   | `AnyGroupEntry`, `AnySectionForm`, `GetLimits`, `Section`, `SectionForm`, `SectionProps`                                            |
 | `VisibilityControl.tsx` | 14     | `shared/ui/controls/VisibilityControl.tsx`       | `VisibilityControl`, `VisibilityControlProps`                                                                                       |
 | `autoValue.test.ts`     | 14     | neu                                              |                                                                                                                                     |
-| `autoValue.ts`          | 14     | neu: wo es Auto gibt und was dann gälte (11.7)   |                                                                                                                                     |
+| `autoValue.ts`          | 14     | neu: wo es Auto gibt und was dann gälte (11.7)   | `AutoSource`, `AutoState`, `getAutoState`                                                                                           |
 | `createParts.test.ts`   | 14     | `shared/ui/groups/createParts.test.ts`           |                                                                                                                                     |
-| `createParts.ts`        | 14     | `shared/ui/groups/createParts.ts`                | `Block`, `Part`, `createParts`, `getBlock`                                                                                          |
+| `createParts.ts`        | 14     | `shared/ui/groups/createParts.ts`                | `Block`, `ChangeOptions`, `Part`, `PartSource`, `createPart`, `createParts`, `getBlock`                                             |
 | `form.test.ts`          | 3      | neu: Typ-Test der Grammatik                      |                                                                                                                                     |
 | `formEnvironment.ts`    | 14     | neu: Context mit den Controls                    | `ControlTable`, `FormEnvironment`, `FormProvider`, `useFormEnvironment`                                                             |
 | `formRules.test.ts`     | 3      | neu                                              |                                                                                                                                     |
@@ -2959,7 +2959,7 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 | `Chip.tsx`              | 1       | `shared/ui/primitives/Chip.tsx`                                                     | `Chip`, `ChipProps`                                                                                                     |
 | `EditableText.css`      | 1 / 13  | `shared/ui/EditableText.css`                                                        |                                                                                                                         |
 | `EditableText.tsx`      | 1       | `shared/ui/EditableText.tsx`                                                        | `EditableText`, `EditableTextProps`                                                                                     |
-| `IconButton.css`        | 1       | `shared/ui/primitives/IconButton.css`                                               |                                                                                                                         |
+| `IconButton.css`        | 1 / 14  | `shared/ui/primitives/IconButton.css`                                               |                                                                                                                         |
 | `IconButton.tsx`        | 1       | `shared/ui/primitives/IconButton.tsx`                                               | `IconButton`, `IconButtonProps`                                                                                         |
 | `Input.tsx`             | 1       | `shared/ui/primitives/Input.tsx`                                                    | `Input`, `InputMode`, `InputProps`                                                                                      |
 | `NumberInput.css`       | 1       | `shared/ui/primitives/NumberInput.css`                                              |                                                                                                                         |
@@ -3037,7 +3037,7 @@ liegen (372 Dateien). Jedes Symbol steht in genau einer Datei.
 | `visual.test.ts`         | 11    | neu: Anlegen, Ändern, Kopieren; Formen und Auflösen von Container und Titel; Typ-Tests der Registry |                                                                                                                                                                                  |
 | `visual.ts`              | 11    | `objects/object.ts`                                                                                 | `Visual`, `VisualData`, `VisualKind`, `copyVisual`, `createVisual`, `findVisual`, `updateVisual`                                                                                 |
 | `visualSections.test.ts` | 14    | neu                                                                                                 |                                                                                                                                                                                  |
-| `visualSections.ts`      | 14    | neu: Teile eines Visuals und ihr Patch (6.3)                                                        | `VisualSection`, `createFormContext`, `getVisualSections`                                                                                                                        |
+| `visualSections.ts`      | 14    | neu: Teile eines Visuals und ihr Patch (6.3)                                                        | `SectionValues`, `VisualSection`, `createFormContext`, `createSectionPatch`, `getVisualSections`, `resolveSections`                                                              |
 
 ## `visuals/definition/`
 

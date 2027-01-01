@@ -16,8 +16,7 @@
   white-space: nowrap;
 }
 
-/* The icon ends where the controls below it end, centered in its button. */
+/* The icon ends where the controls below it end. */
 .form-head > .icon-button {
   margin-right: calc(-1 * var(--space-1));
-  padding: 0;
 }

@@ -15,7 +15,7 @@
 @import './shared/ui/groups/Group.css';
 @import './shared/ui/controls/GradientBarControl.css';
 @import '../shared/ui/display/IconBadge.css';
-@import '../shared/ui/primitives/IconButton.css';
+@import './shared/ui/primitives/IconButton.css';
 @import './shared/ui/display/MiniHistogram.css';
 @import '../shared/ui/primitives/NumberInput.css';
 @import '../shared/ui/display/OptionLabel.css';
