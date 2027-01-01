@@ -107,8 +107,8 @@ function getRowColor(color: unknown): string | undefined {
  * encoded field; an aggregated chart shows its category as heading and the
  * value of each series, the color value along a scale, and the selected
  * part as its own line, except in the chart the selection came from.
- * Values follow the number format of the tooltip, on Auto that of the
- * Y axis, e.g. € on both.
+ * Values follow the number format of the tooltip; what is on Auto there
+ * follows the Y axis, e.g. € on both.
  * @param params Resolved appearance and data, selection, id of the chart.
  * @returns Formatter from the params of ECharts to the content.
  */

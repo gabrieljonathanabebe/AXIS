@@ -54,7 +54,7 @@ export function createSeriesLabelOption(
 }
 
 /**
- * Number formatter of the data labels; auto follows the Y axis.
+ * Number formatter of the data labels; what is on Auto follows the Y axis.
  * @param appearance Appearance of the chart.
  * @returns Formatter for the label values.
  */

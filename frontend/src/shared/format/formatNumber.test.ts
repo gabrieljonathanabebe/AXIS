@@ -4,7 +4,7 @@ import {
   DEFAULT_NUMBER_FORMAT,
   NOTATION_OPTIONS,
 } from '@/shared/blocks/numberFormat'
-import { createNumberFormatter } from './formatNumber'
+import { createNumberFormatter, resolveNumberFormat } from './formatNumber'
 
 import type { NumberFormat } from '@/shared/blocks/numberFormat'
 
@@ -48,6 +48,26 @@ test('ignores the compact notation for a percentage', () => {
 
 test('puts prefix and suffix around the number', () => {
   expect(format(5, { prefix: '~', suffix: ' days' })).toBe('~5 days')
+})
+
+test('follows another format only where it is on Auto', () => {
+  const axis: NumberFormat = {
+    compact: false,
+    decimals: 1,
+    prefix: '~',
+    suffix: '',
+    type: 'EUR',
+  }
+  const own = { ...DEFAULT_NUMBER_FORMAT, compact: true, suffix: ' net' }
+  expect(resolveNumberFormat(own, axis)).toEqual({
+    compact: true,
+    decimals: 1,
+    prefix: '',
+    suffix: ' net',
+    type: 'EUR',
+  })
+  const fixed = { ...own, decimals: 0, type: 'number' as const }
+  expect(resolveNumberFormat(fixed, axis)).toEqual(fixed)
 })
 
 test('writes the notations as their options show them', () => {
